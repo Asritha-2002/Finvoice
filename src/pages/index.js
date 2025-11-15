@@ -1,0 +1,15 @@
+/**
+ * Pages Export
+ * Centralized export for all pages
+ */
+
+export { default as AuthPage } from './AuthPage';
+export { default as DashboardPage } from './DashboardPage';
+export { default as GeneratePage } from './GeneratePage';
+export { default as ReportsPage } from './ReportsPage';
+export { default as Stage1Page } from './Stage1Page';
+export { default as Stage2Page } from './Stage2Page';
+export { default as Stage3Page } from './Stage3Page';
+export { default as FinalWorkingsPage } from './FinalWorkingsPage';
+export { default as APITestPage } from './APITestPage';
+export { default as FRCC1FormPage } from './FRCC1FormPage';

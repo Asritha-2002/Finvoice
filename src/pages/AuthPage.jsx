@@ -1,0 +1,372 @@
+/**
+ * Auth Page
+ * Login and Registration Forms - Modern Design
+ */
+
+import { useState } from 'react';
+import { replace, useNavigate } from 'react-router-dom';
+import { useAuth } from '../hooks';
+import { Button, Input, Card } from '../components/common';
+import toast from 'react-hot-toast';
+
+const AuthPage = () => {
+  const navigate = useNavigate();
+  const { login, register, loading, error, clearError } = useAuth();
+  const [activeTab, setActiveTab] = useState('login');
+  
+  const [loginData, setLoginData] = useState({
+    email: '',
+    password: '',
+  });
+  
+  const [registerData, setRegisterData] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    password: '',
+    confirmPassword: '',
+    role: 'user',
+  });
+
+  const handleLoginChange = (e) => {
+    setLoginData({ ...loginData, [e.target.name]: e.target.value });
+    clearError();
+  };
+
+  const handleRegisterChange = (e) => {
+    setRegisterData({ ...registerData, [e.target.name]: e.target.value });
+    clearError();
+  };
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    try {
+      console.log('🔐 Attempting login with:', { email: loginData.email });
+      const result = await login(loginData);
+      console.log('✅ Login result:', result);
+      
+      toast.success('Login successful!');
+      
+      console.log('🔄 Redirecting to dashboard...');
+      navigate('/dashboard', { replace: true });
+      
+    } catch (err) {
+      console.error('❌ Login error:', err);
+      toast.error(err?.message || err || 'Login failed');
+    }
+  };
+
+  const handleRegister = async (e) => {
+    e.preventDefault();
+    
+    // Validation
+    if (registerData.password !== registerData.confirmPassword) {
+      toast.error('Passwords do not match');
+      return;
+    }
+    
+    if (registerData.password.length < 6) {
+      toast.error('Password must be at least 6 characters');
+      return;
+    }
+
+    try {
+      await register(registerData);
+      toast.success('Registration successful! Please check your email for verification.');
+      setActiveTab('login');
+      setRegisterData({
+        name: '',
+        email: '',
+        phone: '',
+        password: '',
+        confirmPassword: '',
+        role: 'user',
+      });
+    } catch (err) {
+      toast.error(err || 'Registration failed');
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col from-purple-100 via-pink-50 to-orange-50 relative overflow-hidden">
+      {/* Transparent Blurry Header */}
+      <header className="fixed top-0 left-0 right-0 z-50 bg-white/20 backdrop-blur-lg border-b border-white/30">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3 hover:cursor-pointer">
+            <div className="w-10 h-10 bg-gradient-to-br from-purple-600 to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
+              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <h1 className="text-xl font-bold text-gray-800 font-['Manrope']" >CA Excel</h1>
+          </div>
+          
+          <div className="text-gray-700 text-sm font-['Inter']">
+            {activeTab === 'login' ? (
+              <>
+                Don't have an account?{' '}
+                <button
+                  onClick={() => setActiveTab('register')}
+                  className="text-purple-600 font-semibold hover:text-purple-700"
+                >
+                  Sign up
+                </button>
+              </>
+            ) : (
+              <>
+                Already have an account?{' '}
+                <button
+                  onClick={() => setActiveTab('login')}
+                  className="text-purple-600 font-semibold hover:text-purple-700"
+                >
+                  Log in
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Animated Background Blobs */}
+      <div className="absolute top-[-200px] left-[-100px] w-[700px] h-[500px] bg-purple-300 rounded-full mix-blend-multiply filter blur-[120px] opacity-70 animate-blob"></div>
+      <div className="absolute top-[-300px] left-1/3 w-[500px] h-[700px] bg-pink-300 rounded-full mix-blend-multiply filter blur-[120px] opacity-60 animate-blob animation-delay-2000"></div>
+      <div className="absolute top-[-400px] right-[-100px] w-[500px] h-[700px] bg-yellow-300 rounded-full mix-blend-multiply filter blur-[120px] opacity-60 animate-blob animation-delay-4000"></div>
+
+      <div className="flex-1 flex items-center justify-center px-4 pt-24 pb-8">
+        {/* Changed max-w-md to max-w-2xl for register form */}
+        <div className={`w-full ${activeTab === 'register' ? 'max-w-3xl' : 'max-w-md'} items-center relative z-10 transition-all duration-300`}>
+          {/* Mobile Logo */}
+          <div className="lg:hidden text-center mb-6">
+            <div className="inline-block w-16 h-16 bg-gradient-to-br from-purple-600 to-blue-600 rounded-2xl flex items-center justify-center mb-4 shadow-xl">
+              <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <h1 className="text-3xl font-bold text-gray-900 font-['Manrope']">CA Excel</h1>
+          </div>
+
+          <div className="bg-white rounded-3xl shadow-2xl p-8 backdrop-blur-lg bg-opacity-90">
+            <div className="text-center mb-6">
+              <h2 className="text-2xl font-bold text-gray-900 font-['Manrope']">
+                {activeTab === 'login' ? 'Log in to your account' : 'Create your account'}
+              </h2>
+              <p className="text-gray-600 font-['Inter'] mt-2">
+                {activeTab === 'login' 
+                  ? 'Welcome back! Please enter your details.' 
+                  : 'Get started with your free account today.'}
+              </p>
+            </div>
+
+            {/* Login Form */}
+            {activeTab === 'login' && (
+              <form onSubmit={handleLogin} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2 font-['Inter']">
+                    Email Address
+                  </label>
+                  <input
+                    type="email"
+                    name="email"
+                    value={loginData.email}
+                    onChange={handleLoginChange}
+                    placeholder="Enter your email"
+                    required
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all font-['Inter']"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2 font-['Inter']">
+                    Password
+                  </label>
+                  <input
+                    type="password"
+                    name="password"
+                    value={loginData.password}
+                    onChange={handleLoginChange}
+                    placeholder="Enter your password"
+                    required
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all font-['Inter']"
+                  />
+                </div>
+                
+                <div className="flex items-center justify-between text-sm">
+                  <label className="flex items-center">
+                    <input type="checkbox" className="mr-2 rounded" />
+                    <span className="text-gray-600 font-['Inter']">Remember me</span>
+                  </label>
+                  <a href="#" className="text-purple-600 hover:text-purple-700 font-['Inter']">
+                    Forgot password?
+                  </a>
+                </div>
+
+                {error && (
+                  <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl font-['Inter']">
+                    {error}
+                  </div>
+                )}
+                
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full bg-black text-white py-3 rounded-xl font-semibold hover:bg-gray-800 transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed font-['Manrope']"
+                >
+                  {loading ? 'Logging in...' : 'Log In'}
+                </button>
+              </form>
+            )}
+
+            {/* Register Form - Fields Side by Side */}
+            {activeTab === 'register' && (
+              <form onSubmit={handleRegister} className="space-y-4">
+                {/* Name and Email - Side by Side */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2 font-['Inter']">
+                      Full Name
+                    </label>
+                    <input
+                      type="text"
+                      name="name"
+                      value={registerData.name}
+                      onChange={handleRegisterChange}
+                      placeholder="Enter your full name"
+                      required
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all font-['Inter']"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2 font-['Inter']">
+                      Email Address
+                    </label>
+                    <input
+                      type="email"
+                      name="email"
+                      value={registerData.email}
+                      onChange={handleRegisterChange}
+                      placeholder="Enter your email"
+                      required
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all font-['Inter']"
+                    />
+                  </div>
+                </div>
+
+                {/* Phone and Role - Side by Side */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2 font-['Inter']">
+                      Phone Number
+                    </label>
+                    <input
+                      type="tel"
+                      name="phone"
+                      value={registerData.phone}
+                      onChange={handleRegisterChange}
+                      placeholder="Enter your phone number"
+                      required
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all font-['Inter']"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2 font-['Inter']">
+                      Role
+                    </label>
+                    <select
+                      name="role"
+                      value={registerData.role}
+                      onChange={handleRegisterChange}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all font-['Inter']"
+                    >
+                      <option value="user">User</option>
+                      <option value="admin">Admin</option>
+                      <option value="ca">CA Professional</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Password and Confirm Password - Side by Side */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2 font-['Inter']">
+                      Password
+                    </label>
+                    <input
+                      type="password"
+                      name="password"
+                      value={registerData.password}
+                      onChange={handleRegisterChange}
+                      placeholder="Create a password"
+                      required
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all font-['Inter']"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2 font-['Inter']">
+                      Confirm Password
+                    </label>
+                    <input
+                      type="password"
+                      name="confirmPassword"
+                      value={registerData.confirmPassword}
+                      onChange={handleRegisterChange}
+                      placeholder="Confirm your password"
+                      required
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all font-['Inter']"
+                    />
+                  </div>
+                </div>
+
+                {error && (
+                  <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl font-['Inter']">
+                    {error}
+                  </div>
+                )}
+                
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full bg-black text-white py-3 rounded-xl font-semibold hover:from-purple-700 hover:to-blue-700 transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed font-['Manrope']"
+                >
+                  {loading ? 'Creating Account...' : 'Create Account'}
+                </button>
+              </form>
+            )}
+          </div>
+
+          <p className="text-center text-gray-600 text-sm mt-6 font-['Inter']">
+            © 2024 CA Excel. All rights reserved.
+          </p>
+        </div>
+      </div>
+
+      {/* Add animation styles */}
+      <style jsx>{`
+        @keyframes blob {
+          0% {
+            transform: translate(0px, 0px) scale(1);
+          }
+          33% {
+            transform: translate(30px, -50px) scale(1.1);
+          }
+          66% {
+            transform: translate(-20px, 20px) scale(0.9);
+          }
+          100% {
+            transform: translate(0px, 0px) scale(1);
+          }
+        }
+        .animate-blob {
+          animation: blob 7s infinite;
+        }
+        .animation-delay-2000 {
+          animation-delay: 2s;
+        }
+        .animation-delay-4000 {
+          animation-delay: 4s;
+        }
+      `}</style>
+    </div>
+  );
+};
+
+export default AuthPage;
+

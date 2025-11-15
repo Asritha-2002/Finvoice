@@ -61,28 +61,23 @@ const Stage1Page = () => {
       return;
     }
 
-    // Prefer HTML content over PDF for 100% accuracy display
+    // Only render if HTML content is available from API
     if (htmlContent) {
       console.log('✅ [Stage1Page.useEffect] HTML content available - PROCEEDING to displayHTMLContent');
       setFileName(pdfFileName || 'FinalWorkings');
       setHasDisplayed(true); // Mark as displayed
       displayHTMLContent(htmlContent);
-    } else if (pdfBase64 && pdfFileName) {
-      console.log('✅ [Stage1Page.useEffect] Fallback to PDF - PROCEEDING to displayPDFFromBase64');
-      setFileName(pdfFileName);
-      setHasDisplayed(true); // Mark as displayed
-      displayPDFFromBase64(pdfBase64, pdfFileName);
     } else {
-      console.log('❌ [Stage1Page.useEffect] No content available');
+      console.log('❌ [Stage1Page.useEffect] No HTML content available');
       setIsLoading(false);
-      // Don't show error immediately, user might be navigating from form submission
+      // Show error after a short delay
       setTimeout(() => {
-        if (!htmlContent && !pdfBase64 && !hasDisplayed) {
-          toast.error('No report data available');
+        if (!htmlContent && !hasDisplayed) {
+          toast.error('No HTML report data available');
         }
       }, 1000);
     }
-  }, [reportId, templateId, htmlContent, pdfBase64, pdfFileName, hasDisplayed]);
+  }, [reportId, templateId, htmlContent, pdfFileName, hasDisplayed]);
 
   const displayHTMLContent = (htmlString) => {
     try {
@@ -262,13 +257,13 @@ const Stage1Page = () => {
           </div>
         )}
         
-        {!isLoading && !pdfBase64 && (
+        {!isLoading && !htmlContent && (
           <div className="absolute inset-0 bg-gray-50 flex items-center justify-center">
             <div className="text-center max-w-md">
               <i className="fas fa-file-alt text-6xl text-gray-400 mb-4"></i>
               <h3 className="text-xl font-semibold text-gray-700 mb-2">Report Not Available</h3>
               <p className="text-gray-600 mb-4">
-                Your report is not available. Please try generating the report again.
+                Your HTML report is not available. Please try generating the report again.
               </p>
               <Button onClick={() => navigate('/dashboard')} variant="primary">
                 <i className="fas fa-arrow-left mr-2"></i>
@@ -278,8 +273,8 @@ const Stage1Page = () => {
           </div>
         )}
         
-        {/* Clean viewer - no PDF branding */}
-        {pdfBase64 && (
+        {/* Clean viewer - HTML only */}
+        {htmlContent && (
           <div
             id="pdf-viewer"
             className="w-full h-full"

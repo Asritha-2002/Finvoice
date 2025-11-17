@@ -14,6 +14,18 @@ const generateFinancialYearOptions = () => {
   return options;
 };
 
+const fixedAssetsMapping = {
+  "Plant and Machinery": { headerRow: 99, dataStartRow: 99, maxItems: 10 },
+  "Shed and Civil Works": { headerRow: 109, dataStartRow: 109, maxItems: 10 },
+  "Land": { headerRow: 119, dataStartRow: 119, maxItems: 3 },
+  "Electrical Items": { headerRow: 122, dataStartRow: 122, maxItems: 9 },
+  "Electronic Items": { headerRow: 131, dataStartRow: 131, maxItems: 10 },
+  "Furniture and Fittings": { headerRow: 141, dataStartRow: 141, maxItems: 10 },
+  "Vehicles": { headerRow: 151, dataStartRow: 151, maxItems: 10 },
+  "Other Assets": { headerRow: 161, dataStartRow: 161, maxItems: 9 },
+  "Other Assets (Nil Depreciation)": { headerRow: 170, dataStartRow: 170, maxItems: 10 }
+};
+
 const FRCC5Form = ({ onSubmit, initialData = {} }) => {
   const [formData, setFormData] = useState({
     'General Information': initialData['General Information'] || {},
@@ -67,8 +79,8 @@ const FRCC5Form = ({ onSubmit, initialData = {} }) => {
       'Means of Finance': {
         'i10': 'Yes',
         'i11': 'No',
-        'i12': 15000000,
-        'i13': 5000000,
+        'i12': 150000000,
+        'i13': 500000,
         'h14': 10.5,
         'h15': 0.8,
         'h16': 20
@@ -269,71 +281,20 @@ const FRCC5Form = ({ onSubmit, initialData = {} }) => {
     excelData['i46'] = data['Audited Financial Statements']['i46'];
     excelData['i47'] = data['Audited Financial Statements']['i47'];
     
-    // Fixed Assets Schedule - Map to d100-e200 range
-    const fixedAssetsData = data['Fixed Assets Schedule'];
-    let cellIndex = 100;
-    
-    // Plant and Machinery (d100-d118)
-    fixedAssetsData['Plant and Machinery'].items.forEach(item => {
-      excelData[`d${cellIndex}`] = item.description;
-      excelData[`e${cellIndex}`] = item.amount;
-      cellIndex++;
-    });
-    
-    // Shed and Civil Works (d119-d128)
-    fixedAssetsData['Shed and Civil Works'].items.forEach(item => {
-      excelData[`d${cellIndex}`] = item.description;
-      excelData[`e${cellIndex}`] = item.amount;
-      cellIndex++;
-    });
-    
-    // Land (d129-d131)
-    fixedAssetsData['Land'].items.forEach(item => {
-      excelData[`d${cellIndex}`] = item.description;
-      excelData[`e${cellIndex}`] = item.amount;
-      cellIndex++;
-    });
-    
-    // Electrical Items (d132-d141)
-    fixedAssetsData['Electrical Items'].items.forEach(item => {
-      excelData[`d${cellIndex}`] = item.description;
-      excelData[`e${cellIndex}`] = item.amount;
-      cellIndex++;
-    });
-    
-    // Electronic Items (d142-d151)
-    fixedAssetsData['Electronic Items'].items.forEach(item => {
-      excelData[`d${cellIndex}`] = item.description;
-      excelData[`e${cellIndex}`] = item.amount;
-      cellIndex++;
-    });
-    
-    // Furniture and Fittings (d152-d161)
-    fixedAssetsData['Furniture and Fittings'].items.forEach(item => {
-      excelData[`d${cellIndex}`] = item.description;
-      excelData[`e${cellIndex}`] = item.amount;
-      cellIndex++;
-    });
-    
-    // Vehicles (d162-d171)
-    fixedAssetsData['Vehicles'].items.forEach(item => {
-      excelData[`d${cellIndex}`] = item.description;
-      excelData[`e${cellIndex}`] = item.amount;
-      cellIndex++;
-    });
-    
-    // Other Assets (d172-d180)
-    fixedAssetsData['Other Assets'].items.forEach(item => {
-      excelData[`d${cellIndex}`] = item.description;
-      excelData[`e${cellIndex}`] = item.amount;
-      cellIndex++;
-    });
-    
-    // Other Assets (Nil Depreciation) (d181-d200)
-    fixedAssetsData['Other Assets (Nil Depreciation)'].items.forEach(item => {
-      excelData[`d${cellIndex}`] = item.description;
-      excelData[`e${cellIndex}`] = item.amount;
-      cellIndex++;
+    // Add Fixed Assets Schedule mappings
+    Object.keys(fixedAssetsMapping).forEach(categoryTitle => {
+      const mapping = fixedAssetsMapping[categoryTitle];
+      const categoryData = data['Fixed Assets Schedule'][categoryTitle];
+      
+      if (categoryData && categoryData.items) {
+        categoryData.items.forEach((item, index) => {
+          if (index < mapping.maxItems) {
+            const row = mapping.dataStartRow + index;
+            excelData[`d${row}`] = item.description || '';
+            excelData[`e${row}`] = item.amount || 0;
+          }
+        });
+      }
     });
     
     return excelData;

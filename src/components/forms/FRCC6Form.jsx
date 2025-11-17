@@ -16,6 +16,20 @@ const generateFinancialYearOptions = () => {
   return options;
 };
 
+const fixedAssetsMapping = {
+  "Plant and Machinery": { headerRow: 131, dataStartRow: 131, maxItems: 10 },
+  "Service Equipment": { headerRow: 141, dataStartRow: 141, maxItems: 10 },
+  "Shed and Civil Works": { headerRow: 151, dataStartRow: 151, maxItems: 10 },
+  "Land": { headerRow: 161, dataStartRow: 161, maxItems: 3 },
+  "Electrical Items": { headerRow: 164, dataStartRow: 164, maxItems: 9 },
+  "Electronic Items": { headerRow: 173, dataStartRow: 173, maxItems: 10 },
+  "Furniture and Fittings": { headerRow: 183, dataStartRow: 183, maxItems: 10 },
+  "Vehicles": { headerRow: 193, dataStartRow: 193, maxItems: 10 },
+  "Computers": { headerRow: 203, dataStartRow: 203, maxItems: 9 },
+  "Other Assets": { headerRow: 212, dataStartRow: 212, maxItems: 10 },
+  "Other Assets (Nil Depreciation)": { headerRow: 222, dataStartRow: 222, maxItems: 10 }
+};
+
 const FRCC6Form = ({ onSubmit, initialData = {} }) => {
   const [formData, setFormData] = useState({
     'General Information': initialData['General Information'] || {},
@@ -178,6 +192,22 @@ const FRCC6Form = ({ onSubmit, initialData = {} }) => {
       const key = `R${rowNum}C2`;
       if (data['Assumptions'][key] !== undefined) {
         excelData[`i${rowNum}`] = data['Assumptions'][key];
+      }
+    });
+    
+    // Add Fixed Assets Schedule mappings
+    Object.keys(fixedAssetsMapping).forEach(categoryTitle => {
+      const mapping = fixedAssetsMapping[categoryTitle];
+      const categoryData = data['Fixed Assets Schedule'][categoryTitle];
+      
+      if (categoryData && categoryData.items) {
+        categoryData.items.forEach((item, index) => {
+          if (index < mapping.maxItems) {
+            const row = mapping.dataStartRow + index;
+            excelData[`d${row}`] = item.description || '';
+            excelData[`e${row}`] = item.amount || 0;
+          }
+        });
       }
     });
     

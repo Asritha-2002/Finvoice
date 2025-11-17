@@ -16,6 +16,20 @@ const generateFinancialYearOptions = () => {
   return options;
 };
 
+const fixedAssetsMapping = {
+  "Plant and Machinery": { headerRow: 82, dataStartRow: 82, maxItems: 10 },
+  "Service Equipment": { headerRow: 92, dataStartRow: 92, maxItems: 10 },
+  "Shed and Civil Works": { headerRow: 102, dataStartRow: 102, maxItems: 10 },
+  "Land": { headerRow: 112, dataStartRow: 112, maxItems: 3 },
+  "Electrical Items": { headerRow: 115, dataStartRow: 115, maxItems: 9 },
+  "Electronic Items": { headerRow: 124, dataStartRow: 124, maxItems: 10 },
+  "Furniture and Fittings": { headerRow: 134, dataStartRow: 134, maxItems: 10 },
+  "Vehicles": { headerRow: 144, dataStartRow: 144, maxItems: 10 },
+  "Computers": { headerRow: 154, dataStartRow: 154, maxItems: 9 },
+  "Other Assets": { headerRow: 163, dataStartRow: 163, maxItems: 10 },
+  "Other Assets (Nil Depreciation)": { headerRow: 173, dataStartRow: 173, maxItems: 10 }
+};
+
 const FRCC4Form = ({ onSubmit, initialData = {} }) => {
   const [formData, setFormData] = useState({
     'General Information': initialData['General Information'] || {},
@@ -159,38 +173,24 @@ const FRCC4Form = ({ onSubmit, initialData = {} }) => {
     excelData['i45'] = data['Audited Statements']['i45'];
     excelData['i46'] = data['Audited Statements']['i46'];
     
-    // Fixed Assets Schedule - CC4 uses d100-e200 range
+    // Fixed Assets Schedule - CC4 uses d82-e200 range
     const fixedAssetsData = data['Fixed Assets Schedule'];
     if (fixedAssetsData) {
-      // Map categories to d100-d110 range
-      const categoryMapping = {
-        'Plant and Machinery': 'd101',
-        'Service Equipment': 'd102', 
-        'Shed and Civil Works': 'd103',
-        'Land': 'd104',
-        'Electrical Items': 'd105',
-        'Electronic Items': 'd106',
-        'Furniture and Fittings': 'd107',
-        'Vehicles': 'd108',
-        'Computers': 'd109',
-        'Other Assets': 'd110',
-        'Other Assets (Nil Depreciation)': 'd111'
-      };
-      
-      // Add category totals
-      Object.entries(categoryMapping).forEach(([category, cell]) => {
-        if (fixedAssetsData[category]) {
-          excelData[cell] = fixedAssetsData[category].total || 0;
+      // Add Fixed Assets Schedule mappings
+      Object.keys(fixedAssetsMapping).forEach(categoryTitle => {
+        const mapping = fixedAssetsMapping[categoryTitle];
+        const categoryData = fixedAssetsData[categoryTitle];
+        
+        if (categoryData && categoryData.items) {
+          categoryData.items.forEach((item, index) => {
+            if (index < mapping.maxItems) {
+              const row = mapping.dataStartRow + index;
+              excelData[`d${row}`] = item.description || '';
+              excelData[`e${row}`] = item.amount || 0;
+            }
+          });
         }
       });
-      
-      // Add summary calculations (these would be calculated in Excel)
-      excelData['d100'] = 'Fixed Assets Schedule (31.03.2025)';
-      excelData['d112'] = 'Total Non-Current Assets'; // Calculated in Excel
-      excelData['d113'] = 'Inventories'; // Would need to be added to form
-      excelData['d114'] = 'Sundry Debtors'; // Would need to be added to form
-      excelData['d115'] = 'Cash & Bank Balances'; // Would need to be added to form
-      // ... continue with other cells up to e200 as needed
     }
     
     return excelData;

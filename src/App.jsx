@@ -25,6 +25,7 @@ import APITestPage from "./pages/APITestPage";
 import Landing from "./components/LandingPage/Landing";
 import Pricing from "./components/Pricing/Pricing";
 import SchemeFinder from "./components/schemeFinder/SchemeFinder";
+import EligibilityResult from "./components/schemeFinder/EligibilityResult";
 import FAQ from "./components/FAQ/FQA";
 
 // Protected Route Component
@@ -195,6 +196,7 @@ function App() {
         <Route path="/" element={<Landing />} />
          <Route path="/pricing" element={<Pricing />} />
         <Route path="/schemes" element={<SchemeFinder />} />
+        <Route path="/eligibility-result" element={<EligibilityResult />} />
         <Route path="/faq" element={<FAQ />} />
 
         {/* 404 Route */}

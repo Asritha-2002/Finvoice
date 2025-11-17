@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   FileText,
   Search,
@@ -48,6 +48,7 @@ const colorMap = {
 
 const SchemeFinder = () => {
   const { title, subtitle, filters, ctaText, schemes } = schemeData;
+  const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -66,6 +67,8 @@ const SchemeFinder = () => {
     state: filters.state.options[0],
   });
 
+  const [loading, setLoading] = useState(false);
+
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
@@ -74,9 +77,28 @@ const SchemeFinder = () => {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Form submitted:", formData);
+    setLoading(true);
+    try {
+      const response = await fetch('/api/scheme-eligibility/check-eligibility', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+      if (!response.ok) {
+        throw new Error('Failed to check eligibility');
+      }
+      const data = await response.json();
+      navigate('/eligibility-result', { state: { result: data } });
+    } catch (error) {
+      console.error('Error:', error);
+      alert('Error checking eligibility. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -428,10 +450,11 @@ const SchemeFinder = () => {
             {/* Submit Button */}
             <button
               type="submit"
-              className="w-full py-4 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-['Manrope'] font-semibold text-lg transition-all duration-300 shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+              disabled={loading}
+              className="w-full py-4 bg-purple-600 hover:bg-purple-700 disabled:bg-purple-400 text-white rounded-lg font-['Manrope'] font-semibold text-lg transition-all duration-300 shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
             >
               <Search className="w-5 h-5" />
-              Check My Eligibility
+              {loading ? 'Checking...' : 'Check My Eligibility'}
             </button>
           </form>
         </div>

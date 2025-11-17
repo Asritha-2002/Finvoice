@@ -17,17 +17,16 @@ const generateFinancialYearOptions = () => {
 };
 
 const fixedAssetsMapping = {
-  "Plant and Machinery": { headerRow: 131, dataStartRow: 131, maxItems: 10 },
-  "Service Equipment": { headerRow: 141, dataStartRow: 141, maxItems: 10 },
-  "Shed and Civil Works": { headerRow: 151, dataStartRow: 151, maxItems: 10 },
-  "Land": { headerRow: 161, dataStartRow: 161, maxItems: 3 },
-  "Electrical Items": { headerRow: 164, dataStartRow: 164, maxItems: 9 },
-  "Electronic Items": { headerRow: 173, dataStartRow: 173, maxItems: 10 },
-  "Furniture and Fittings": { headerRow: 183, dataStartRow: 183, maxItems: 10 },
-  "Vehicles": { headerRow: 193, dataStartRow: 193, maxItems: 10 },
-  "Computers": { headerRow: 203, dataStartRow: 203, maxItems: 9 },
-  "Other Assets": { headerRow: 212, dataStartRow: 212, maxItems: 10 },
-  "Other Assets (Nil Depreciation)": { headerRow: 222, dataStartRow: 222, maxItems: 10 }
+  "Plant and Machinery": { headerRow: 135, dataStartRow: 135, maxItems: 10 },
+  "Service Equipment": { headerRow: 145, dataStartRow: 145, maxItems: 10 },
+  "Civil works & Shed Construction": { headerRow: 155, dataStartRow: 155, maxItems: 10 },
+  "Land": { headerRow: 165, dataStartRow: 165, maxItems: 3 },
+  "Electrical Items & fittings": { headerRow: 168, dataStartRow: 168, maxItems: 10 },
+  "Electronic Items": { headerRow: 178, dataStartRow: 178, maxItems: 10 },
+  "Furniture and Fittings": { headerRow: 188, dataStartRow: 188, maxItems: 10 },
+  "Vehicles": { headerRow: 198, dataStartRow: 198, maxItems: 10 },
+  "Live stock": { headerRow: 208, dataStartRow: 208, maxItems: 9 },
+  "Other Assets": { headerRow: 217, dataStartRow: 217, maxItems: 10 }
 };
 
 const FRCC6Form = ({ onSubmit, initialData = {} }) => {
@@ -35,21 +34,19 @@ const FRCC6Form = ({ onSubmit, initialData = {} }) => {
     'General Information': initialData['General Information'] || {},
     'Means of Finance': initialData['Means of Finance'] || {},
     'Financial Years': initialData['Financial Years'] || {},
-    'Audited Financial Statements': initialData['Audited Financial Statements'] || {},
-    'Provisional Financial Statements': initialData['Provisional Financial Statements'] || {},
-    'Assumptions': initialData['Assumptions'] || {},
+    'Provisional or Audited': initialData['Provisional or Audited'] || {},
+    'New Term Loan Finance Details': initialData['New Term Loan Finance Details'] || {},
     'Fixed Assets Schedule': initialData['Fixed Assets Schedule'] || {
       'Plant and Machinery': { items: [], total: 0 },
       'Service Equipment': { items: [], total: 0 },
-      'Shed and Civil Works': { items: [], total: 0 },
+      'Civil works & Shed Construction': { items: [], total: 0 },
       'Land': { items: [], total: 0 },
-      'Electrical Items': { items: [], total: 0 },
+      'Electrical Items & fittings': { items: [], total: 0 },
       'Electronic Items': { items: [], total: 0 },
       'Furniture and Fittings': { items: [], total: 0 },
       'Vehicles': { items: [], total: 0 },
-      'Computers': { items: [], total: 0 },
-      'Other Assets': { items: [], total: 0 },
-      'Other Assets (Nil Depreciation)': { items: [], total: 0 }
+      'Live stock': { items: [], total: 0 },
+      'Other Assets': { items: [], total: 0 }
     }
   });
 
@@ -60,9 +57,8 @@ const FRCC6Form = ({ onSubmit, initialData = {} }) => {
     { key: 'general', title: 'General Information' },
     { key: 'finance', title: 'Means of Finance' },
     { key: 'years', title: 'Financial Years' },
-    { key: 'audited', title: 'Audited Statements' },
-    { key: 'provisional', title: 'Provisional Statements' },
-    { key: 'assumptions', title: 'Assumptions' },
+    { key: 'audited', title: 'Provisional or Audited' },
+    { key: 'term', title: 'New Term Loan Finance Details' },
     { key: 'fixed', title: 'Fixed Assets Schedule' }
   ];
 
@@ -79,64 +75,61 @@ const FRCC6Form = ({ onSubmit, initialData = {} }) => {
   const fillTestData = () => {
     setFormData({
       'General Information': {
-        'R3C2': 'Elite Manufacturing Corp',
-        'R4C2': 'Company',
-        'R5C2': 'Robert Wilson',
-        'R6C2': 'Tech Park, Silicon Valley - 700001',
-        'R7C2': 'Manufacturing sector',
-        'R8C2': 'Manufacturing of Electronics'
+        'i3': 'Elite Manufacturing Corp',
+        'i4': 'Company',
+        'i5': 'Robert Wilson',
+        'i6': 'Tech Park, Silicon Valley - 700001',
+        'i7': 'Manufacturing sector',
+        'i8': 'Manufacturing of Electronics'
       },
       'Means of Finance': {
-        'R10C2': 'Yes',
-        'R11C2': 25000000,
-        'R13C2': 9.5,       // H13
-        'R14C2': 0.3,       // H14
-        'R15C2': 22,        // H15
-        'R66C2': 9.5,       // H66 - CC6 specific
-        'R70C2': 1.0        // H70 - CC6 specific
+        'i10': 'Yes',
+        'i11': 'No',
+        'i12': 25000000,
+        'h13': 9.5,
+        'h14': 0.3,
+        'h15': 22,
+        'i16': 'Yes'
       },
       'Financial Years': {
-        'R16C2': '2024-25',
-        'R17C2': '2025-26',
-        'R18C2': '2025-26',
-        'R19C2': '2026-27',
-        'R20C2': '2027-28'
+        'i18': '2024-25',
+        'i19': '2025-26',
+        'i20': '2026-27',
+        'i21': '2027-28',
+        'i22': '2028-29',
+        'i23': '2029-30',
+        'i24': '2030-31'
       },
-      'Audited Financial Statements': {
-        'R16C2': 25000000, 'R18C2': 20000000, 'R19C2': 60000000,
-        'R20C2': 22000000, 'R21C2': 90000, 'R22C2': 300000,
-        'R23C2': 450000, 'R24C2': 500000, 'R26C2': 5000000,
-        'R27C2': 1200000, 'R29C2': 8000000, 'R30C2': 15000000,
-        'R32C2': 3000000, 'R33C2': 2000000, 'R34C2': 8000000,
-        'R35C2': 3500000, 'R38C2': 7500000, 'R42C2': 2500000,
-        'R44C2': 1500000
+      'Provisional or Audited': {
+        'i26': 50000000, 'i27': 25000000, 'i28': 35000,
+        'i29': 120000, 'i30': 1500000, 'i31': 16000000,
+        'i32': 4000000, 'i33': 10000000, 'i34': 2500000,
+        'i35': 9000000, 'i36': 4500000, 'i37': 3000000,
+        'i38': 9500000, 'i40': 2200000, 'i41': 3800000,
+        'i42': 600000, 'i43': 800000, 'i44': 1.08,
+        'i47': 1500000, 'i48': 2000000, 'i49': 500000,
+        'i50': 300000
       },
-      'Provisional Financial Statements': {
-        'R47C2': 50000000, 'R48C2': 25000000, 'R49C2': 35000,
-        'R51C2': 120000, 'R64C2': 1500000, 'R67C2': 16000000,
-        'R68C2': 4000000, 'R69C2': 10000000, 'R71C2': 2500000,
-        'R72C2': 9000000, 'R74C2': 4500000, 'R75C2': 3000000,
-        'R76C2': 9500000, 'R77C2': 2200000, 'R78C2': 3800000,
-        'R79C2': 600000, 'R80C2': 800000, 'R83C2': 1.08
-      },
-      'Assumptions': {
-        'R90C2': 10, 'R91C2': 11, 'R92C2': 12, 'R93C2': 13,
-        'R94C2': 1.05, 'R95C2': 1.08, 'R96C2': 1.1, 'R98C2': 15,
-        'R99C2': 20, 'R102C2': 8, 'R103C2': 9, 'R104C2': 10,
-        'R105C2': 11, 'R106C2': 12, 'R118C2': 25
+      'New Term Loan Finance Details': {
+        'h66': 9.5,
+        'i67': 5,
+        'i68': 'EMI shared equally over loan Term period',
+        'i69': 3,
+        'h70': 1.0,
+        'i71': 8,
+        'i72': '2025-10-01'
       },
       'Fixed Assets Schedule': {
         'Plant and Machinery': { items: [{ description: 'Production Line', amount: 10000000 }], total: 10000000 },
         'Service Equipment': { items: [], total: 0 },
-        'Shed and Civil Works': { items: [{ description: 'Factory Complex', amount: 15000000 }], total: 15000000 },
+        'Civil works & Shed Construction': { items: [{ description: 'Factory Complex', amount: 15000000 }], total: 15000000 },
         'Land': { items: [{ description: 'Industrial Land', amount: 5000000 }], total: 5000000 },
-        'Electrical Items': { items: [], total: 0 },
+        'Electrical Items & fittings': { items: [], total: 0 },
         'Electronic Items': { items: [], total: 0 },
         'Furniture and Fittings': { items: [{ description: 'Office Furniture', amount: 300000 }], total: 300000 },
         'Vehicles': { items: [{ description: 'Truck', amount: 1200000 }], total: 1200000 },
-        'Computers': { items: [], total: 0 },
-        'Other Assets': { items: [], total: 0 },
-        'Other Assets (Nil Depreciation)': { items: [], total: 0 }
+        'Live stock': { items: [], total: 0 },
+        'Other Assets': { items: [], total: 0 }
       }
     });
   };
@@ -144,54 +137,10 @@ const FRCC6Form = ({ onSubmit, initialData = {} }) => {
   const convertToExcelData = (data) => {
     const excelData = {};
     
-    // General Information
-    excelData['i3'] = data['General Information']['R3C2'];
-    excelData['i4'] = data['General Information']['R4C2'];
-    excelData['i5'] = data['General Information']['R5C2'];
-    excelData['i6'] = data['General Information']['R6C2'];
-    excelData['i7'] = data['General Information']['R7C2'];
-    excelData['i8'] = data['General Information']['R8C2'];
-    
-    // Means of Finance -> CC6 uses H13, H14, H15, H66, H70 (UNIQUE!)
-    excelData['i10'] = data['Means of Finance']['R10C2'];
-    excelData['i11'] = data['Means of Finance']['R11C2'];
-    excelData['h13'] = data['Means of Finance']['R13C2'];
-    excelData['h14'] = data['Means of Finance']['R14C2'];
-    excelData['h15'] = data['Means of Finance']['R15C2'];
-    excelData['h66'] = data['Means of Finance']['R66C2']; // CC6 specific
-    excelData['h70'] = data['Means of Finance']['R70C2']; // CC6 specific
-    
-    // Financial Years -> CC6 uses R16-R20
-    excelData['i16'] = data['Financial Years']['R16C2'];
-    excelData['i17'] = data['Financial Years']['R17C2'];
-    excelData['i18'] = data['Financial Years']['R18C2'];
-    excelData['i19'] = data['Financial Years']['R19C2'];
-    excelData['i20'] = data['Financial Years']['R20C2'];
-    
-    // Audited - Whitelist for CC6
-    const auditedInputRows = [16, 18, 19, 20, 21, 22, 23, 24, 26, 27, 29, 30, 32, 33, 34, 35, 38, 42, 44];
-    auditedInputRows.forEach(rowNum => {
-      const key = `R${rowNum}C2`;
-      if (data['Audited Financial Statements'][key] !== undefined) {
-        excelData[`i${rowNum}`] = data['Audited Financial Statements'][key];
-      }
-    });
-    
-    // Provisional - Whitelist for CC6
-    const provisionalInputRows = [47, 48, 49, 51, 64, 67, 68, 69, 71, 72, 74, 75, 76, 77, 78, 79, 80, 83];
-    provisionalInputRows.forEach(rowNum => {
-      const key = `R${rowNum}C2`;
-      if (data['Provisional Financial Statements'][key] !== undefined) {
-        excelData[`i${rowNum}`] = data['Provisional Financial Statements'][key];
-      }
-    });
-    
-    // Assumptions - Whitelist for CC6
-    const assumptionInputRows = [90, 91, 92, 93, 94, 95, 96, 98, 99, 102, 103, 104, 105, 106, 118];
-    assumptionInputRows.forEach(rowNum => {
-      const key = `R${rowNum}C2`;
-      if (data['Assumptions'][key] !== undefined) {
-        excelData[`i${rowNum}`] = data['Assumptions'][key];
+    // Merge all section data directly since keys are already Excel cell references
+    Object.values(data).forEach(section => {
+      if (typeof section === 'object' && section !== null && section !== data['Fixed Assets Schedule']) {
+        Object.assign(excelData, section);
       }
     });
     
@@ -291,7 +240,18 @@ const FRCC6Form = ({ onSubmit, initialData = {} }) => {
   };
 
   const renderFixedAssetsSection = () => {
-    const categories = Object.keys(formData['Fixed Assets Schedule']);
+    const categories = [
+      'Plant and Machinery',
+      'Service Equipment', 
+      'Civil works & Shed Construction',
+      'Land',
+      'Electrical Items & fittings',
+      'Electronic Items',
+      'Furniture and Fittings',
+      'Vehicles',
+      'Live stock',
+      'Other Assets'
+    ];
     
     const addItem = (category) => {
       setFormData(prev => ({
@@ -385,86 +345,63 @@ const FRCC6Form = ({ onSubmit, initialData = {} }) => {
 
   const fieldsBySection = {
     general: [
-      { id: 'R3C2', label: 'Name of Firm', type: 'text', required: true },
-      { id: 'R4C2', label: 'Status of Concern', type: 'select', options: ['Soleproprietorship', 'Partnership', 'LLP', 'Company'], required: true },
-      { id: 'R5C2', label: 'Proprietor / MP / MD Name', type: 'text', required: true },
-      { id: 'R6C2', label: 'Firm Address', type: 'textarea', required: true },
-      { id: 'R7C2', label: 'Sector', type: 'select', options: ['Manufacturing sector', 'Service sector (with stock)', 'Trading sector'], required: true },
-      { id: 'R8C2', label: 'Nature of Business', type: 'text', required: true }
+      { id: 'i3', label: 'Name of Firm', type: 'text', required: true },
+      { id: 'i4', label: 'Status of Concern', type: 'select', options: ['Soleproprietorship', 'Partnership', 'LLP', 'Company'], required: true },
+      { id: 'i5', label: 'Proprietor / Managing Partner / Managing Director', type: 'text', required: true },
+      { id: 'i6', label: 'Firm address', type: 'textarea', required: true },
+      { id: 'i7', label: 'Sector', type: 'select', options: ['Manufacturing sector', 'Service sector (with stock)', 'Trading sector'], required: true },
+      { id: 'i8', label: 'Nature of Business', type: 'text', required: true }
     ],
     finance: [
-      { id: 'R10C2', label: 'Do you have working capital limit at present?', type: 'select', options: ['Yes', 'No'], required: true },
-      { id: 'R11C2', label: 'WC Loan Requirement (₹)', type: 'number', min: 0, required: true },
-      { id: 'R13C2', label: 'WC Interest Rate (%)', type: 'number', min: 0, max: 100, step: 0.01, required: true, note: 'CC6: H13' },
-      { id: 'R14C2', label: 'Processing Fee (%)', type: 'number', min: 0, max: 100, step: 0.01, required: true, note: 'CC6: H14' },
-      { id: 'R15C2', label: 'WC % of Turnover', type: 'number', min: 15, max: 100, step: 0.01, required: true, note: 'CC6: H15' },
-      { id: 'R66C2', label: 'Additional Rate 1 (%)', type: 'number', min: 0, step: 0.01, required: true, note: 'CC6: H66' },
-      { id: 'R70C2', label: 'Additional Rate 2 (%)', type: 'number', min: 0, step: 0.01, required: true, note: 'CC6: H70' }
+      { id: 'i10', label: 'Do you have working capital limit at present ?', type: 'select', options: ['Yes', 'No'], required: true },
+      { id: 'i11', label: 'Are you going for Working capital limit Topup from present limit?', type: 'select', options: ['Yes', 'No'], required: true },
+      { id: 'i12', label: 'Working capital Loan requirement', type: 'number', min: 0, required: true },
+      { id: 'h13', label: 'Working capital loan interest', type: 'number', min: 0, max: 100, step: 0.01, required: true },
+      { id: 'h14', label: 'Processing fees (Including GST)', type: 'number', min: 0, step: 0.01, required: true },
+      { id: 'h15', label: 'Working capital (% on Turnover)', type: 'number', min: 15, max: 100, step: 0.01, required: true },
+      { id: 'i16', label: 'Are you going for Fresh Term Loan in the Present Financial Year', type: 'select', options: ['Yes', 'No'], required: true }
     ],
     years: [
-      { id: 'R16C2', label: '1st Year (Audited)', type: 'select', options: generateFinancialYearOptions(), required: true },
-      { id: 'R17C2', label: '2nd Year (Provisional)', type: 'select', options: generateFinancialYearOptions(), required: true },
-      { id: 'R18C2', label: '3rd Year (Estimated)', type: 'select', options: generateFinancialYearOptions(), required: true },
-      { id: 'R19C2', label: '4th Year (Projected)', type: 'select', options: generateFinancialYearOptions(), required: true },
-      { id: 'R20C2', label: '5th Year (Projected)', type: 'select', options: generateFinancialYearOptions(), required: true }
+      { id: 'i18', label: '1st Financial year', type: 'select', options: generateFinancialYearOptions(), required: true },
+      { id: 'i19', label: '2nd Financial year', type: 'select', options: generateFinancialYearOptions(), required: true },
+      { id: 'i20', label: '3rd Financial year', type: 'select', options: generateFinancialYearOptions(), required: true },
+      { id: 'i21', label: '4th Financial year', type: 'select', options: generateFinancialYearOptions(), required: true },
+      { id: 'i22', label: '5th Financial year', type: 'select', options: generateFinancialYearOptions(), required: true },
+      { id: 'i23', label: '6th Financial year', type: 'select', options: generateFinancialYearOptions(), required: true },
+      { id: 'i24', label: '7th Financial year', type: 'select', options: generateFinancialYearOptions(), required: true }
     ],
     audited: [
-      { id: 'R16C2', label: 'Turnover (₹)', type: 'number', min: 0, required: true },
-      { id: 'R18C2', label: 'Opening Stock (₹)', type: 'number', min: 0, required: true },
-      { id: 'R19C2', label: 'Direct Material (₹)', type: 'number', min: 0, required: true },
-      { id: 'R20C2', label: 'Closing Stock (₹)', type: 'number', min: 0, required: true },
-      { id: 'R21C2', label: 'Non Op Income (₹)', type: 'number', min: 0, required: true },
-      { id: 'R22C2', label: 'Depreciation (₹)', type: 'number', min: 0, required: true },
-      { id: 'R23C2', label: 'Electricity (₹)', type: 'number', min: 0, required: true },
-      { id: 'R24C2', label: 'Rent (₹)', type: 'number', min: 0, required: true },
-      { id: 'R26C2', label: 'Salaries (₹)', type: 'number', min: 0, required: true },
-      { id: 'R27C2', label: 'Interest on Loans (₹)', type: 'number', min: 0, required: true },
-      { id: 'R29C2', label: 'Net Profit (₹)', type: 'number', required: true },
-      { id: 'R30C2', label: 'Net Capital (₹)', type: 'number', min: 0, required: true },
-      { id: 'R32C2', label: 'Term Loans (₹)', type: 'number', min: 0, required: true },
-      { id: 'R33C2', label: 'Liabilities (₹)', type: 'number', min: 0, required: true },
-      { id: 'R34C2', label: 'Fixed Assets (₹)', type: 'number', min: 0, required: true },
-      { id: 'R35C2', label: 'Investments (₹)', type: 'number', min: 0, required: true },
-      { id: 'R38C2', label: 'Debtors (₹)', type: 'number', min: 0, required: true },
-      { id: 'R42C2', label: 'Cash (₹)', type: 'number', min: 0, required: true },
-      { id: 'R44C2', label: 'Other Assets (₹)', type: 'number', min: 0, required: true }
+      { id: 'i26', label: 'Turnover', type: 'number', min: 0, required: true },
+      { id: 'i27', label: 'Opening Stock', type: 'number', min: 0, required: true },
+      { id: 'i28', label: 'Direct Material & Expenses', type: 'number', min: 0, required: true },
+      { id: 'i29', label: 'Closing Stock', type: 'number', min: 0, required: true },
+      { id: 'i30', label: 'Non Operating Income', type: 'number', min: 0, required: true },
+      { id: 'i31', label: 'Electricity', type: 'number', min: 0, required: true },
+      { id: 'i32', label: 'Depreciation', type: 'number', min: 0, required: true },
+      { id: 'i33', label: 'Rent', type: 'number', min: 0, required: true },
+      { id: 'i34', label: 'Salaries & Wages', type: 'number', min: 0, required: true },
+      { id: 'i35', label: 'Processing fees (Including GST)', type: 'number', min: 0, step: 0.01, required: true },
+      { id: 'i36', label: 'Interest on CC / OD Loan', type: 'number', min: 0, required: true },
+      { id: 'i37', label: 'Interest on Other loans', type: 'number', min: 0, required: true },
+      { id: 'i38', label: 'Net Profit Before Tax', type: 'number', required: true },
+      { id: 'i40', label: 'Net Capital (Opening capital +Net Profit -Drawings)', type: 'number', min: 0, required: true },
+      { id: 'i41', label: 'Term Loans (Secured and Unsecured Loans Total)', type: 'number', min: 0, required: true },
+      { id: 'i42', label: 'CC Loan Outstanding', type: 'number', min: 0, required: true },
+      { id: 'i43', label: 'Other Current Liabilities', type: 'number', min: 0, required: true },
+      { id: 'i44', label: 'Net Total Fixed Assets', type: 'number', min: 0, required: true },
+      { id: 'i47', label: 'Investments', type: 'number', min: 0, required: true },
+      { id: 'i48', label: 'Debtors', type: 'number', min: 0, required: true },
+      { id: 'i49', label: 'Cash and Cash Equivalents', type: 'number', min: 0, required: true },
+      { id: 'i50', label: 'Other Current Assets if any', type: 'number', min: 0, required: true }
     ],
-    provisional: [
-      { id: 'R47C2', label: 'Turnover (₹)', type: 'number', min: 0, required: true },
-      { id: 'R48C2', label: 'Opening Stock (₹)', type: 'number', min: 0, required: true },
-      { id: 'R49C2', label: 'Non Op Income (₹)', type: 'number', min: 0, required: true },
-      { id: 'R51C2', label: 'Depreciation (₹)', type: 'number', min: 0, required: true },
-      { id: 'R64C2', label: 'Net Profit (₹)', type: 'number', required: true },
-      { id: 'R67C2', label: 'Net Capital (₹)', type: 'number', min: 0, required: true },
-      { id: 'R68C2', label: 'Term Loans (₹)', type: 'number', min: 0, required: true },
-      { id: 'R69C2', label: 'Liabilities (₹)', type: 'number', min: 0, required: true },
-      { id: 'R71C2', label: 'Fixed Assets (₹)', type: 'number', min: 0, required: true },
-      { id: 'R72C2', label: 'Investments (₹)', type: 'number', min: 0, required: true },
-      { id: 'R74C2', label: 'Stock (₹)', type: 'number', min: 0, required: true },
-      { id: 'R75C2', label: 'Debtors (₹)', type: 'number', min: 0, required: true },
-      { id: 'R76C2', label: 'Cash (₹)', type: 'number', min: 0, required: true },
-      { id: 'R77C2', label: 'Advances (₹)', type: 'number', min: 0, required: true },
-      { id: 'R78C2', label: 'Loans & Advances (₹)', type: 'number', min: 0, required: true },
-      { id: 'R79C2', label: 'Prepaid Exp (₹)', type: 'number', min: 0, required: true },
-      { id: 'R80C2', label: 'Other Assets (₹)', type: 'number', min: 0, required: true },
-      { id: 'R83C2', label: 'Growth Rate', type: 'number', min: 0, step: 0.01, required: true }
-    ],
-    assumptions: [
-      { id: 'R90C2', label: 'Credit Period (Days)', type: 'number', min: 0, required: true },
-      { id: 'R91C2', label: 'Debtors Days 1', type: 'number', min: 0, required: true },
-      { id: 'R92C2', label: 'Debtors Days 2', type: 'number', min: 0, required: true },
-      { id: 'R93C2', label: 'Debtors Days 3', type: 'number', min: 0, required: true },
-      { id: 'R94C2', label: 'Rate 1', type: 'number', min: 0, step: 0.01, required: true },
-      { id: 'R95C2', label: 'Rate 2', type: 'number', min: 0, step: 0.01, required: true },
-      { id: 'R96C2', label: 'Rate 3', type: 'number', min: 0, step: 0.01, required: true },
-      { id: 'R98C2', label: 'Stock Days 1', type: 'number', min: 0, required: true },
-      { id: 'R99C2', label: 'Stock Days 2', type: 'number', min: 0, required: true },
-      { id: 'R102C2', label: 'Growth 1 (%)', type: 'number', min: 0, step: 0.01, required: true },
-      { id: 'R103C2', label: 'Growth 2 (%)', type: 'number', min: 0, step: 0.01, required: true },
-      { id: 'R104C2', label: 'Growth 3 (%)', type: 'number', min: 0, step: 0.01, required: true },
-      { id: 'R105C2', label: 'Growth 4 (%)', type: 'number', min: 0, step: 0.01, required: true },
-      { id: 'R106C2', label: 'Growth 5 (%)', type: 'number', min: 0, step: 0.01, required: true },
-      { id: 'R118C2', label: 'Final Assumption', type: 'number', min: 0, step: 0.01, required: true }
+    term: [
+      { id: 'h66', label: 'Term Loan Rate of Interest(per annum)', type: 'number', min: 0, step: 0.01, required: true },
+      { id: 'i67', label: 'Term Loan Tenure', type: 'number', min: 0, required: true },
+      { id: 'i68', label: 'EMI or Principal Amount shared Equally over loan Term period', type: 'select', options: ['EMI shared equally over loan Term period', 'Principal amount shared Equally over Loan term period'], required: true },
+      { id: 'i69', label: 'Moratorium period , if any (In months)', type: 'number', min: 0, required: true },
+      { id: 'h70', label: 'Processing fees rate (Including GST)', type: 'number', min: 0, step: 0.01, required: true },
+      { id: 'i71', label: 'No of Months EMI paid in First year of Term Loan', type: 'number', min: 0, required: true },
+      { id: 'i72', label: 'From which month first EMI (New Term Loan) will be paid', type: 'date', required: true }
     ]
   };
 

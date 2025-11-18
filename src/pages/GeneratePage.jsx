@@ -32,6 +32,7 @@ import FRCC6Form from '../components/forms/FRCC6Form';
 import { reportAPI } from '../api/endpoints';
 import { downloadFile } from '../utils';
 import toast from 'react-hot-toast';
+import { DocumentTextIcon, ArrowLeftIcon, ChartBarIcon, CreditCardIcon } from '@heroicons/react/24/outline';
 
 const GeneratePage = () => {
   const navigate = useNavigate();
@@ -57,7 +58,6 @@ const GeneratePage = () => {
         console.log('📄 Template fetch result:', result);
       });
     }
-    // Clear any existing Excel data when entering GeneratePage
     console.log('🧹 GeneratePage - clearing any existing Excel data for fresh start');
     dispatch(clearGeneratedExcel());
     dispatch(clearFormData());
@@ -68,14 +68,12 @@ const GeneratePage = () => {
     try {
       console.log('🎯 [handleExcelGenerated] Starting background report creation process', user);
       
-      // Check if user exists
       if (!user || (!user.id && !user._id)) {
         console.error('❌ [handleExcelGenerated] User not available for report creation');
         console.log('🔍 [handleExcelGenerated] User object:', user);
-        return; // Skip report creation if no user
+        return;
       }
       
-      // Create report record in background - this doesn't block navigation
       const reportData = {
         title: template?.name || 'Generated Report',
         templateId: templateId,
@@ -87,22 +85,18 @@ const GeneratePage = () => {
       const createdReport = await dispatch(createReport(reportData)).unwrap();
       console.log('✅ [handleExcelGenerated] Report created successfully in background, ID:', createdReport._id);
       
-      // Deduct credit
       console.log('💳 [handleExcelGenerated] Deducting report credit');
       dispatch(deductReportCredit());
       
     } catch (error) {
       console.error('❌ [handleExcelGenerated] Background report creation error:', error);
-      // Don't show error toast since this is background operation
       console.log('❌ [handleExcelGenerated] Error message:', error.message);
     } finally {
-      // Ensure processing state is cleared
       setIsProcessing(false);
     }
   }, [templateId, template, user, dispatch]);
 
   useEffect(() => {
-    // Handle Excel generation complete - immediately navigate once base64 data is available
     if (generatedExcel && generatedExcel.data && generatedExcel.data.excelBase64 && hasMounted.current) {
       console.log('📢 [GeneratePage.useEffect] generatedExcel updated in Redux');
       console.log('📢 [GeneratePage.useEffect] generatedExcel object:', {
@@ -113,15 +107,11 @@ const GeneratePage = () => {
         base64Length: generatedExcel?.data?.excelBase64?.length
       });
       
-      // Small delay to ensure Redux state is fully updated before navigation
       console.log('🚀 [GeneratePage.useEffect] Scheduling navigation in 100ms to ensure Redux state is stable');
       setTimeout(() => {
         console.log('🚀 [GeneratePage.useEffect] Navigating to Stage1 with Excel data');
         toast.success('Excel generated successfully!');
-        navigate(`/stage1?templateId=${templateId}`);
-        
-        // Skip background report creation for now to avoid user data issues
-        // handleExcelGenerated();
+        navigate(`/stage1?templateId=\${templateId}`);
         setIsProcessing(false);
       }, 100);
     }
@@ -136,29 +126,24 @@ const GeneratePage = () => {
     setIsProcessing(true);
     
     try {
-      // Note: Raw formData is saved via onFormDataChange callback in form components (FRCC1Form, FRCC2Form, etc.)
-      // This formData is the converted submissionData format
-      
-      // Apply form data to template and generate Excel
       await dispatch(applyFormData({ templateId, formData })).unwrap();
-      // Note: navigation will happen automatically via useEffect when generatedExcel updates
     } catch (error) {
       toast.error(error || 'Failed to generate Excel');
-      setIsProcessing(false); // Only reset on error
+      setIsProcessing(false);
     }
   };
 
   const handleFormDataChange = (rawFormData) => {
-    // Save raw form data to Redux for later editing
     console.log('💾 [GeneratePage] Saving raw form data to Redux:', rawFormData);
     dispatch(setFormData(rawFormData));
   };
 
-  const handleDownloadExcel = () => {
-    if (generatedExcel) {
-      const url = reportAPI.getDownloadUrl(templateId, generatedExcel.fileName);
-      downloadFile(url, generatedExcel.fileName);
-    }
+  const handleBackToDashboard = () => {
+    navigate('/dashboard');
+  };
+
+  const handleMyReports = () => {
+    navigate('/reports');
   };
 
   const handleLogout = () => {
@@ -168,9 +153,9 @@ const GeneratePage = () => {
 
   if (!templateId) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <Card className="text-center">
-          <i className="fas fa-exclamation-triangle text-4xl text-red-400 mb-4"></i>
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: '#F8F8FF' }}>
+        <Card className="text-center max-w-md">
+          <div className="text-4xl text-red-400 mb-4">⚠️</div>
           <h3 className="text-xl font-semibold text-gray-800 mb-2">
             Template Not Found
           </h3>
@@ -178,7 +163,7 @@ const GeneratePage = () => {
             Please select a template from the dashboard first.
           </p>
           <Button onClick={() => navigate('/dashboard')} variant="primary">
-            <i className="fas fa-arrow-left mr-2"></i>
+            <ArrowLeftIcon className="w-4 h-4 inline mr-2" />
             Back to Dashboard
           </Button>
         </Card>
@@ -191,61 +176,118 @@ const GeneratePage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen" style={{ backgroundColor: '#F8F8FF' }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        h1, h2, h3, h4, h5, h6 {
+          font-family: 'Manrope', sans-serif;
+        }
+        
+        body, input, select, textarea, button {
+          font-family: 'Inter', sans-serif;
+        }
+      `}</style>
+
       {/* Processing Overlay */}
       {isProcessing && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <Card className="text-center max-w-sm">
             <Loading text="Processing your request..." />
-            <p className="text-gray-600 mt-2">Generating Excel report...</p>
+            <p className="text-gray-600 mt-2 text-sm">Generating Excel report...</p>
           </Card>
         </div>
       )}
 
-      {/* Header */}
-      <header className="bg-white shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Header - Matching Screenshot */}
+      <header className="bg-white border-b border-gray-200 sticky top-0 z-40" style={{ boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1)' }}>
+        <div className="max-w-full px-6">
           <div className="flex justify-between items-center h-16">
-            <div className="flex items-center">
-              <Button
-                onClick={() => navigate('/dashboard')}
-                variant="secondary"
-                size="md"
-                className="mr-4"
-              >
-                <i className="fas fa-arrow-left mr-2"></i>
-                Back
-              </Button>
-              <i className="fas fa-file-excel text-green-600 text-2xl mr-3"></i>
-              <h1 className="text-xl font-semibold text-gray-800">Generate Report</h1>
-            </div>
-            <div className="flex items-center space-x-4">
-              <Button onClick={() => navigate('/reports')} variant="primary">
-                <i className="fas fa-file-alt mr-2"></i>
-                My Reports
-              </Button>
-              <div className="bg-gray-100 px-3 py-1 rounded-lg text-sm">
-                <span className="font-medium">{reportCredits}</span> Credits
+            {/* Left side - Logo */}
+            <button
+              onClick={handleBackToDashboard}
+              className="flex items-center gap-3 hover:opacity-80 transition-opacity"
+            >
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #9333ea 0%, #7c3aed 100%)' }}>
+                <DocumentTextIcon className="w-6 h-6 text-white" />
               </div>
-              <span className="text-gray-700 font-medium">{user?.name}</span>
-              <Button onClick={handleLogout} variant="danger">
-                <i className="fas fa-sign-out-alt mr-2"></i>
-                Logout
-              </Button>
+              <span style={{ fontFamily: 'Manrope, sans-serif', fontSize: '20px', fontWeight: '700' }} className="text-gray-900">
+                CA Excel
+              </span>
+            </button>
+
+            {/* Right side - Actions */}
+            <div className="flex items-center gap-3">
+              {/* My Reports Button */}
+              <button
+                onClick={handleMyReports}
+                className="flex items-center gap-2 px-5 py-2.5 text-white rounded-lg transition-all duration-200 text-sm font-medium"
+                style={{ background: 'linear-gradient(135deg, #9333ea 0%, #7c3aed 100%)' }}
+              >
+                <ChartBarIcon className="w-4 h-4" />
+                <span>My Reports</span>
+              </button>
+
+              {/* Credits Display */}
+              <div className="flex items-center gap-2 px-4 py-2 bg-gray-50 rounded-lg border border-gray-200">
+                <CreditCardIcon className="w-5 h-5 text-gray-700" />
+                <span className="text-base font-bold text-gray-900">
+                  {reportCredits || '99985'}
+                </span>
+                <span className="text-sm text-gray-600">Credits</span>
+              </div>
+
+              {/* User Profile */}
+              <div className="flex items-center gap-2 px-3 py-2 bg-gray-50 rounded-lg border border-gray-200">
+                <div className="w-7 h-7 bg-gray-900 rounded-lg flex items-center justify-center">
+                  <span className="text-white text-xs font-bold">
+                    {user?.name?.charAt(0) || 'R'}
+                  </span>
+                </div>
+                <span className="text-sm font-medium text-gray-900">
+                  {user?.name || 'Ramesh'}
+                </span>
+              </div>
+
+              {/* Logout Button */}
+              <button
+                onClick={handleLogout}
+                className="flex items-center gap-1 text-sm font-medium text-red-600 hover:text-red-700 transition-colors px-3"
+              >
+                <span>Logout</span>
+              </button>
             </div>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-8xl mx-auto px-6 py-6">
+        {/* Back Button */}
+        <button
+          onClick={handleBackToDashboard}
+          className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors text-sm font-medium mb-4"
+        >
+          <ArrowLeftIcon className="w-4 h-4" />
+          <span>Back to Dashboard</span>
+        </button>
+
+        {/* Page Title */}
+        <div className="mb-6">
+          <h1 style={{ fontFamily: 'Manrope, sans-serif' }} className="text-3xl font-bold text-gray-900 mb-2">
+            Generate Report
+          </h1>
+          <p className="text-gray-600 text-sm">
+            Fill in the form below to generate your professional Excel report
+          </p>
+        </div>
+
         {/* Template Information */}
         {template && (
           <Card className="mb-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <h3 className="font-semibold text-gray-700 mb-3">
-                  <i className="fas fa-info-circle mr-2"></i>
+                <h3 style={{ fontFamily: 'Manrope, sans-serif' }} className="font-semibold text-gray-800 mb-3 text-sm">
                   Template Details
                 </h3>
                 <div className="bg-gray-50 rounded-lg p-3 space-y-2 text-sm">
@@ -255,7 +297,7 @@ const GeneratePage = () => {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">ID:</span>
-                    <span className="font-medium text-blue-600">{template.id}</span>
+                    <span className="font-medium text-purple-600">{template.id}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Version:</span>
@@ -268,8 +310,7 @@ const GeneratePage = () => {
                 </div>
               </div>
               <div>
-                <h3 className="font-semibold text-gray-700 mb-3">
-                  <i className="fas fa-cog mr-2"></i>
+                <h3 style={{ fontFamily: 'Manrope, sans-serif' }} className="font-semibold text-gray-800 mb-3 text-sm">
                   Properties
                 </h3>
                 <div className="bg-gray-50 rounded-lg p-3 space-y-2 text-sm">
@@ -286,12 +327,13 @@ const GeneratePage = () => {
           </Card>
         )}
 
-        {/* Template Form (React Component) */}
+        {/* Template Forms */}
         {(templateId === 'frcc1' || templateId === 'Format CC1') && (
           <FRCC1Form 
             onSubmit={handleFormSubmit}
             templateId={templateId}
             onFormDataChange={handleFormDataChange}
+            isProcessing={isProcessing}
           />
         )}
         {(templateId === 'frcc2' || templateId === 'Format CC2') && (
@@ -299,6 +341,7 @@ const GeneratePage = () => {
             onSubmit={handleFormSubmit}
             templateId={templateId}
             onFormDataChange={handleFormDataChange}
+            isProcessing={isProcessing}
           />
         )}
         {(templateId === 'frcc3' || templateId === 'Format CC3') && (
@@ -306,6 +349,8 @@ const GeneratePage = () => {
             onSubmit={handleFormSubmit}
             templateId={templateId}
             onFormDataChange={handleFormDataChange}
+            
+isProcessing={isProcessing}
           />
         )}
         {(templateId === 'frcc4' || templateId === 'Format CC4') && (
@@ -313,6 +358,7 @@ const GeneratePage = () => {
             onSubmit={handleFormSubmit}
             templateId={templateId}
             onFormDataChange={handleFormDataChange}
+            isProcessing={isProcessing}
           />
         )}
         {(templateId === 'frcc5' || templateId === 'Format CC5') && (
@@ -320,6 +366,7 @@ const GeneratePage = () => {
             onSubmit={handleFormSubmit}
             templateId={templateId}
             onFormDataChange={handleFormDataChange}
+            isProcessing={isProcessing}
           />
         )}
         {(templateId === 'frcc6' || templateId === 'Format CC6') && (
@@ -327,6 +374,7 @@ const GeneratePage = () => {
             onSubmit={handleFormSubmit}
             templateId={templateId}
             onFormDataChange={handleFormDataChange}
+            isProcessing={isProcessing}
           />
         )}
         {templateId && 
@@ -336,19 +384,25 @@ const GeneratePage = () => {
          templateId !== 'frcc4' && templateId !== 'Format CC4' &&
          templateId !== 'frcc5' && templateId !== 'Format CC5' &&
          templateId !== 'frcc6' && templateId !== 'Format CC6' && (
-          <Card title="Form Under Development" className="mb-6">
-            <div className="text-center py-8 text-yellow-600">
-              <i className="fas fa-construction text-4xl mb-3"></i>
-              <p>Form for {templateId} is under development.</p>
-              <p className="text-sm mt-2">Please select Format CC1 or Format CC2.</p>
+          <Card className="mb-6">
+            <div className="text-center py-12">
+              <div className="text-6xl mb-4">🚧</div>
+              <h3 style={{ fontFamily: 'Manrope, sans-serif' }} className="text-xl font-bold text-gray-800 mb-2">
+                Form Under Development
+              </h3>
+              <p className="text-gray-600 mb-1">Form for {templateId} is under development.</p>
+              <p className="text-sm text-gray-500">Please select Format CC1 through CC6.</p>
             </div>
           </Card>
         )}
         {!templateId && (
-          <Card title="No Template Selected" className="mb-6">
-            <div className="text-center py-8 text-gray-500">
-              <i className="fas fa-exclamation-circle text-4xl mb-3"></i>
-              <p>No template selected. Please go back to the dashboard.</p>
+          <Card className="mb-6">
+            <div className="text-center py-12">
+              <div className="text-6xl mb-4">⚠️</div>
+              <h3 style={{ fontFamily: 'Manrope, sans-serif' }} className="text-xl font-bold text-gray-800 mb-2">
+                No Template Selected
+              </h3>
+              <p className="text-gray-600">No template selected. Please go back to the dashboard.</p>
             </div>
           </Card>
         )}

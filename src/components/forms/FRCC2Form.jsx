@@ -1,4 +1,16 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { 
+  DocumentTextIcon,
+  CurrencyDollarIcon,
+  CalendarIcon,
+  ChartBarIcon,
+  BuildingOfficeIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CheckCircleIcon,
+  PlusIcon,
+  TrashIcon
+} from '@heroicons/react/24/outline';
 
 // Generate financial year options
 const generateFinancialYearOptions = () => {
@@ -6,7 +18,6 @@ const generateFinancialYearOptions = () => {
   for (let start = 2024; start <= 2033; start++) {
     options.push(`${start}-${(start + 1).toString().slice(-2)}`);
   }
-  // Add partial year options
   options.unshift('Sept to Mar 2025-26');
   options.push('Apr to Sept 2025-26');
   return options;
@@ -17,6 +28,7 @@ const sections = [
   {
     key: 'general',
     title: 'General Information',
+    icon: DocumentTextIcon,
     fields: [
       { id: 'i3', label: 'Name of Firm', type: 'text', required: true, note: 'Enter your company/firm name' },
       { id: 'i4', label: 'Status of Concern', type: 'select', options: ['Soleproprietorship', 'Partnership', 'LLP', 'Company'], required: true, note: 'Select business structure' },
@@ -29,6 +41,7 @@ const sections = [
   {
     key: 'finance',
     title: 'Means of Finance',
+    icon: CurrencyDollarIcon,
     fields: [
       { id: 'i10', label: 'Do you have working capital limit at present?', type: 'select', options: ['Yes', 'No'], required: true, note: 'Select if you currently have an existing working capital loan' },
       { id: 'i11', label: 'Working Capital Loan Requirement (₹)', type: 'number', min: 0, required: true, note: 'Enter loan amount in rupees (e.g., 10000000 for ₹1 crore)' },
@@ -40,6 +53,7 @@ const sections = [
   {
     key: 'years',
     title: 'Financial Years',
+    icon: CalendarIcon,
     fields: [
       { id: 'i16', label: '1st Financial Year (Audited)', type: 'select', options: generateFinancialYearOptions(), required: true, note: 'Select audited financial year' },
       { id: 'i17', label: '2nd Financial Year (Provisional)', type: 'select', options: generateFinancialYearOptions(), required: true, note: 'Partial year possible (e.g., Apr to Sept 2025-26)' },
@@ -51,6 +65,7 @@ const sections = [
   {
     key: 'financial-statements',
     title: 'Financial Statements',
+    icon: ChartBarIcon,
     fields: [
       { id: 'i45', label: 'No of Months Completed in Provisional Year', type: 'number', min: 1, max: 12, required: true, note: 'Number of months completed (e.g., 6 for Apr to Sept)' }
     ],
@@ -108,6 +123,7 @@ const sections = [
   {
     key: 'fixed',
     title: 'Fixed Assets Schedule (as on 31.03.2025)',
+    icon: BuildingOfficeIcon,
     categories: [
       { idPrefix: 'R121C2', title: 'Plant and Machinery', itemCount: 10, startIndex: 121 },
       { idPrefix: 'R131C2', title: 'Service Equipment', itemCount: 10, startIndex: 131 },
@@ -136,69 +152,69 @@ const FRCC2Form = ({
   const [currentStep, setCurrentStep] = useState(0);
   const [formData, setFormData] = useState(initialData || {
     "General Information": {
-      "i3": "MEDICAID LABS LLP",
-      "i4": "LLP",
-      "i5": "N Apuroop",
-      "i6": "Autonagar,Vijayawada,Andhrapradesh",
-      "i7": "Trading sector",
-      "i8": "Trading in Pharmaceutical Products"
+      "i3": "",
+      "i4": "",
+      "i5": "",
+      "i6": "",
+      "i7": "",
+      "i8": ""
     },
     "Means of Finance": {
-      "i10": "No",
-      "i11": 10000000,
-      "h12": 12,
-      "h13": 1,
-      "h14": 15
+      "i10": "",
+      "i11": "",
+      "h12": "",
+      "h13": "",
+      "h14": ""
     },
     "Financial Years": {
-      "i16": "2024-25",
-      "i17": "Apr to Sept 2025-26",
-      "i18": "2025-26",
-      "i19": "2026-27",
-      "i20": "2027-28"
+      "i16": "",
+      "i17": "",
+      "i18": "",
+      "i19": "",
+      "i20": ""
     },
     "Audited Financial Statements": {
-      "i22": 13401963,
-      "i23": 1741104,
-      "i24": 10759250,
-      "i25": 2819045,
-      "i26": 11538,
-      "i27": 57223,
-      "i28": 81702,
-      "i29": 360000,
-      "i30": 1559287,
-      "i31": 480000,
-      "i32": 931143,
-      "i34": 2702036,
-      "i35": 6208574,
-      "i36": 1027338,
-      "i37": 549482,
-      "i40": 2462641,
-      "i41": 2796594,
-      "i42": 445186,
-      "i43": 865000
+      "i22": "",
+      "i23": "",
+      "i24": "",
+      "i25": "",
+      "i26": "",
+      "i27": "",
+      "i28": "",
+      "i29": "",
+      "i30": "",
+      "i31": "",
+      "i32": "",
+      "i34": "",
+      "i35": "",
+      "i36": "",
+      "i37": "",
+      "i40": "",
+      "i41": "",
+      "i42": "",
+      "i43": ""
     },
     "Provisional Financial Statements": {
-      "i45": 6,
-      "i46": 32552917,
-      "i47": 2819045,
-      "i48": 23991407,
-      "i49": 3508907,
-      "i50": 5000,
-      "i51": 27474,
-      "i52": 165748,
-      "i53": 90000,
-      "i54": 2889103,
-      "i55": 787102,
-      "i56": 1987269,
-      "i58": 3353072,
-      "i59": 9909404,
-      "i60": 2479361,
-      "i63": 522008,
-      "i64": 2384104,
-      "i65": 7408777,
-      "i66": 1173041,
-      "i67": 745000
+      "i45": "",
+      "i46": "",
+      "i47": "",
+      "i48": "",
+      "i49": "",
+      "i50": "",
+      "i51": "",
+      "i52": "",
+      "i53": "",
+      "i54": "",
+      "i55": "",
+      "i56": "",
+      "i58": "",
+      "i59": "",
+      "i60": "",
+      "i63": "",
+      "i64": "",
+      "i65": "",
+      "i66": "",
+      "i67": ""
     },
     "Fixed Assets Schedule": {
       "Plant and Machinery": { items: [], total: 0 },
@@ -207,10 +223,7 @@ const FRCC2Form = ({
       "Land": { items: [], total: 0 },
       "Electrical Items": { items: [], total: 0 },
       "Electronic Items": { items: [], total: 0 },
-      "Furniture and Fittings": {
-        items: [{ description: "Furniture", amount: 549482 }],
-        total: 549482
-      },
+      "Furniture and Fittings": { items: [], total: 0 },
       "Vehicles": { items: [], total: 0 },
       "Live Stock": { items: [], total: 0 },
       "Other Assets": { items: [], total: 0 },
@@ -222,7 +235,6 @@ const FRCC2Form = ({
   const [finalJson, setFinalJson] = useState(null);
   const [activeAssetTab, setActiveAssetTab] = useState(0);
 
-  // Initialize form with initialData if provided
   useEffect(() => {
     if (initialData && isEditMode) {
       console.log('📝 [FRCC2Form] Loading initial data for edit mode:', initialData);
@@ -230,14 +242,12 @@ const FRCC2Form = ({
     }
   }, [initialData, isEditMode]);
 
-  // Save raw form data whenever it changes
   useEffect(() => {
     if (onFormDataChange) {
       onFormDataChange(formData);
     }
   }, [formData, onFormDataChange]);
 
-  // Update field value
   const updateField = useCallback((sectionTitle, fieldId, value) => {
     setFormData(prev => ({
       ...prev,
@@ -248,7 +258,6 @@ const FRCC2Form = ({
     }));
   }, []);
 
-  // Handle fixed asset items
   const updateFixedAssetCategory = useCallback((categoryName, items) => {
     const total = items.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
     setFormData(prev => ({
@@ -305,7 +314,6 @@ const FRCC2Form = ({
     });
   }, []);
 
-  // Fill test data function with realistic values that won't generate negatives
   const fillTestData = useCallback(() => {
     setFormData({
       "General Information": {
@@ -318,60 +326,60 @@ const FRCC2Form = ({
       },
       "Means of Finance": {
         "i10": "No",
-        "i11": 10000000,    // 1 Crore WC loan
-        "h12": 12,          // 12% interest
-        "h13": 1,           // 1% processing fee
-        "h14": 15           // 15% WC on turnover
+        "i11": 10000000,
+        "h12": 12,
+        "h13": 1,
+        "h14": 15
       },
       "Financial Years": {
-        "i16": "2024-25",   // Audited
-        "i17": "Apr to Sept 2025-26",  // Provisional (6 months)
-        "i18": "2025-26",   // Estimated
-        "i19": "2026-27",   // Projected
-        "i20": "2027-28"    // Projected
+        "i16": "2024-25",
+        "i17": "Apr to Sept 2025-26",
+        "i18": "2025-26",
+        "i19": "2026-27",
+        "i20": "2027-28"
       },
       "Audited Financial Statements": {
-        "i22": 67000000,    // Turnover (6.7 crore - based on WC of 1Cr * 6.67)
-        "i23": 12000000,    // Opening Stock
-        "i24": 43000000,    // Direct Material (64% of turnover for 36% GP)
-        "i25": 13000000,    // Closing Stock (130% of WC as per assumption)
-        "i26": 50000,       // Non Operating Income
-        "i27": 150000,      // Depreciation
-        "i28": 300000,      // Electricity
-        "i29": 600000,      // Rent (50000*12)
-        "i30": 3000000,     // Salaries
-        "i31": 800000,      // Interest on Other loans
-        "i32": 5800000,     // Net Profit (Higher for positive cash flow)
-        "i34": 8000000,     // Net Capital
-        "i35": 10000000,    // Term Loans
-        "i36": 5000000,     // Current Liabilities
-        "i37": 2000000,     // Net Fixed Assets
-        "i40": 1000000,     // Investments
-        "i41": 5500000,     // Debtors (8% of sales as per assumption)
-        "i42": 500000,      // Cash & Equivalents
-        "i43": 2000000      // Other Current Assets
+        "i22": 67000000,
+        "i23": 12000000,
+        "i24": 43000000,
+        "i25": 13000000,
+        "i26": 50000,
+        "i27": 150000,
+        "i28": 300000,
+        "i29": 600000,
+        "i30": 3000000,
+        "i31": 800000,
+        "i32": 5800000,
+        "i34": 8000000,
+        "i35": 10000000,
+        "i36": 5000000,
+        "i37": 2000000,
+        "i40": 1000000,
+        "i41": 5500000,
+        "i42": 500000,
+        "i43": 2000000
       },
       "Provisional Financial Statements": {
-        "i45": 6,           // 6 months completed
-        "i46": 35000000,    // Turnover (6 months, growing)
-        "i47": 13000000,    // Opening Stock
-        "i48": 22000000,    // Direct Material (for similar GP)
-        "i49": 13500000,    // Closing Stock
-        "i50": 25000,       // Non Operating Income
-        "i51": 75000,       // Depreciation (6 months)
-        "i52": 150000,      // Electricity
-        "i53": 300000,      // Rent (6 months)
-        "i54": 1500000,     // Salaries
-        "i55": 400000,      // Interest
-        "i56": 3000000,     // Net Profit
-        "i58": 10000000,    // Net Capital
-        "i59": 9500000,     // Term Loans (reduced)
-        "i60": 5500000,     // Current Liabilities
-        "i63": 2075000,     // Net Fixed Assets
-        "i64": 1000000,     // Investments
-        "i65": 2900000,     // Debtors
-        "i66": 1750000,     // Cash & Equivalents
-        "i67": 2500000      // Other Current Assets
+        "i45": 6,
+        "i46": 35000000,
+        "i47": 13000000,
+        "i48": 22000000,
+        "i49": 13500000,
+        "i50": 25000,
+        "i51": 75000,
+        "i52": 150000,
+        "i53": 300000,
+        "i54": 1500000,
+        "i55": 400000,
+        "i56": 3000000,
+        "i58": 10000000,
+        "i59": 9500000,
+        "i60": 5500000,
+        "i63": 2075000,
+        "i64": 1000000,
+        "i65": 2900000,
+        "i66": 1750000,
+        "i67": 2500000
       },
       "Fixed Assets Schedule": {
         "Plant and Machinery": {
@@ -382,59 +390,30 @@ const FRCC2Form = ({
           total: 1100000
         },
         "Service Equipment": {
-          items: [
-            { description: "Air Conditioners", amount: 200000 }
-          ],
+          items: [{ description: "Air Conditioners", amount: 200000 }],
           total: 200000
         },
         "Shed and Civil Works": {
-          items: [
-            { description: "Warehouse Building", amount: 500000 }
-          ],
+          items: [{ description: "Warehouse Building", amount: 500000 }],
           total: 500000
         },
-        "Land": {
-          items: [],
-          total: 0
-        },
-        "Electrical Items": {
-          items: [],
-          total: 0
-        },
-        "Electronic Items": {
-          items: [],
-          total: 0
-        },
+        "Land": { items: [], total: 0 },
+        "Electrical Items": { items: [], total: 0 },
+        "Electronic Items": { items: [], total: 0 },
         "Furniture and Fittings": {
-          items: [
-            { description: "Office Furniture", amount: 350000 }
-          ],
+          items: [{ description: "Office Furniture", amount: 350000 }],
           total: 350000
         },
-        "Vehicles": {
-          items: [],
-          total: 0
-        },
-        "Live Stock": {
-          items: [],
-          total: 0
-        },
-        "Other Assets": {
-          items: [],
-          total: 0
-        },
-        "Other Assets (Nil Depreciation)": {
-          items: [],
-          total: 0
-        }
+        "Vehicles": { items: [], total: 0 },
+        "Live Stock": { items: [], total: 0 },
+        "Other Assets": { items: [], total: 0 },
+        "Other Assets (Nil Depreciation)": { items: [], total: 0 }
       }
     });
   }, []);
 
-  // Handle form submission
   const handleSubmit = useCallback(() => {
     if (onSubmit) {
-      // Convert form data to Excel-compatible format
       const excelData = convertToExcelData(formData);
       onSubmit({
         formData: { excelData, formData },
@@ -444,11 +423,9 @@ const FRCC2Form = ({
     }
   }, [formData, onSubmit, templateId, reportId]);
 
-  // Convert form data to Excel cell format
   const convertToExcelData = (data) => {
     const excelData = {};
     
-    // General Information -> I3-I8
     excelData['i3'] = data['General Information']['i3'];
     excelData['i4'] = data['General Information']['i4'];
     excelData['i5'] = data['General Information']['i5'];
@@ -456,21 +433,18 @@ const FRCC2Form = ({
     excelData['i7'] = data['General Information']['i7'];
     excelData['i8'] = data['General Information']['i8'];
     
-    // Means of Finance -> H10-H14 (input cells, not I cells which have formulas)
     excelData['i10'] = data['Means of Finance']['i10'];
     excelData['i11'] = data['Means of Finance']['i11'];
-    excelData['h12'] = data['Means of Finance']['h12']; // Write to H12, not I12
-    excelData['h13'] = data['Means of Finance']['h13']; // Write to H13, not I13
-    excelData['h14'] = data['Means of Finance']['h14']; // Write to H14, not I14
+    excelData['h12'] = data['Means of Finance']['h12'];
+    excelData['h13'] = data['Means of Finance']['h13'];
+    excelData['h14'] = data['Means of Finance']['h14'];
     
-    // Financial Years -> I16-I20
     excelData['i16'] = data['Financial Years']['i16'];
     excelData['i17'] = data['Financial Years']['i17'];
     excelData['i18'] = data['Financial Years']['i18'];
     excelData['i19'] = data['Financial Years']['i19'];
     excelData['i20'] = data['Financial Years']['i20'];
     
-    // Audited Financial Statements -> i22-i43 (all input now)
     excelData['i22'] = data['Audited Financial Statements']['i22'];
     excelData['i23'] = data['Audited Financial Statements']['i23'];
     excelData['i24'] = data['Audited Financial Statements']['i24'];
@@ -491,7 +465,6 @@ const FRCC2Form = ({
     excelData['i42'] = data['Audited Financial Statements']['i42'];
     excelData['i43'] = data['Audited Financial Statements']['i43'];
     
-    // Provisional Financial Statements -> i45-i67
     excelData['i45'] = data['Provisional Financial Statements']['i45'];
     excelData['i46'] = data['Provisional Financial Statements']['i46'];
     excelData['i47'] = data['Provisional Financial Statements']['i47'];
@@ -513,7 +486,6 @@ const FRCC2Form = ({
     excelData['i66'] = data['Provisional Financial Statements']['i66'];
     excelData['i67'] = data['Provisional Financial Statements']['i67'];
     
-    // Fixed Assets Schedule -> Map to specific cell ranges
     const fixedAssetsMapping = {
       "Plant and Machinery": { headerRow: 121, dataStartRow: 121, maxItems: 10 },
       "Service Equipment": { headerRow: 131, dataStartRow: 131, maxItems: 10 },
@@ -532,17 +504,15 @@ const FRCC2Form = ({
       Object.entries(data['Fixed Assets Schedule']).forEach(([categoryName, categoryData]) => {
         const mapping = fixedAssetsMapping[categoryName];
         if (mapping && categoryData.items && Array.isArray(categoryData.items)) {
-          // Add category header
           excelData[`b${mapping.headerRow}`] = categoryName;
           
-          // Add items (limited to maxItems)
           categoryData.items.slice(0, mapping.maxItems).forEach((item, index) => {
             const row = mapping.dataStartRow + index;
             if (item.description) {
               excelData[`d${row}`] = item.description;
             }
             if (item.amount !== undefined && item.amount !== null) {
-              excelData[`e${row}`] = parseFloat(item.amount) || 0;
+              excelData[`e\${row}`] = parseFloat(item.amount) || 0;
             }
           });
         }
@@ -552,11 +522,74 @@ const FRCC2Form = ({
     return excelData;
   };
 
-  // Navigation
-  const nextStep = () => {
+  const validateCurrentSection  = useCallback(() => {
+    const currentSection = sections[currentStep];
+    
+    if (currentSection.key === 'fixed') {
+      return true;
+    }
+    
+    if (currentSection.key === 'financial-statements') {
+      const auditedData = formData["Audited Financial Statements"];
+      const provisionalData = formData["Provisional Financial Statements"];
+      
+      for (const field of currentSection.fields) {
+        const value = provisionalData[field.id];
+        if (field.required && (value === '' || value === null || value === undefined)) {
+          return false;
+        }
+      }
+      
+      for (const field of currentSection.audited.fields) {
+        if (field.type !== 'computed') {
+          const value = auditedData[field.id];
+          if (field.required && (value === '' || value === null || value === undefined)) {
+            return false;
+          }
+        }
+      }
+      
+      for (const field of currentSection.provisional.fields) {
+        if (field.type !== 'computed') {
+          const value = provisionalData[field.id];
+          if (field.required && (value === '' || value === null || value === undefined)) {
+            return false;
+          }
+        }
+      }
+      
+      return true;
+    }
+    
+    const sectionData = formData[currentSection.title];
+    
+    for (const field of currentSection.fields) {
+      if (field.required) {
+        const value = sectionData[field.id];
+        if (value === '' || value === null || value === undefined) {
+          return false;
+        }
+        if (field.type === 'number' && (value === 0 || value === '')) {
+          return false;
+        }
+      }
+    }
+    
+    return true;
+  }, [currentStep, formData]);
+
+  const goToNextStep = () => {
+    if (!validateCurrentSection()) {
+      alert('Please fill all required fields before proceeding to the next step.');
+      return;
+    }
     if (currentStep < sections.length - 1) {
       setCurrentStep(currentStep + 1);
     }
+  };
+
+  const nextStep = () => {
+    goToNextStep();
   };
 
   const previousStep = () => {
@@ -565,24 +598,23 @@ const FRCC2Form = ({
     }
   };
 
-  // Render field based on type
   const renderField = (field, sectionTitle) => {
     const value = formData[sectionTitle]?.[field.id] || '';
     
     if (field.type === 'computed') {
       return (
-        <div key={field.id} className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+        <div key={field.id} className="space-y-1.5">
+          <label style={{ fontFamily: 'Manrope, sans-serif' }} className="block text-xs font-semibold text-gray-800">
             {field.label}
           </label>
           <input
             type="text"
             value={value || 'Auto-calculated'}
             disabled
-            className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-gray-600"
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-gray-100 text-gray-600"
           />
           {field.note && (
-            <p className="text-xs text-gray-500 mt-1">💡 {field.note}</p>
+            <p className="text-xs text-gray-500 mt-1">{field.note}</p>
           )}
         </div>
       );
@@ -590,15 +622,15 @@ const FRCC2Form = ({
     
     if (field.type === 'select') {
       return (
-        <div key={field.id} className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+        <div key={field.id} className="space-y-1.5">
+          <label style={{ fontFamily: 'Manrope, sans-serif' }} className="block text-xs font-semibold text-gray-800">
             {field.label} {field.required && <span className="text-red-500">*</span>}
           </label>
           <select
             value={value}
             onChange={(e) => updateField(sectionTitle, field.id, e.target.value)}
             required={field.required}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
           >
             <option value="">Select...</option>
             {field.options.map(option => (
@@ -606,7 +638,7 @@ const FRCC2Form = ({
             ))}
           </select>
           {field.note && (
-            <p className="text-xs text-gray-500 mt-1">💡 {field.note}</p>
+            <p className="text-xs text-gray-500 mt-1">{field.note}</p>
           )}
         </div>
       );
@@ -614,28 +646,27 @@ const FRCC2Form = ({
     
     if (field.type === 'textarea') {
       return (
-        <div key={field.id} className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+        <div key={field.id} className="space-y-1.5">
+          <label style={{ fontFamily: 'Manrope, sans-serif' }} className="block text-xs font-semibold text-gray-800">
             {field.label} {field.required && <span className="text-red-500">*</span>}
           </label>
           <textarea
             value={value}
             onChange={(e) => updateField(sectionTitle, field.id, e.target.value)}
             required={field.required}
-            rows={3}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            rows={2}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white resize-none"
           />
           {field.note && (
-            <p className="text-xs text-gray-500 mt-1">💡 {field.note}</p>
+            <p className="text-xs text-gray-500 mt-1">{field.note}</p>
           )}
         </div>
       );
     }
     
-    // Default: number or text input
     return (
-      <div key={field.id} className="mb-4">
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+      <div key={field.id} className="space-y-1.5">
+        <label style={{ fontFamily: 'Manrope, sans-serif' }} className="block text-xs font-semibold text-gray-800">
           {field.label} {field.required && <span className="text-red-500">*</span>}
         </label>
         <input
@@ -646,16 +677,15 @@ const FRCC2Form = ({
           min={field.min}
           max={field.max}
           step={field.step}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
         />
         {field.note && (
-          <p className="text-xs text-gray-500 mt-1">💡 {field.note}</p>
+          <p className="text-xs text-gray-500 mt-1">{field.note}</p>
         )}
       </div>
     );
   };
 
-  // Render fixed assets section
   const renderFixedAssetsSection = (section) => {
     const categories = section.categories || [];
     const currentCategory = categories[activeAssetTab];
@@ -665,17 +695,17 @@ const FRCC2Form = ({
     const categoryData = formData["Fixed Assets Schedule"][currentCategory.title] || { items: [], total: 0 };
     
     return (
-      <div>
-        {/* Tabs */}
-        <div className="flex flex-wrap gap-2 mb-4 border-b">
+      <div className="space-y-4">
+        <div className="flex flex-wrap gap-2 pb-3 border-b border-gray-200">
           {categories.map((cat, idx) => (
             <button
               key={idx}
               onClick={() => setActiveAssetTab(idx)}
-              className={`px-4 py-2 text-sm font-medium border-b-2 ${
-                activeAssetTab === idx
-                  ? 'border-blue-500 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
+              type="button"
+              className={`px-3 py-1.5 rounded-lg transition-all duration-300 text-xs font-medium \${
+                activeAssetTab === idx 
+                  ? 'bg-gray-900 text-white' 
+                  : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
               }`}
             >
               {cat.title}
@@ -683,190 +713,276 @@ const FRCC2Form = ({
           ))}
         </div>
         
-        {/* Items */}
-        <div className="space-y-3">
-          {categoryData.items.map((item, idx) => (
-            <div key={idx} className="flex gap-3 items-start">
-              <div className="flex-1">
+        <div className="bg-white border border-gray-200 rounded-lg p-4">
+          <div className="flex justify-between items-center mb-4 pb-3 border-b border-gray-200">
+            <h3 style={{ fontFamily: 'Manrope, sans-serif' }} className="text-base font-bold text-gray-800">
+              {currentCategory.title}
+            </h3>
+            <div className="px-4 py-1.5 bg-gray-900 text-white rounded-lg">
+              <span style={{ fontFamily: 'Manrope, sans-serif' }} className="text-sm font-bold">
+                Total: ₹{categoryData.total?.toLocaleString('en-IN') || 0}
+              </span>
+            </div>
+          </div>
+          
+          <div className="grid grid-cols-12 gap-3 mb-3">
+            <div style={{ fontFamily: 'Manrope, sans-serif' }} className="col-span-6 font-semibold text-gray-800 bg-gray-100 p-2 rounded-lg text-xs">
+              Item Description
+            </div>
+            <div style={{ fontFamily: 'Manrope, sans-serif' }} className="col-span-5 font-semibold text-gray-800 bg-gray-100 p-2 rounded-lg text-xs">
+              Amount (₹)
+            </div>
+            <div className="col-span-1"></div>
+          </div>
+          
+          <div className="space-y-2 max-h-72 overflow-y-auto custom-scrollbar pr-1">
+            {categoryData.items.map((item, idx) => (
+              <div key={idx} className="grid grid-cols-12 gap-3">
                 <input
                   type="text"
-                  placeholder="Description"
+                  placeholder={`Item \${idx + 1} description`}
                   value={item.description || ''}
                   onChange={(e) => updateFixedAssetItem(currentCategory.title, idx, 'description', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                  className="col-span-6 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
                 />
-              </div>
-              <div className="w-48">
                 <input
                   type="number"
-                  placeholder="Amount (₹)"
-                  value={item.amount || 0}
-                  onChange={(e) => updateFixedAssetItem(currentCategory.title, idx, 'amount', parseFloat(e.target.value) || 0)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                  placeholder="Amount"
                   min="0"
+                  step="0.01"
+                  value={item.amount || ''}
+                  onChange={(e) => updateFixedAssetItem(currentCategory.title, idx, 'amount', parseFloat(e.target.value) || 0)}
+                  className="col-span-5 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
                 />
+                <button
+                  type="button"
+                  onClick={() => removeFixedAssetItem(currentCategory.title, idx)}
+                  className="col-span-1 px-2 py-2 border-2 border-red-500 text-red-500 rounded-lg hover:bg-red-500 hover:text-white transition-all duration-300 flex items-center justify-center"
+                >
+                  <TrashIcon className="w-4 h-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => removeFixedAssetItem(currentCategory.title, idx)}
-                className="px-3 py-2 bg-red-500 text-white rounded-md hover:bg-red-600"
-              >
-                Remove
-              </button>
-            </div>
-          ))}
-          
+            ))}
+          </div>
+
           <button
             type="button"
             onClick={() => addFixedAssetItem(currentCategory.title)}
-            className="px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600"
+            className="mt-3 px-4 py-2 text-xs rounded-lg font-medium transition-all duration-300 flex items-center gap-1.5 border-2 border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white"
           >
-            + Add Item
+            <PlusIcon className="w-4 h-4" />
+            Add Item ({categoryData.items?.length || 0}/{currentCategory.itemCount})
           </button>
-          
-          {/* Total */}
-          <div className="mt-4 p-3 bg-gray-100 rounded-md">
-            <p className="text-lg font-semibold">
-              Total {currentCategory.title}: ₹{categoryData.total.toLocaleString('en-IN')}
-            </p>
-          </div>
         </div>
       </div>
     );
   };
 
   const currentSection = sections[currentStep];
+  const progress = ((currentStep + 1) / sections.length) * 100;
+  const isLastStep = currentStep === sections.length - 1;
+  const canProceed = validateCurrentSection();
 
   return (
-    <div className="max-w-4xl mx-auto p-6 bg-white rounded-lg shadow-md">
-      <h1 className="text-3xl font-bold mb-6 text-gray-800">
-        Format CC2 - Credit Card Application Form
-      </h1>
-      
-      {/* Fill Test Data Button */}
-      <div className="text-center mb-6">
-        <button 
-          className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors text-sm" 
-          onClick={fillTestData}
-          type="button"
-        >
-          🧪 Fill Test Data
-        </button>
-      </div>
-      
-      {/* Progress Bar */}
-      <div className="mb-8">
-        <div className="flex justify-between mb-2">
-          {sections.map((section, idx) => (
-            <div
-              key={idx}
-              className={`text-xs ${idx === currentStep ? 'text-blue-600 font-semibold' : 'text-gray-500'}`}
-            >
-              {section.title}
-            </div>
-          ))}
-        </div>
-        <div className="w-full bg-gray-200 rounded-full h-2">
-          <div
-            className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-            style={{ width: `${((currentStep + 1) / sections.length) * 100}%` }}
-          />
-        </div>
-      </div>
-      
-      {/* Current Section */}
-      <div className="mb-8">
-        <h2 className="text-2xl font-semibold mb-2 text-gray-700">
-          {currentSection.title}
-        </h2>
-        {currentSection.subtitle && (
-          <p className="text-sm text-gray-600 mb-4">{currentSection.subtitle}</p>
-        )}
+    <div style={{ fontFamily: 'Inter, sans-serif' }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
         
-        {currentSection.key === 'financial-statements' ? (
-          <>
-            <div className="mb-6">
-              {currentSection.fields.map(field => renderField(field, currentSection.title))}
-            </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              <div>
-                <h3 className="text-xl font-semibold mb-4 text-gray-700">{currentSection.audited.title}</h3>
-                {currentSection.audited.subtitle && (
-                  <p className="text-sm text-gray-600 mb-4">{currentSection.audited.subtitle}</p>
-                )}
-                <div className="space-y-4">
-                  {currentSection.audited.fields.map(field => renderField(field, currentSection.audited.title))}
+        h1, h2, h3, h4, h5, h6 {
+          font-family: 'Manrope', sans-serif;
+        }
+        
+        body, input, select, textarea, button {
+          font-family: 'Inter', sans-serif;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 6px;
+          height: 6px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: #f1f1f1;
+          border-radius: 10px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background: #1f2937;
+          border-radius: 10px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: #111827;
+        }
+      `}</style>
+
+      <div className="bg-white rounded-xl shadow-soft p-6 max-w-6xl mx-auto">
+        <div className="mb-6">
+          <h1 style={{ fontFamily: 'Manrope, sans-serif' }} className="text-2xl font-bold text-gray-900 mb-2">
+            Format CC2 - Credit Card Application Form
+          </h1>
+          <p className="text-gray-600 text-sm">Complete each section to generate your financial report</p>
+        </div>
+
+        <div className="mb-4 flex justify-center">
+          <button 
+            className="px-4 py-2 border-2 border-gray-800 text-gray-800 rounded-lg hover:bg-gray-800 hover:text-white transition-all duration-300 text-xs font-medium" 
+            onClick={fillTestData}
+            type="button"
+          >
+            Fill Test Data
+          </button>
+        </div>
+
+        <div className="mb-6">
+          <div className="flex justify-between items-center mb-2">
+            <span style={{ fontFamily: 'Manrope, sans-serif' }} className="text-xs font-semibold text-gray-700">
+              Step {currentStep + 1} of {sections.length}
+            </span>
+            <span className="text-xs font-medium text-gray-600">
+              {Math.round(progress)}% Complete
+            </span>
+          </div>
+          <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+            <div 
+              className="bg-gray-900 h-2 rounded-full transition-all duration-500 ease-out" 
+              style={{ width: `${progress}%` }} 
+            />
+          </div>
+        </div>
+
+        <div className="mb-6 overflow-x-auto custom-scrollbar pb-2">
+          <div className="flex gap-2 min-w-max">
+            {sections.map((section, index) => {
+              const IconComponent = section.icon;
+              return (
+                <button
+                  key={section.key}
+                  type="button"
+                  className={`px-3 py-2 rounded-lg text-xs font-medium transition-all duration-300 whitespace-nowrap flex items-center gap-1.5 ${
+                    index === currentStep 
+                      ? 'bg-gray-900 text-white' 
+                      : index < currentStep
+                      ? 'bg-gray-100 text-gray-700 border border-gray-300'
+                      : 'bg-white text-gray-500 border border-gray-200 cursor-not-allowed'
+                  }`}
+                  onClick={() => index <= currentStep && setCurrentStep(index)}
+                  disabled={index > currentStep}
+                >
+                  <IconComponent className="w-4 h-4" />
+                  <span className="hidden sm:inline">{section.title}</span>
+                  {index < currentStep && <CheckCircleIcon className="w-3.5 h-3.5 text-green-600" />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="mb-6">
+          <div className="flex items-center gap-2 mb-4 pb-3 border-b border-gray-200">
+            {React.createElement(currentSection.icon, { className: "w-6 h-6 text-gray-900" })}
+            <h2 style={{ fontFamily: 'Manrope, sans-serif' }} className="text-xl font-bold text-gray-900">
+              {currentSection.title}
+            </h2>
+          </div>
+          
+          <div className="bg-ghostwhite rounded-lg p-4" style={{ backgroundColor: '#F8F8FF' }}>
+            {currentSection.key === 'financial-statements' ? (
+              <>
+                <div className="mb-6">
+                  {currentSection.fields.map(field => renderField(field, "Provisional Financial Statements"))}
                 </div>
-              </div>
-              <div>
-                <h3 className="text-xl font-semibold mb-4 text-gray-700">{currentSection.provisional.title}</h3>
-                {currentSection.provisional.subtitle && (
-                  <p className="text-sm text-gray-600 mb-4">{currentSection.provisional.subtitle}</p>
-                )}
-                <div className="space-y-4">
-                  {currentSection.provisional.fields.map(field => renderField(field, currentSection.provisional.title))}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <div>
+                    <h3 style={{ fontFamily: 'Manrope, sans-serif' }} className="text-base font-bold text-gray-800 mb-3">
+                      {currentSection.audited.title}
+                    </h3>
+                    {currentSection.audited.subtitle && (
+                      <p className="text-xs text-gray-600 mb-4">{currentSection.audited.subtitle}</p>
+                    )}
+                    <div className="space-y-3">
+                      {currentSection.audited.fields.map(field => renderField(field, "Audited Financial Statements"))}
+                    </div>
+                  </div>
+                  <div>
+                    <h3 style={{ fontFamily: 'Manrope, sans-serif' }} className="text-base font-bold text-gray-800 mb-3">
+                      {currentSection.provisional.title}
+                    </h3>
+                    {currentSection.provisional.subtitle && (
+                      <p className="text-xs text-gray-600 mb-4">{currentSection.provisional.subtitle}</p>
+                    )}
+                    <div className="space-y-3">
+                      {currentSection.provisional.fields.map(field => renderField(field, "Provisional Financial Statements"))}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-          </>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {currentSection.key === 'fixed' ? (
-              <div className="col-span-2">
-                {renderFixedAssetsSection(currentSection)}
-              </div>
+              </>
+            ) : currentSection.key === 'fixed' ? (
+              renderFixedAssetsSection(currentSection)
             ) : (
-              currentSection.fields?.map(field => renderField(field, currentSection.title))
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {currentSection.fields?.map(field => renderField(field, currentSection.title))}
+              </div>
             )}
           </div>
-        )}
-      </div>
-      
-      {/* Navigation Buttons */}
-      <div className="flex justify-between mt-8">
-        <button
-          type="button"
-          onClick={previousStep}
-          disabled={currentStep === 0}
-          className={`px-6 py-2 rounded-md ${
-            currentStep === 0
-              ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-              : 'bg-gray-500 text-white hover:bg-gray-600'
-          }`}
-        >
-          Previous
-        </button>
-        
-        {currentStep === sections.length - 1 ? (
-          <button
+        </div>
+
+        <div className="flex justify-between items-center gap-4 pt-6 border-t border-gray-200">
+          <button 
             type="button"
-            onClick={handleSubmit}
-            disabled={isProcessing}
-            className={`px-6 py-2 rounded-md ${
-              isProcessing
-                ? 'bg-gray-400 text-gray-200 cursor-not-allowed'
-                : 'bg-green-600 text-white hover:bg-green-700'
-            }`}
+            className="px-5 py-2 border-2 border-gray-800 text-gray-800 rounded-lg hover:bg-gray-800 hover:text-white transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:border-gray-300 disabled:text-gray-400 disabled:hover:bg-transparent font-medium text-sm flex items-center gap-1" 
+            onClick={previousStep}
+            disabled={currentStep === 0}
           >
-            {isProcessing ? 'Submitting...' : 'Submit Form'}
+            <ChevronLeftIcon className="w-4 h-4" />
+            Previous
           </button>
-        ) : (
-          <button
-            type="button"
-            onClick={nextStep}
-            className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
-          >
-            Next
-          </button>
+          
+          {isLastStep ? (
+            <button 
+              type="button"
+              className="px-6 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-all duration-300 font-semibold text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5" 
+              onClick={handleSubmit}
+              disabled={isProcessing}
+            >
+              {isProcessing ? (
+                <>
+                  <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 8l3-2.709z"></path>
+                  </svg>
+                  {isEditMode ? 'Updating...' : 'Submitting...'}
+                </>
+              ) : (
+                <>
+                  <CheckCircleIcon className="w-4 h-4" />
+                  {isEditMode ? 'Save & Update' : 'Submit Form'}
+                </>
+              )}
+            </button>
+          ) : (
+            <button 
+              type="button"
+              className="px-5 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-gray-300 font-medium text-sm flex items-center gap-1" 
+              onClick={nextStep}
+              disabled={!canProceed}
+            >
+              Next
+              <ChevronRightIcon className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        {!canProceed && !isLastStep && (
+          <div className="mt-3 text-xs text-red-600 text-center">
+            Please fill all required fields to proceed
+          </div>
         )}
-      </div>
-      
-      {/* Step Indicator */}
-      <div className="text-center mt-4 text-sm text-gray-600">
-        Step {currentStep + 1} of {sections.length}
       </div>
     </div>
   );
 };
 
 export default FRCC2Form;
+
+

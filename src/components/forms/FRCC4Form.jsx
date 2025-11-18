@@ -1,10 +1,16 @@
-import React, { useState } from 'react';
-
-// CC4 Form - Based on format CC4.xlsx template structure
-// Finance section: H13, H14, H15 (different from CC2!)
-// Audited input rows: [23, 24, 25, 26, 27, 28, 31, 32, 33, 34, 36, 37, 38, 43, 44]
-// Provisional input rows: [46, 48, 49, 50, 51, 58, 59, 60, 61, 64, 65, 66, 67, 68]
-// Assumptions input rows: [80]
+import React, { useState, useCallback, useEffect } from 'react';
+import { 
+  DocumentTextIcon,
+  CurrencyDollarIcon,
+  CalendarIcon,
+  ChartBarIcon,
+  BuildingOfficeIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CheckCircleIcon,
+  PlusIcon,
+  TrashIcon
+} from '@heroicons/react/24/outline';
 
 const generateFinancialYearOptions = () => {
   const options = [];
@@ -30,7 +36,14 @@ const fixedAssetsMapping = {
   "Other Assets (Nil Depreciation)": { headerRow: 173, dataStartRow: 173, maxItems: 10 }
 };
 
-const FRCC4Form = ({ onSubmit, initialData = {} }) => {
+const FRCC4Form = ({ 
+  onSubmit, 
+  initialData = {},
+  isEditMode = false,
+  reportId = null,
+  isProcessing = false,
+  onFormDataChange = null
+}) => {
   const [formData, setFormData] = useState({
     'General Information': initialData['General Information'] || {},
     'Means of Finance': initialData['Means of Finance'] || {},
@@ -52,17 +65,101 @@ const FRCC4Form = ({ onSubmit, initialData = {} }) => {
   });
 
   const [currentStep, setCurrentStep] = useState(0);
-  const [isProcessing, setIsProcessing] = useState(false);
+  const [activeAssetTab, setActiveAssetTab] = useState(0);
 
   const sections = [
-    { key: 'general', title: 'General Information' },
-    { key: 'finance', title: 'Means of Finance' },
-    { key: 'years', title: 'Financial Years' },
-    { key: 'audited', title: 'Audited Statements' },
-    { key: 'fixed', title: 'Fixed Assets Schedule' }
+    { 
+      key: 'general', 
+      title: 'General Information',
+      icon: DocumentTextIcon,
+      fields: [
+        { id: 'R3C2', label: 'Name of Firm', type: 'text', required: true, note: 'Enter your company/firm name' },
+        { id: 'R4C2', label: 'Status of Concern', type: 'select', options: ['Soleproprietorship', 'Partnership', 'LLP', 'Company'], required: true, note: 'Select business structure' },
+        { id: 'R5C2', label: 'Proprietor / MP / MD Name', type: 'text', required: true, note: 'Enter owner/managing partner name' },
+        { id: 'R6C2', label: 'Firm Address', type: 'textarea', required: true, note: 'Enter complete business address' },
+        { id: 'R7C2', label: 'Sector', type: 'select', options: ['Manufacturing sector', 'Service sector (with stock)', 'Trading sector'], required: true, note: 'Select your primary business sector' },
+        { id: 'R8C2', label: 'Nature of Business', type: 'text', required: true, note: 'Describe your business activity' }
+      ]
+    },
+    { 
+      key: 'finance', 
+      title: 'Means of Finance',
+      icon: CurrencyDollarIcon,
+      fields: [
+        { id: 'i10', label: 'Do you have working capital limit at present?', type: 'select', options: ['Yes', 'No'], required: true, note: 'Select if you have existing loan' },
+        { id: 'i11', label: 'Are you going for Working capital limit Topup from present limit?', type: 'select', options: ['Yes', 'No'], required: true, note: 'Select if you need top-up' },
+        { id: 'i12', label: 'Working Capital Loan Requirement (₹)', type: 'number', min: 0, required: true, note: 'Enter loan amount in rupees' },
+        { id: 'h13', label: 'Working Capital Loan Interest (Annual %)', type: 'number', min: 0, max: 100, step: 0.01, required: true, note: 'Annual interest rate' },
+        { id: 'h14', label: 'Processing Fees (Including GST) (₹)', type: 'number', min: 0, required: true, note: 'Processing fee amount' },
+        { id: 'h15', label: 'Working Capital (% of Turnover)', type: 'number', min: 15, max: 100, step: 0.01, required: true, note: 'Working capital as % of turnover' }
+      ]
+    },
+    { 
+      key: 'years', 
+      title: 'Financial Years',
+      icon: CalendarIcon,
+      fields: [
+        { id: 'i17', label: '1st Financial Year (Audited)', type: 'select', options: generateFinancialYearOptions(), required: true, note: 'Select audited year' },
+        { id: 'i18', label: '2nd Financial Year (Provisional)', type: 'select', options: generateFinancialYearOptions(), required: true, note: 'Select provisional year' },
+        { id: 'i19', label: '3rd Financial Year (Estimated)', type: 'select', options: generateFinancialYearOptions(), required: true, note: 'Select estimated year' },
+        { id: 'i20', label: '4th Financial Year (Projected)', type: 'select', options: generateFinancialYearOptions(), required: true, note: 'Select projected year' },
+        { id: 'i21', label: '5th Financial Year (Projected)', type: 'select', options: generateFinancialYearOptions(), required: true, note: 'Select projected year' }
+      ]
+    },
+    { 
+      key: 'audited', 
+      title: 'Audited Statements',
+      icon: ChartBarIcon,
+      fields: [
+        { id: 'i22', label: 'Turnover (₹)', type: 'number', min: 0, required: true, note: 'Annual turnover' },
+        { id: 'i23', label: 'Opening Stock (₹)', type: 'number', min: 0, required: true, note: 'Stock at beginning' },
+        { id: 'i24', label: 'Direct Material & Expenses (₹)', type: 'number', min: 0, required: true, note: 'Cost of materials' },
+        { id: 'i25', label: 'Closing Stock (₹)', type: 'number', min: 0, required: true, note: 'Stock at end' },
+        { id: 'i26', label: 'Non Operating Income (₹)', type: 'number', min: 0, required: true, note: 'Other income' },
+        { id: 'i27', label: 'Electricity (₹)', type: 'number', min: 0, required: true, note: 'Power charges' },
+        { id: 'i28', label: 'Depreciation (₹)', type: 'number', min: 0, required: true, note: 'Depreciation expense' },
+        { id: 'i29', label: 'Rent (₹)', type: 'number', min: 0, required: true, note: 'Annual rent paid' },
+        { id: 'i30', label: 'Salaries & Wages (₹)', type: 'number', min: 0, required: true, note: 'Total salaries and wages' },
+        { id: 'i31', label: 'Processing Fees (Including GST) (₹)', type: 'number', min: 0, required: true, note: 'Processing fees paid' },
+        { id: 'i32', label: 'Interest on CC / OD Loan (₹)', type: 'number', min: 0, required: true, note: 'Interest on cash credit/overdraft' },
+        { id: 'i33', label: 'Interest on Other Loans (₹)', type: 'number', min: 0, required: true, note: 'Interest on term loans' },
+        { id: 'i34', label: 'Net Profit Before Tax (₹)', type: 'number', required: true, note: 'Net profit before tax' },
+        { id: 'i36', label: 'Net Capital (Opening + Profit - Drawings) (₹)', type: 'number', min: 0, required: true, note: 'Net capital at year end' },
+        { id: 'i37', label: 'Term Loans (Secured + Unsecured Total) (₹)', type: 'number', min: 0, required: true, note: 'Outstanding term loans' },
+        { id: 'i38', label: 'CC Loan Outstanding (₹)', type: 'number', min: 0, required: true, note: 'Cash credit outstanding' },
+        { id: 'i39', label: 'Other Current Liabilities (₹)', type: 'number', min: 0, required: true, note: 'Other current liabilities' },
+        { id: 'i40', label: 'Net Total Fixed Assets (₹)', type: 'number', min: 0, required: true, note: 'Net fixed assets value' },
+        { id: 'i43', label: 'Investments (₹)', type: 'number', min: 0, required: true, note: 'Investments held' },
+        { id: 'i44', label: 'Debtors (₹)', type: 'number', min: 0, required: true, note: 'Accounts receivable' },
+        { id: 'i45', label: 'Cash and Cash Equivalents (₹)', type: 'number', min: 0, required: true, note: 'Cash and bank balances' },
+        { id: 'i46', label: 'Other Current Assets (₹)', type: 'number', min: 0, required: true, note: 'Other current assets' }
+      ]
+    },
+    { 
+      key: 'fixed', 
+      title: 'Fixed Assets Schedule',
+      icon: BuildingOfficeIcon,
+      categories: Object.keys(fixedAssetsMapping).map(title => ({
+        title,
+        ...fixedAssetsMapping[title]
+      }))
+    }
   ];
 
-  const handleFieldChange = (sectionTitle, fieldId, value) => {
+  useEffect(() => {
+    if (initialData && isEditMode) {
+      console.log('📝 [FRCC4Form] Loading initial data for edit mode:', initialData);
+      setFormData(initialData);
+    }
+  }, [initialData, isEditMode]);
+
+  useEffect(() => {
+    if (onFormDataChange) {
+      onFormDataChange(formData);
+    }
+  }, [formData, onFormDataChange]);
+
+  const handleFieldChange = useCallback((sectionTitle, fieldId, value) => {
     setFormData(prev => ({
       ...prev,
       [sectionTitle]: {
@@ -70,9 +167,54 @@ const FRCC4Form = ({ onSubmit, initialData = {} }) => {
         [fieldId]: value
       }
     }));
-  };
+  }, []);
 
-  const fillTestData = () => {
+  const updateFixedAssetItem = useCallback((categoryName, index, field, value) => {
+    setFormData(prev => {
+      const currentItems = [...(prev['Fixed Assets Schedule'][categoryName]?.items || [])];
+      currentItems[index] = { ...currentItems[index], [field]: value };
+      const total = currentItems.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
+      return {
+        ...prev,
+        'Fixed Assets Schedule': {
+          ...prev['Fixed Assets Schedule'],
+          [categoryName]: { items: currentItems, total }
+        }
+      };
+    });
+  }, []);
+
+  const addFixedAssetItem = useCallback((categoryName) => {
+    setFormData(prev => {
+      const currentItems = prev['Fixed Assets Schedule'][categoryName]?.items || [];
+      const newItems = [...currentItems, { description: '', amount: 0 }];
+      const total = newItems.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
+      return {
+        ...prev,
+        'Fixed Assets Schedule': {
+          ...prev['Fixed Assets Schedule'],
+          [categoryName]: { items: newItems, total }
+        }
+      };
+    });
+  }, []);
+
+  const removeFixedAssetItem = useCallback((categoryName, index) => {
+    setFormData(prev => {
+      const currentItems = prev['Fixed Assets Schedule'][categoryName]?.items || [];
+      const newItems = currentItems.filter((_, i) => i !== index);
+      const total = newItems.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
+      return {
+        ...prev,
+        'Fixed Assets Schedule': {
+          ...prev['Fixed Assets Schedule'],
+          [categoryName]: { items: newItems, total }
+        }
+      };
+    });
+  }, []);
+
+  const fillTestData = useCallback(() => {
     setFormData({
       'General Information': {
         'R3C2': 'ACME Industries LLP',
@@ -86,9 +228,9 @@ const FRCC4Form = ({ onSubmit, initialData = {} }) => {
         'i10': 'No',
         'i11': 'No',
         'i12': 15000000,
-        'h13': 11,        // Interest rate
-        'h14': 1.0,       // Processing fee
-        'h15': 18         // Working capital %
+        'h13': 11,
+        'h14': 1.0,
+        'h15': 18
       },
       'Financial Years': {
         'i17': '2024-25',
@@ -99,7 +241,8 @@ const FRCC4Form = ({ onSubmit, initialData = {} }) => {
       },
       'Audited Statements': {
         'i22': 150000000, 'i23': 50000000, 'i24': 16000000,
-        'i25': 75000, 'i26': 200000, 'i27': 350000,
+        'i25': 75000, 
+'i26': 200000, 'i27': 350000,
         'i28': 3500000, 'i29': 900000, 'i30': 6500000,
         'i31': 10000000, 'i32': 2500000, 'i33': 1200000,
         'i34': 6000000, 'i36': 2200000, 'i37': 500000,
@@ -121,12 +264,11 @@ const FRCC4Form = ({ onSubmit, initialData = {} }) => {
         'Other Assets (Nil Depreciation)': { items: [], total: 0 }
       }
     });
-  };
+  }, []);
 
   const convertToExcelData = (data) => {
     const excelData = {};
     
-    // General Information -> I3-I8
     excelData['i3'] = data['General Information']['R3C2'];
     excelData['i4'] = data['General Information']['R4C2'];
     excelData['i5'] = data['General Information']['R5C2'];
@@ -134,7 +276,6 @@ const FRCC4Form = ({ onSubmit, initialData = {} }) => {
     excelData['i7'] = data['General Information']['R7C2'];
     excelData['i8'] = data['General Information']['R8C2'];
     
-    // Means of Finance -> CC4 uses i10-i12, h13-h15
     excelData['i10'] = data['Means of Finance']['i10'];
     excelData['i11'] = data['Means of Finance']['i11'];
     excelData['i12'] = data['Means of Finance']['i12'];
@@ -142,14 +283,12 @@ const FRCC4Form = ({ onSubmit, initialData = {} }) => {
     excelData['h14'] = data['Means of Finance']['h14'];
     excelData['h15'] = data['Means of Finance']['h15'];
     
-    // Financial Years -> CC4 uses i17-i21
     excelData['i17'] = data['Financial Years']['i17'];
     excelData['i18'] = data['Financial Years']['i18'];
     excelData['i19'] = data['Financial Years']['i19'];
     excelData['i20'] = data['Financial Years']['i20'];
     excelData['i21'] = data['Financial Years']['i21'];
     
-    // Audited - Use the new ixx mapping
     excelData['i22'] = data['Audited Statements']['i22'];
     excelData['i23'] = data['Audited Statements']['i23'];
     excelData['i24'] = data['Audited Statements']['i24'];
@@ -173,10 +312,8 @@ const FRCC4Form = ({ onSubmit, initialData = {} }) => {
     excelData['i45'] = data['Audited Statements']['i45'];
     excelData['i46'] = data['Audited Statements']['i46'];
     
-    // Fixed Assets Schedule - CC4 uses d82-e200 range
     const fixedAssetsData = data['Fixed Assets Schedule'];
     if (fixedAssetsData) {
-      // Add Fixed Assets Schedule mappings
       Object.keys(fixedAssetsMapping).forEach(categoryTitle => {
         const mapping = fixedAssetsMapping[categoryTitle];
         const categoryData = fixedAssetsData[categoryTitle];
@@ -196,8 +333,7 @@ const FRCC4Form = ({ onSubmit, initialData = {} }) => {
     return excelData;
   };
 
-  const handleSubmit = async () => {
-    setIsProcessing(true);
+  const handleSubmit = useCallback(async () => {
     try {
       const excelData = convertToExcelData(formData);
       
@@ -215,315 +351,402 @@ const FRCC4Form = ({ onSubmit, initialData = {} }) => {
     } catch (error) {
       console.error('Form submission error:', error);
       alert('Failed to submit form. Please try again.');
-    } finally {
-      setIsProcessing(false);
+    }
+  }, [formData, onSubmit]);
+
+  const validateCurrentSection = useCallback(() => {
+    const currentSection = sections[currentStep];
+    
+    if (currentSection.key === 'fixed') {
+      return true;
+    }
+    
+    const sectionData = formData[currentSection.title];
+    
+    for (const field of currentSection.fields) {
+      if (field.required) {
+        const value = sectionData[field.id];
+        if (value === '' || value === null || value === undefined) {
+          return false;
+        }
+        if (field.type === 'number' && (value === 0 || value === '')) {
+          return false;
+        }
+      }
+    }
+    
+    return true;
+  }, [currentStep, formData]);
+
+  const goToNextStep = () => {
+    if (!validateCurrentSection()) {
+      alert('Please fill all required fields before proceeding to the next step.');
+      return;
+    }
+    if (currentStep < sections.length - 1) {
+      setCurrentStep(currentStep + 1);
     }
   };
 
   const renderField = (field, sectionTitle) => {
     const value = formData[sectionTitle]?.[field.id] || '';
     
-    return (
-      <div key={field.id} className="mb-4">
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          {field.label} {field.required && <span className="text-red-500">*</span>}
-        </label>
-        {field.type === 'select' ? (
+    if (field.type === 'computed') {
+      return (
+        <div key={field.id} className="space-y-1.5">
+          <label style={{ fontFamily: 'Manrope, sans-serif' }} className="block text-xs font-semibold text-gray-800">
+            {field.label}
+          </label>
+          <input
+            type="text"
+            value={value || 'Auto-calculated'}
+            disabled
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-gray-100 text-gray-600"
+          />
+          {field.note && (
+            <p className="text-xs text-gray-500 mt-1">{field.note}</p>
+          )}
+        </div>
+      );
+    }
+    
+    if (field.type === 'select') {
+      return (
+        <div key={field.id} className="space-y-1.5">
+          <label style={{ fontFamily: 'Manrope, sans-serif' }} className="block text-xs font-semibold text-gray-800">
+            {field.label} {field.required && <span className="text-red-500">*</span>}
+          </label>
           <select
             value={value}
             onChange={(e) => handleFieldChange(sectionTitle, field.id, e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md"
             required={field.required}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
           >
             <option value="">Select...</option>
-            {field.options.map(opt => (
-              <option key={opt} value={opt}>{opt}</option>
+            {field.options.map(option => (
+              <option key={option} value={option}>{option}</option>
             ))}
           </select>
-        ) : field.type === 'textarea' ? (
+          {field.note && (
+            <p className="text-xs text-gray-500 mt-1">{field.note}</p>
+          )}
+        </div>
+      );
+    }
+    
+    if (field.type === 'textarea') {
+      return (
+        <div key={field.id} className="space-y-1.5">
+          <label style={{ fontFamily: 'Manrope, sans-serif' }} className="block text-xs font-semibold text-gray-800">
+            {field.label} {field.required && <span className="text-red-500">*</span>}
+          </label>
           <textarea
             value={value}
             onChange={(e) => handleFieldChange(sectionTitle, field.id, e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md"
-            rows={3}
             required={field.required}
+            rows={2}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white resize-none"
           />
-        ) : field.type === 'computed' ? (
-          <input
-            type="text"
-            value="Auto-calculated"
-            disabled
-            className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100"
-          />
-        ) : (
-          <input
-            type={field.type}
-            value={value}
-            onChange={(e) => handleFieldChange(sectionTitle, field.id, e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md"
-            min={field.min}
-            max={field.max}
-            step={field.step}
-            required={field.required}
-          />
+          {field.note && (
+            <p className="text-xs text-gray-500 mt-1">{field.note}</p>
+          )}
+        </div>
+      );
+    }
+    
+    return (
+      <div key={field.id} className="space-y-1.5">
+        <label style={{ fontFamily: 'Manrope, sans-serif' }} className="block text-xs font-semibold text-gray-800">
+          {field.label} {field.required && <span className="text-red-500">*</span>}
+        </label>
+        <input
+          type={field.type || 'text'}
+          value={value}
+          onChange={(e) => handleFieldChange(sectionTitle, field.id, field.type === 'number' ? parseFloat(e.target.value) || 0 : e.target.value)}
+          required={field.required}
+          min={field.min}
+          max={field.max}
+          step={field.step}
+          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+        />
+        {field.note && (
+          <p className="text-xs text-gray-500 mt-1">{field.note}</p>
         )}
-        {field.note && <p className="text-xs text-gray-500 mt-1">{field.note}</p>}
       </div>
     );
   };
 
   const renderFixedAssetsSection = (section) => {
-    const categories = Object.keys(formData['Fixed Assets Schedule']);
+    const categories = section.categories || [];
+    const currentCategory = categories[activeAssetTab];
     
-    const maxItems = {
-      'Plant and Machinery': 10,
-      'Service Equipment': 10,
-      'Shed and Civil Works': 10,
-      'Land': 3,
-      'Electrical Items': 9,
-      'Electronic Items': 10,
-      'Furniture and Fittings': 10,
-      'Other Assets': 9, // Live stock
-      'Other Assets (Nil Depreciation)': 10
-    };
+    if (!currentCategory) return null;
     
-    const addItem = (category) => {
-      const currentItems = formData['Fixed Assets Schedule'][category].items.length;
-      const maxAllowed = maxItems[category] || Infinity;
-      
-      if (currentItems >= maxAllowed) {
-        alert(`Maximum ${maxAllowed} items allowed for ${category}`);
-        return;
-      }
-      
-      setFormData(prev => ({
-        ...prev,
-        'Fixed Assets Schedule': {
-          ...prev['Fixed Assets Schedule'],
-          [category]: {
-            ...prev['Fixed Assets Schedule'][category],
-            items: [...prev['Fixed Assets Schedule'][category].items, { description: '', amount: 0 }]
-          }
-        }
-      }));
-    };
-    
-    const updateItem = (category, index, field, value) => {
-      setFormData(prev => {
-        const newItems = [...prev['Fixed Assets Schedule'][category].items];
-        newItems[index] = { ...newItems[index], [field]: value };
-        const total = newItems.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
-        
-        return {
-          ...prev,
-          'Fixed Assets Schedule': {
-            ...prev['Fixed Assets Schedule'],
-            [category]: { items: newItems, total }
-          }
-        };
-      });
-    };
-    
-    const deleteItem = (category, index) => {
-      setFormData(prev => {
-        const newItems = prev['Fixed Assets Schedule'][category].items.filter((_, i) => i !== index);
-        const total = newItems.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
-        
-        return {
-          ...prev,
-          'Fixed Assets Schedule': {
-            ...prev['Fixed Assets Schedule'],
-            [category]: { items: newItems, total }
-          }
-        };
-      });
-    };
+    const categoryData = formData['Fixed Assets Schedule'][currentCategory.title] || { items: [], total: 0 };
     
     return (
-      <div className="space-y-6">
-        {categories.map(category => (
-          <div key={category} className="border border-gray-200 rounded-lg p-4">
-            <h4 className="font-semibold text-gray-800 mb-3">{category}</h4>
-            {formData['Fixed Assets Schedule'][category].items.map((item, idx) => (
-              <div key={idx} className="grid grid-cols-12 gap-2 mb-2">
+      <div className="space-y-4">
+        <div className="flex flex-wrap gap-2 pb-3 border-b border-gray-200">
+          {categories.map((cat, idx) => (
+            <button
+              key={idx}
+              onClick={() => setActiveAssetTab(idx)}
+              type="button"
+              className={`px-3 py-1.5 rounded-lg transition-all duration-300 text-xs font-medium \${
+                activeAssetTab === idx 
+                  ? 'bg-gray-900 text-white' 
+                  : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+              }`}
+            >
+              {cat.title}
+            </button>
+          ))}
+        </div>
+        
+        <div className="bg-white border border-gray-200 rounded-lg p-4">
+          <div className="flex justify-between items-center mb-4 pb-3 border-b border-gray-200">
+            <h3 style={{ fontFamily: 'Manrope, sans-serif' }} className="text-base font-bold text-gray-800">
+              {currentCategory.title}
+            </h3>
+            <div className="px-4 py-1.5 bg-gray-900 text-white rounded-lg">
+              <span style={{ fontFamily: 'Manrope, sans-serif' }} className="text-sm font-bold">
+                Total: ₹{categoryData.total?.toLocaleString('en-IN') || 0}
+              </span>
+            </div>
+          </div>
+          
+          <div className="grid grid-cols-12 gap-3 mb-3">
+            <div style={{ fontFamily: 'Manrope, sans-serif' }} className="col-span-6 font-semibold text-gray-800 bg-gray-100 p-2 rounded-lg text-xs">
+              Item Description
+            </div>
+            <div style={{ fontFamily: 'Manrope, sans-serif' }} className="col-span-5 font-semibold text-gray-800 bg-gray-100 p-2 rounded-lg text-xs">
+              Amount (₹)
+            </div>
+            <div className="col-span-1"></div>
+          </div>
+          
+          <div className="space-y-2 max-h-72 overflow-y-auto custom-scrollbar pr-1">
+            {categoryData.items.map((item, idx) => (
+              <div key={idx} className="grid grid-cols-12 gap-3">
                 <input
                   type="text"
-                  placeholder="Description"
-                  value={item.description}
-                  onChange={(e) => updateItem(category, idx, 'description', e.target.value)}
-                  className="col-span-7 px-3 py-2 border border-gray-300 rounded-md"
+                  placeholder={`Item \${idx + 1} description`}
+                  value={item.description || ''}
+                  onChange={(e) => updateFixedAssetItem(currentCategory.title, idx, 'description', e.target.value)}
+                  className="col-span-6 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
                 />
                 <input
                   type="number"
                   placeholder="Amount"
-                  value={item.amount}
-                  onChange={(e) => updateItem(category, idx, 'amount', e.target.value)}
-                  className="col-span-4 px-3 py-2 border border-gray-300 rounded-md"
+                  min="0"
+                  step="0.01"
+                  value={item.amount || ''}
+                  onChange={(e) => updateFixedAssetItem(currentCategory.title, idx, 'amount', parseFloat(e.target.value) || 0)}
+                  className="col-span-5 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
                 />
                 <button
                   type="button"
-                  onClick={() => deleteItem(category, idx)}
-                  className="col-span-1 px-2 py-2 bg-red-500 text-white rounded-md hover:bg-red-600"
+                  onClick={() => removeFixedAssetItem(currentCategory.title, idx)}
+                  className="col-span-1 px-2 py-2 border-2 border-red-500 text-red-500 rounded-lg hover:bg-red-500 hover:text-white transition-all duration-300 flex items-center justify-center"
                 >
-                  ×
+                  <TrashIcon className="w-4 h-4" />
                 </button>
               </div>
             ))}
-            <button
-              type="button"
-              onClick={() => addItem(category)}
-              className={`mt-2 px-4 py-2 text-sm rounded-md ${
-                formData['Fixed Assets Schedule'][category].items.length >= (maxItems[category] || Infinity)
-                  ? 'bg-gray-400 cursor-not-allowed'
-                  : 'bg-blue-500 text-white hover:bg-blue-600'
-              }`}
-              disabled={formData['Fixed Assets Schedule'][category].items.length >= (maxItems[category] || Infinity)}
-            >
-              + Add Item ({formData['Fixed Assets Schedule'][category].items.length}/{maxItems[category] || '∞'})
-            </button>
-            <p className="mt-2 text-sm font-semibold text-gray-700">
-              Total: ₹{formData['Fixed Assets Schedule'][category].total.toLocaleString('en-IN')}
-            </p>
           </div>
-        ))}
+
+          <button
+            type="button"
+            onClick={() => addFixedAssetItem(currentCategory.title)}
+            disabled={categoryData.items?.length >= currentCategory.maxItems}
+            className={`mt-3 px-4 py-2 text-xs rounded-lg font-medium transition-all duration-300 flex items-center gap-1.5 ${
+              categoryData.items?.length >= currentCategory.maxItems
+                ? 'bg-gray-200 cursor-not-allowed text-gray-500 border border-gray-300'
+                : 'border-2 border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white'
+            }`}
+          >
+            <PlusIcon className="w-4 h-4" />
+            Add Item ({categoryData.items?.length || 0}/{currentCategory.maxItems})
+          </button>
+        </div>
       </div>
     );
   };
 
-  const fieldsBySection = {
-    general: [
-      { id: 'R3C2', label: 'Name of Firm', type: 'text', required: true },
-      { id: 'R4C2', label: 'Status of Concern', type: 'select', options: ['Soleproprietorship', 'Partnership', 'LLP', 'Company'], required: true },
-      { id: 'R5C2', label: 'Proprietor / MP / MD Name', type: 'text', required: true },
-      { id: 'R6C2', label: 'Firm Address', type: 'textarea', required: true },
-      { id: 'R7C2', label: 'Sector', type: 'select', options: ['Manufacturing sector', 'Service sector (with stock)', 'Trading sector'], required: true },
-      { id: 'R8C2', label: 'Nature of Business', type: 'text', required: true }
-    ],
-    finance: [
-      { id: 'i10', label: 'Do you have working capital limit at present?', type: 'select', options: ['Yes', 'No'], required: true },
-      { id: 'i11', label: 'Are you going for Working capital limit Topup from present limit?', type: 'select', options: ['Yes', 'No'], required: true },
-      { id: 'i12', label: 'Working Capital Loan Requirement (₹)', type: 'number', min: 0, required: true },
-      { id: 'h13', label: 'Working Capital Loan Interest (Annual %)', type: 'number', min: 0, max: 100, step: 0.01, required: true },
-      { id: 'h14', label: 'Processing Fees (Including GST) (₹)', type: 'number', min: 0, required: true },
-      { id: 'h15', label: 'Working Capital (% of Turnover)', type: 'number', min: 15, max: 100, step: 0.01, required: true }
-    ],
-    years: [
-      { id: 'i17', label: '1st Financial Year (Audited)', type: 'select', options: generateFinancialYearOptions(), required: true },
-      { id: 'i18', label: '2nd Financial Year (Provisional)', type: 'select', options: generateFinancialYearOptions(), required: true },
-      { id: 'i19', label: '3rd Financial Year (Estimated)', type: 'select', options: generateFinancialYearOptions(), required: true },
-      { id: 'i20', label: '4th Financial Year (Projected)', type: 'select', options: generateFinancialYearOptions(), required: true },
-      { id: 'i21', label: '5th Financial Year (Projected)', type: 'select', options: generateFinancialYearOptions(), required: true }
-    ],
-    audited: [
-      { id: 'i22', label: 'Turnover (₹)', type: 'number', min: 0, required: true },
-      { id: 'i23', label: 'Opening Stock (₹)', type: 'number', min: 0, required: true },
-      { id: 'i24', label: 'Direct Material & Expenses (₹)', type: 'number', min: 0, required: true },
-      { id: 'i25', label: 'Closing Stock (₹)', type: 'number', min: 0, required: true },
-      { id: 'i26', label: 'Non Operating Income (₹)', type: 'number', min: 0, required: true },
-      { id: 'i27', label: 'Electricity (₹)', type: 'number', min: 0, required: true },
-      { id: 'i28', label: 'Depreciation (₹)', type: 'number', min: 0, required: true },
-      { id: 'i29', label: 'Rent (₹)', type: 'number', min: 0, required: true },
-      { id: 'i30', label: 'Salaries & Wages (₹)', type: 'number', min: 0, required: true },
-      { id: 'i31', label: 'Processing Fees (Including GST) (₹)', type: 'number', min: 0, required: true },
-      { id: 'i32', label: 'Interest on CC / OD Loan (₹)', type: 'number', min: 0, required: true },
-      { id: 'i33', label: 'Interest on Other Loans (₹)', type: 'number', min: 0, required: true },
-      { id: 'i34', label: 'Net Profit Before Tax (₹)', type: 'number', required: true },
-      { id: 'i36', label: 'Net Capital (Opening + Profit - Drawings) (₹)', type: 'number', min: 0, required: true },
-      { id: 'i37', label: 'Term Loans (Secured + Unsecured Total) (₹)', type: 'number', min: 0, required: true },
-      { id: 'i38', label: 'CC Loan Outstanding (₹)', type: 'number', min: 0, required: true },
-      { id: 'i39', label: 'Other Current Liabilities (₹)', type: 'number', min: 0, required: true },
-      { id: 'i40', label: 'Net Total Fixed Assets (₹)', type: 'number', min: 0, required: true },
-      { id: 'i43', label: 'Investments (₹)', type: 'number', min: 0, required: true },
-      { id: 'i44', label: 'Debtors (₹)', type: 'number', min: 0, required: true },
-      { id: 'i45', label: 'Cash and Cash Equivalents (₹)', type: 'number', min: 0, required: true },
-      { id: 'i46', label: 'Other Current Assets (₹)', type: 'number', min: 0, required: true }
-    ]
-  };
-
   const currentSection = sections[currentStep];
-  const currentFields = fieldsBySection[currentSection.key];
+  const progress = ((currentStep + 1) / sections.length) * 100;
+  const isLastStep = currentStep === sections.length - 1;
+  const canProceed = validateCurrentSection();
 
   return (
-    <div className="max-w-4xl mx-auto p-6 bg-white rounded-lg shadow-md">
-      <div className="mb-6 flex justify-between items-center">
-        <h1 className="text-3xl font-bold text-gray-800">Format CC4 - Credit Assessment Report</h1>
-        <button
-          type="button"
-          onClick={fillTestData}
-          className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700"
-        >
-          Fill Test Data
-        </button>
-      </div>
+    <div style={{ fontFamily: 'Inter, sans-serif' }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        h1, h2, h3, h4, h5, h6 {
+          font-family: 'Manrope', sans-serif;
+        }
+        
+        body, input, select, textarea, button {
+          font-family: 'Inter', sans-serif;
+        }
 
-      {/* Progress Bar */}
-      <div className="mb-8">
-        <div className="flex justify-between mb-2">
-          {sections.map((section, idx) => (
-            <div
-              key={section.key}
-              className={`text-xs ${idx === currentStep ? 'text-blue-600 font-semibold' : 'text-gray-500'}`}
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 6px;
+          height: 6px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: #f1f1f1;
+          border-radius: 10px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background: #1f2937;
+          border-radius: 10px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: #111827;
+        }
+      `}</style>
+
+      <div className="bg-white rounded-xl shadow-soft p-6 max-w-6xl mx-auto">
+        <div className="mb-6">
+          <h1 style={{ fontFamily: 'Manrope, sans-serif' }} className="text-2xl font-bold text-gray-900 mb-2">
+            Format CC4 - Credit Assessment Report
+          </h1>
+          <p className="text-gray-600 text-sm">Complete each section to generate your financial report</p>
+        </div>
+
+        <div className="mb-4 flex justify-center">
+          <button 
+            className="px-4 py-2 border-2 border-gray-800 text-gray-800 rounded-lg hover:bg-gray-800 hover:text-white transition-all duration-300 text-xs font-medium" 
+            onClick={fillTestData}
+            type="button"
+          >
+            Fill Test Data
+          </button>
+        </div>
+
+        <div className="mb-6">
+          <div className="flex justify-between items-center mb-2">
+            <span style={{ fontFamily: 'Manrope, sans-serif' }} className="text-xs font-semibold text-gray-700">
+              Step {currentStep + 1} of {sections.length}
+            </span>
+            <span className="text-xs font-medium text-gray-600">
+              {Math.round(progress)}% Complete
+            </span>
+          </div>
+          <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+            <div 
+              className="bg-gray-900 h-2 rounded-full transition-all duration-500 ease-out" 
+              style={{ width: `${progress}%` }} 
+            />
+          </div>
+        </div>
+
+        <div className="mb-6 overflow-x-auto custom-scrollbar pb-2">
+          <div className="flex gap-2 min-w-max">
+            {sections.map((section, index) => {
+              const IconComponent = section.icon;
+              return (
+                <button
+                  key={section.key}
+                  type="button"
+                  className={`px-3 py-2 rounded-lg text-xs font-medium transition-all duration-300 whitespace-nowrap flex items-center gap-1.5 ${
+                    index === currentStep 
+                      ? 'bg-gray-900 text-white' 
+                      : index < currentStep
+                      ? 'bg-gray-100 text-gray-700 border border-gray-300'
+                      : 'bg-white text-gray-500 border border-gray-200 cursor-not-allowed'
+                  }`}
+                  onClick={() => index <= currentStep && setCurrentStep(index)}
+                  disabled={index > currentStep}
+                >
+                  <IconComponent className="w-4 h-4" />
+                  <span className="hidden sm:inline">{section.title}</span>
+                  {index < currentStep && <CheckCircleIcon className="w-3.5 h-3.5 text-green-600" />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="mb-6">
+          <div className="flex items-center gap-2 mb-4 pb-3 border-b border-gray-200">
+            {React.createElement(currentSection.icon, { className: "w-6 h-6 text-gray-900" })}
+            <h2 style={{ fontFamily: 'Manrope, sans-serif' }} className="text-xl font-bold text-gray-900">
+              {currentSection.title}
+            </h2>
+          </div>
+          
+          <div className="bg-ghostwhite rounded-lg p-4" style={{ backgroundColor: '#F8F8FF' }}>
+            {currentSection.key === 'fixed' ? (
+              renderFixedAssetsSection(currentSection)
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {currentSection.fields?.map(field => renderField(field, currentSection.title))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="flex justify-between items-center gap-4 pt-6 border-t border-gray-200">
+          <button 
+            type="button"
+            className="px-5 py-2 border-2 border-gray-800 text-gray-800 rounded-lg hover:bg-gray-800 hover:text-white transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:border-gray-300 disabled:text-gray-400 disabled:hover:bg-transparent font-medium text-sm flex items-center gap-1" 
+            onClick={() => setCurrentStep(prev => Math.max(0, prev - 1))}
+            disabled={currentStep === 0}
+          >
+            <ChevronLeftIcon className="w-4 h-4" />
+            Previous
+          </button>
+          
+          {isLastStep ? (
+            <button 
+              type="button"
+              className="px-6 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-all duration-300 font-semibold text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5" 
+              onClick={handleSubmit}
+              disabled={isProcessing}
             >
-              {section.title}
-            </div>
-          ))}
-        </div>
-        <div className="w-full bg-gray-200 rounded-full h-2">
-          <div
-            className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-            style={{ width: `${((currentStep + 1) / sections.length) * 100}%` }}
-          />
-        </div>
-      </div>
-
-      {/* Current Section */}
-      <div className="mb-8">
-        <h2 className="text-2xl font-semibold mb-4 text-gray-700">{currentSection.title}</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {currentSection.key === 'fixed' ? (
-            <div className="col-span-2">{renderFixedAssetsSection(currentSection)}</div>
+              {isProcessing ? (
+                <>
+                  <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 8l3-2.709z"></path>
+                  </svg>
+                  {isEditMode ? 'Updating...' : 'Submitting...'}
+                </>
+              ) : (
+                <>
+                  <CheckCircleIcon className="w-4 h-4" />
+                  {isEditMode ? 'Save & Update' : 'Submit Form'}
+                </>
+              )}
+            </button>
           ) : (
-            currentFields?.map(field => renderField(field, sections[currentStep].title))
+            <button 
+              type="button"
+              className="px-5 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-gray-300 font-medium text-sm flex items-center gap-1" 
+              onClick={goToNextStep}
+              disabled={!canProceed}
+            >
+              Next
+              <ChevronRightIcon className="w-4 h-4" />
+            </button>
           )}
         </div>
-      </div>
 
-      {/* Navigation */}
-      <div className="flex justify-between mt-8">
-        <button
-          type="button"
-          onClick={() => setCurrentStep(prev => Math.max(0, prev - 1))}
-          disabled={currentStep === 0}
-          className={`px-6 py-2 rounded-md ${currentStep === 0 ? 'bg-gray-300 cursor-not-allowed' : 'bg-gray-500 text-white hover:bg-gray-600'}`}
-        >
-          Previous
-        </button>
-        
-        {currentStep === sections.length - 1 ? (
-          <button
-            type="button"
-            onClick={handleSubmit}
-            disabled={isProcessing}
-            className={`px-6 py-2 rounded-md ${isProcessing ? 'bg-gray-400 cursor-not-allowed' : 'bg-green-600 text-white hover:bg-green-700'}`}
-          >
-            {isProcessing ? 'Submitting...' : 'Submit Form'}
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setCurrentStep(prev => Math.min(sections.length - 1, prev + 1))}
-            className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
-          >
-            Next
-          </button>
+        {!canProceed && !isLastStep && (
+          <div className="mt-3 text-xs text-red-600 text-center">
+            Please fill all required fields to proceed
+          </div>
         )}
-      </div>
-
-      <div className="text-center mt-4 text-sm text-gray-600">
-        Step {currentStep + 1} of {sections.length}
       </div>
     </div>
   );
 };
 
 export default FRCC4Form;
+

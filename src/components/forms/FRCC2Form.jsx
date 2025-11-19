@@ -702,7 +702,7 @@ const FRCC2Form = ({
               key={idx}
               onClick={() => setActiveAssetTab(idx)}
               type="button"
-              className={`px-3 py-1.5 rounded-lg transition-all duration-300 text-xs font-medium \${
+              className={`px-3 py-1.5 rounded-lg transition-all duration-300 text-xs font-medium ${
                 activeAssetTab === idx 
                   ? 'bg-gray-900 text-white' 
                   : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
@@ -816,7 +816,7 @@ const FRCC2Form = ({
         }
       `}</style>
 
-      <div className="bg-white rounded-xl shadow-soft p-6 max-w-6xl mx-auto">
+      <div className="bg-white rounded-xl shadow-soft p-6 max-w-7xl mx-auto">
         <div className="mb-6">
           <h1 style={{ fontFamily: 'Manrope, sans-serif' }} className="text-2xl font-bold text-gray-900 mb-2">
             Format CC2 - Credit Card Application Form
@@ -861,7 +861,7 @@ const FRCC2Form = ({
                   type="button"
                   className={`px-3 py-2 rounded-lg text-xs font-medium transition-all duration-300 whitespace-nowrap flex items-center gap-1.5 ${
                     index === currentStep 
-                      ? 'bg-gray-900 text-white' 
+                      ? 'bg-white-900 text-black border border-gray-900' 
                       : index < currentStep
                       ? 'bg-gray-100 text-gray-700 border border-gray-300'
                       : 'bg-white text-gray-500 border border-gray-200 cursor-not-allowed'
@@ -963,7 +963,7 @@ const FRCC2Form = ({
           ) : (
             <button 
               type="button"
-              className="px-5 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-gray-300 font-medium text-sm flex items-center gap-1" 
+              className="px-5 py-2 bg-[#9333EA] text-white rounded-lg hover:bg-gray-800 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-gray-300 font-medium text-sm flex items-center gap-1" 
               onClick={nextStep}
               disabled={!canProceed}
             >

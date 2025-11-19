@@ -221,8 +221,7 @@ const GeneratePage = () => {
               {/* My Reports Button */}
               <button
                 onClick={handleMyReports}
-                className="flex items-center gap-2 px-5 py-2.5 text-white rounded-lg transition-all duration-200 text-sm font-medium"
-                style={{ background: 'linear-gradient(135deg, #9333ea 0%, #7c3aed 100%)' }}
+                className="flex items-center gap-2 px-5 py-2.5 bg-[#9333EA] text-white rounded-lg transition-all duration-200 text-sm font-medium"
               >
                 <ChartBarIcon className="w-4 h-4" />
                 <span>My Reports</span>
@@ -262,7 +261,7 @@ const GeneratePage = () => {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-8xl mx-auto px-6 py-6">
+      <main className="max-w-7xl mx-auto px-6 py-6">
         {/* Back Button */}
         <button
           onClick={handleBackToDashboard}

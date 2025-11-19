@@ -601,7 +601,7 @@ const FRCC1Form = ({
         }
       `}</style>
 
-      <div className="bg-white rounded-xl shadow-soft p-6 max-w-8xl mx-auto">
+      <div className="bg-white rounded-xl shadow-soft p-6 max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-6">
           <h1 style={{ fontFamily: 'Manrope, sans-serif' }} className="text-2xl font-bold text-gray-900 mb-1">

@@ -512,7 +512,7 @@ const FRCC2Form = ({
               excelData[`d${row}`] = item.description;
             }
             if (item.amount !== undefined && item.amount !== null) {
-              excelData[`e\${row}`] = parseFloat(item.amount) || 0;
+              excelData[`e${row}`] = parseFloat(item.amount) || 0;
             }
           });
         }
@@ -740,7 +740,7 @@ const FRCC2Form = ({
               <div key={idx} className="grid grid-cols-12 gap-3">
                 <input
                   type="text"
-                  placeholder={`Item \${idx + 1} description`}
+                  placeholder={`Item ${idx + 1} description`}
                   value={item.description || ''}
                   onChange={(e) => updateFixedAssetItem(currentCategory.title, idx, 'description', e.target.value)}
                   className="col-span-6 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"

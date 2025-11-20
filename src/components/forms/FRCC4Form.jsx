@@ -23,18 +23,19 @@ const generateFinancialYearOptions = () => {
 };
 
 const fixedAssetsMapping = {
-  "Plant and Machinery": { headerRow: 82, dataStartRow: 82, maxItems: 10 },
-  "Service Equipment": { headerRow: 92, dataStartRow: 92, maxItems: 10 },
-  "Shed and Civil Works": { headerRow: 102, dataStartRow: 102, maxItems: 10 },
-  "Land": { headerRow: 112, dataStartRow: 112, maxItems: 3 },
-  "Electrical Items": { headerRow: 115, dataStartRow: 115, maxItems: 9 },
-  "Electronic Items": { headerRow: 124, dataStartRow: 124, maxItems: 10 },
-  "Furniture and Fittings": { headerRow: 134, dataStartRow: 134, maxItems: 10 },
-  "Vehicles": { headerRow: 144, dataStartRow: 144, maxItems: 10 },
-  "Computers": { headerRow: 154, dataStartRow: 154, maxItems: 9 },
-  "Other Assets": { headerRow: 163, dataStartRow: 163, maxItems: 10 },
-  "Other Assets (Nil Depreciation)": { headerRow: 173, dataStartRow: 173, maxItems: 10 }
+  "Plant and Machinery": { dataStartRow: 100, maxItems: 10 },        // 100-109
+  "Service Equipment": { dataStartRow: 110, maxItems: 10 },          // 110-119
+  "Shed and Civil Works": { dataStartRow: 120, maxItems: 10 },       // 120-129
+  "Land": { dataStartRow: 130, maxItems: 3 },                        // 130-132
+  "Electrical Items": { dataStartRow: 133, maxItems: 9 },            // 133-141
+  "Electronic Items": { dataStartRow: 142, maxItems: 10 },           // 142-151
+  "Furniture and Fittings": { dataStartRow: 152, maxItems: 10 },     // 152-161
+  "Vehicles": { dataStartRow: 162, maxItems: 10 },                   // 162-171
+  "Computers": { dataStartRow: 172, maxItems: 9 },                   // 172-180
+  "Other Assets": { dataStartRow: 181, maxItems: 10 },               // 181-190
+  "Other Assets (Nil Depreciation)": { dataStartRow: 191, maxItems: 10 } // 191-200
 };
+
 
 const FRCC4Form = ({ 
   onSubmit, 
@@ -492,7 +493,7 @@ const FRCC4Form = ({
               key={idx}
               onClick={() => setActiveAssetTab(idx)}
               type="button"
-              className={`px-3 py-1.5 rounded-lg transition-all duration-300 text-xs font-medium \${
+              className={`px-3 py-1.5 rounded-lg transition-all duration-300 text-xs font-medium ${
                 activeAssetTab === idx 
                   ? 'bg-gray-900 text-white' 
                   : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
@@ -530,7 +531,7 @@ const FRCC4Form = ({
               <div key={idx} className="grid grid-cols-12 gap-3">
                 <input
                   type="text"
-                  placeholder={`Item \${idx + 1} description`}
+                  placeholder={`Item ${idx + 1} description`}
                   value={item.description || ''}
                   onChange={(e) => updateFixedAssetItem(currentCategory.title, idx, 'description', e.target.value)}
                   className="col-span-6 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"

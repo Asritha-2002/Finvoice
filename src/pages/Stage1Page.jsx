@@ -187,6 +187,43 @@ const Stage1Page = () => {
     navigate(`/form/${templateId}?mode=edit&reportId=${reportId}`);
   };
 
+  const handleDownloadExcel = () => {
+    try {
+      const excelBase64 = generatedExcel?.data?.excelBase64;
+      const excelFileName = generatedExcel?.data?.fileName || 'report.xlsx';
+
+      if (!excelBase64) {
+        toast.error('Excel data not available for download');
+        return;
+      }
+
+      // Convert base64 to blob and download
+      const binary = atob(excelBase64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+
+      const blob = new Blob([bytes], { 
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+      });
+      
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = excelFileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      toast.success('Excel file downloaded successfully');
+    } catch (error) {
+      console.error('Error downloading Excel:', error);
+      toast.error('Failed to download Excel file');
+    }
+  };
+
   const handleGenerateFullReport = async () => {
     try {
       setIsGeneratingFullReport(true);
@@ -240,6 +277,10 @@ const Stage1Page = () => {
         </Button>
         <Button onClick={handleProceed} variant="primary" size="md">
           Edit Report
+        </Button>
+        <Button onClick={handleDownloadExcel} variant="outline" size="md">
+          <i className="fas fa-download mr-2"></i>
+          Download Excel
         </Button>
         <Button onClick={handleGenerateFullReport} variant="success" size="md" loading={isGeneratingFullReport}>
           <i className="fas fa-magic mr-2"></i>

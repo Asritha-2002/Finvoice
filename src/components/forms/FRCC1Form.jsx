@@ -842,7 +842,7 @@ const FixedAssetsSection = ({ categories, data = {}, onUpdate, onDelete }) => {
         {categories.map((cat, index) => (
           <button
             key={cat.title}
-            className={`px-3 py-1.5 rounded-lg transition-all duration-300 text-xs font-medium \${
+            className={`px-3 py-1.5 rounded-lg transition-all duration-300 text-xs font-medium ${
               index === activeTab 
                 ? 'bg-gray-900 text-white' 
                 : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'

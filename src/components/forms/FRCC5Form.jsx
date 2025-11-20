@@ -12,6 +12,22 @@ import {
   TrashIcon
 } from '@heroicons/react/24/outline';
 
+// CORRECTED Fixed Assets Mapping - Matches Excel Template Exactly
+const fixedAssetsMapping = {
+  "Plant and Machinery": { dataStartRow: 99, maxItems: 10 },        // 99-108
+  "Service Equipment": { dataStartRow: 109, maxItems: 10 },         // 109-118
+  "Shed and Civil works": { dataStartRow: 119, maxItems: 10 },      // 119-128
+  "Land": { dataStartRow: 129, maxItems: 3 },                       // 129-131
+  "Electrical Items": { dataStartRow: 132, maxItems: 9 },           // 132-140
+  "Electronic items": { dataStartRow: 141, maxItems: 10 },          // 141-150
+  "Furniture and Fittings": { dataStartRow: 151, maxItems: 10 },    // 151-160
+  "Vehicles": { dataStartRow: 161, maxItems: 10 },                  // 161-170
+  "Live stock": { dataStartRow: 171, maxItems: 9 },                 // 171-179
+  "Other Assets": { dataStartRow: 180, maxItems: 10 },              // 180-189
+  "Other Assets (Nil Depreciation)": { dataStartRow: 190, maxItems: 10 } // 190-199
+};
+
+
 const generateFinancialYearOptions = () => {
   const options = [];
   for (let start = 2024; start <= 2033; start++) {
@@ -22,16 +38,30 @@ const generateFinancialYearOptions = () => {
   return options;
 };
 
-const fixedAssetsMapping = {
-  "Plant and Machinery": { headerRow: 99, dataStartRow: 99, maxItems: 10 },
-  "Shed and Civil Works": { headerRow: 109, dataStartRow: 109, maxItems: 10 },
-  "Land": { headerRow: 119, dataStartRow: 119, maxItems: 3 },
-  "Electrical Items": { headerRow: 122, dataStartRow: 122, maxItems: 9 },
-  "Electronic Items": { headerRow: 131, dataStartRow: 131, maxItems: 10 },
-  "Furniture and Fittings": { headerRow: 141, dataStartRow: 141, maxItems: 10 },
-  "Vehicles": { headerRow: 151, dataStartRow: 151, maxItems: 10 },
-  "Other Assets": { headerRow: 161, dataStartRow: 161, maxItems: 9 },
-  "Other Assets (Nil Depreciation)": { headerRow: 170, dataStartRow: 170, maxItems: 10 }
+const validateFixedAssetsData = (formData) => {
+  const errors = [];
+  
+  Object.keys(fixedAssetsMapping).forEach(categoryTitle => {
+    const mapping = fixedAssetsMapping[categoryTitle];
+    const categoryData = formData['Fixed Assets Schedule'][categoryTitle];
+    
+    if (categoryData && categoryData.items) {
+      if (categoryData.items.length > mapping.maxItems) {
+        errors.push(`${categoryTitle} exceeds maximum items (${mapping.maxItems})`);
+      }
+      
+      categoryData.items.forEach((item, idx) => {
+        if (item.description && item.description.trim() !== '' && !item.amount) {
+          errors.push(`${categoryTitle} - Item ${idx + 1}: Missing amount`);
+        }
+        if (!item.description && item.amount && item.amount > 0) {
+          errors.push(`${categoryTitle} - Item ${idx + 1}: Missing description`);
+        }
+      });
+    }
+  });
+  
+  return errors;
 };
 
 const FRCC5Form = ({ 
@@ -49,12 +79,14 @@ const FRCC5Form = ({
     'Audited Financial Statements': initialData['Audited Financial Statements'] || {},
     'Fixed Assets Schedule': initialData['Fixed Assets Schedule'] || {
       'Plant and Machinery': { items: [], total: 0 },
-      'Shed and Civil Works': { items: [], total: 0 },
+      'Service Equipment': { items: [], total: 0 },
+      'Shed and Civil works': { items: [], total: 0 },
       'Land': { items: [], total: 0 },
       'Electrical Items': { items: [], total: 0 },
-      'Electronic Items': { items: [], total: 0 },
+      'Electronic items': { items: [], total: 0 },
       'Furniture and Fittings': { items: [], total: 0 },
       'Vehicles': { items: [], total: 0 },
+      'Live stock': { items: [], total: 0 },
       'Other Assets': { items: [], total: 0 },
       'Other Assets (Nil Depreciation)': { items: [], total: 0 }
     }
@@ -143,7 +175,7 @@ const FRCC5Form = ({
 
   useEffect(() => {
     if (initialData && isEditMode) {
-      console.log('📝 [FRCC5Form] Loading initial data for edit mode:', initialData);
+      console.log('📝 Loading initial data for edit mode');
       setFormData(initialData);
     }
   }, [initialData, isEditMode]);
@@ -182,6 +214,13 @@ const FRCC5Form = ({
   const addFixedAssetItem = useCallback((categoryName) => {
     setFormData(prev => {
       const currentItems = prev['Fixed Assets Schedule'][categoryName]?.items || [];
+      const mapping = fixedAssetsMapping[categoryName];
+      
+      if (currentItems.length >= mapping.maxItems) {
+        alert(`Maximum ${mapping.maxItems} items allowed for ${categoryName}`);
+        return prev;
+      }
+      
       const newItems = [...currentItems, { description: '', amount: 0 }];
       const total = newItems.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
       return {
@@ -220,7 +259,7 @@ const FRCC5Form = ({
         'i8': 'Trading in Consumer Goods'
       },
       'Means of Finance': {
-        'i10': 'Yes',
+                'i10': 'Yes',
         'i11': 'No',
         'i12': 150000000,
         'i13': 500000,
@@ -254,12 +293,26 @@ const FRCC5Form = ({
             { description: 'Welding Machine', amount: 60000 },
             { description: 'Air Compressor', amount: 50000 },
             { description: 'Milling Machine', amount: 110000 },
-            { description: 'Packaging Line', amount: 200000 },
-            { description: 'Compressor Unit', amount: 45000 }
+            { description: 'Packaging Line', amount: 200000 }
           ], 
-          total: 120000 + 95000 + 350000 + 175000 + 80000 + 60000 + 50000 + 110000 + 200000 + 45000 
+          total: 1240000
         },
-        'Shed and Civil Works': { 
+        'Service Equipment': { 
+          items: [
+            { description: 'Compressor Unit', amount: 45000 },
+            { description: 'Service Pump', amount: 30000 },
+            { description: 'Tool Kit Set', amount: 15000 },
+            { description: 'Pressure Washer', amount: 25000 },
+            { description: 'Vacuum Cleaner', amount: 12000 },
+            { description: 'Diagnostic Tool', amount: 40000 },
+            { description: 'Maintenance Bench', amount: 22000 },
+            { description: 'Lifting Jack', amount: 35000 },
+            { description: 'Air Blower', amount: 8000 },
+            { description: 'Grease Pump', amount: 10000 }
+          ], 
+          total: 242000
+        },
+        'Shed and Civil works': { 
           items: [
             { description: 'Main Factory Shed', amount: 850000 },
             { description: 'Office Block', amount: 350000 },
@@ -272,7 +325,7 @@ const FRCC5Form = ({
             { description: 'Roof Structure', amount: 140000 },
             { description: 'Restroom Construction', amount: 40000 }
           ], 
-          total: 850000 + 350000 + 420000 + 125000 + 75000 + 55000 + 95000 + 65000 + 140000 + 40000 
+          total: 2215000
         },
         'Land': { 
           items: [
@@ -280,7 +333,7 @@ const FRCC5Form = ({
             { description: 'Parking Area', amount: 150000 },
             { description: 'Boundary Wall', amount: 80000 }
           ], 
-          total: 2000000 + 150000 + 80000 
+          total: 2230000
         },
         'Electrical Items': { 
           items: [
@@ -292,11 +345,11 @@ const FRCC5Form = ({
             { description: 'Switchboards', amount: 18000 },
             { description: 'LED Lighting System', amount: 30000 },
             { description: 'CCTV Wiring', amount: 10000 },
-            { description: 'Generator', amount: 90000 }
+            { description: 'Generator', amount: 90000 },
           ], 
-          total: 120000 + 40000 + 55000 + 35000 + 25000 + 18000 + 30000 + 10000 + 90000 
+          total: 438000
         },
-        'Electronic Items': { 
+        'Electronic items': { 
           items: [
             { description: 'Desktop Computers', amount: 60000 },
             { description: 'Printer', amount: 12000 },
@@ -309,7 +362,7 @@ const FRCC5Form = ({
             { description: 'Tablets', amount: 18000 },
             { description: 'Wireless Devices', amount: 10000 }
           ], 
-          total: 60000 + 12000 + 8000 + 7000 + 35000 + 15000 + 25000 + 90000 + 18000 + 10000 
+          total: 280000
         },
         'Furniture and Fittings': { 
           items: [
@@ -324,7 +377,7 @@ const FRCC5Form = ({
             { description: 'Cupboards', amount: 8000 },
             { description: 'Book Shelf', amount: 7000 }
           ], 
-          total: 12000 + 18000 + 25000 + 10000 + 15000 + 9000 + 18000 + 20000 + 8000 + 7000 
+          total: 142000
         },
         'Vehicles': { 
           items: [
@@ -339,9 +392,9 @@ const FRCC5Form = ({
             { description: 'Electric Vehicle', amount: 400000 },
             { description: 'Spare Van', amount: 250000 }
           ], 
-          total: 600000 + 850000 + 300000 + 450000 + 90000 + 275000 + 350000 + 180000 + 400000 + 250000 
+          total: 3745000
         },
-        'Other Assets': { 
+        'Live stock': { 
           items: [
             { description: 'Cows', amount: 40000 },
             { description: 'Goats', amount: 15000 },
@@ -353,9 +406,9 @@ const FRCC5Form = ({
             { description: 'Fish Stock', amount: 7000 },
             { description: 'Beehives', amount: 3000 }
           ], 
-          total: 40000 + 15000 + 12000 + 60000 + 80000 + 10000 + 5000 + 7000 + 3000 
+          total: 232000
         },
-        'Other Assets (Nil Depreciation)': { 
+        'Other Assets': { 
           items: [
             { description: 'Air Conditioner', amount: 35000 },
             { description: 'Water Cooler', amount: 12000 },
@@ -368,7 +421,22 @@ const FRCC5Form = ({
             { description: 'Speaker System', amount: 6000 },
             { description: 'Heater', amount: 3000 }
           ], 
-          total: 35000 + 12000 + 10000 + 7000 + 5000 + 20000 + 9000 + 4000 + 6000 + 3000 
+          total: 111000
+        },
+        'Other Assets (Nil Depreciation)': { 
+          items: [
+            { description: 'Software License', amount: 25000 },
+            { description: 'Patent Rights', amount: 15000 },
+            { description: 'Trademark Registration', amount: 10000 },
+            { description: 'Copyrights', amount: 12000 },
+            { description: 'Brand Value', amount: 30000 },
+            { description: 'Franchise Rights', amount: 20000 },
+            { description: 'Goodwill', amount: 40000 },
+            { description: 'Insurance Deposit', amount: 5000 },
+            { description: 'Deferred Tax Asset', amount: 8000 },
+            { description: 'Security Deposit', amount: 15000 }
+          ], 
+          total: 180000
         }
       }
     });
@@ -419,27 +487,71 @@ const FRCC5Form = ({
     excelData['i46'] = data['Audited Financial Statements']['i46'];
     excelData['i47'] = data['Audited Financial Statements']['i47'];
     
+    console.log('🔧 Converting Fixed Assets to Excel Data...');
+    
     Object.keys(fixedAssetsMapping).forEach(categoryTitle => {
       const mapping = fixedAssetsMapping[categoryTitle];
       const categoryData = data['Fixed Assets Schedule'][categoryTitle];
       
       if (categoryData && categoryData.items) {
-        categoryData.items.forEach((item, index) => {
-          if (index < mapping.maxItems) {
-            const row = mapping.dataStartRow + index;
-            excelData[`d${row}`] = item.description || '';
-            excelData[`e${row}`] = item.amount || 0;
+        const itemsToProcess = categoryData.items.slice(0, mapping.maxItems);
+        
+        itemsToProcess.forEach((item, index) => {
+          const row = mapping.dataStartRow + index;
+          
+          if (item.description && item.description.trim() !== '') {
+            excelData[`d${row}`] = item.description.trim();
+            excelData[`e${row}`] = parseFloat(item.amount) || 0;
+            
+            console.log(`✅ ${categoryTitle} [Row ${row}]: ${item.description} = ₹${item.amount}`);
           }
         });
+        
+        console.log(`📊 ${categoryTitle}: Processed ${itemsToProcess.length}/${mapping.maxItems} items (Rows ${mapping.dataStartRow}-${mapping.dataStartRow + mapping.maxItems - 1})`);
       }
     });
+    
+    const fixedAssetKeys = Object.keys(excelData).filter(key => key.startsWith('d') || key.startsWith('e'));
+
+   
     
     return excelData;
   };
 
   const handleSubmit = useCallback(async () => {
     try {
+      console.log('🚀 Starting form submission...');
+      
+      const validationErrors = validateFixedAssetsData(formData);
+      
+      if (validationErrors.length > 0) {
+        console.error('❌ Validation Errors:', validationErrors);
+        alert('Validation Errors:\n\n' + validationErrors.join('\n'));
+        return;
+      }
+      
+      console.log('✅ Validation passed');
+      
       const excelData = convertToExcelData(formData);
+      
+      console.log('📊 Excel Data Summary:', {
+        totalKeys: Object.keys(excelData).length,
+                generalInfo: Object.keys(excelData).filter(k => k.startsWith('i') && parseInt(k.substring(1)) < 10).length,
+        finance: Object.keys(excelData).filter(k => (k.startsWith('i') || k.startsWith('h')) && parseInt(k.substring(1)) >= 10 && parseInt(k.substring(1)) < 18).length,
+        years: Object.keys(excelData).filter(k => k.startsWith('i') && parseInt(k.substring(1)) >= 18 && parseInt(k.substring(1)) < 23).length,
+        audited: Object.keys(excelData).filter(k => k.startsWith('i') && parseInt(k.substring(1)) >= 23).length,
+        fixedAssets: Object.keys(excelData).filter(k => k.startsWith('d') || k.startsWith('e')).length
+      });
+      
+      console.log('📋 Fixed Assets Summary:', 
+        Object.keys(fixedAssetsMapping).map(cat => ({
+          category: cat,
+          items: formData['Fixed Assets Schedule'][cat]?.items?.length || 0,
+          total: formData['Fixed Assets Schedule'][cat]?.total || 0,
+          startRow: fixedAssetsMapping[cat].dataStartRow,
+          endRow: fixedAssetsMapping[cat].dataStartRow + fixedAssetsMapping[cat].maxItems - 1
+        }))
+      );
       
       const payload = {
         formData: {
@@ -451,10 +563,13 @@ const FRCC5Form = ({
         }
       };
       
+      console.log('📤 Submitting payload...');
       await onSubmit(payload);
+      console.log('✅ Form submitted successfully');
+      
     } catch (error) {
-      console.error('Form submission error:', error);
-      alert('Failed to submit form. Please try again.');
+      console.error('❌ Form submission error:', error);
+      alert(`Failed to submit form: ${error.message}\n\nPlease check the console for details.`);
     }
   }, [formData, onSubmit]);
 
@@ -480,7 +595,7 @@ const FRCC5Form = ({
     }
     
     return true;
-  }, [currentStep, formData]);
+  }, [currentStep, formData, sections]);
 
   const goToNextStep = () => {
     if (!validateCurrentSection()) {
@@ -612,10 +727,15 @@ const FRCC5Form = ({
             <h3 style={{ fontFamily: 'Manrope, sans-serif' }} className="text-base font-bold text-gray-800">
               {currentCategory.title}
             </h3>
-            <div className="px-4 py-1.5 bg-gray-900 text-white rounded-lg">
-              <span style={{ fontFamily: 'Manrope, sans-serif' }} className="text-sm font-bold">
-                Total: ₹{categoryData.total?.toLocaleString('en-IN') || 0}
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-gray-600">
+                Rows: {currentCategory.dataStartRow} - {currentCategory.dataStartRow + currentCategory.maxItems - 1}
               </span>
+              <div className="px-4 py-1.5 bg-gray-900 text-white rounded-lg">
+                <span style={{ fontFamily: 'Manrope, sans-serif' }} className="text-sm font-bold">
+                  Total: ₹{categoryData.total?.toLocaleString('en-IN') || 0}
+                </span>
+              </div>
             </div>
           </div>
           
@@ -737,7 +857,7 @@ const FRCC5Form = ({
           <div className="flex justify-between items-center mb-2">
             <span style={{ fontFamily: 'Manrope, sans-serif' }} className="text-xs font-semibold text-gray-700">
               Step {currentStep + 1} of {sections.length}
-            </span>
+                          </span>
             <span className="text-xs font-medium text-gray-600">
               {Math.round(progress)}% Complete
             </span>
@@ -760,7 +880,7 @@ const FRCC5Form = ({
                   type="button"
                   className={`px-3 py-2 rounded-lg text-xs font-medium transition-all duration-300 whitespace-nowrap flex items-center gap-1.5 ${
                     index === currentStep 
-                      ? 'bg-white-900 text-black border border-gray-900' 
+                      ? 'bg-white text-black border border-gray-900' 
                       : index < currentStep
                       ? 'bg-gray-100 text-gray-700 border border-gray-300'
                       : 'bg-white text-gray-500 border border-gray-200 cursor-not-allowed'
@@ -832,7 +952,7 @@ const FRCC5Form = ({
           ) : (
             <button 
               type="button"
-              className="px-5 py-2 bg-[#9333EA] text-white rounded-lg hover:bg-gray-800 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-gray-300 font-medium text-sm flex items-center gap-1" 
+              className="px-5 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-gray-300 font-medium text-sm flex items-center gap-1" 
               onClick={goToNextStep}
               disabled={!canProceed}
             >
@@ -853,3 +973,7 @@ const FRCC5Form = ({
 };
 
 export default FRCC5Form;
+
+            
+
+

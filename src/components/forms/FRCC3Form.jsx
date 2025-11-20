@@ -483,7 +483,7 @@ const FRCC3Form = ({
               key={idx}
               onClick={() => setActiveAssetTab(idx)}
               type="button"
-              className={`px-3 py-1.5 rounded-lg transition-all duration-300 text-xs font-medium \${
+              className={`px-3 py-1.5 rounded-lg transition-all duration-300 text-xs font-medium ${
                 activeAssetTab === idx 
                   ? 'bg-gray-900 text-white' 
                   : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'

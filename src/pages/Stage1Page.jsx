@@ -289,9 +289,9 @@ const Stage1Page = () => {
           <i className="fas fa-arrow-left mr-2"></i>
           Back to Dashboard
         </Button>
-        <Button onClick={handleProceed} variant="primary" size="md">
+        {/* <Button onClick={handleProceed} variant="primary" size="md">
           Edit Report
-        </Button>
+        </Button> */}
         <Button onClick={handleDownloadExcel} variant="outline" size="md">
           <i className="fas fa-download mr-2"></i>
           Download Excel

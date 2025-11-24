@@ -92,7 +92,7 @@ export const reportAPI = {
 
   // Download AI report (updated for MongoDB storage)
   getAIReportDownloadUrl: (fileId) => {
-    return `${API_BASE_URL}/reports/download/${fileId}/ai-report`;
+    return `${API_BASE_URL}reports/download/${fileId}/ai-report`;
   },
 
   // Legacy download URL (for backwards compatibility)

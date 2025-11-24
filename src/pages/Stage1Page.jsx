@@ -5,10 +5,11 @@
 
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { Button, Loading } from '../components/common';
 import { reportAPI } from '../api/endpoints';
 import { downloadFile } from '../utils';
+import { deductAICredits } from '../store/slices/walletSlice';
 import toast from 'react-hot-toast';
 
 const Stage1Page = () => {
@@ -18,6 +19,7 @@ const Stage1Page = () => {
   const [isGeneratingFullReport, setIsGeneratingFullReport] = useState(false);
   const [fileName, setFileName] = useState(null);
   const [hasDisplayed, setHasDisplayed] = useState(false);
+  const dispatch = useDispatch();
 
   const reportId = searchParams.get('reportId');
   const templateId = searchParams.get('templateId');
@@ -189,15 +191,19 @@ const Stage1Page = () => {
 
   const handleDownloadExcel = () => {
     try {
+      // Get Excel base64 data from the generated Excel data
+      console.log('⬇️ [handleDownloadExcel] Initiating Excel download', generatedExcel);
       const excelBase64 = generatedExcel?.data?.excelBase64;
       const excelFileName = generatedExcel?.data?.fileName || 'report.xlsx';
+
+      console.log('⬇️ [handleDownloadExcel] Excel base64 length:', excelBase64?.length);
 
       if (!excelBase64) {
         toast.error('Excel data not available for download');
         return;
       }
 
-      // Convert base64 to blob and download
+      // Convert base64 to blob
       const binary = atob(excelBase64);
       const bytes = new Uint8Array(binary.length);
       for (let i = 0; i < binary.length; i++) {
@@ -207,15 +213,19 @@ const Stage1Page = () => {
       const blob = new Blob([bytes], { 
         type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
       });
-      
-      const url = URL.createObjectURL(blob);
+      const blobUrl = URL.createObjectURL(blob);
+
+      // Create a temporary link to trigger download
       const link = document.createElement('a');
-      link.href = url;
+      link.href = blobUrl;
       link.download = excelFileName;
+      link.style.display = 'none';
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      URL.revokeObjectURL(url);
+
+      // Clean up the blob URL
+      URL.revokeObjectURL(blobUrl);
 
       toast.success('Excel file downloaded successfully');
     } catch (error) {
@@ -239,18 +249,22 @@ const Stage1Page = () => {
 
       toast.dismiss('fullReportGeneration');
 
-      if (result.success && result.data.fullReportBase64) {
+      if (result.success && result.data.fileId) {
         toast.success('Full AI report generated successfully!');
         
-        // Download the full report
-        const fullReportFileName = result.data.fullReportFileName;
-        downloadFile(
-          result.data.fullReportBase64,
-          fullReportFileName,
-          'application/pdf'
-        );
-
-        console.log('✅ Full report downloaded:', fullReportFileName);
+        // Redirect to report ready page with download data
+        navigate('/report-ready', {
+          state: {
+            fileId: result.data.fileId,
+            fullReportFileName: result.data.fullReportFileName,
+            fullReportUrl: result.data.fullReportUrl
+          }
+        });
+        
+        console.log('✅ Redirected to report ready page:', result.data.fullReportFileName);
+        
+        // Deduct 100 credits from wallet (handled on backend, update local state)
+        dispatch(deductAICredits());
       } else {
         throw new Error('Full report generation failed');
       }
@@ -284,7 +298,7 @@ const Stage1Page = () => {
         </Button>
         <Button onClick={handleGenerateFullReport} variant="success" size="md" loading={isGeneratingFullReport}>
           <i className="fas fa-magic mr-2"></i>
-          Generate Full AI Report
+          Generate Full AI Report (100 Credits)
         </Button>
         <div className="flex-1"></div>
         <small className="text-gray-600 ml-4">Final Report</small>

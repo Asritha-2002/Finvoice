@@ -111,7 +111,7 @@ const GeneratePage = () => {
       setTimeout(() => {
         console.log('🚀 [GeneratePage.useEffect] Navigating to Stage1 with Excel data');
         toast.success('Excel generated successfully!');
-        navigate(`/stage1?templateId=\${templateId}`);
+        navigate(`/stage1?templateId=${templateId}`);
         setIsProcessing(false);
       }, 100);
     }
@@ -230,10 +230,12 @@ const GeneratePage = () => {
               {/* Credits Display */}
               <div className="flex items-center gap-2 px-4 py-2 bg-gray-50 rounded-lg border border-gray-200">
                 <CreditCardIcon className="w-5 h-5 text-gray-700" />
-                <span className="text-base font-bold text-gray-900">
-                  {reportCredits || '99985'}
-                </span>
-                <span className="text-sm text-gray-600">Credits</span>
+                <div className="flex flex-col">
+                  <span className="text-base font-bold text-gray-900">
+                    {reportCredits || '99985'}
+                  </span>
+                  <span className="text-xs text-gray-600">Report Credits</span>
+                </div>
               </div>
 
               {/* User Profile */}

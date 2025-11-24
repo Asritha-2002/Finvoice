@@ -85,13 +85,20 @@ export const reportAPI = {
     return response.data;
   },
 
-  // Download Excel file
-  getDownloadUrl: (templateId, fileName) => {
-    return `${API_BASE_URL}/reports/templates/${templateId}/download/${fileName}`;
+  // Download Excel file (updated for MongoDB storage)
+  getDownloadUrl: (fileId) => {
+    return `${API_BASE_URL}/reports/download/${fileId}/excel`;
   },
 
-  // Download exported file (pdf/json)
-  getExportDownloadUrl: (fileName) => `${API_BASE_URL}/reports/download/${fileName}`,
+  // Download AI report (updated for MongoDB storage)
+  getAIReportDownloadUrl: (fileId) => {
+    return `${API_BASE_URL}/reports/download/${fileId}/ai-report`;
+  },
+
+  // Legacy download URL (for backwards compatibility)
+  getLegacyDownloadUrl: (templateId, fileName) => {
+    return `${API_BASE_URL}/reports/templates/${templateId}/download/${fileName}`;
+  },
 
   // Apply edits from FinalWorkings (or any sheet updates)
   applyFinalEdits: async (templateId, updates, recalculate = true) => {
@@ -147,15 +154,22 @@ export const reportAPI = {
   },
 
   // Generate full AI-enhanced report (Excel PDFs + AI content)
-  generateFullReport: async (templateId, formData, perplexityApiKey = null) => {
+  generateFullReport: async (templateId, formData, aiApiKey = null, aiProvider = 'gemini') => {
+    console.log('🔗 [endpoints.generateFullReport] templateId:', templateId, 'type:', typeof templateId);
     const payload = { ...formData };
-    if (perplexityApiKey) {
-      payload.perplexityApiKey = perplexityApiKey;
+    if (aiApiKey) {
+      // Map provider to appropriate key name
+      if (aiProvider === 'grok' || aiProvider === 'xai') {
+        payload.grokApiKey = aiApiKey;
+      } else if (aiProvider === 'gemini') {
+        payload.geminiApiKey = aiApiKey;
+      } else if (aiProvider === 'perplexity') {
+        payload.perplexityApiKey = aiApiKey;
+      }
     }
-    const response = await apiClient.post(
-      `/reports/templates/${templateId}/download-full-report`,
-      payload
-    );
+    const url = `/reports/templates/${templateId}/download-full-report`;
+    console.log('🔗 [endpoints.generateFullReport] constructed URL:', url);
+    const response = await apiClient.post(url, payload);
     return response.data;
   },
 
@@ -196,13 +210,112 @@ export const commissionAPI = {
 };
 
 // ============================================================================
-// Admin APIs
+// User Profile APIs
+// ============================================================================
+
+export const userAPI = {
+  // Get user profile
+  getProfile: async () => {
+    const response = await apiClient.get('/users/profile');
+    return response.data;
+  },
+
+  // Update user profile
+  updateProfile: async (profileData) => {
+    const response = await apiClient.put('/users/profile', profileData);
+    return response.data;
+  },
+
+  // Create super admin
+  createSuperAdmin: async (adminData) => {
+    const response = await apiClient.post('/users/create-super-admin', adminData);
+    return response.data;
+  },
+
+  // Get all users (super admin only)
+  getAllUsers: async (params = {}) => {
+    const queryString = new URLSearchParams(params).toString();
+    const response = await apiClient.get(`/users/all?${queryString}`);
+    return response.data;
+  },
+
+  // Update user role (super admin only)
+  updateUserRole: async (userId, role) => {
+    const response = await apiClient.put(`/users/${userId}/role`, { role });
+    return response.data;
+  },
+
+  // Update user credits (super admin only)
+  updateUserCredits: async (userId, credits) => {
+    const response = await apiClient.put(`/users/${userId}/credits`, credits);
+    return response.data;
+  },
+
+  // Delete user (super admin only)
+  deleteUser: async (userId) => {
+    const response = await apiClient.delete(`/users/${userId}`);
+    return response.data;
+  },
+};
+
+// ============================================================================
+// Admin APIs (Super Admin Functions)
 // ============================================================================
 
 export const adminAPI = {
-  // Get dashboard stats
-  getDashboardStats: async () => {
-    const response = await apiClient.get('/admin');
+  // Create super admin
+  createSuperAdmin: async (adminData) => {
+    const response = await apiClient.post('/users/create-super-admin', adminData);
+    return response.data;
+  },
+
+  // Get all users (super admin only)
+  getAllUsers: async (params = {}) => {
+    const queryString = new URLSearchParams(params).toString();
+    const response = await apiClient.get(`/users/all?${queryString}`);
+    return response.data;
+  },
+
+  // Update user role (super admin only)
+  updateUserRole: async (userId, role) => {
+    const response = await apiClient.put(`/users/${userId}/role`, { role });
+    return response.data;
+  },
+
+  // Update user credits (super admin only)
+  updateUserCredits: async (userId, credits) => {
+    const response = await apiClient.put(`/users/${userId}/credits`, credits);
+    return response.data;
+  },
+
+  // Delete user (super admin only)
+  deleteUser: async (userId) => {
+    const response = await apiClient.delete(`/users/${userId}`);
+    return response.data;
+  },
+};
+
+// ============================================================================
+// Excel Files APIs
+// ============================================================================
+
+export const excelFileAPI = {
+  // Get user's Excel files
+  getExcelFiles: async (params = {}) => {
+    const queryString = new URLSearchParams(params).toString();
+    const response = await apiClient.get(`/excel-files?${queryString}`);
+    return response.data;
+  },
+
+  // Get Excel file details
+  getExcelFile: async (fileId) => {
+    const response = await apiClient.get(`/excel-files/${fileId}`);
+    return response.data;
+  },
+
+  // Delete Excel file
+  deleteExcelFile: async (fileId) => {
+    const response = await apiClient.delete(`/excel-files/${fileId}`);
     return response.data;
   },
 };
@@ -215,4 +328,6 @@ export default {
   order: orderAPI,
   commission: commissionAPI,
   admin: adminAPI,
+  user: userAPI,
+  excelFile: excelFileAPI,
 };

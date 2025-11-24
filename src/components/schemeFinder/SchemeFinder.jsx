@@ -65,6 +65,13 @@ const SchemeFinder = () => {
     incentiveScheme: "",
     investment: filters.investment.options[0],
     state: filters.state.options[0],
+    // New fields for AP IDP 4.0
+    gender: "",
+    serviceEquipment: "",
+    civilWorks: "",
+    erectionCommissioning: "",
+    workingCapital: "",
+    totalProjectCost: "",
   });
 
   const [loading, setLoading] = useState(false);
@@ -442,9 +449,107 @@ const SchemeFinder = () => {
                   </option>
                   <option value="msme">MSME Schemes</option>
                   <option value="sidbi">SIDBI Schemes</option>
+                  <option value="ap_idp_4_0">AP IDP 4.0</option>
                 </select>
                 <ChevronDown className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
               </div>
+            </div>
+
+            {/* Gender */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2 font-['Inter']">
+                Gender
+              </label>
+              <div className="relative">
+                <select
+                  name="gender"
+                  value={formData.gender}
+                  onChange={handleInputChange}
+                  className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 font-['Inter'] focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent appearance-none cursor-pointer"
+                >
+                  <option value="">Select gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+                <ChevronDown className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
+              </div>
+            </div>
+
+            {/* Project Cost Details */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2 font-['Inter']">
+                  Service Equipment (Lacs)
+                </label>
+                <input
+                  type="number"
+                  name="serviceEquipment"
+                  value={formData.serviceEquipment}
+                  onChange={handleInputChange}
+                  placeholder="56.89"
+                  step="0.01"
+                  className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 font-['Inter'] focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2 font-['Inter']">
+                  Civil Works (Lacs)
+                </label>
+                <input
+                  type="number"
+                  name="civilWorks"
+                  value={formData.civilWorks}
+                  onChange={handleInputChange}
+                  placeholder="10"
+                  step="0.01"
+                  className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 font-['Inter'] focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2 font-['Inter']">
+                  Erection and Commissioning (Lacs)
+                </label>
+                <input
+                  type="number"
+                  name="erectionCommissioning"
+                  value={formData.erectionCommissioning}
+                  onChange={handleInputChange}
+                  placeholder="1.50"
+                  step="0.01"
+                  className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 font-['Inter'] focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2 font-['Inter']">
+                  Working Capital (Lacs)
+                </label>
+                <input
+                  type="number"
+                  name="workingCapital"
+                  value={formData.workingCapital}
+                  onChange={handleInputChange}
+                  placeholder="10"
+                  step="0.01"
+                  className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 font-['Inter'] focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                />
+              </div>
+            </div>
+
+            {/* Total Project Cost */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2 font-['Inter']">
+                Total Project Cost (Lacs)
+              </label>
+              <input
+                type="number"
+                name="totalProjectCost"
+                value={formData.totalProjectCost}
+                onChange={handleInputChange}
+                placeholder="78.39"
+                step="0.01"
+                className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 font-['Inter'] focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              />
             </div>
 
             {/* Submit Button */}

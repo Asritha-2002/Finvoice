@@ -21,7 +21,8 @@ import {
   LineChart, // For Reports Generated stats
   BadgeDollarSign, // For Credits Remaining stats
   FolderOpen, // For no templates found
-  ChevronDown // For dropdown arrow
+  ChevronDown, // For dropdown arrow
+  ShieldCheckIcon, // For admin button
 } from 'lucide-react';
 
 const DashboardPage = () => {
@@ -129,6 +130,26 @@ const DashboardPage = () => {
                 </div>
                 <span className="font-medium hidden sm:block">{user?.name || 'Guest'}</span>
               </div>
+
+              {/* Profile Link */}
+              <button
+                onClick={() => navigate('/profile')}
+                className="inline-flex items-center px-3 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-colors duration-200"
+              >
+                <User className="w-4 h-4 mr-2" />
+                <span className="hidden sm:block">Profile</span>
+              </button>
+
+              {/* Admin Link (only for super admin) */}
+              {user?.role === 'super_admin' && (
+                <button
+                  onClick={() => navigate('/admin')}
+                  className="inline-flex items-center px-3 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-colors duration-200"
+                >
+                  <ShieldCheckIcon className="w-4 h-4 mr-2" />
+                  <span className="hidden sm:block">Admin</span>
+                </button>
+              )}
               
               <button
                 onClick={handleLogout}

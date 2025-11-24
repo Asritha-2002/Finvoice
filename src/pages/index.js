@@ -13,3 +13,5 @@ export { default as Stage3Page } from './Stage3Page';
 export { default as FinalWorkingsPage } from './FinalWorkingsPage';
 export { default as APITestPage } from './APITestPage';
 export { default as FRCC1FormPage } from './FRCC1FormPage';
+export { default as ProfilePage } from './ProfilePage';
+export { default as AdminPage } from './AdminPage';

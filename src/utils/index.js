@@ -23,24 +23,34 @@ export const formatCurrency = (amount) => {
  * Format date
  */
 export const formatDate = (date) => {
+  if (!date) return 'N/A';
+
+  const dateObj = new Date(date);
+  if (isNaN(dateObj.getTime())) return 'Invalid Date';
+
   return new Intl.DateTimeFormat('en-IN', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
-  }).format(new Date(date));
+  }).format(dateObj);
 };
 
 /**
  * Format date and time
  */
 export const formatDateTime = (date) => {
+  if (!date) return 'N/A';
+
+  const dateObj = new Date(date);
+  if (isNaN(dateObj.getTime())) return 'Invalid Date';
+
   return new Intl.DateTimeFormat('en-IN', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
-  }).format(new Date(date));
+  }).format(dateObj);
 };
 
 /**

@@ -15,6 +15,8 @@ import {
   Stage2Page,
   Stage3Page,
   FRCC1FormPage,
+  ProfilePage,
+  AdminPage,
 } from "./pages";
 import FRCC2FormPage from "./pages/FRCC2FormPage";
 import FRCC3FormPage from "./pages/FRCC3FormPage";
@@ -22,6 +24,7 @@ import FRCC4FormPage from "./pages/FRCC4FormPage";
 import FRCC5FormPage from "./pages/FRCC5FormPage";
 import FRCC6FormPage from "./pages/FRCC6FormPage";
 import APITestPage from "./pages/APITestPage";
+import ReportReadyPage from "./pages/ReportReadyPage";
 import Landing from "./components/LandingPage/Landing";
 import Pricing from "./components/Pricing/Pricing";
 import SchemeFinder from "./components/schemeFinder/SchemeFinder";
@@ -120,6 +123,22 @@ function App() {
           }
         />
         <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute>
+              <AdminPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/form/:templateId"
           element={
             <ProtectedRoute>
@@ -188,6 +207,14 @@ function App() {
           element={
             <ProtectedRoute>
               <Stage3Page />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/report-ready"
+          element={
+            <ProtectedRoute>
+              <ReportReadyPage />
             </ProtectedRoute>
           }
         />

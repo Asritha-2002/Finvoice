@@ -3,6 +3,7 @@ import authReducer from './slices/authSlice';
 import walletReducer from './slices/walletSlice';
 import reportReducer from './slices/reportSlice';
 import templateReducer from './slices/templateSlice';
+import userReducer from './slices/userSlice';
 
 /**
  * Redux Store Configuration
@@ -15,6 +16,7 @@ const store = configureStore({
     wallet: walletReducer,
     report: reportReducer,
     template: templateReducer,
+    user: userReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

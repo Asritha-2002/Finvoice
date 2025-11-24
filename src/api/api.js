@@ -6,7 +6,7 @@ import axios from 'axios';
  */
 
 // Configuration
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 const API_TIMEOUT = import.meta.env.VITE_API_TIMEOUT || 30000;
 const TOKEN_KEY = import.meta.env.VITE_TOKEN_STORAGE_KEY || 'ca_auth_token';
 
@@ -140,6 +140,82 @@ export const authAPI = {
   logout: () => {
     setAuthToken(null);
     localStorage.removeItem(import.meta.env.VITE_USER_STORAGE_KEY || 'ca_user_data');
+  },
+};
+
+// ============================================================================
+// USER APIs
+// ============================================================================
+
+export const userAPI = {
+  // Get user profile
+  getProfile: async () => {
+    try {
+      const response = await apiClient.get('/users/profile');
+      return response.data;
+    } catch (error) {
+      throw error.response?.data || error;
+    }
+  },
+
+  // Update profile
+  updateProfile: async (userData) => {
+    try {
+      const response = await apiClient.put('/users/profile', userData);
+      return response.data;
+    } catch (error) {
+      throw error.response?.data || error;
+    }
+  },
+
+  // Create super admin
+  createSuperAdmin: async (adminData) => {
+    try {
+      const response = await apiClient.post('/users/create-super-admin', adminData);
+      return response.data;
+    } catch (error) {
+      throw error.response?.data || error;
+    }
+  },
+
+  // Get all users
+  getAllUsers: async (params) => {
+    try {
+      const response = await apiClient.get('/users/all', { params });
+      return response.data;
+    } catch (error) {
+      throw error.response?.data || error;
+    }
+  },
+
+  // Update user role
+  updateUserRole: async (userId, role) => {
+    try {
+      const response = await apiClient.put(`/users/${userId}/role`, { role });
+      return response.data;
+    } catch (error) {
+      throw error.response?.data || error;
+    }
+  },
+
+  // Update user credits
+  updateUserCredits: async (userId, credits) => {
+    try {
+      const response = await apiClient.put(`/users/${userId}/credits`, { credits });
+      return response.data;
+    } catch (error) {
+      throw error.response?.data || error;
+    }
+  },
+
+  // Delete user
+  deleteUser: async (userId) => {
+    try {
+      const response = await apiClient.delete(`/users/${userId}`);
+      return response.data;
+    } catch (error) {
+      throw error.response?.data || error;
+    }
   },
 };
 
@@ -499,6 +575,7 @@ export { getAuthToken, setAuthToken, apiClient };
 // Default export with all APIs
 const api = {
   auth: authAPI,
+  user: userAPI,
   wallet: walletAPI,
   report: reportAPI,
   template: templateAPI,

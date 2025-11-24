@@ -60,6 +60,11 @@ const walletSlice = createSlice({
         state.wallet.report_credits -= 1;
       }
     },
+    deductAICredits: (state) => {
+      if (state.wallet && state.wallet.report_credits >= 100) {
+        state.wallet.report_credits -= 100;
+      }
+    },
   },
   extraReducers: (builder) => {
     // Fetch Wallet
@@ -108,7 +113,7 @@ const walletSlice = createSlice({
   },
 });
 
-export const { clearWalletError, updateWalletBalance, deductReportCredit } =
+export const { clearWalletError, updateWalletBalance, deductReportCredit, deductAICredits } =
   walletSlice.actions;
 export default walletSlice.reducer;
 

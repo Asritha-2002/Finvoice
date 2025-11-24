@@ -85,8 +85,8 @@ export const reportAPI = {
     return response.data;
   },
 
-  // Download Excel file (updated for MongoDB storage)
-  getDownloadUrl: (fileId) => {
+  // Download Excel file from database
+  getExcelDownloadUrl: (fileId) => {
     return `${API_BASE_URL}/reports/download/${fileId}/excel`;
   },
 

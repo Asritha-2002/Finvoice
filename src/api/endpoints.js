@@ -320,6 +320,18 @@ export const excelFileAPI = {
   },
 };
 
+// ============================================================================
+// Scheme Eligibility APIs
+// ============================================================================
+
+export const schemeEligibilityAPI = {
+  // Check scheme eligibility
+  checkEligibility: async (formData) => {
+    const response = await apiClient.post('/scheme-eligibility/check-eligibility', formData);
+    return response.data;
+  },
+};
+
 export default {
   auth: authAPI,
   wallet: walletAPI,
@@ -330,4 +342,5 @@ export default {
   admin: adminAPI,
   user: userAPI,
   excelFile: excelFileAPI,
+  schemeEligibility: schemeEligibilityAPI,
 };

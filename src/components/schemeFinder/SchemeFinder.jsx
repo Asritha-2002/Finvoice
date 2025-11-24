@@ -14,6 +14,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import schemeData from "../../data/schemeData.json";
+import { schemeEligibilityAPI } from "../../api/endpoints";
 import Footer from "../LandingPage/components/Footer";
 
 const iconMap = {
@@ -88,17 +89,8 @@ const SchemeFinder = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      const response = await fetch('/api/scheme-eligibility/check-eligibility', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
-      });
-      if (!response.ok) {
-        throw new Error('Failed to check eligibility');
-      }
-      const data = await response.json();
+      console.log('Submitting eligibility form data:', formData);
+      const data = await schemeEligibilityAPI.checkEligibility(formData);
       navigate('/eligibility-result', { state: { result: data } });
     } catch (error) {
       console.error('Error:', error);

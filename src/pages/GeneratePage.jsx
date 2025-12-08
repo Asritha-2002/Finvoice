@@ -29,6 +29,8 @@ import FRCC3Form from '../components/forms/FRCC3Form';
 import FRCC4Form from '../components/forms/FRCC4Form';
 import FRCC5Form from '../components/forms/FRCC5Form';
 import FRCC6Form from '../components/forms/FRCC6Form';
+import FRTermLoanForm from '../components/forms/FRTermLoanForm';
+import FRTermLoanWithStockForm from '../components/forms/FRTermLoanWithStockForm';
 import { reportAPI } from '../api/endpoints';
 import { downloadFile } from '../utils';
 import toast from 'react-hot-toast';
@@ -378,13 +380,31 @@ isProcessing={isProcessing}
             isProcessing={isProcessing}
           />
         )}
+        {(templateId === 'TERM_LOAN_SERVICE_WITHOUT_STOCK') && (
+          <FRTermLoanForm 
+            onSubmit={handleFormSubmit}
+            templateId={templateId}
+            onFormDataChange={handleFormDataChange}
+            isProcessing={isProcessing}
+          />
+        )}
+        {(templateId === 'TERM_LOAN_MANUFACTURING_SERVICE_WITH_STOCK') && (
+          <FRTermLoanWithStockForm 
+            onSubmit={handleFormSubmit}
+            templateId={templateId}
+            onFormDataChange={handleFormDataChange}
+            isProcessing={isProcessing}
+          />
+        )}
         {templateId && 
          templateId !== 'frcc1' && templateId !== 'Format CC1' && 
          templateId !== 'frcc2' && templateId !== 'Format CC2' &&
          templateId !== 'frcc3' && templateId !== 'Format CC3' &&
          templateId !== 'frcc4' && templateId !== 'Format CC4' &&
          templateId !== 'frcc5' && templateId !== 'Format CC5' &&
-         templateId !== 'frcc6' && templateId !== 'Format CC6' && (
+         templateId !== 'frcc6' && templateId !== 'Format CC6' &&
+         templateId !== 'TERM_LOAN_SERVICE_WITHOUT_STOCK' &&
+         templateId !== 'TERM_LOAN_MANUFACTURING_SERVICE_WITH_STOCK' && (
           <Card className="mb-6">
             <div className="text-center py-12">
               <div className="text-6xl mb-4">🚧</div>

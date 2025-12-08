@@ -92,7 +92,7 @@ export const reportAPI = {
 
   // Download AI report (updated for MongoDB storage)
   getAIReportDownloadUrl: (fileId) => {
-    return `${API_BASE_URL}reports/download/${fileId}/ai-report`;
+    return `${API_BASE_URL}/reports/download/${fileId}/ai-report`;
   },
 
   // Legacy download URL (for backwards compatibility)
@@ -154,9 +154,20 @@ export const reportAPI = {
   },
 
   // Generate full AI-enhanced report (Excel PDFs + AI content)
-  generateFullReport: async (templateId, formData, aiApiKey = null, aiProvider = 'gemini') => {
+  generateFullReport: async (templateId, formData, options = {}) => {
+    const {
+      aiApiKey = null,
+      aiProvider = 'grok',
+      sheets
+    } = options || {};
+
     console.log('🔗 [endpoints.generateFullReport] templateId:', templateId, 'type:', typeof templateId);
-    const payload = { ...formData };
+    const payload = formData ? { ...formData } : {};
+
+    if (Array.isArray(sheets) && sheets.length) {
+      payload.selectedSheets = sheets;
+    }
+
     if (aiApiKey) {
       // Map provider to appropriate key name
       if (aiProvider === 'grok' || aiProvider === 'xai') {
@@ -167,8 +178,11 @@ export const reportAPI = {
         payload.perplexityApiKey = aiApiKey;
       }
     }
+
+    payload.aiProvider = aiProvider;
+
     const url = `/reports/templates/${templateId}/download-full-report`;
-    console.log('🔗 [endpoints.generateFullReport] constructed URL:', url);
+    console.log('🔗 [endpoints.generateFullReport] constructed URL:', url, 'selectedSheets:', payload.selectedSheets?.length || 0);
     const response = await apiClient.post(url, payload);
     return response.data;
   },

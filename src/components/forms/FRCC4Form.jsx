@@ -91,7 +91,7 @@ const FRCC4Form = ({
         { id: 'i11', label: 'Are you going for Working capital limit Topup from present limit?', type: 'select', options: ['Yes', 'No'], required: true, note: 'Select if you need top-up' },
         { id: 'i12', label: 'Working Capital Loan Requirement (₹)', type: 'number', min: 0, required: true, note: 'Enter loan amount in rupees' },
         { id: 'h13', label: 'Working Capital Loan Interest (Annual %)', type: 'number', min: 0, max: 100, step: 0.01, required: true, note: 'Annual interest rate' },
-        { id: 'h14', label: 'Processing Fees (Including GST) (₹)', type: 'number', min: 0, required: true, note: 'Processing fee amount' },
+        { id: 'h14', label: 'Processing Fees (Including GST) (%)', type: 'number', min: 0, required: true, note: 'Processing fee percentage' },
         { id: 'h15', label: 'Working Capital (% of Turnover)', type: 'number', min: 15, max: 100, step: 0.01, required: true, note: 'Working capital as % of turnover' }
       ]
     },
@@ -121,7 +121,7 @@ const FRCC4Form = ({
         { id: 'i28', label: 'Depreciation (₹)', type: 'number', min: 0, required: true, note: 'Depreciation expense' },
         { id: 'i29', label: 'Rent (₹)', type: 'number', min: 0, required: true, note: 'Annual rent paid' },
         { id: 'i30', label: 'Salaries & Wages (₹)', type: 'number', min: 0, required: true, note: 'Total salaries and wages' },
-        { id: 'i31', label: 'Processing Fees (Including GST) (₹)', type: 'number', min: 0, required: true, note: 'Processing fees paid' },
+        { id: 'i31', label: 'Processing Fees (Including GST) (%)', type: 'number', min: 0, required: true, note: 'Processing fees paid' },
         { id: 'i32', label: 'Interest on CC / OD Loan (₹)', type: 'number', min: 0, required: true, note: 'Interest on cash credit/overdraft' },
         { id: 'i33', label: 'Interest on Other Loans (₹)', type: 'number', min: 0, required: true, note: 'Interest on term loans' },
         { id: 'i34', label: 'Net Profit Before Tax (₹)', type: 'number', required: true, note: 'Net profit before tax' },

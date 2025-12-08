@@ -46,7 +46,7 @@ const sections = [
       { id: 'i11', label: 'Do you have working capital limit at present?', type: 'select', options: ['Yes', 'No'], required: true, note: 'Select if you have existing loan' },
       { id: 'i12', label: 'Working Capital Loan Requirement (₹)', type: 'number', min: 0, required: true, note: 'Enter loan amount in rupees' },
       { id: 'h13', label: 'Working Capital Loan Interest (Annual %)', type: 'number', min: 0, max: 100, step: 0.01, required: true, note: 'Enter annual interest rate' },
-      { id: 'h14', label: 'Processing Fees (Including GST) (₹)', type: 'number', min: 0, required: true, note: 'Enter processing fee amount' },
+      { id: 'h14', label: 'Processing Fees (Including GST) %', type: 'number', min: 0, required: true, note: 'Enter processing fee percentage' },
       { id: 'h15', label: 'Working Capital (% of Turnover)', type: 'number', min: 0, max: 100, step: 0.01, required: true, note: 'Enter working capital percentage' }
     ]
   },
@@ -299,7 +299,7 @@ const FRCC1Form = ({
         "i11": "No",
         "i12": 10000000,
         "h13": 12,
-        "h14": 118000,
+        "h14": 2,
         "h15": 20
       },
       "Financial Years": {
@@ -415,7 +415,7 @@ const FRCC1Form = ({
       i11: { label: "Do you have working capital limit at present ?", value: formData["Means of Finance"]["i11"] || "No" },
       i12: { label: "Working capital Loan requirement", value: formData["Means of Finance"]["i12"] || 10000000 },
       h13: { label: "Working capital loan interest", value: formData["Means of Finance"]["h13"] || 12 },
-      h14: { label: "processing fees (Including GST)", value: (((formData["Means of Finance"]["h14"] || 59000) / 1.18) / (formData["Means of Finance"]["i12"] || 10000000)) * 100 },
+      h14: { label: "Processing Fees (Including GST) %", value: formData["Means of Finance"]["h14"] || 0 },
       h15: { label: "Working capital (% of Turnover)", value: formData["Means of Finance"]["h15"] || 20 },
 
       i17: { label: "1st Financial year", value: formData["Financial Years"]["i17"] || "2024 - 2025" },

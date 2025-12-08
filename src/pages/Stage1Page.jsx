@@ -3,135 +3,375 @@
  * PDF viewer - Shows final calculated results from generated PDF file
  */
 
-import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useSelector, useDispatch } from 'react-redux';
-import { Button, Loading } from '../components/common';
-import { reportAPI } from '../api/endpoints';
-import { downloadFile } from '../utils';
-import { deductAICredits } from '../store/slices/walletSlice';
-import toast from 'react-hot-toast';
+import { useEffect, useState, useMemo, useRef, useCallback } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSelector, useDispatch } from "react-redux";
+import { Button, Loading } from "../components/common";
+import { reportAPI } from "../api/endpoints";
+import { deductAICredits } from "../store/slices/walletSlice";
+import { applyFinalEdits } from "../store/slices/reportSlice";
+import toast from "react-hot-toast";
+
+const TERM_LOAN_FULL_REPORT_SHEETS = [
+  "Cover page",
+  "Index",
+  "profile",
+  "Descriptive",
+  "project cost",
+  "PL BS",
+  "Graph",
+  "RATIO",
+  "FA Sch",
+  "Dep IT act",
+  "Loan sch",
+  "Repayment",
+  "CFs",
+  "IRR",
+  "MIRR",
+  "NPV",
+  "PI Index",
+  "WACC",
+  "Payback period I",
+  "Payback period II",
+  "Altman Z",
+  "Sensitivity Analysis",
+  "workings for sensittivity1",
+  "Workings for Sensitivity2",
+  "CF workings",
+  "Final workings",
+  "MPBF ",
+  "workings for sensitivity1",
+  "Gaurantors",
+  "BEP analysis",
+  "Sales",
+];
 
 const Stage1Page = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const dispatch = useDispatch();
+  const reportId = searchParams.get("reportId");
+  const templateId = searchParams.get("templateId");
   const [isLoading, setIsLoading] = useState(true);
   const [isGeneratingFullReport, setIsGeneratingFullReport] = useState(false);
   const [fileName, setFileName] = useState(null);
-  const [hasDisplayed, setHasDisplayed] = useState(false);
-  const dispatch = useDispatch();
-
-  const reportId = searchParams.get('reportId');
-  const templateId = searchParams.get('templateId');
+  const [isSavingEdits, setIsSavingEdits] = useState(false);
+  const [isEditMode, setIsEditMode] = useState(false);
+  const [selectedCell, setSelectedCell] = useState(null);
+  const [editedValue, setEditedValue] = useState("");
+  const [pendingEdits, setPendingEdits] = useState({});
+  const [iframeRenderVersion, setIframeRenderVersion] = useState(0);
+  const iframeRef = useRef(null);
+  const cellListenersRef = useRef([]);
+  const lockedCellWarningRef = useRef(0);
+  const highlightedCellRef = useRef(null);
+  const selectedCellElementRef = useRef(null);
+  const lastRenderedHtmlRef = useRef(null);
+  const FINAL_SHEET_NAME = "Final workings";
+  const isTermLoanTemplate = useMemo(
+    () => (templateId || "").toUpperCase().includes("TERM_LOAN"),
+    [templateId]
+  );
 
   // Get PDF data from Redux
-  const generatedExcel = useSelector(state => state.report.generatedExcel);
-  const formData = useSelector(state => state.report.formData); // Get saved form data
+  const generatedExcel = useSelector((state) => state.report.generatedExcel);
+  const formData = useSelector((state) => state.report.formData); // Get saved form data
   const pdfBase64 = generatedExcel?.data?.pdfBase64;
   const pdfFileName = generatedExcel?.data?.pdfFileName;
   const htmlContent = generatedExcel?.data?.htmlContent;
   const htmlJsonData = generatedExcel?.data?.htmlJsonData; // JSON data extracted from HTML
   const generatedFileName = generatedExcel?.data?.fileName;
 
-  useEffect(() => {
-    console.log('🚀 [Stage1Page.useEffect] Effect triggered');
-    console.log('📋 [Stage1Page.useEffect] reportId:', reportId);
-    console.log('📋 [Stage1Page.useEffect] templateId:', templateId);
-    console.log('📋 [Stage1Page.useEffect] htmlContent available:', !!htmlContent);
-    console.log('📋 [Stage1Page.useEffect] htmlJsonData available:', !!htmlJsonData);
-    console.log('📋 [Stage1Page.useEffect] pdfBase64 available:', !!pdfBase64);
-    console.log('📋 [Stage1Page.useEffect] hasDisplayed:', hasDisplayed);
-
-    // Log JSON data if available
-    if (htmlJsonData) {
-      console.log('📊 [Stage1Page] HTML JSON Data:', htmlJsonData);
-      console.log('📊 [Stage1Page] Number of cells:', Object.keys(htmlJsonData.data || {}).length);
-      console.log('📊 [Stage1Page] Sample data:', {
-        sheetName: htmlJsonData.sheetName,
-        timestamp: htmlJsonData.timestamp,
-        firstFewCells: Object.entries(htmlJsonData.data || {}).slice(0, 5)
-      });
-      // Make it available globally for easy access from browser console
-      window.reportJsonData = htmlJsonData;
-      console.log('💡 [Stage1Page] JSON data available as window.reportJsonData');
-      console.log('💡 [Stage1Page] Example: window.reportJsonData.data["R1C1"]');
+  const parseNumericValue = useCallback((rawValue) => {
+    if (rawValue === null || rawValue === undefined) {
+      return "";
     }
+    if (typeof rawValue === "number") {
+      return Number.isFinite(rawValue) ? rawValue : "";
+    }
+    if (typeof rawValue === "string") {
+      const sanitized = rawValue.replace(/[^0-9.\-]/g, "");
+      if (!sanitized) {
+        return "";
+      }
+      const parsed = Number(sanitized);
+      return Number.isNaN(parsed) ? "" : parsed;
+    }
+    return "";
+  }, []);
 
-    // Skip if already displayed to prevent re-running
-    if (hasDisplayed) {
-      console.log('🔒 [Stage1Page.useEffect] Content already displayed, skipping...');
+  const formatNumericDisplay = useCallback((value) => {
+    if (value === "" || value === null || value === undefined) {
+      return "";
+    }
+    const numericValue = Number(value);
+    if (Number.isNaN(numericValue)) {
+      return "";
+    }
+    return numericValue.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+  }, []);
+
+  const cleanupEditableCells = useCallback(() => {
+    cellListenersRef.current.forEach(({ cell, handler }) => {
+      try {
+        cell.removeEventListener("click", handler);
+        cell.style.cursor = "";
+      } catch (_) {
+        /* no-op */
+      }
+    });
+    cellListenersRef.current = [];
+
+    if (highlightedCellRef.current) {
+      highlightedCellRef.current.style.outline = "";
+      highlightedCellRef.current.style.outlineOffset = "";
+    }
+    highlightedCellRef.current = null;
+    selectedCellElementRef.current = null;
+  }, []);
+
+  useEffect(() => {
+    return () => cleanupEditableCells();
+  }, [cleanupEditableCells]);
+
+  const handleCellSelection = useCallback(
+    (cellElement) => {
+      if (!cellElement) return;
+      const cellId = cellElement.getAttribute("data-cell");
+      if (!cellId) return;
+
+      const labelCell = cellElement.parentElement?.querySelector("td");
+      const label = labelCell ? labelCell.textContent?.trim() : cellId;
+      const sourceValue =
+        htmlJsonData?.data?.[cellId] ?? cellElement.textContent;
+      const numericValue = parseNumericValue(sourceValue);
+
+      if (
+        highlightedCellRef.current &&
+        highlightedCellRef.current !== cellElement
+      ) {
+        highlightedCellRef.current.style.outline = "";
+        highlightedCellRef.current.style.outlineOffset = "";
+      }
+      highlightedCellRef.current = cellElement;
+      cellElement.style.outline = "2px solid #10b981";
+      cellElement.style.outlineOffset = "-2px";
+
+      selectedCellElementRef.current = cellElement;
+      setSelectedCell({
+        cellId,
+        label,
+        sheetName: FINAL_SHEET_NAME,
+      });
+      setEditedValue(numericValue === "" ? "" : numericValue.toString());
+    },
+    [FINAL_SHEET_NAME, htmlJsonData, parseNumericValue]
+  );
+
+  const setupEditableCells = useCallback(() => {
+    if (!isTermLoanTemplate || !isEditMode) {
+      return;
+    }
+    const iframeNode = iframeRef.current;
+    const iframeDocument =
+      iframeNode?.contentDocument || iframeNode?.contentWindow?.document;
+    if (!iframeDocument) {
       return;
     }
 
-    // Only render if HTML content is available from API
-    if (htmlContent) {
-      console.log('✅ [Stage1Page.useEffect] HTML content available - PROCEEDING to displayHTMLContent');
-      setFileName(pdfFileName || 'FinalWorkings');
-      setHasDisplayed(true); // Mark as displayed
-      displayHTMLContent(htmlContent);
-    } else {
-      console.log('❌ [Stage1Page.useEffect] No HTML content available');
-      setIsLoading(false);
-      // Show error after a short delay
-      setTimeout(() => {
-        if (!htmlContent && !hasDisplayed) {
-          toast.error('No HTML report data available');
-        }
-      }, 1000);
-    }
-  }, [reportId, templateId, htmlContent, pdfFileName, hasDisplayed]);
+    cleanupEditableCells();
 
-  const displayHTMLContent = (htmlString) => {
-    try {
-      console.log('🌐 [displayHTMLContent] Starting HTML display');
-      console.log('🌐 [displayHTMLContent] HTML content length:', htmlString?.length);
+    const allCells = Array.from(
+      iframeDocument.querySelectorAll("td[data-cell]")
+    );
+    allCells.forEach((cell) => {
+      const isEditable = cell.getAttribute("data-editable") === "true";
 
-      if (!htmlString) {
-        console.error('❌ [displayHTMLContent] No HTML content provided');
+      if (isEditable) {
+        const handler = () => handleCellSelection(cell);
+        cell.style.cursor = "pointer";
+        cell.addEventListener("click", handler);
+        cellListenersRef.current.push({ cell, handler });
         return;
       }
 
-      // Display HTML content directly in the viewer container
-      const viewerContainer = document.getElementById('pdf-viewer');
-      if (viewerContainer) {
-        // Create a sandbox iframe to contain the HTML
-        const iframe = document.createElement('iframe');
-        iframe.style.width = '100%';
-        iframe.style.height = '100%';
-        iframe.style.border = 'none';
-        iframe.style.display = 'block';
-        iframe.title = 'Report Viewer';
-        
-        viewerContainer.innerHTML = '';
-        viewerContainer.appendChild(iframe);
-        
-        // Write HTML content to iframe
-        const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
-        iframeDoc.open();
-        iframeDoc.write(htmlString);
-        iframeDoc.close();
-
-        console.log('✅ [displayHTMLContent] HTML content displayed successfully');
-        setIsLoading(false);
-      } else {
-        console.error('❌ [displayHTMLContent] Viewer container not found');
-        setIsLoading(false);
+      const lockedTooltip =
+        "Locked cell: update the Excel template to edit this value.";
+      if (!cell.getAttribute("title")) {
+        cell.setAttribute("title", lockedTooltip);
       }
+
+      const lockedHandler = (event) => {
+        event.stopPropagation();
+        const now = Date.now();
+        if (now - lockedCellWarningRef.current < 1500) {
+          return;
+        }
+        lockedCellWarningRef.current = now;
+        toast.error(
+          "This cell is locked in the template and cannot be edited here."
+        );
+      };
+
+      cell.style.cursor = "not-allowed";
+      cell.addEventListener("click", lockedHandler);
+      cellListenersRef.current.push({ cell, handler: lockedHandler });
+    });
+  }, [
+    cleanupEditableCells,
+    handleCellSelection,
+    isEditMode,
+    isTermLoanTemplate,
+  ]);
+
+  useEffect(() => {
+    if (!isTermLoanTemplate || !isEditMode) {
+      cleanupEditableCells();
+      return;
+    }
+    setupEditableCells();
+    return () => cleanupEditableCells();
+  }, [
+    cleanupEditableCells,
+    htmlContent,
+    iframeRenderVersion,
+    isEditMode,
+    isTermLoanTemplate,
+    setupEditableCells,
+  ]);
+
+  useEffect(() => {
+    if (!isEditMode) {
+      setSelectedCell(null);
+      setEditedValue("");
+    }
+  }, [isEditMode]);
+
+  const displayHTMLContent = useCallback((htmlString) => {
+    try {
+      console.log("🌐 [displayHTMLContent] Starting HTML display");
+      console.log(
+        "🌐 [displayHTMLContent] HTML content length:",
+        htmlString?.length
+      );
+
+      if (!htmlString) {
+        console.error("❌ [displayHTMLContent] No HTML content provided");
+        return;
+      }
+
+      const viewerContainer = document.getElementById("pdf-viewer");
+      if (!viewerContainer) {
+        console.error("❌ [displayHTMLContent] Viewer container not found");
+        setIsLoading(false);
+        return;
+      }
+
+      const iframe = document.createElement("iframe");
+      iframe.style.width = "100%";
+      iframe.style.height = "100%";
+      iframe.style.border = "none";
+      iframe.style.display = "block";
+      iframe.title = "Report Viewer";
+
+      viewerContainer.innerHTML = "";
+      viewerContainer.appendChild(iframe);
+      iframeRef.current = iframe;
+
+      const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+      iframeDoc.open();
+      iframeDoc.write(htmlString);
+      iframeDoc.close();
+
+      console.log(
+        "✅ [displayHTMLContent] HTML content displayed successfully"
+      );
+      setIsLoading(false);
+      setIframeRenderVersion((prev) => prev + 1);
     } catch (error) {
-      console.error('❌ [displayHTMLContent] Error displaying HTML:', error);
-      toast.error('Failed to display report');
+      console.error("❌ [displayHTMLContent] Error displaying HTML:", error);
+      toast.error("Failed to display report");
       setIsLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    console.log("🚀 [Stage1Page.useEffect] Effect triggered");
+    console.log("📋 [Stage1Page.useEffect] reportId:", reportId);
+    console.log("📋 [Stage1Page.useEffect] templateId:", templateId);
+    console.log(
+      "📋 [Stage1Page.useEffect] htmlContent available:",
+      !!htmlContent
+    );
+    console.log(
+      "📋 [Stage1Page.useEffect] htmlJsonData available:",
+      !!htmlJsonData
+    );
+    console.log("📋 [Stage1Page.useEffect] pdfBase64 available:", !!pdfBase64);
+
+    if (htmlJsonData) {
+      console.log("📊 [Stage1Page] HTML JSON Data:", htmlJsonData);
+      console.log(
+        "📊 [Stage1Page] Number of cells:",
+        Object.keys(htmlJsonData.data || {}).length
+      );
+      console.log("📊 [Stage1Page] Sample data:", {
+        sheetName: htmlJsonData.sheetName,
+        timestamp: htmlJsonData.timestamp,
+        firstFewCells: Object.entries(htmlJsonData.data || {}).slice(0, 5),
+      });
+      window.reportJsonData = htmlJsonData;
+      console.log(
+        "💡 [Stage1Page] JSON data available as window.reportJsonData"
+      );
+      console.log(
+        '💡 [Stage1Page] Example: window.reportJsonData.data["R1C1"]'
+      );
+    }
+
+    if (!htmlContent) {
+      console.log("❌ [Stage1Page.useEffect] No HTML content available");
+      setIsLoading(false);
+      setTimeout(() => {
+        if (!htmlContent) {
+          toast.error("No HTML report data available");
+        }
+      }, 1000);
+      return;
+    }
+
+    if (lastRenderedHtmlRef.current === htmlContent) {
+      console.log(
+        "🔒 [Stage1Page.useEffect] Content already displayed, skipping..."
+      );
+      return;
+    }
+
+    console.log("✅ [Stage1Page.useEffect] HTML content available - rendering");
+    setFileName(pdfFileName || "FinalWorkings");
+    lastRenderedHtmlRef.current = htmlContent;
+    displayHTMLContent(htmlContent);
+  }, [
+    displayHTMLContent,
+    htmlContent,
+    htmlJsonData,
+    pdfBase64,
+    pdfFileName,
+    reportId,
+    templateId,
+  ]);
 
   const displayPDFFromBase64 = (base64Data, fileName) => {
     try {
-      console.log('📄 [displayPDFFromBase64] Starting PDF display');
-      console.log('📄 [displayPDFFromBase64] Base64 data length:', base64Data?.length);
-      console.log('📄 [displayPDFFromBase64] File name:', fileName);
+      console.log("📄 [displayPDFFromBase64] Starting PDF display");
+      console.log(
+        "📄 [displayPDFFromBase64] Base64 data length:",
+        base64Data?.length
+      );
+      console.log("📄 [displayPDFFromBase64] File name:", fileName);
 
       if (!base64Data) {
-        console.error('❌ [displayPDFFromBase64] No base64 data provided');
+        console.error("❌ [displayPDFFromBase64] No base64 data provided");
         return;
       }
 
@@ -142,13 +382,13 @@ const Stage1Page = () => {
         bytes[i] = binary.charCodeAt(i);
       }
 
-      const blob = new Blob([bytes], { type: 'application/pdf' });
+      const blob = new Blob([bytes], { type: "application/pdf" });
       const blobUrl = URL.createObjectURL(blob);
 
-      console.log('📎 [displayPDFFromBase64] PDF blob URL created:', blobUrl);
+      console.log("📎 [displayPDFFromBase64] PDF blob URL created:", blobUrl);
 
       // Create seamless PDF viewer (no controls, looks like normal page)
-      const pdfContainer = document.getElementById('pdf-viewer');
+      const pdfContainer = document.getElementById("pdf-viewer");
       if (pdfContainer) {
         pdfContainer.innerHTML = `
           <div style="width: 100%; height: 100%; position: relative; background: white;">
@@ -162,27 +402,115 @@ const Stage1Page = () => {
 
         // Make download function available (for Edit Report button if needed)
         window.downloadPDFFile = () => {
-          const link = document.createElement('a');
+          const link = document.createElement("a");
           link.href = blobUrl;
-          link.download = fileName || 'FinalWorkings.pdf';
+          link.download = fileName || "FinalWorkings.pdf";
           document.body.appendChild(link);
           link.click();
           document.body.removeChild(link);
         };
 
-        console.log('✅ [displayPDFFromBase64] PDF viewer created successfully');
+        console.log(
+          "✅ [displayPDFFromBase64] PDF viewer created successfully"
+        );
       }
 
       setTimeout(() => {
         setIsLoading(false);
       }, 200);
-
     } catch (error) {
-      console.error('❌ [displayPDFFromBase64] Error:', error);
-      toast.error('Failed to display report: ' + error.message);
+      console.error("❌ [displayPDFFromBase64] Error:", error);
+      toast.error("Failed to display report: " + error.message);
       setIsLoading(false);
     }
   };
+
+  const handleApplyEdit = () => {
+    if (!isTermLoanTemplate) {
+      toast.error("Editing is available only for Term Loan templates");
+      return;
+    }
+    if (!selectedCell || !selectedCellElementRef.current) {
+      toast.error("Select an editable cell from the report");
+      return;
+    }
+    if (editedValue === "" || editedValue === null) {
+      toast.error("Enter a valid value for the selected cell");
+      return;
+    }
+    const numericValue = Number(editedValue);
+    if (Number.isNaN(numericValue)) {
+      toast.error("Only numeric values are supported");
+      return;
+    }
+
+    const formatted =
+      formatNumericDisplay(numericValue) || numericValue.toString();
+    selectedCellElementRef.current.textContent = formatted;
+
+    setPendingEdits((prev) => ({
+      ...prev,
+      [selectedCell.cellId]: {
+        sheet: FINAL_SHEET_NAME,
+        cell: selectedCell.cellId,
+        value: numericValue,
+      },
+    }));
+    toast.success("Cell value staged for update");
+  };
+
+  const handleRemovePendingEdit = (cellId) => {
+    setPendingEdits((prev) => {
+      const next = { ...prev };
+      delete next[cellId];
+      return next;
+    });
+  };
+
+  const handleResetPendingEdits = () => {
+    setPendingEdits({});
+    toast.success("Cleared staged edits");
+  };
+
+  const handleSaveEdits = async () => {
+    if (!isTermLoanTemplate) {
+      toast.error("Final sheet editing is limited to Term Loan templates");
+      return;
+    }
+    const updates = Object.values(pendingEdits);
+    if (!updates.length) {
+      toast.error("No pending edits to save");
+      return;
+    }
+    if (!templateId) {
+      toast.error("Template ID missing; cannot save edits");
+      return;
+    }
+    try {
+      setIsSavingEdits(true);
+      await dispatch(
+        applyFinalEdits({
+          templateId,
+          updates,
+          recalculate: true,
+        })
+      ).unwrap();
+      toast.success("Final workings recalculated successfully");
+      setPendingEdits({});
+      setSelectedCell(null);
+      setEditedValue("");
+      selectedCellElementRef.current = null;
+      lastRenderedHtmlRef.current = null;
+    } catch (error) {
+      console.error("❌ Error applying final edits:", error);
+      toast.error(error?.message || "Failed to apply final edits");
+    } finally {
+      setIsSavingEdits(false);
+    }
+  };
+
+  const pendingEditsList = Object.values(pendingEdits);
+  const pendingCount = pendingEditsList.length;
 
   const handleProceed = () => {
     // Navigate to form page for editing
@@ -192,14 +520,20 @@ const Stage1Page = () => {
   const handleDownloadExcel = () => {
     try {
       // Get Excel base64 data from the generated Excel data
-      console.log('⬇️ [handleDownloadExcel] Initiating Excel download', generatedExcel);
+      console.log(
+        "⬇️ [handleDownloadExcel] Initiating Excel download",
+        generatedExcel
+      );
       const excelBase64 = generatedExcel?.data?.excelBase64;
-      const excelFileName = generatedExcel?.data?.fileName || 'report.xlsx';
+      const excelFileName = generatedExcel?.data?.fileName || "report.xlsx";
 
-      console.log('⬇️ [handleDownloadExcel] Excel base64 length:', excelBase64?.length);
+      console.log(
+        "⬇️ [handleDownloadExcel] Excel base64 length:",
+        excelBase64?.length
+      );
 
       if (!excelBase64) {
-        toast.error('Excel data not available for download');
+        toast.error("Excel data not available for download");
         return;
       }
 
@@ -210,16 +544,16 @@ const Stage1Page = () => {
         bytes[i] = binary.charCodeAt(i);
       }
 
-      const blob = new Blob([bytes], { 
-        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+      const blob = new Blob([bytes], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       });
       const blobUrl = URL.createObjectURL(blob);
 
       // Create a temporary link to trigger download
-      const link = document.createElement('a');
+      const link = document.createElement("a");
       link.href = blobUrl;
       link.download = excelFileName;
-      link.style.display = 'none';
+      link.style.display = "none";
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -227,51 +561,63 @@ const Stage1Page = () => {
       // Clean up the blob URL
       URL.revokeObjectURL(blobUrl);
 
-      toast.success('Excel file downloaded successfully');
+      toast.success("Excel file downloaded successfully");
     } catch (error) {
-      console.error('Error downloading Excel:', error);
-      toast.error('Failed to download Excel file');
+      console.error("Error downloading Excel:", error);
+      toast.error("Failed to download Excel file");
     }
   };
 
   const handleGenerateFullReport = async () => {
     try {
       setIsGeneratingFullReport(true);
-      toast.loading('Generating full AI-enhanced report... This may take 2-3 minutes.', { 
-        duration: 600000, // 3 minutes
-        id: 'fullReportGeneration' 
-      });
+      toast.loading(
+        "Generating full AI-enhanced report... This may take 2-3 minutes.",
+        {
+          duration: 600000, // 3 minutes
+          id: "fullReportGeneration",
+        }
+      );
 
-      console.log('🚀 Generating full AI report with form data:', formData);
+      console.log("🚀 Generating full AI report with form data:", formData);
+
+      const selectedSheets = isTermLoanTemplate
+        ? TERM_LOAN_FULL_REPORT_SHEETS
+        : undefined;
 
       // Call the full report generation API
-      const result = await reportAPI.generateFullReport(templateId, formData);
+      const result = await reportAPI.generateFullReport(templateId, formData, {
+        sheets: selectedSheets,
+      });
 
-      toast.dismiss('fullReportGeneration');
+      toast.dismiss("fullReportGeneration");
 
       if (result.success && result.data.fileId) {
-        toast.success('Full AI report generated successfully!');
-        
+        toast.success("Full AI report generated successfully!");
+
         // Redirect to report ready page with download data
-        navigate('/report-ready', {
+        navigate("/report-ready", {
           state: {
             fileId: result.data.fileId,
             fullReportFileName: result.data.fullReportFileName,
-            fullReportUrl: result.data.fullReportUrl
-          }
+            fullReportUrl: result.data.fullReportUrl,
+          },
         });
-        
-        console.log('✅ Redirected to report ready page:', result.data.fullReportFileName);
-        
+
+        console.log(
+          "✅ Redirected to report ready page:",
+          result.data.fullReportFileName
+        );
+
         // Deduct 100 credits from wallet (handled on backend, update local state)
         dispatch(deductAICredits());
       } else {
-        throw new Error('Full report generation failed');
+        throw new Error("Full report generation failed");
       }
     } catch (error) {
-      toast.dismiss('fullReportGeneration');
-      console.error('❌ Error generating full report:', error);
-      toast.error(error.message || 'Failed to generate full AI report');
+      toast.dismiss("fullReportGeneration");
+      console.error("❌ Error generating full report:", error);
+      toast.error(error.message || "Failed to generate full AI report");
     } finally {
       setIsGeneratingFullReport(false);
     }
@@ -282,7 +628,7 @@ const Stage1Page = () => {
       {/* Header */}
       <header className="flex items-center gap-3 px-4 py-3 border-b border-gray-200 bg-white">
         <Button
-          onClick={() => navigate('/dashboard')}
+          onClick={() => navigate("/dashboard")}
           variant="secondary"
           size="sm"
         >
@@ -296,7 +642,21 @@ const Stage1Page = () => {
           <i className="fas fa-download mr-2"></i>
           Download Excel
         </Button>
-        <Button onClick={handleGenerateFullReport} variant="success" size="md" loading={isGeneratingFullReport}>
+        {isTermLoanTemplate && (
+          <Button
+            onClick={() => setIsEditMode((prev) => !prev)}
+            variant={isEditMode ? "outline" : "primary"}
+            size="md"
+          >
+            {isEditMode ? "Exit Edit Mode" : "Edit Final Sheet"}
+          </Button>
+        )}
+        <Button
+          onClick={handleGenerateFullReport}
+          variant="success"
+          size="md"
+          loading={isGeneratingFullReport}
+        >
           <i className="fas fa-magic mr-2"></i>
           Generate Full AI Report (100 Credits)
         </Button>
@@ -305,39 +665,169 @@ const Stage1Page = () => {
       </header>
 
       {/* Content Area - Clean display without PDF indicators */}
-      <div className="flex-1 relative">
-        {isLoading && (
-          <div className="absolute inset-0 bg-white bg-opacity-90 flex items-center justify-center z-50">
-            <Loading text="Loading Report" />
-          </div>
-        )}
-        
-        {!isLoading && !htmlContent && (
-          <div className="absolute inset-0 bg-gray-50 flex items-center justify-center">
-            <div className="text-center max-w-md">
-              <i className="fas fa-file-alt text-6xl text-gray-400 mb-4"></i>
-              <h3 className="text-xl font-semibold text-gray-700 mb-2">Report Not Available</h3>
-              <p className="text-gray-600 mb-4">
-                Your HTML report is not available. Please try generating the report again.
+      <div className="flex-1 relative flex">
+        <div className="flex-1 relative">
+          {isLoading && (
+            <div className="absolute inset-0 bg-white bg-opacity-90 flex items-center justify-center z-50">
+              <Loading text="Loading Report" />
+            </div>
+          )}
+
+          {isSavingEdits && (
+            <div className="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center z-40">
+              <Loading text="Applying Final Sheet Edits" />
+            </div>
+          )}
+
+          {!isLoading && !htmlContent && (
+            <div className="absolute inset-0 bg-gray-50 flex items-center justify-center">
+              <div className="text-center max-w-md">
+                <i className="fas fa-file-alt text-6xl text-gray-400 mb-4"></i>
+                <h3 className="text-xl font-semibold text-gray-700 mb-2">
+                  Report Not Available
+                </h3>
+                <p className="text-gray-600 mb-4">
+                  Your HTML report is not available. Please try generating the
+                  report again.
+                </p>
+                <Button
+                  onClick={() => navigate("/dashboard")}
+                  variant="primary"
+                >
+                  <i className="fas fa-arrow-left mr-2"></i>
+                  Back to Dashboard
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {htmlContent && (
+            <div
+              id="pdf-viewer"
+              className="w-full h-full"
+              style={{ minHeight: "500px", overflow: "hidden" }}
+            ></div>
+          )}
+        </div>
+
+        {isTermLoanTemplate && (
+          <aside className="w-full max-w-sm border-l border-gray-200 bg-white flex flex-col">
+            <div className="p-4 border-b border-gray-200">
+              <h3 className="text-base font-semibold text-gray-800">
+                Term Loan Adjustments
+              </h3>
+              <p className="text-sm text-gray-500 mt-1">
+                Click any value marked as editable inside the preview to stage a
+                new number for Final Workings.
               </p>
-              <Button onClick={() => navigate('/dashboard')} variant="primary">
-                <i className="fas fa-arrow-left mr-2"></i>
-                Back to Dashboard
+            </div>
+            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+              <div className="space-y-2">
+                <p className="text-xs uppercase tracking-wide text-gray-500">
+                  Selected Cell
+                </p>
+                <div className="rounded-md border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700 min-h-[64px]">
+                  {selectedCell ? (
+                    <div>
+                      <p className="font-semibold text-gray-800">
+                        {selectedCell.label}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {selectedCell.cellId}
+                      </p>
+                    </div>
+                  ) : (
+                    <p>No editable cell selected yet.</p>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label
+                  className="text-xs font-semibold text-gray-600"
+                  htmlFor="edit-value-input"
+                >
+                  New Value
+                </label>
+                <input
+                  id="edit-value-input"
+                  type="text"
+                  value={editedValue}
+                  onChange={(event) => setEditedValue(event.target.value)}
+                  disabled={!isEditMode || !selectedCell}
+                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring focus:ring-indigo-200 disabled:bg-gray-100"
+                  placeholder="Enter numeric value"
+                />
+                <Button
+                  onClick={handleApplyEdit}
+                  size="sm"
+                  variant="primary"
+                  disabled={!isEditMode || !selectedCell}
+                >
+                  Stage Value
+                </Button>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-sm font-semibold text-gray-700">
+                    Pending Edits ({pendingCount})
+                  </h4>
+                  {pendingCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleResetPendingEdits}
+                      className="text-xs text-red-500 hover:underline"
+                    >
+                      Clear all
+                    </button>
+                  )}
+                </div>
+                {pendingCount === 0 ? (
+                  <p className="text-xs text-gray-500">
+                    Stage values to update Final Workings.
+                  </p>
+                ) : (
+                  <ul className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                    {pendingEditsList.map((item) => (
+                      <li
+                        key={item.cell}
+                        className="flex items-center justify-between rounded-md border border-gray-200 px-2 py-1 text-xs"
+                      >
+                        <div>
+                          <p className="font-semibold text-gray-800">
+                            {item.cell}
+                          </p>
+                          <p className="text-gray-500">
+                            ₹ {formatNumericDisplay(item.value)}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          className="text-red-500 hover:underline"
+                          onClick={() => handleRemovePendingEdit(item.cell)}
+                        >
+                          Remove
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+            <div className="p-4 border-t border-gray-200">
+              <Button
+                onClick={handleSaveEdits}
+                variant="success"
+                size="md"
+                disabled={!pendingCount || isSavingEdits}
+                loading={isSavingEdits}
+                className="w-full"
+              >
+                Apply Changes to Final Sheet
               </Button>
             </div>
-          </div>
-        )}
-        
-        {/* Clean viewer - HTML only */}
-        {htmlContent && (
-          <div
-            id="pdf-viewer"
-            className="w-full h-full"
-            style={{
-              minHeight: '500px',
-              overflow: 'hidden'
-            }}
-          ></div>
+          </aside>
         )}
       </div>
     </div>

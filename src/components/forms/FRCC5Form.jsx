@@ -119,7 +119,7 @@ const FRCC5Form = ({
         { id: 'i12', label: 'Working capital Loan requirement (Existing)', type: 'number', min: 0, required: true, note: 'Existing loan amount in rupees' },
         { id: 'i13', label: 'Working capital Loan requirement (Top up)', type: 'number', min: 0, required: true, note: 'Top-up loan amount in rupees' },
         { id: 'h14', label: 'Working capital loan interest', type: 'number', min: 0, max: 100, step: 0.01, required: true, note: 'Annual interest rate' },
-        { id: 'h15', label: 'Processing fees (Including GST)', type: 'number', min: 0, step: 0.01, required: true, note: 'Processing fee amount' },
+        { id: 'h15', label: 'Processing fees (Including GST)(%)', type: 'number', min: 0, step: 0.01, required: true, note: 'Processing fee percentage' },
         { id: 'h16', label: 'Working capital (% on Turnover)', type: 'number', min: 15, max: 100, step: 0.01, required: true, note: 'Working capital as % of turnover' }
       ]
     },
@@ -148,7 +148,7 @@ const FRCC5Form = ({
         { id: 'i29', label: 'Depreciation', type: 'number', min: 0, required: true, note: 'Depreciation expense' },
         { id: 'i30', label: 'Rent', type: 'number', min: 0, required: true, note: 'Annual rent paid' },
         { id: 'i31', label: 'Salaries & Wages', type: 'number', min: 0, required: true, note: 'Total salaries and wages' },
-        { id: 'i32', label: 'Processing fees (Including GST)', type: 'number', min: 0, required: true, note: 'Processing fees paid' },
+        { id: 'i32', label: 'Processing fees (Including GST)(%)', type: 'number', min: 0, required: true, note: 'Processing fees paid' },
         { id: 'i33', label: 'Interest on CC / OD Loan', type: 'number', min: 0, required: true, note: 'Interest on cash credit/overdraft' },
         { id: 'i34', label: 'Interest on Other loans', type: 'number', min: 0, required: true, note: 'Interest on term loans' },
         { id: 'i35', label: 'Net Profit Before Tax', type: 'number', required: true, note: 'Net profit before tax' },

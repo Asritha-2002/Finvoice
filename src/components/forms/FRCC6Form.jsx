@@ -499,7 +499,7 @@ const FRCC6Form = ({
       { id: 'i11', label: 'Are you going for Working capital limit Topup from present limit?', type: 'select', options: ['Yes', 'No'], required: true },
       { id: 'i12', label: 'Working capital Loan requirement', type: 'number', min: 0, required: true },
       { id: 'h13', label: 'Working capital loan interest', type: 'number', min: 0, max: 100, step: 0.01, required: true },
-      { id: 'h14', label: 'Processing fees (Including GST)', type: 'number', min: 0, step: 0.01, required: true },
+      { id: 'h14', label: 'Processing fees (Including GST)(%)', type: 'number', min: 0, step: 0.01, required: true },
       { id: 'h15', label: 'Working capital (% on Turnover)', type: 'number', min: 15, max: 100, step: 0.01, required: true },
       { id: 'i16', label: 'Are you going for Fresh Term Loan in the Present Financial Year', type: 'select', options: ['Yes', 'No'], required: true }
     ],
@@ -522,7 +522,7 @@ const FRCC6Form = ({
       { id: 'i32', label: 'Depreciation', type: 'number', min: 0, required: true },
       { id: 'i33', label: 'Rent', type: 'number', min: 0, required: true },
       { id: 'i34', label: 'Salaries & Wages', type: 'number', min: 0, required: true },
-      { id: 'i35', label: 'Processing fees (Including GST)', type: 'number', min: 0, step: 0.01, required: true },
+      { id: 'i35', label: 'Processing fees (Including GST)(%)', type: 'number', min: 0, step: 0.01, required: true },
       { id: 'i36', label: 'Interest on CC / OD Loan', type: 'number', min: 0, required: true },
       { id: 'i37', label: 'Interest on Other loans', type: 'number', min: 0, required: true },
       { id: 'i38', label: 'Net Profit Before Tax', type: 'number', required: true },
@@ -541,7 +541,7 @@ const FRCC6Form = ({
       { id: 'i67', label: 'Term Loan Tenure', type: 'number', min: 0, required: true },
       { id: 'i68', label: 'EMI or Principal Amount shared Equally over loan Term period', type: 'select', options: ['EMI shared equally over loan Term period', 'Principal amount shared Equally over Loan term period'], required: true },
       { id: 'i69', label: 'Moratorium period , if any (In months)', type: 'number', min: 0, required: true },
-      { id: 'h70', label: 'Processing fees rate (Including GST)', type: 'number', min: 0, step: 0.01, required: true },
+      { id: 'h70', label: 'Processing fees rate (Including GST)(%)', type: 'number', min: 0, step: 0.01, required: true },
       { id: 'i71', label: 'No of Months EMI paid in First year of Term Loan', type: 'number', min: 0, required: true },
       { id: 'i72', label: 'From which month first EMI (New Term Loan) will be paid', type: 'date', required: true }
     ]

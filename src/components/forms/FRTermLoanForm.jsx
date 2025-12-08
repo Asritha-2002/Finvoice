@@ -1,0 +1,1487 @@
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import {
+  DocumentTextIcon,
+  CurrencyDollarIcon,
+  CalendarIcon,
+  ChartBarIcon,
+  BuildingOfficeIcon,
+  CreditCardIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CheckCircleIcon,
+  PlusIcon,
+  TrashIcon
+} from '@heroicons/react/24/outline';
+
+const generateFinancialYearOptions = () => {
+  const options = [];
+  for (let start = 2024; start <= 2033; start++) {
+    options.push(`${start}-${(start + 1).toString().slice(-2)}`);
+  }
+  options.unshift('Sept to Mar 2025-26');
+  options.push('Apr to Sept 2025-26');
+  return options;
+};
+
+const FRTermLoanForm = ({
+  onSubmit,
+  initialData = {},
+  isEditMode = false,
+  reportId = null,
+  isProcessing = false,
+  onFormDataChange = null
+}) => {
+  const defaultFormData = {
+    'General Information': {},
+    'Expected Employment Generation': {},
+    'Term Loan Details': {},
+    'Financial Years': {},
+    'Indirect Expenses Increment': {},
+    'Cost of Project': {},
+    'Schedule for Assets': {},
+    'Schedule for Indirect Expenses': {
+      'Administrative & Office Expenses': {
+        'd241': 'Office rent', 'e241': 0,
+        'd242': 'Electricity and water charges', 'e242': 0,
+        'd243': 'Telephone, mobile & internet expenses', 'e243': 0,
+        'd244': 'Postage and courier charges', 'e244': 0,
+        'd245': 'Printing and stationery', 'e245': 0,
+        'd246': 'Office maintenance & repairs', 'e246': 0,
+        'd247': 'Petrol, Diesel and Gas Charges', 'e247': 0,
+        'd248': 'Computer maintenance & AMC', 'e248': 0,
+        'd249': 'Legal and professional fees', 'e249': 0,
+        'd250': 'Audit fees', 'e250': 0,
+        'd251': 'Consultancy charges', 'e251': 0,
+        'd252': 'License and registration fees', 'e252': 0,
+        'd253': 'Bank charges', 'e253': 0,
+        'd254': 'Software subscription fees', 'e254': 0,
+        'd255': 'Security expenses', 'e255': 0,
+        'd256': 'Office cleaning expenses', 'e256': 0,
+        'd257': 'Staff welfare expenses', 'e257': 0,
+        'd258': 'Conveyance expenses', 'e258': 0,
+        'd259': 'Travelling expenses (non-production staff)', 'e259': 0,
+        'd260': 'Meeting & conference expenses', 'e260': 0,
+        'd261': 'Other Administrative & Office Expenses', 'e261': 0
+      },
+      'Employee Related Expenses': {
+        'd262': 'Salaries and wages (office & admin staff)', 'e262': 0.22,
+        'd263': 'Provident fund and ESI contribution', 'e263': 0,
+        'd264': 'Gratuity and pension', 'e264': 0,
+        'd265': 'Staff training and development', 'e265': 0,
+        'd266': 'Recruitment expenses', 'e266': 0,
+        'd267': 'Employee insurance', 'e267': 0,
+        'd268': 'Refreshments & canteen expenses (office staff)', 'e268': 0,
+        'd269': 'Other Employee related expenses', 'e269': 0
+      },
+      'Selling and Distribution Expenses': {
+        'd270': 'Advertising & publicity', 'e270': 0,
+        'd271': 'Sales promotion expenses', 'e271': 0,
+        'd272': 'Trade show / exhibition expenses', 'e272': 0,
+        'd273': 'Dealer commission', 'e273': 0,
+        'd274': 'Freight inward', 'e274': 0,
+        'd275': 'Freight and forwarding (outward)', 'e275': 0,
+        'd276': 'Packing and delivery expenses', 'e276': 0,
+        'd277': 'Customer discounts / rebates', 'e277': 0,
+        'd278': 'Warranty & after-sales service expenses', 'e278': 0,
+        'd279': 'Bad debts written off', 'e279': 0,
+        'd280': 'Business entertainment expenses', 'e280': 0.08,
+        'd281': 'Other Selling and Distribution Expenses', 'e281': 8000
+      },
+      'General Overheads': {
+        'd282': 'Insurance (office, employee, general liability)', 'e282': 0,
+        'd283': 'Repairs & maintenance (non-production)', 'e283': 0,
+        'd284': 'Subscription & membership fees', 'e284': 0,
+        'd285': 'Vehicle running expenses (admin vehicles)', 'e285': 0,
+        'd286': 'Fuel & maintenance for delivery vehicles', 'e286': 0,
+        'd287': 'Rent, rates, and taxes (non-factory premises)', 'e287': 0,
+        'd288': 'AMC (Annual Maintenance Contracts)', 'e288': 0,
+        'd289': 'Other General Overhead expenses', 'e289': 0.1
+      },
+      'Miscellaneous Expenses': {
+        'd290': 'Donation & charity (if not CSR)', 'e290': 0,
+        'd291': 'CSR expenses', 'e291': 0,
+        'd292': 'Loss on sale of fixed assets', 'e292': 0,
+        'd293': 'Provision for doubtful debts', 'e293': 0,
+        'd294': 'Entertainment & hospitality', 'e294': 0,
+        'd295': 'Gifts and samples', 'e295': 0,
+        'd296': 'Internet domain renewal & web hosting', 'e296': 0,
+        'd297': 'Miscellaneous expenses', 'e297': 0
+      }
+    }
+  };
+
+  const [formData, setFormData] = useState(() => {
+    if (initialData && Object.keys(initialData).length > 0) {
+      // Merge initialData with default structure
+      const merged = { ...defaultFormData };
+      for (const key in initialData) {
+        if (initialData.hasOwnProperty(key)) {
+          if (typeof initialData[key] === 'object' && initialData[key] !== null && typeof merged[key] === 'object' && merged[key] !== null) {
+            merged[key] = { ...merged[key], ...initialData[key] };
+          } else {
+            merged[key] = initialData[key];
+          }
+        }
+      }
+      return merged;
+    }
+    return defaultFormData;
+  });
+
+  const [currentStep, setCurrentStep] = useState(0);
+
+  const sections = [
+    { key: 'general', title: 'General Information', icon: DocumentTextIcon },
+    { key: 'employment', title: 'Expected Employment Generation', icon: ChartBarIcon },
+    { key: 'term', title: 'Term Loan Details', icon: CreditCardIcon },
+    { key: 'years', title: 'Financial Years', icon: CalendarIcon },
+    { key: 'indirect', title: 'Indirect Expenses Increment', icon: CurrencyDollarIcon },
+    { key: 'assets', title: 'Schedule for Assets', icon: BuildingOfficeIcon },
+    { key: 'expenses', title: 'Schedule for Indirect Expenses', icon: CurrencyDollarIcon }
+  ];
+
+  useEffect(() => {
+    if (initialData && isEditMode) {
+      setFormData(prevFormData => {
+        const merged = { ...prevFormData };
+        for (const sectionKey in initialData) {
+          if (initialData.hasOwnProperty(sectionKey)) {
+            if (typeof initialData[sectionKey] === 'object' && initialData[sectionKey] !== null &&
+                typeof merged[sectionKey] === 'object' && merged[sectionKey] !== null &&
+                !Array.isArray(initialData[sectionKey])) {
+              merged[sectionKey] = { ...merged[sectionKey], ...initialData[sectionKey] };
+            } else {
+              merged[sectionKey] = initialData[sectionKey];
+            }
+          }
+        }
+        return merged;
+      });
+    }
+  }, [initialData, isEditMode]);
+
+  useEffect(() => {
+    if (onFormDataChange) {
+      onFormDataChange(formData);
+    }
+  }, [formData, onFormDataChange]);
+
+  // Define required fields for each section
+  const requiredFields = {
+    'General Information': ['i7', 'i8', 'i9', 'i14', 'i15', 'i16', 'i19', 'i20', 'i21', 'i22'],
+    'Expected Employment Generation': ['i24', 'i25', 'i26'],
+    'Term Loan Details': ['i45', 'i46', 'i47', 'i50', 'i51', 'i52', 'i53', 'i54', 'i55'],
+    'Financial Years': ['i70', 'i71', 'i72', 'i73', 'i74', 'i75', 'i76', 'i77'],
+    'Indirect Expenses Increment': ['h63', 'h64', 'h65', 'h66', 'h67', 'i68'],
+    'Schedule for Assets': [], // Add required fields if any
+    'Schedule for Indirect Expenses': [] // Add required fields if any
+  };
+
+  // Check if current step can proceed
+  const canProceed = useMemo(() => {
+    const currentSection = sections[currentStep];
+    const sectionKey = currentSection.key;
+    const sectionTitle = currentSection.title;
+    
+    // Map section keys to data keys
+    const sectionDataKeys = {
+      'general': 'General Information',
+      'employment': 'Expected Employment Generation',
+      'term': 'Term Loan Details',
+      'years': 'Financial Years',
+      'indirect': 'Indirect Expenses Increment',
+      'cost': 'Cost of Project',
+      'assets': 'Schedule for Assets',
+      'expenses': 'Schedule for Indirect Expenses'
+    };
+    
+    const dataKey = sectionDataKeys[sectionKey];
+    const required = requiredFields[dataKey] || [];
+    
+    if (required.length === 0) return true; // No required fields for this section
+    
+    const sectionData = formData[dataKey] || {};
+    return required.every(fieldId => {
+      const value = sectionData[fieldId];
+      return value !== undefined && value !== null && value !== '';
+    });
+  }, [formData, currentStep, sections]);
+
+  const handleFieldChange = useCallback((sectionTitle, fieldId, value) => {
+    setFormData(prev => {
+      const newData = {
+        ...prev,
+        [sectionTitle]: {
+          ...prev[sectionTitle],
+          [fieldId]: value
+        }
+      };
+
+      // Auto-calculate employment generation if this is employment section
+      if (sectionTitle === 'Expected Employment Generation') {
+        // Manual entry only - no auto-calculation for costs
+      }
+
+      return newData;
+    });
+  }, []);
+
+  const handleAssetChange = useCallback((assetKey, value) => {
+    setFormData(prev => ({
+      ...prev,
+      'Schedule for Assets': {
+        ...prev['Schedule for Assets'],
+        [assetKey]: value
+      }
+    }));
+  }, []);
+
+  const handleExpenseChange = useCallback((category, expenseKey, value) => {
+    setFormData(prev => ({
+      ...prev,
+      'Schedule for Indirect Expenses': {
+        ...prev['Schedule for Indirect Expenses'],
+        [category]: {
+          ...prev['Schedule for Indirect Expenses'][category],
+          [expenseKey]: value
+        }
+      }
+    }));
+  }, []);
+
+  const fillTestData = useCallback(() => {
+    setFormData({
+      'General Information': {
+        'i7': 'Sole Proprietorship',
+        'i8': 'John Doe',
+        'i9': '9876543210',
+        'i10': 'ABC123456',
+        'i11': 'DEF789012',
+        'i12': 35,
+        'i13': 'Male',
+        'i14': 'Service Sector (Without stock)',
+        'i15': 'IT Consulting Services',
+        'i16': '123 Business Street, City - 500001',
+        'i17': 'Tech Solutions Pvt Ltd',
+        'i18': 'GHI345678',
+        'i19': 'Graduate',
+        'i20': 'Other MSME',
+        'i21': 'OC',
+        'i22': 'Urban'
+      },
+      'Expected Employment Generation': {
+        'i24': 5,
+        'i25': 10,
+        'i26': 15,
+        'j24': 5,  // Auto-calculated: Year 1 employment
+        'j25': 15, // Auto-calculated: Year 1 + Year 2 employment
+        'j26': 84  // Auto-calculated: Year 1 + Year 2 + Year 3 employment
+      },
+      'Term Loan Details': {
+        'i45': 60,
+        'i46': 6,
+        'i47': 'EMI',
+        'i50': '2025-04-01',
+        'i51': 12,
+        'i52': 12,
+        'i53': '2025-04-01',
+        'i54': 6,
+        'i55': 6
+      },
+      'Financial Years': {
+        'i70': '2024-25',
+        'i71': '2025-26',
+        'i72': '2026-27',
+        'i73': '2027-28',
+        'i74': '2028-29',
+        'i75': '2029-30',
+        'i76': '2030-31',
+        'i77': '2031-32'
+      },
+      'Indirect Expenses Increment': {
+        'h63': 15.0,
+        'h64': 50.0,
+        'h65': 50.0,
+        'h66': 33.5,
+        'h67': 2.0,
+        'i68': 1.25
+      },
+      'Cost of Project': {},
+      'Schedule for Assets': {
+        'd118': 'Drilling Machine', 'e118': 1.2,
+        'd119': 'Lathe Machine', 'e119': 0.95,
+        'd120': 'CNC Machine', 'e120': 3.5,
+        'd121': 'Hydraulic Press', 'e121': 1.75,
+        'd122': 'Cutting Machine', 'e122': 0.8,
+        'd123': 'Welding Machine', 'e123': 0.6,
+        'd124': 'Air Compressor', 'e124': 0.5,
+        'd125': 'Milling Machine', 'e125': 1.1,
+        'd126': 'Packaging Line', 'e126': 2.0,
+        'd127': 'Compressor Unit', 'e127': 0.45,
+        'd128': 'Service Pump', 'e128': 0.3,
+        'd129': 'Tool Kit Set', 'e129': 0.15,
+        'd130': 'Pressure Washer', 'e130': 0.25,
+        'd131': 'Vacuum Cleaner', 'e131': 0.12,
+        'd132': 'Diagnostic Tool', 'e132': 0.4,
+        'd133': 'Maintenance Bench', 'e133': 0.22,
+        'd134': 'Lifting Jack', 'e134': 0.35,
+        'd135': 'Air Blower', 'e135': 0.08,
+        'd136': 'Grease Pump', 'e136': 0.1,
+        'd137': 'Main Factory Shed', 'e137': 8.5,
+        'd138': 'Office Block', 'e138': 3.5,
+        'd139': 'Warehouse', 'e139': 4.2,
+        'd140': 'Compound Wall', 'e140': 1.25,
+        'd141': 'Water Drainage', 'e141': 0.75,
+        'd142': 'Security Cabin', 'e142': 0.55,
+        'd143': 'Road Pavement', 'e143': 0.95,
+        'd144': 'Painting and Flooring', 'e144': 0.65,
+        'd145': 'Roof Structure', 'e145': 1.4,
+        'd146': 'Restroom Construction', 'e146': 0.4,
+        'd147': 'Industrial Plot', 'e147': 20.0,
+        'd148': 'Parking Area', 'e148': 0.15,
+        'd149': 'Boundary Wall', 'e149': 0.8,
+        'd150': 'Main Transformer', 'e150': 1.2,
+        'd151': 'Wiring and Cabling', 'e151': 0.4,
+        'd152': 'Control Panel', 'e152': 0.55,
+        'd153': 'UPS System', 'e153': 0.35,
+        'd154': 'Inverter', 'e154': 0.25,
+        'd155': 'Switchboards', 'e155': 0.18,
+        'd156': 'LED Lighting System', 'e156': 0.3,
+        'd157': 'CCTV Wiring', 'e157': 0.1,
+        'd158': 'Generator', 'e158': 0.9,
+        'd159': 'Distribution Box', 'e159': 0.15,
+        'd160': 'Desktop Computers', 'e160': 0.6,
+        'd161': 'Printer', 'e161': 0.12,
+        'd162': 'Scanner', 'e162': 0.08,
+        'd163': 'Router and Modem', 'e163': 0.07,
+        'd164': 'Smart TV', 'e164': 0.35,
+        'd165': 'CCTV Camera', 'e165': 0.15,
+        'd166': 'Projector', 'e166': 0.25,
+        'd167': 'Server System', 'e167': 0.9,
+        'd168': 'Tablets', 'e168': 0.18,
+        'd169': 'Wireless Devices', 'e169': 0.1,
+        'd170': 'Office Chairs', 'e170': 0.12,
+        'd171': 'Executive Desk', 'e171': 0.18,
+        'd172': 'Conference Table', 'e172': 0.25,
+        'd173': 'Storage Cabinets', 'e173': 0.1,
+        'd174': 'Display Units', 'e174': 0.15,
+        'd175': 'Partitions', 'e175': 0.09,
+        'd176': 'Reception Desk', 'e176': 0.18,
+        'd177': 'Visitor Sofa', 'e177': 0.2,
+        'd178': 'Cupboards', 'e178': 0.08,
+        'd179': 'Book Shelf', 'e179': 0.07,
+        'd180': 'Company Car', 'e180': 6.0,
+        'd181': 'Delivery Van', 'e181': 8.5,
+        'd182': 'Forklift', 'e182': 3.0,
+        'd183': 'Pickup Truck', 'e183': 4.5,
+        'd184': 'Bike', 'e184': 0.9,
+        'd185': 'Tractor', 'e185': 2.75,
+        'd186': 'Mini Truck', 'e186': 3.5,
+        'd187': 'Auto Loader', 'e187': 1.8,
+        'd188': 'Electric Vehicle', 'e188': 4.0,
+        'd189': 'Spare Van', 'e189': 2.5,
+        'd190': 'Cows', 'e190': 0.4,
+        'd191': 'Goats', 'e191': 0.15,
+        'd192': 'Sheep', 'e192': 0.12,
+        'd193': 'Buffaloes', 'e193': 0.6,
+        'd194': 'Horses', 'e194': 0.8,
+        'd195': 'Pigs', 'e195': 0.1,
+        'd196': 'Chickens', 'e196': 0.05,
+        'd197': 'Fish Stock', 'e197': 0.07,
+        'd198': 'Beehives', 'e198': 0.03,
+        'd199': 'Air Conditioner', 'e199': 0.35,
+        'd200': 'Water Cooler', 'e200': 0.12,
+        'd201': 'Inverter Battery', 'e201': 0.1,
+        'd202': 'Time Attendance Machine', 'e202': 0.07,
+        'd203': 'Fire Extinguisher', 'e203': 0.05,
+        'd204': 'Projector', 'e204': 0.2,
+        'd205': 'Printer', 'e205': 0.09,
+        'd206': 'Router', 'e206': 0.04,
+        'd207': 'Speaker System', 'e207': 0.06,
+        'd208': 'Heater', 'e208': 0.03,
+        'd209': 'Software License', 'e209': 0.25,
+        'd210': 'Patent Rights', 'e210': 0.15,
+        'd211': 'Trademark Registration', 'e211': 0.1,
+        'd212': 'Copyrights', 'e212': 0.12,
+        'd213': 'Brand Value', 'e213': 0.3,
+        'd214': 'Franchise Rights', 'e214': 0.2,
+        'd215': 'Goodwill', 'e215': 0.4,
+        'd216': 'Insurance Deposit', 'e216': 0.05,
+        'd217': 'Deferred Tax Asset', 'e217': 0.08,
+        'd218': 'Security Deposit', 'e218': 0.15,
+        'd219': 'Security Software', 'e219': 0.15,
+        'd220': 'Lease Deposit', 'e220': 0.1,
+        'd221': 'Electricity Deposit', 'e221': 0.05,
+        'd222': 'Water Deposit', 'e222': 0.03,
+        'd223': 'Advance Rent', 'e223': 0.07,
+        'd224': 'Internet Deposit', 'e224': 0.04,
+        'd225': 'Telephone Deposit', 'e225': 0.02,
+        'd226': 'GST Deposit', 'e226': 0.06,
+        'd227': 'Labour Advance', 'e227': 0.03,
+        'd228': 'Vendor Advance', 'e228': 0.05,
+        'd229': 'Security Deposit', 'e229': 0.15
+      },
+      'Schedule for Indirect Expenses': {
+        'Administrative & Office Expenses': {
+          'd241': 'Office rent', 'e241': 5000,
+          'd242': 'Electricity and water charges', 'e242': 2000,
+          'd243': 'Telephone, mobile & internet expenses', 'e243': 1500,
+          'd244': 'Postage and courier charges', 'e244': 500,
+          'd245': 'Printing and stationery', 'e245': 1000,
+          'd246': 'Office maintenance & repairs', 'e246': 800,
+          'd247': 'Petrol, Diesel and Gas Charges', 'e247': 1200,
+          'd248': 'Computer maintenance & AMC', 'e248': 600,
+          'd249': 'Legal and professional fees', 'e249': 2000,
+          'd250': 'Audit fees', 'e250': 1500,
+          'd251': 'Consultancy charges', 'e251': 3000,
+          'd252': 'License and registration fees', 'e252': 500,
+          'd253': 'Bank charges', 'e253': 300,
+          'd254': 'Software subscription fees', 'e254': 800,
+          'd255': 'Security expenses', 'e255': 400,
+          'd256': 'Office cleaning expenses', 'e256': 600,
+          'd257': 'Staff welfare expenses', 'e257': 700,
+          'd258': 'Conveyance expenses', 'e258': 900,
+          'd259': 'Travelling expenses (non-production staff)', 'e259': 1500,
+          'd260': 'Meeting & conference expenses', 'e260': 1000,
+          'd261': 'Other Administrative & Office Expenses', 'e261': 500
+        },
+        'Employee Related Expenses': {
+          'd262': 'Salaries and wages (office & admin staff)', 'e262': 25000,
+          'd263': 'Provident fund and ESI contribution', 'e263': 2500,
+          'd264': 'Gratuity and pension', 'e264': 800,
+          'd265': 'Staff training and development', 'e265': 500,
+          'd266': 'Recruitment expenses', 'e266': 300,
+          'd267': 'Employee insurance', 'e267': 400,
+          'd268': 'Refreshments & canteen expenses (office staff)', 'e268': 600,
+          'd269': 'Other Employee related expenses', 'e269': 200
+        },
+        'Selling and Distribution Expenses': {
+          'd270': 'Advertising & publicity', 'e270': 2000,
+          'd271': 'Sales promotion expenses', 'e271': 1500,
+          'd272': 'Trade show / exhibition expenses', 'e272': 1000,
+          'd273': 'Dealer commission', 'e273': 3000,
+          'd274': 'Freight inward', 'e274': 800,
+          'd275': 'Freight and forwarding (outward)', 'e275': 1200,
+          'd276': 'Packing and delivery expenses', 'e276': 600,
+          'd277': 'Customer discounts / rebates', 'e277': 500,
+          'd278': 'Warranty & after-sales service expenses', 'e278': 400,
+          'd279': 'Bad debts written off', 'e279': 200,
+          'd280': 'Business entertainment expenses', 'e280': 800,
+          'd281': 'Other Selling and Distribution Expenses', 'e281': 10000
+        },
+        'General Overheads': {
+          'd282': 'Insurance (office, employee, general liability)', 'e282': 1200,
+          'd283': 'Repairs & maintenance (non-production)', 'e283': 900,
+          'd284': 'Subscription & membership fees', 'e284': 500,
+          'd285': 'Vehicle running expenses (admin vehicles)', 'e285': 2000,
+          'd286': 'Fuel & maintenance for delivery vehicles', 'e286': 1500,
+          'd287': 'Rent, rates, and taxes (non-factory premises)', 'e287': 800,
+          'd288': 'AMC (Annual Maintenance Contracts)', 'e288': 600,
+          'd289': 'Other General Overhead expenses', 'e289': 12000
+        },
+        'Miscellaneous Expenses': {
+          'd290': 'Donation & charity (if not CSR)', 'e290': 500,
+          'd291': 'CSR expenses', 'e291': 300,
+          'd292': 'Loss on sale of fixed assets', 'e292': 0,
+          'd293': 'Provision for doubtful debts', 'e293': 200,
+          'd294': 'Entertainment & hospitality', 'e294': 400,
+          'd295': 'Gifts and samples', 'e295': 300,
+          'd296': 'Internet domain renewal & web hosting', 'e296': 400,
+          'd297': 'Miscellaneous expenses', 'e297': 600
+        }
+      }
+    });
+  }, []);
+
+  const renderGeneralInformation = () => (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Status of Concern
+          </label>
+          <select
+            value={(formData['General Information'] && formData['General Information']['i7']) || ''}
+            onChange={(e) => handleFieldChange('General Information', 'i7', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+          >
+            <option value="">Select Status</option>
+            <option value="Sole Proprietorship">Sole Proprietorship</option>
+            <option value="Partnership Firm">Partnership Firm</option>
+            <option value="Private limited Company">Private limited Company</option>
+            <option value="LLP">LLP</option>
+            <option value="Society">Society</option>
+            <option value="Trust">Trust</option>
+            <option value="Federation">Federation</option>
+          </select>
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Name of proprietor / Managing Partner / Managing Director
+          </label>
+          <input
+            type="text"
+            value={(formData['General Information'] && formData['General Information']['i8']) || ''}
+            onChange={(e) => handleFieldChange('General Information', 'i8', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter name"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Mobile Number
+          </label>
+          <input
+            type="tel"
+            value={(formData['General Information'] && formData['General Information']['i9']) || ''}
+            onChange={(e) => handleFieldChange('General Information', 'i9', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter mobile number"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Aadhar Number (Optional)
+          </label>
+          <input
+            type="text"
+            value={(formData['General Information'] && formData['General Information']['i10']) || ''}
+            onChange={(e) => handleFieldChange('General Information', 'i10', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter Aadhar number"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            PAN of proprietor / Managing Partner / Managing Director (Optional)
+          </label>
+          <input
+            type="text"
+            value={(formData['General Information'] && formData['General Information']['i11']) || ''}
+            onChange={(e) => handleFieldChange('General Information', 'i11', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter PAN"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Age
+          </label>
+          <input
+            type="number"
+            value={(formData['General Information'] && formData['General Information']['i12']) || ''}
+            onChange={(e) => handleFieldChange('General Information', 'i12', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter age"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Gender
+          </label>
+          <select
+            value={(formData['General Information'] && formData['General Information']['i13']) || ''}
+            onChange={(e) => handleFieldChange('General Information', 'i13', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+          >
+            <option value="">Select Gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Sector
+          </label>
+          <select
+            value={(formData['General Information'] && formData['General Information']['i14']) || ''}
+            onChange={(e) => handleFieldChange('General Information', 'i14', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+          >
+            <option value="">Select Sector</option>
+            <option value="Manufacturing sector">Manufacturing sector</option>
+            <option value="Service Sector (With stock)">Service Sector (With stock)</option>
+            <option value="Service Sector (Without stock)">Service sector (Without stock)</option>
+          </select>
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Nature of Business
+          </label>
+          <input
+            type="text"
+            value={(formData['General Information'] && formData['General Information']['i15']) || ''}
+            onChange={(e) => handleFieldChange('General Information', 'i15', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter nature of business"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Address of office/Factory
+          </label>
+          <input
+            type="text"
+            value={(formData['General Information'] && formData['General Information']['i16']) || ''}
+            onChange={(e) => handleFieldChange('General Information', 'i16', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter address"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Name of firm/Company (Optional)
+          </label>
+          <input
+            type="text"
+            value={(formData['General Information'] && formData['General Information']['i17']) || ''}
+            onChange={(e) => handleFieldChange('General Information', 'i17', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter firm/company name"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            PAN of firm/Company (Optional)
+          </label>
+          <input
+            type="text"
+            value={(formData['General Information'] && formData['General Information']['i18']) || ''}
+            onChange={(e) => handleFieldChange('General Information', 'i18', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter PAN"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Education Qualification
+          </label>
+          <select
+            value={(formData['General Information'] && formData['General Information']['i19']) || ''}
+            onChange={(e) => handleFieldChange('General Information', 'i19', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+          >
+            <option value="">Select Education</option>
+            <option value="Below 8th">Below 8th</option>
+            <option value="Above 8th">Above 8th</option>
+            <option value="SSC 10th+2">SSC 10th+2</option>
+            <option value="Graduate">Graduate</option>
+            <option value="Post Graduate">Post Graduate</option>
+          </select>
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Project covered under which Scheme
+          </label>
+          <select
+            value={(formData['General Information'] && formData['General Information']['i20']) || ''}
+            onChange={(e) => handleFieldChange('General Information', 'i20', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+          >
+            <option value="">Select Scheme</option>
+            <option value="AP IDP 4.0">AP IDP 4.0</option>
+            <option value="PMEGP">PMEGP</option>
+            <option value="Mudra">Mudra</option>
+            <option value="APIIC Land application">APIIC Land application</option>
+            <option value="Other MSME">Other MSME</option>
+          </select>
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Caste
+          </label>
+          <select
+            value={(formData['General Information'] && formData['General Information']['i21']) || ''}
+            onChange={(e) => handleFieldChange('General Information', 'i21', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+          >
+            <option value="">Select Caste</option>
+            <option value="OC">OC</option>
+            <option value="SC">SC</option>
+            <option value="ST">ST</option>
+            <option value="BC">BC</option>
+            <option value="Minority">Minority</option>
+          </select>
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Unit location
+          </label>
+          <select
+            value={(formData['General Information'] && formData['General Information']['i22']) || ''}
+            onChange={(e) => handleFieldChange('General Information', 'i22', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+          >
+            <option value="">Select Location</option>
+            <option value="Rural">Rural</option>
+            <option value="Urban">Urban</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderEmploymentGeneration = () => (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Skilled employees
+          </label>
+          <input
+            type="number"
+            value={(formData['Expected Employment Generation'] && formData['Expected Employment Generation']['i24']) || ''}
+            onChange={(e) => handleFieldChange('Expected Employment Generation', 'i24', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter number"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Total cost for skilled employees (in lacs)
+          </label>
+          <input
+            type="number"
+            value={(formData['Expected Employment Generation'] && formData['Expected Employment Generation']['j24']) || ''}
+            onChange={(e) => handleFieldChange('Expected Employment Generation', 'j24', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter amount"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Semi Skilled Employees
+          </label>
+          <input
+            type="number"
+            value={(formData['Expected Employment Generation'] && formData['Expected Employment Generation']['i25']) || ''}
+            onChange={(e) => handleFieldChange('Expected Employment Generation', 'i25', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter number"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Total cost for semi skilled employees (in lacs)
+          </label>
+          <input
+            type="number"
+            value={(formData['Expected Employment Generation'] && formData['Expected Employment Generation']['j25']) || ''}
+            onChange={(e) => handleFieldChange('Expected Employment Generation', 'j25', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter amount"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Unskilled Employees
+          </label>
+          <input
+            type="number"
+            value={(formData['Expected Employment Generation'] && formData['Expected Employment Generation']['i26']) || ''}
+            onChange={(e) => handleFieldChange('Expected Employment Generation', 'i26', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter number"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Total cost for unskilled employees (in lacs)
+          </label>
+          <input
+            type="number"
+            value={(formData['Expected Employment Generation'] && formData['Expected Employment Generation']['j26']) || ''}
+            onChange={(e) => handleFieldChange('Expected Employment Generation', 'j26', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter amount"
+          />
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderTermLoanDetails = () => (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Term Loan Tenure (months)
+          </label>
+          <input
+            type="number"
+            value={(formData['Term Loan Details'] && formData['Term Loan Details']['i45']) || ''}
+            onChange={(e) => handleFieldChange('Term Loan Details', 'i45', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter tenure"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Moratorium period (months)
+          </label>
+          <input
+            type="number"
+            value={(formData['Term Loan Details'] && formData['Term Loan Details']['i46']) || ''}
+            onChange={(e) => handleFieldChange('Term Loan Details', 'i46', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter moratorium"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            EMI or Principal Amount shared Equally
+          </label>
+          <select
+            value={(formData['Term Loan Details'] && formData['Term Loan Details']['i47']) || ''}
+            onChange={(e) => handleFieldChange('Term Loan Details', 'i47', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+          >
+            <option value="">Select</option>
+            <option value="EMI">EMI</option>
+            <option value="Principal Amount shared Equally">Principal Amount shared Equally</option>
+          </select>
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Month first EMI will be paid
+          </label>
+          <input
+            type="date"
+            value={(formData['Term Loan Details'] && formData['Term Loan Details']['i50']) || ''}
+            onChange={(e) => handleFieldChange('Term Loan Details', 'i50', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            No of EMIs paid in first financial year
+          </label>
+          <input
+            type="number"
+            value={(formData['Term Loan Details'] && formData['Term Loan Details']['i51']) || ''}
+            onChange={(e) => handleFieldChange('Term Loan Details', 'i51', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter number"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            No of EMIs paid in Second financial year
+          </label>
+          <input
+            type="number"
+            value={(formData['Term Loan Details'] && formData['Term Loan Details']['i52']) || ''}
+            onChange={(e) => handleFieldChange('Term Loan Details', 'i52', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter number"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Month first sale bill will be generated
+          </label>
+          <input
+            type="date"
+            value={(formData['Term Loan Details'] && formData['Term Loan Details']['i53']) || ''}
+            onChange={(e) => handleFieldChange('Term Loan Details', 'i53', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            No of months Turnover done in first Financial year
+          </label>
+          <input
+            type="number"
+            value={(formData['Term Loan Details'] && formData['Term Loan Details']['i54']) || ''}
+            onChange={(e) => handleFieldChange('Term Loan Details', 'i54', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter number"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            No of months Turnover done in Second Financial year
+          </label>
+          <input
+            type="number"
+            value={(formData['Term Loan Details'] && formData['Term Loan Details']['i55']) || ''}
+            onChange={(e) => handleFieldChange('Term Loan Details', 'i55', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter number"
+          />
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderFinancialYears = () => (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {['i70', 'i71', 'i72', 'i73', 'i74', 'i75', 'i76', 'i77'].map((fieldId, index) => (
+          <div className="space-y-1.5" key={fieldId}>
+            <label className="block text-xs font-semibold text-gray-800">
+              {index + 1}st Financial Year
+            </label>
+            <select
+              value={formData['Financial Years'][fieldId] || ''}
+              onChange={(e) => handleFieldChange('Financial Years', fieldId, e.target.value)}
+              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            >
+              <option value="">Select Year</option>
+              {generateFinancialYearOptions().map(option => (
+                <option key={option} value={option}>{option}</option>
+              ))}
+            </select>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  const renderIndirectExpenses = () => (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Administrative & Office Expenses (in lacs)
+          </label>
+          <input
+            type="number"
+            value={(formData['Indirect Expenses Increment'] && formData['Indirect Expenses Increment']['h63']) || ''}
+            onChange={(e) => handleFieldChange('Indirect Expenses Increment', 'h63', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter amount"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Employee Related Expenses (in lacs)
+          </label>
+          <input
+            type="number"
+            value={(formData['Indirect Expenses Increment'] && formData['Indirect Expenses Increment']['h64']) || ''}
+            onChange={(e) => handleFieldChange('Indirect Expenses Increment', 'h64', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter amount"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Selling and Distribution Expenses (in lacs)
+          </label>
+          <input
+            type="number"
+            value={(formData['Indirect Expenses Increment'] && formData['Indirect Expenses Increment']['h65']) || ''}
+            onChange={(e) => handleFieldChange('Indirect Expenses Increment', 'h65', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter amount"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            General Overheads (in lacs)
+          </label>
+          <input
+            type="number"
+            value={(formData['Indirect Expenses Increment'] && formData['Indirect Expenses Increment']['h66']) || ''}
+            onChange={(e) => handleFieldChange('Indirect Expenses Increment', 'h66', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter amount"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Miscellaneous Expenses (in lacs)
+          </label>
+          <input
+            type="number"
+            value={(formData['Indirect Expenses Increment'] && formData['Indirect Expenses Increment']['h67']) || ''}
+            onChange={(e) => handleFieldChange('Indirect Expenses Increment', 'h67', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter amount"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Average DSCR Ratio required
+          </label>
+          <input
+            type="number"
+            step="0.01"
+            min="1.75"
+            max="5.00"
+            value={(formData['Indirect Expenses Increment'] && formData['Indirect Expenses Increment']['i68']) || ''}
+            onChange={(e) => handleFieldChange('Indirect Expenses Increment', 'i68', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter ratio"
+          />
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderScheduleForAssets = () => {
+    const assets = [
+      { desc: 'd118', amount: 'e118', defaultDesc: 'Drilling Machine', defaultAmount: 1.2 },
+      { desc: 'd119', amount: 'e119', defaultDesc: 'Lathe Machine', defaultAmount: 0.95 },
+      { desc: 'd120', amount: 'e120', defaultDesc: 'CNC Machine', defaultAmount: 3.5 },
+      { desc: 'd121', amount: 'e121', defaultDesc: 'Hydraulic Press', defaultAmount: 1.75 },
+      { desc: 'd122', amount: 'e122', defaultDesc: 'Cutting Machine', defaultAmount: 0.8 },
+      { desc: 'd123', amount: 'e123', defaultDesc: 'Welding Machine', defaultAmount: 0.6 },
+      { desc: 'd124', amount: 'e124', defaultDesc: 'Air Compressor', defaultAmount: 0.5 },
+      { desc: 'd125', amount: 'e125', defaultDesc: 'Milling Machine', defaultAmount: 1.1 },
+      { desc: 'd126', amount: 'e126', defaultDesc: 'Packaging Line', defaultAmount: 2.0 },
+      { desc: 'd127', amount: 'e127', defaultDesc: 'Compressor Unit', defaultAmount: 0.45 },
+      { desc: 'd128', amount: 'e128', defaultDesc: 'Service Pump', defaultAmount: 0.3 },
+      { desc: 'd129', amount: 'e129', defaultDesc: 'Tool Kit Set', defaultAmount: 0.15 },
+      { desc: 'd130', amount: 'e130', defaultDesc: 'Pressure Washer', defaultAmount: 0.25 },
+      { desc: 'd131', amount: 'e131', defaultDesc: 'Vacuum Cleaner', defaultAmount: 0.12 },
+      { desc: 'd132', amount: 'e132', defaultDesc: 'Diagnostic Tool', defaultAmount: 0.4 },
+      { desc: 'd133', amount: 'e133', defaultDesc: 'Maintenance Bench', defaultAmount: 0.22 },
+      { desc: 'd134', amount: 'e134', defaultDesc: 'Lifting Jack', defaultAmount: 0.35 },
+      { desc: 'd135', amount: 'e135', defaultDesc: 'Air Blower', defaultAmount: 0.08 },
+      { desc: 'd136', amount: 'e136', defaultDesc: 'Grease Pump', defaultAmount: 0.1 },
+      { desc: 'd137', amount: 'e137', defaultDesc: 'Main Factory Shed', defaultAmount: 8.5 },
+      { desc: 'd138', amount: 'e138', defaultDesc: 'Office Block', defaultAmount: 3.5 },
+      { desc: 'd139', amount: 'e139', defaultDesc: 'Warehouse', defaultAmount: 4.2 },
+      { desc: 'd140', amount: 'e140', defaultDesc: 'Compound Wall', defaultAmount: 1.25 },
+      { desc: 'd141', amount: 'e141', defaultDesc: 'Water Drainage', defaultAmount: 0.75 },
+      { desc: 'd142', amount: 'e142', defaultDesc: 'Security Cabin', defaultAmount: 0.55 },
+      { desc: 'd143', amount: 'e143', defaultDesc: 'Road Pavement', defaultAmount: 0.95 },
+      { desc: 'd144', amount: 'e144', defaultDesc: 'Painting and Flooring', defaultAmount: 0.65 },
+      { desc: 'd145', amount: 'e145', defaultDesc: 'Roof Structure', defaultAmount: 1.4 },
+      { desc: 'd146', amount: 'e146', defaultDesc: 'Restroom Construction', defaultAmount: 0.4 },
+      { desc: 'd147', amount: 'e147', defaultDesc: 'Industrial Plot', defaultAmount: 20.0 },
+      { desc: 'd148', amount: 'e148', defaultDesc: 'Parking Area', defaultAmount: 0.15 },
+      { desc: 'd149', amount: 'e149', defaultDesc: 'Boundary Wall', defaultAmount: 0.8 },
+      { desc: 'd150', amount: 'e150', defaultDesc: 'Main Transformer', defaultAmount: 1.2 },
+      { desc: 'd151', amount: 'e151', defaultDesc: 'Wiring and Cabling', defaultAmount: 0.4 },
+      { desc: 'd152', amount: 'e152', defaultDesc: 'Control Panel', defaultAmount: 0.55 },
+      { desc: 'd153', amount: 'e153', defaultDesc: 'UPS System', defaultAmount: 0.35 },
+      { desc: 'd154', amount: 'e154', defaultDesc: 'Inverter', defaultAmount: 0.25 },
+      { desc: 'd155', amount: 'e155', defaultDesc: 'Switchboards', defaultAmount: 0.18 },
+      { desc: 'd156', amount: 'e156', defaultDesc: 'LED Lighting System', defaultAmount: 0.3 },
+      { desc: 'd157', amount: 'e157', defaultDesc: 'CCTV Wiring', defaultAmount: 0.1 },
+      { desc: 'd158', amount: 'e158', defaultDesc: 'Generator', defaultAmount: 0.9 },
+      { desc: 'd159', amount: 'e159', defaultDesc: 'Distribution Box', defaultAmount: 0.15 },
+      { desc: 'd160', amount: 'e160', defaultDesc: 'Electrical Panel', defaultAmount: 0.21 },
+      { desc: 'd161', amount: 'e161', defaultDesc: 'Desktop Computers', defaultAmount: 0.6 },
+      { desc: 'd162', amount: 'e162', defaultDesc: 'Printer', defaultAmount: 0.12 },
+      { desc: 'd163', amount: 'e163', defaultDesc: 'Scanner', defaultAmount: 0.08 },
+      { desc: 'd164', amount: 'e164', defaultDesc: 'Router and Modem', defaultAmount: 0.07 },
+      { desc: 'd165', amount: 'e165', defaultDesc: 'Smart TV', defaultAmount: 0.35 },
+      { desc: 'd166', amount: 'e166', defaultDesc: 'CCTV Camera', defaultAmount: 0.15 },
+      { desc: 'd167', amount: 'e167', defaultDesc: 'Projector', defaultAmount: 0.25 },
+      { desc: 'd168', amount: 'e168', defaultDesc: 'Server System', defaultAmount: 0.9 },
+      { desc: 'd169', amount: 'e169', defaultDesc: 'Tablets', defaultAmount: 0.18 },
+      { desc: 'd170', amount: 'e170', defaultDesc: 'Wireless Devices', defaultAmount: 0.1 },
+      { desc: 'd171', amount: 'e171', defaultDesc: 'Office Chairs', defaultAmount: 0.12 },
+      { desc: 'd172', amount: 'e172', defaultDesc: 'Executive Desk', defaultAmount: 0.18 },
+      { desc: 'd173', amount: 'e173', defaultDesc: 'Conference Table', defaultAmount: 0.25 },
+      { desc: 'd174', amount: 'e174', defaultDesc: 'Storage Cabinets', defaultAmount: 0.1 },
+      { desc: 'd175', amount: 'e175', defaultDesc: 'Display Units', defaultAmount: 0.15 },
+      { desc: 'd176', amount: 'e176', defaultDesc: 'Partitions', defaultAmount: 0.09 },
+      { desc: 'd177', amount: 'e177', defaultDesc: 'Reception Desk', defaultAmount: 0.18 },
+      { desc: 'd178', amount: 'e178', defaultDesc: 'Visitor Sofa', defaultAmount: 0.2 },
+      { desc: 'd179', amount: 'e179', defaultDesc: 'Cupboards', defaultAmount: 0.08 },
+      { desc: 'd180', amount: 'e180', defaultDesc: 'Book Shelf', defaultAmount: 0.07 },
+      { desc: 'd181', amount: 'e181', defaultDesc: 'Company Car', defaultAmount: 6.0 },
+      { desc: 'd182', amount: 'e182', defaultDesc: 'Delivery Van', defaultAmount: 8.5 },
+      { desc: 'd183', amount: 'e183', defaultDesc: 'Forklift', defaultAmount: 3.0 },
+      { desc: 'd184', amount: 'e184', defaultDesc: 'Pickup Truck', defaultAmount: 4.5 },
+      { desc: 'd185', amount: 'e185', defaultDesc: 'Bike', defaultAmount: 0.9 },
+      { desc: 'd186', amount: 'e186', defaultDesc: 'Tractor', defaultAmount: 2.75 },
+      { desc: 'd187', amount: 'e187', defaultDesc: 'Mini Truck', defaultAmount: 3.5 },
+      { desc: 'd188', amount: 'e188', defaultDesc: 'Auto Loader', defaultAmount: 1.8 },
+      { desc: 'd189', amount: 'e189', defaultDesc: 'Electric Vehicle', defaultAmount: 4.0 },
+      { desc: 'd190', amount: 'e190', defaultDesc: 'Spare Van', defaultAmount: 2.5 },
+      { desc: 'd191', amount: 'e191', defaultDesc: 'Cows', defaultAmount: 0.4 },
+      { desc: 'd192', amount: 'e192', defaultDesc: 'Goats', defaultAmount: 0.15 },
+      { desc: 'd193', amount: 'e193', defaultDesc: 'Sheep', defaultAmount: 0.12 },
+      { desc: 'd194', amount: 'e194', defaultDesc: 'Buffaloes', defaultAmount: 0.6 },
+      { desc: 'd195', amount: 'e195', defaultDesc: 'Horses', defaultAmount: 0.8 },
+      { desc: 'd196', amount: 'e196', defaultDesc: 'Pigs', defaultAmount: 0.1 },
+      { desc: 'd197', amount: 'e197', defaultDesc: 'Chickens', defaultAmount: 0.05 },
+      { desc: 'd198', amount: 'e198', defaultDesc: 'Fish Stock', defaultAmount: 0.07 },
+      { desc: 'd199', amount: 'e199', defaultDesc: 'Beehives', defaultAmount: 0.03 },
+      { desc: 'd200', amount: 'e200', defaultDesc: 'Air Conditioner', defaultAmount: 0.35 },
+      { desc: 'd201', amount: 'e201', defaultDesc: 'Water Cooler', defaultAmount: 0.12 },
+      { desc: 'd202', amount: 'e202', defaultDesc: 'Inverter Battery', defaultAmount: 0.1 },
+      { desc: 'd203', amount: 'e203', defaultDesc: 'Time Attendance Machine', defaultAmount: 0.07 },
+      { desc: 'd204', amount: 'e204', defaultDesc: 'Fire Extinguisher', defaultAmount: 0.05 },
+      { desc: 'd205', amount: 'e205', defaultDesc: 'Printer', defaultAmount: 0.09 },
+      { desc: 'd206', amount: 'e206', defaultDesc: 'Router', defaultAmount: 0.04 },
+      { desc: 'd207', amount: 'e207', defaultDesc: 'Speaker System', defaultAmount: 0.06 },
+      { desc: 'd208', amount: 'e208', defaultDesc: 'Heater', defaultAmount: 0.03 },
+      { desc: 'd209', amount: 'e209', defaultDesc: 'Security Alarm', defaultAmount: 0.085 },
+      { desc: 'd210', amount: 'e210', defaultDesc: 'Software License', defaultAmount: 0.25 },
+      { desc: 'd211', amount: 'e211', defaultDesc: 'Patent Rights', defaultAmount: 0.15 },
+      { desc: 'd212', amount: 'e212', defaultDesc: 'Trademark Registration', defaultAmount: 0.1 },
+      { desc: 'd213', amount: 'e213', defaultDesc: 'Copyrights', defaultAmount: 0.12 },
+      { desc: 'd214', amount: 'e214', defaultDesc: 'Brand Value', defaultAmount: 0.3 },
+      { desc: 'd215', amount: 'e215', defaultDesc: 'Franchise Rights', defaultAmount: 0.2 },
+      { desc: 'd216', amount: 'e216', defaultDesc: 'Goodwill', defaultAmount: 0.4 },
+      { desc: 'd217', amount: 'e217', defaultDesc: 'Insurance Deposit', defaultAmount: 0.05 },
+      { desc: 'd218', amount: 'e218', defaultDesc: 'Deferred Tax Asset', defaultAmount: 0.08 },
+      { desc: 'd219', amount: 'e219', defaultDesc: 'Security Software', defaultAmount: 0.15 },
+      { desc: 'd220', amount: 'e220', defaultDesc: 'Lease Deposit', defaultAmount: 0.1 },
+      { desc: 'd221', amount: 'e221', defaultDesc: 'Electricity Deposit', defaultAmount: 0.05 },
+      { desc: 'd222', amount: 'e222', defaultDesc: 'Water Deposit', defaultAmount: 0.03 },
+      { desc: 'd223', amount: 'e223', defaultDesc: 'Advance Rent', defaultAmount: 0.07 },
+      { desc: 'd224', amount: 'e224', defaultDesc: 'Internet Deposit', defaultAmount: 0.04 },
+      { desc: 'd225', amount: 'e225', defaultDesc: 'Telephone Deposit', defaultAmount: 0.02 },
+      { desc: 'd226', amount: 'e226', defaultDesc: 'GST Deposit', defaultAmount: 0.06 },
+      { desc: 'd227', amount: 'e227', defaultDesc: 'Labour Advance', defaultAmount: 0.03 },
+      { desc: 'd228', amount: 'e228', defaultDesc: 'Vendor Advance', defaultAmount: 0.05 },
+      { desc: 'd229', amount: 'e229', defaultDesc: 'Security Deposit', defaultAmount: 0.15 }
+    ];
+
+    return (
+      <div className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-96 overflow-y-auto">
+          {assets.map(({ desc, amount, defaultDesc, defaultAmount }) => (
+            <div key={desc} className="flex gap-4 p-2 border rounded">
+              <div className="flex-1">
+                <input
+                  type="text"
+                  value={formData['Schedule for Assets'][desc] || defaultDesc}
+                  onChange={(e) => handleAssetChange(desc, e.target.value)}
+                  className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  placeholder="Asset description"
+                />
+              </div>
+              <div className="w-24">
+                <input
+                  type="number"
+                  value={formData['Schedule for Assets'][amount] || defaultAmount}
+                  onChange={(e) => handleAssetChange(amount, e.target.value)}
+                  className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  placeholder="Amount (in lacs)"
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+  const renderScheduleForIndirectExpenses = () => {
+    const expenseCategories = {
+      'Administrative & Office Expenses': [
+        { desc: 'd241', amount: 'e241', defaultDesc: 'Office rent', defaultAmount: 0 },
+        { desc: 'd242', amount: 'e242', defaultDesc: 'Electricity and water charges', defaultAmount: 0 },
+        { desc: 'd243', amount: 'e243', defaultDesc: 'Telephone, mobile & internet expenses', defaultAmount: 0 },
+        { desc: 'd244', amount: 'e244', defaultDesc: 'Postage and courier charges', defaultAmount: 0 },
+        { desc: 'd245', amount: 'e245', defaultDesc: 'Printing and stationery', defaultAmount: 0 },
+        { desc: 'd246', amount: 'e246', defaultDesc: 'Office maintenance & repairs', defaultAmount: 0 },
+        { desc: 'd247', amount: 'e247', defaultDesc: 'Petrol, Diesel and Gas Charges', defaultAmount: 0 },
+        { desc: 'd248', amount: 'e248', defaultDesc: 'Computer maintenance & AMC', defaultAmount: 0 },
+        { desc: 'd249', amount: 'e249', defaultDesc: 'Legal and professional fees', defaultAmount: 0 },
+        { desc: 'd250', amount: 'e250', defaultDesc: 'Audit fees', defaultAmount: 0 },
+        { desc: 'd251', amount: 'e251', defaultDesc: 'Consultancy charges', defaultAmount: 0 },
+        { desc: 'd252', amount: 'e252', defaultDesc: 'License and registration fees', defaultAmount: 0 },
+        { desc: 'd253', amount: 'e253', defaultDesc: 'Bank charges', defaultAmount: 0 },
+        { desc: 'd254', amount: 'e254', defaultDesc: 'Software subscription fees', defaultAmount: 0 },
+        { desc: 'd255', amount: 'e255', defaultDesc: 'Security expenses', defaultAmount: 0 },
+        { desc: 'd256', amount: 'e256', defaultDesc: 'Office cleaning expenses', defaultAmount: 0 },
+        { desc: 'd257', amount: 'e257', defaultDesc: 'Staff welfare expenses', defaultAmount: 0 },
+        { desc: 'd258', amount: 'e258', defaultDesc: 'Conveyance expenses', defaultAmount: 0 },
+        { desc: 'd259', amount: 'e259', defaultDesc: 'Travelling expenses (non-production staff)', defaultAmount: 0 },
+        { desc: 'd260', amount: 'e260', defaultDesc: 'Meeting & conference expenses', defaultAmount: 0 },
+        { desc: 'd261', amount: 'e261', defaultDesc: 'Other Administrative & Office Expenses', defaultAmount: 0 }
+      ],
+      'Employee Related Expenses': [
+        { desc: 'd262', amount: 'e262', defaultDesc: 'Salaries and wages (office & admin staff)', defaultAmount: 22000 },
+        { desc: 'd263', amount: 'e263', defaultDesc: 'Provident fund and ESI contribution', defaultAmount: 0 },
+        { desc: 'd264', amount: 'e264', defaultDesc: 'Gratuity and pension', defaultAmount: 0 },
+        { desc: 'd265', amount: 'e265', defaultDesc: 'Staff training and development', defaultAmount: 0 },
+        { desc: 'd266', amount: 'e266', defaultDesc: 'Recruitment expenses', defaultAmount: 0 },
+        { desc: 'd267', amount: 'e267', defaultDesc: 'Employee insurance', defaultAmount: 0 },
+        { desc: 'd268', amount: 'e268', defaultDesc: 'Refreshments & canteen expenses (office staff)', defaultAmount: 0 },
+        { desc: 'd269', amount: 'e269', defaultDesc: 'Other Employee related expenses', defaultAmount: 0 }
+      ],
+      'Selling and Distribution Expenses': [
+        { desc: 'd270', amount: 'e270', defaultDesc: 'Advertising & publicity', defaultAmount: 0 },
+        { desc: 'd271', amount: 'e271', defaultDesc: 'Sales promotion expenses', defaultAmount: 0 },
+        { desc: 'd272', amount: 'e272', defaultDesc: 'Trade show / exhibition expenses', defaultAmount: 0 },
+        { desc: 'd273', amount: 'e273', defaultDesc: 'Dealer commission', defaultAmount: 0 },
+        { desc: 'd274', amount: 'e274', defaultDesc: 'Freight inward', defaultAmount: 0 },
+        { desc: 'd275', amount: 'e275', defaultDesc: 'Freight and forwarding (outward)', defaultAmount: 0 },
+        { desc: 'd276', amount: 'e276', defaultDesc: 'Packing and delivery expenses', defaultAmount: 0 },
+        { desc: 'd277', amount: 'e277', defaultDesc: 'Customer discounts / rebates', defaultAmount: 0 },
+        { desc: 'd278', amount: 'e278', defaultDesc: 'Warranty & after-sales service expenses', defaultAmount: 0 },
+        { desc: 'd279', amount: 'e279', defaultDesc: 'Bad debts written off', defaultAmount: 0 },
+        { desc: 'd280', amount: 'e280', defaultDesc: 'Business entertainment expenses', defaultAmount: 0 },
+        { desc: 'd281', amount: 'e281', defaultDesc: 'Other Selling and Distribution Expenses', defaultAmount: 8000 }
+      ],
+      'General Overheads': [
+        { desc: 'd282', amount: 'e282', defaultDesc: 'Insurance (office, employee, general liability)', defaultAmount: 0 },
+        { desc: 'd283', amount: 'e283', defaultDesc: 'Repairs & maintenance (non-production)', defaultAmount: 0 },
+        { desc: 'd284', amount: 'e284', defaultDesc: 'Subscription & membership fees', defaultAmount: 0 },
+        { desc: 'd285', amount: 'e285', defaultDesc: 'Vehicle running expenses (admin vehicles)', defaultAmount: 0 },
+        { desc: 'd286', amount: 'e286', defaultDesc: 'Fuel & maintenance for delivery vehicles', defaultAmount: 0 },
+        { desc: 'd287', amount: 'e287', defaultDesc: 'Rent, rates, and taxes (non-factory premises)', defaultAmount: 0 },
+        { desc: 'd288', amount: 'e288', defaultDesc: 'AMC (Annual Maintenance Contracts)', defaultAmount: 0 },
+        { desc: 'd289', amount: 'e289', defaultDesc: 'Other General Overhead expenses', defaultAmount: 10000 }
+      ],
+      'Miscellaneous Expenses': [
+        { desc: 'd290', amount: 'e290', defaultDesc: 'Donation & charity (if not CSR)', defaultAmount: 0 },
+        { desc: 'd291', amount: 'e291', defaultDesc: 'CSR expenses', defaultAmount: 0 },
+        { desc: 'd292', amount: 'e292', defaultDesc: 'Loss on sale of fixed assets', defaultAmount: 0 },
+        { desc: 'd293', amount: 'e293', defaultDesc: 'Provision for doubtful debts', defaultAmount: 0 },
+        { desc: 'd294', amount: 'e294', defaultDesc: 'Entertainment & hospitality', defaultAmount: 0 },
+        { desc: 'd295', amount: 'e295', defaultDesc: 'Gifts and samples', defaultAmount: 0 },
+        { desc: 'd296', amount: 'e296', defaultDesc: 'Internet domain renewal & web hosting', defaultAmount: 0 },
+        { desc: 'd297', amount: 'e297', defaultDesc: 'Miscellaneous expenses', defaultAmount: 0 }
+      ]
+    };
+
+    return (
+      <div className="space-y-6">
+        {Object.keys(expenseCategories).map(category => (
+          <div key={category} className="border rounded-lg p-4">
+            <h3 className="text-lg font-semibold mb-4">{category}</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-64 overflow-y-auto">
+              {expenseCategories[category].map(({ desc, amount, defaultDesc, defaultAmount }) => (
+                <div key={desc} className="flex gap-4 p-2 border rounded">
+                  <div className="flex-1">
+                    <input
+                      type="text"
+                      value={formData['Schedule for Indirect Expenses'][category]?.[desc] || defaultDesc}
+                      onChange={(e) => handleExpenseChange(category, desc, e.target.value)}
+                      className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      placeholder="Expense description"
+                    />
+                  </div>
+                  <div className="w-24">
+                    <input
+                      type="number"
+                      value={formData['Schedule for Indirect Expenses'][category]?.[amount] || defaultAmount}
+                      onChange={(e) => handleExpenseChange(category, amount, e.target.value)}
+                      className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      placeholder="Amount (in rupees)"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  };
+
+  const renderCurrentStep = () => {
+    switch (currentStep) {
+      case 0: return renderGeneralInformation();
+      case 1: return renderEmploymentGeneration();
+      case 2: return renderTermLoanDetails();
+      case 3: return renderFinancialYears();
+      case 4: return renderIndirectExpenses();
+      case 5: return renderScheduleForAssets();
+      case 6: return renderScheduleForIndirectExpenses();
+      default: return null;
+    }
+  };
+
+  const handleNext = () => {
+    if (canProceed && currentStep < sections.length - 1) {
+      setCurrentStep(currentStep + 1);
+    }
+  };
+
+  const handlePrevious = () => {
+    if (currentStep > 0) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+  const handleSubmit = () => {
+    // Transform formData to backend expected format
+    const extractCellData = (obj, result = {}) => {
+      for (const [key, value] of Object.entries(obj)) {
+        // Check if key is a cell reference (like i7, d118, e118, etc.)
+        if (/^[a-z]+\d+$/i.test(key)) {
+          result[key] = value;
+        } else if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+          // Recursively extract from nested objects
+          extractCellData(value, result);
+        }
+      }
+      return result;
+    };
+
+    const excelData = extractCellData(formData);
+    
+    // Send in backend expected format (direct excelData object)
+    onSubmit({ excelData });
+  };
+
+  return (
+    <div style={{ fontFamily: 'Inter, sans-serif' }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        h1, h2, h3, h4, h5, h6 {
+          font-family: 'Manrope', sans-serif;
+        }
+        
+        body, input, select, textarea, button {
+          font-family: 'Inter', sans-serif;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 6px;
+          height: 6px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: #f1f1f1;
+          border-radius: 10px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background: #1f2937;
+          border-radius: 10px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: #111827;
+        }
+      `}</style>
+
+      <div className="bg-white rounded-xl shadow-soft p-6 max-w-7xl mx-auto">
+        <div className="mb-6">
+          <h1 style={{ fontFamily: 'Manrope, sans-serif' }} className="text-2xl font-bold text-gray-900 mb-2">
+            Term Loan Application Form
+          </h1>
+          <p className="text-gray-600 text-sm">Service Sector (Without Stock)</p>
+        </div>
+
+        <div className="mb-4 flex justify-center">
+          <button 
+            className="px-4 py-2 border-2 border-gray-800 text-gray-800 rounded-lg hover:bg-gray-800 hover:text-white transition-all duration-300 text-xs font-medium" 
+            onClick={fillTestData}
+            type="button"
+          >
+            Fill Test Data
+          </button>
+        </div>
+
+        <div className="mb-6">
+          <div className="flex justify-between items-center mb-2">
+            <span style={{ fontFamily: 'Manrope, sans-serif' }} className="text-xs font-semibold text-gray-700">
+              Step {currentStep + 1} of {sections.length}
+            </span>
+            <span className="text-xs font-medium text-gray-600">
+              {Math.round(((currentStep + 1) / sections.length) * 100)}% Complete
+            </span>
+          </div>
+          <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+            <div 
+              className="bg-gray-900 h-2 rounded-full transition-all duration-500 ease-out" 
+              style={{ width: `${((currentStep + 1) / sections.length) * 100}%` }} 
+            />
+          </div>
+        </div>
+
+        <div className="mb-6 overflow-x-auto custom-scrollbar pb-2">
+          <div className="flex gap-2 min-w-max">
+            {sections.map((section, index) => {
+              const IconComponent = section.icon;
+              return (
+                <button
+                  key={section.key}
+                  type="button"
+                  className={`px-3 py-2 rounded-lg text-xs font-medium transition-all duration-300 whitespace-nowrap flex items-center gap-1.5 ${
+                    index === currentStep 
+                      ? 'bg-white-900 text-black border border-gray-900'  
+                      : index < currentStep
+                      ? 'bg-gray-100 text-gray-700 border border-gray-300'
+                      : 'bg-white text-gray-500 border border-gray-200 cursor-not-allowed'
+                  }`}
+                  onClick={() => index <= currentStep && setCurrentStep(index)}
+                  disabled={index > currentStep}
+                >
+                  <IconComponent className="w-4 h-4" />
+                  <span className="hidden sm:inline">{section.title}</span>
+                  {index < currentStep && <CheckCircleIcon className="w-3.5 h-3.5 text-green-600" />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="mb-6">
+          <div className="flex items-center gap-2 mb-4 pb-3 border-b border-gray-200">
+            {React.createElement(sections[currentStep].icon, { className: "w-6 h-6 text-gray-900" })}
+            <h2 style={{ fontFamily: 'Manrope, sans-serif' }} className="text-xl font-bold text-gray-900">
+              {sections[currentStep].title}
+            </h2>
+          </div>
+          
+          <div className="bg-ghostwhite rounded-lg p-4" style={{ backgroundColor: '#F8F8FF' }}>
+            {renderCurrentStep()}
+          </div>
+        </div>
+
+        <div className="flex justify-between items-center gap-4 pt-6 border-t border-gray-200">
+          <button 
+            type="button"
+            className="px-5 py-2 border-2 border-gray-800 text-gray-800 rounded-lg hover:bg-gray-800 hover:text-white transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:border-gray-300 disabled:text-gray-400 disabled:hover:bg-transparent font-medium text-sm flex items-center gap-1" 
+            onClick={handlePrevious}
+            disabled={currentStep === 0}
+          >
+            <ChevronLeftIcon className="w-4 h-4" />
+            Previous
+          </button>
+          
+          {currentStep === sections.length - 1 ? (
+            <button 
+              type="button"
+              className="px-6 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-all duration-300 font-semibold text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5" 
+              onClick={handleSubmit}
+              disabled={isProcessing}
+            >
+              {isProcessing ? (
+                <>
+                  <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 3 8l3-2.709z"></path>
+                  </svg>
+                  {isEditMode ? 'Updating...' : 'Submitting...'}
+                </>
+              ) : (
+                <>
+                  <CheckCircleIcon className="w-4 h-4" />
+                  {isEditMode ? 'Save & Update' : 'Submit Application'}
+                </>
+              )}
+            </button>
+          ) : (
+            <button 
+              type="button"
+              className="px-5 py-2 bg-[#9333EA] text-white rounded-lg hover:bg-gray-800 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-gray-300 font-medium text-sm flex items-center gap-1" 
+              onClick={handleNext}
+              disabled={!canProceed}
+            >
+              Next
+              <ChevronRightIcon className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        {!canProceed && currentStep < sections.length - 1 && (
+          <div className="mt-3 text-xs text-red-600 text-center">
+            Please fill all required fields to proceed
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default FRTermLoanForm;

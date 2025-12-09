@@ -25,6 +25,7 @@ import FRCC5FormPage from "./pages/FRCC5FormPage";
 import FRCC6FormPage from "./pages/FRCC6FormPage";
 import FRTermLoanFormPage from "./pages/FRTermLoanFormPage";
 import FRTermLoanWithStockFormPage from "./pages/FRTermLoanWithStockFormPage";
+import FRTermLoanCCFormPage from "./pages/FRTermLoanCCFormPage";
 import APITestPage from "./pages/APITestPage";
 import ReportReadyPage from "./pages/ReportReadyPage";
 import Landing from "./components/LandingPage/Landing";
@@ -201,6 +202,14 @@ function App() {
           element={
             <ProtectedRoute>
               <FRTermLoanWithStockFormPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/form/term-loan-cc"
+          element={
+            <ProtectedRoute>
+              <FRTermLoanCCFormPage />
             </ProtectedRoute>
           }
         />

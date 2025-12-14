@@ -56,12 +56,6 @@ apiClient.interceptors.response.use(
         window.location.href = '/auth';
       }
 
-      // Insufficient credits
-      if (data?.error_code === 'INSUFFICIENT_REPORT_CREDITS') {
-        // Handle in component with specific message
-        return Promise.reject(error);
-      }
-
       // Return error message from backend
       return Promise.reject(data?.error || 'An error occurred');
     } else if (error.request) {

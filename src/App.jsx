@@ -18,6 +18,23 @@ import {
   ProfilePage,
   AdminPage,
 } from "./pages";
+import {
+  AdminDashboardPage,
+  AdminUsersPage,
+  AdminPricingPage,
+  AdminWithdrawalsPage,
+  AdminTemplateConfigPage,
+  AdminReportsPage,
+  AdminProfilePage,
+  AdminGenerateReportPage,
+} from "./pages/admin";
+import {
+  AgentDashboardPage,
+  AgentReferralsPage,
+  AgentCommissionsPage,
+  AgentWithdrawalsPage,
+  AgentProfilePage,
+} from "./pages/agent";
 import FRCC2FormPage from "./pages/FRCC2FormPage";
 import FRCC3FormPage from "./pages/FRCC3FormPage";
 import FRCC4FormPage from "./pages/FRCC4FormPage";
@@ -25,9 +42,17 @@ import FRCC5FormPage from "./pages/FRCC5FormPage";
 import FRCC6FormPage from "./pages/FRCC6FormPage";
 import FRTermLoanFormPage from "./pages/FRTermLoanFormPage";
 import FRTermLoanWithStockFormPage from "./pages/FRTermLoanWithStockFormPage";
+import EmailVerificationPage from "./pages/EmailVerificationPage";
 import FRTermLoanCCFormPage from "./pages/FRTermLoanCCFormPage";
 import APITestPage from "./pages/APITestPage";
 import ReportReadyPage from "./pages/ReportReadyPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import OTPVerificationPage from "./pages/OTPVerificationPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
+// BuyCreditsPage removed - using pay-per-report model
+import PaymentSuccessPage from "./pages/PaymentSuccessPage";
+import PaymentFailurePage from "./pages/PaymentFailurePage";
+import OrderHistoryPage from "./pages/OrderHistoryPage";
 import Landing from "./components/LandingPage/Landing";
 import Pricing from "./components/Pricing/Pricing";
 import SchemeFinder from "./components/schemeFinder/SchemeFinder";
@@ -46,6 +71,30 @@ const ProtectedRoute = ({ children }) => {
   return isAuthenticated ? children : <Navigate to="/auth" replace />;
 };
 
+// Admin Protected Route Component
+const AdminRoute = ({ children }) => {
+  const { isAuthenticated, user } = useAuth();
+  if (!isAuthenticated) {
+    return <Navigate to="/auth" replace />;
+  }
+  if (user?.role !== 'admin') {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return children;
+};
+
+// Agent Protected Route Component
+const AgentRoute = ({ children }) => {
+  const { isAuthenticated, user } = useAuth();
+  if (!isAuthenticated) {
+    return <Navigate to="/auth" replace />;
+  }
+  if (user?.role !== 'agent') {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return children;
+};
+
 // Public Route Component (redirect to dashboard if authenticated)
 const PublicRoute = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
@@ -55,7 +104,18 @@ const PublicRoute = ({ children }) => {
     "user:",
     user
   );
-  return !isAuthenticated ? children : <Navigate to="/dashboard" replace />;
+  
+  if (!isAuthenticated) {
+    return children;
+  }
+  
+  // Redirect based on user role
+  if (user?.role === 'admin') {
+    return <Navigate to="/admin/dashboard" replace />;
+  } else if (user?.role === 'agent') {
+    return <Navigate to="/agent/dashboard" replace />;
+  }
+  return <Navigate to="/dashboard" replace />;
 };
 
 function App() {
@@ -100,6 +160,14 @@ function App() {
         {/* API Test Route (for development) */}
         <Route path="/api-test" element={<APITestPage />} />
 
+        {/* Email Verification Route */}
+        <Route path="/verify-email" element={<EmailVerificationPage />} />
+
+        {/* Forgot Password Flow Routes */}
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/verify-otp" element={<OTPVerificationPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+
         {/* Protected Routes */}
         <Route
           path="/dashboard"
@@ -122,6 +190,32 @@ function App() {
           element={
             <ProtectedRoute>
               <ReportsPage />
+            </ProtectedRoute>
+          }
+        />
+        {/* Buy Credits removed - using pay-per-report model now */}
+        <Route path="/buy-credits" element={<Navigate to="/dashboard" replace />} />
+        <Route
+          path="/payment-success"
+          element={
+            <ProtectedRoute>
+              <PaymentSuccessPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/payment-failure"
+          element={
+            <ProtectedRoute>
+              <PaymentFailurePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/order-history"
+          element={
+            <ProtectedRoute>
+              <OrderHistoryPage />
             </ProtectedRoute>
           }
         />
@@ -243,6 +337,114 @@ function App() {
             <ProtectedRoute>
               <ReportReadyPage />
             </ProtectedRoute>
+          }
+        />
+
+        {/* Admin Routes */}
+        <Route
+          path="/admin/dashboard"
+          element={
+            <AdminRoute>
+              <AdminDashboardPage />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/users"
+          element={
+            <AdminRoute>
+              <AdminUsersPage />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/pricing"
+          element={
+            <AdminRoute>
+              <AdminPricingPage />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/templates"
+          element={
+            <AdminRoute>
+              <AdminTemplateConfigPage />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/reports"
+          element={
+            <AdminRoute>
+              <AdminReportsPage />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/withdrawals"
+          element={
+            <AdminRoute>
+              <AdminWithdrawalsPage />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/profile"
+          element={
+            <AdminRoute>
+              <AdminProfilePage />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/generate"
+          element={
+            <AdminRoute>
+              <AdminGenerateReportPage />
+            </AdminRoute>
+          }
+        />
+
+        {/* Agent Routes */}
+        <Route
+          path="/agent/dashboard"
+          element={
+            <AgentRoute>
+              <AgentDashboardPage />
+            </AgentRoute>
+          }
+        />
+        <Route
+          path="/agent/referrals"
+          element={
+            <AgentRoute>
+              <AgentReferralsPage />
+            </AgentRoute>
+          }
+        />
+        <Route
+          path="/agent/commissions"
+          element={
+            <AgentRoute>
+              <AgentCommissionsPage />
+            </AgentRoute>
+          }
+        />
+        <Route
+          path="/agent/withdrawals"
+          element={
+            <AgentRoute>
+              <AgentWithdrawalsPage />
+            </AgentRoute>
+          }
+        />
+        <Route
+          path="/agent/profile"
+          element={
+            <AgentRoute>
+              <AgentProfilePage />
+            </AgentRoute>
           }
         />
 

@@ -18,3 +18,13 @@ export { default as AdminPage } from './AdminPage';
 export { default as FRTermLoanFormPage } from './FRTermLoanFormPage';
 export { default as FRTermLoanWithStockFormPage } from './FRTermLoanWithStockFormPage';
 
+// Auth Flow Pages
+export { default as ForgotPasswordPage } from './ForgotPasswordPage';
+export { default as OTPVerificationPage } from './OTPVerificationPage';
+export { default as ResetPasswordPage } from './ResetPasswordPage';
+
+// Payment Pages
+export { default as BuyCreditsPage } from './BuyCreditsPage';
+export { default as PaymentSuccessPage } from './PaymentSuccessPage';
+export { default as PaymentFailurePage } from './PaymentFailurePage';
+export { default as OrderHistoryPage } from './OrderHistoryPage';

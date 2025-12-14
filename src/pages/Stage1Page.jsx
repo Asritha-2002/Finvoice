@@ -7,6 +7,7 @@ import { useEffect, useState, useMemo, useRef, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { Button, Loading } from "../components/common";
+import PaymentModal from "../components/common/PaymentModal";
 import { reportAPI } from "../api/endpoints";
 import { deductAICredits } from "../store/slices/walletSlice";
 import { applyFinalEdits } from "../store/slices/reportSlice";
@@ -48,10 +49,13 @@ const TERM_LOAN_FULL_REPORT_SHEETS = [
 
 const Stage1Page = () => {
   const navigate = useNavigate();
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [reportTitle, setReportTitle] = useState('');
   const [searchParams] = useSearchParams();
   const dispatch = useDispatch();
   const reportId = searchParams.get("reportId");
   const templateId = searchParams.get("templateId");
+  const isAdminMode = searchParams.get("admin") === "true";
   const [isLoading, setIsLoading] = useState(true);
   const [isGeneratingFullReport, setIsGeneratingFullReport] = useState(false);
   const [fileName, setFileName] = useState(null);
@@ -67,11 +71,34 @@ const Stage1Page = () => {
   const highlightedCellRef = useRef(null);
   const selectedCellElementRef = useRef(null);
   const lastRenderedHtmlRef = useRef(null);
-  const FINAL_SHEET_NAME = "Final workings";
+  
+  // Dynamic sheet name based on template - CC templates have different naming conventions
+  const FINAL_SHEET_NAME = useMemo(() => {
+    const upperTemplateId = (templateId || "").toUpperCase();
+    // CC1, CC2, CC5 use "FinalWorkings"
+    if (/^(FRCC[125]|FORMAT\s*CC[125]|CC[125])$/i.test(templateId || "")) {
+      return "FinalWorkings";
+    }
+    // CC3, CC4 use "Finalworkings" (lowercase 'w')
+    if (/^(FRCC[34]|FORMAT\s*CC[34]|CC[34])$/i.test(templateId || "")) {
+      return "Finalworkings";
+    }
+    // CC6 and Term Loan templates use "Final workings" (with space)
+    return "Final workings";
+  }, [templateId]);
+  
   const isTermLoanTemplate = useMemo(
     () => (templateId || "").toUpperCase().includes("TERM_LOAN"),
     [templateId]
   );
+  // Enable final workings editing for CC templates (CC1-CC6) as well as Term Loan templates
+  const isEditableTemplate = useMemo(() => {
+    const upperTemplateId = (templateId || "").toUpperCase();
+    return (
+      upperTemplateId.includes("TERM_LOAN") ||
+      /^(FRCC[1-6]|FORMAT\s*CC[1-6]|CC[1-6])$/i.test(templateId || "")
+    );
+  }, [templateId]);
 
   // Get PDF data from Redux
   const generatedExcel = useSelector((state) => state.report.generatedExcel);
@@ -169,7 +196,7 @@ const Stage1Page = () => {
   );
 
   const setupEditableCells = useCallback(() => {
-    if (!isTermLoanTemplate || !isEditMode) {
+    if (!isEditableTemplate || !isEditMode) {
       return;
     }
     const iframeNode = iframeRef.current;
@@ -221,11 +248,11 @@ const Stage1Page = () => {
     cleanupEditableCells,
     handleCellSelection,
     isEditMode,
-    isTermLoanTemplate,
+    isEditableTemplate,
   ]);
 
   useEffect(() => {
-    if (!isTermLoanTemplate || !isEditMode) {
+    if (!isEditableTemplate || !isEditMode) {
       cleanupEditableCells();
       return;
     }
@@ -236,7 +263,7 @@ const Stage1Page = () => {
     htmlContent,
     iframeRenderVersion,
     isEditMode,
-    isTermLoanTemplate,
+    isEditableTemplate,
     setupEditableCells,
   ]);
 
@@ -426,8 +453,8 @@ const Stage1Page = () => {
   };
 
   const handleApplyEdit = () => {
-    if (!isTermLoanTemplate) {
-      toast.error("Editing is available only for Term Loan templates");
+    if (!isEditableTemplate) {
+      toast.error("Editing is not available for this template type");
       return;
     }
     if (!selectedCell || !selectedCellElementRef.current) {
@@ -473,8 +500,8 @@ const Stage1Page = () => {
   };
 
   const handleSaveEdits = async () => {
-    if (!isTermLoanTemplate) {
-      toast.error("Final sheet editing is limited to Term Loan templates");
+    if (!isEditableTemplate) {
+      toast.error("Final sheet editing is not available for this template type");
       return;
     }
     const updates = Object.values(pendingEdits);
@@ -569,6 +596,25 @@ const Stage1Page = () => {
   };
 
   const handleGenerateFullReport = async () => {
+    // Admin mode: skip payment
+    if (isAdminMode) {
+      await generateReport();
+      return;
+    }
+
+    // Show payment modal for regular users
+    const title = `${templateId} Report - ${new Date().toLocaleDateString()}`;
+    setReportTitle(title);
+    setShowPaymentModal(true);
+  };
+
+  const handlePaymentSuccess = async (paymentData) => {
+    console.log('✅ Payment successful:', paymentData);
+    // Store the paid report_id to link the generation
+    await generateReport(paymentData.report_id);
+  };
+
+  const generateReport = async (paidReportId = null) => {
     try {
       setIsGeneratingFullReport(true);
       toast.loading(
@@ -580,6 +626,7 @@ const Stage1Page = () => {
       );
 
       console.log("🚀 Generating full AI report with form data:", formData);
+      console.log("🔑 Admin mode:", isAdminMode);
 
       const selectedSheets = isTermLoanTemplate
         ? TERM_LOAN_FULL_REPORT_SHEETS
@@ -588,29 +635,32 @@ const Stage1Page = () => {
       // Call the full report generation API
       const result = await reportAPI.generateFullReport(templateId, formData, {
         sheets: selectedSheets,
+        isAdmin: isAdminMode,
+        paidReportId: paidReportId, // Link to the paid report
       });
 
       toast.dismiss("fullReportGeneration");
 
-      if (result.success && result.data.fileId) {
-        toast.success("Full AI report generated successfully!");
+      if (result.success) {
+        toast.success("Report submitted for validation!");
 
-        // Redirect to report ready page with download data
+        // Redirect to report ready page (validation message)
         navigate("/report-ready", {
           state: {
-            fileId: result.data.fileId,
-            fullReportFileName: result.data.fullReportFileName,
-            fullReportUrl: result.data.fullReportUrl,
+            report_id: result.data.report_id,
+            validation_status: result.data.validation_status,
+            message: result.data.message,
           },
         });
 
         console.log(
-          "✅ Redirected to report ready page:",
-          result.data.fullReportFileName
+          "✅ Redirected to report ready page - validation pending"
         );
 
-        // Deduct 100 credits from wallet (handled on backend, update local state)
-        dispatch(deductAICredits());
+        // Deduct 100 credits from wallet only if not admin mode
+        if (!isAdminMode) {
+          dispatch(deductAICredits());
+        }
       } else {
         throw new Error("Full report generation failed");
       }
@@ -628,12 +678,12 @@ const Stage1Page = () => {
       {/* Header */}
       <header className="flex items-center gap-3 px-4 py-3 border-b border-gray-200 bg-white">
         <Button
-          onClick={() => navigate("/dashboard")}
+          onClick={() => navigate(isAdminMode ? "/admin/generate" : "/dashboard")}
           variant="secondary"
           size="sm"
         >
           <i className="fas fa-arrow-left mr-2"></i>
-          Back to Dashboard
+          {isAdminMode ? "Back to Templates" : "Back to Dashboard"}
         </Button>
         {/* <Button onClick={handleProceed} variant="primary" size="md">
           Edit Report
@@ -642,7 +692,7 @@ const Stage1Page = () => {
           <i className="fas fa-download mr-2"></i>
           Download Excel
         </Button>
-        {isTermLoanTemplate && (
+        {isEditableTemplate && (
           <Button
             onClick={() => setIsEditMode((prev) => !prev)}
             variant={isEditMode ? "outline" : "primary"}
@@ -658,8 +708,13 @@ const Stage1Page = () => {
           loading={isGeneratingFullReport}
         >
           <i className="fas fa-magic mr-2"></i>
-          Generate Full AI Report (100 Credits)
+          Generate Full AI Report {isAdminMode ? "(Free)" : "(100 Credits)"}
         </Button>
+        {isAdminMode && (
+          <span className="px-2 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full">
+            Admin Mode
+          </span>
+        )}
         <div className="flex-1"></div>
         <small className="text-gray-600 ml-4">Final Report</small>
       </header>
@@ -710,11 +765,11 @@ const Stage1Page = () => {
           )}
         </div>
 
-        {isTermLoanTemplate && (
+        {isEditableTemplate && isEditMode && (
           <aside className="w-full max-w-sm border-l border-gray-200 bg-white flex flex-col">
             <div className="p-4 border-b border-gray-200">
               <h3 className="text-base font-semibold text-gray-800">
-                Term Loan Adjustments
+                Final Workings Adjustments
               </h3>
               <p className="text-sm text-gray-500 mt-1">
                 Click any value marked as editable inside the preview to stage a
@@ -830,6 +885,15 @@ const Stage1Page = () => {
           </aside>
         )}
       </div>
+
+      {/* Payment Modal */}
+      <PaymentModal
+        isOpen={showPaymentModal}
+        onClose={() => setShowPaymentModal(false)}
+        templateId={templateId}
+        reportTitle={reportTitle}
+        onPaymentSuccess={handlePaymentSuccess}
+      />
     </div>
   );
 };

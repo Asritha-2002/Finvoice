@@ -3,7 +3,6 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useAuth } from '../hooks';
 import { fetchTemplates, selectTemplates, selectTemplateLoading } from '../store/slices/templateSlice';
-import { fetchWallet, selectWallet, selectReportCredits } from '../store/slices/walletSlice';
 import { fetchReports, selectReports, clearGeneratedExcel, clearFormData } from '../store/slices/reportSlice';
 import { Loading } from '../components/common'; // Assuming Loading is a generic full-screen loader
 import toast from 'react-hot-toast';
@@ -13,13 +12,11 @@ import {
   FileText, // For logo and template cards
   LayoutDashboard, // For dashboard title
   FileStack, // For My Reports button
-  CreditCard, // For credits icon
   User, // For user avatar/name
   LogOut, // For logout button
   Search, // For search input
   ListFilter, // For category filter
   LineChart, // For Reports Generated stats
-  BadgeDollarSign, // For Credits Remaining stats
   FolderOpen, // For no templates found
   ChevronDown, // For dropdown arrow
   ShieldCheckIcon, // For admin button
@@ -30,9 +27,7 @@ const DashboardPage = () => {
   const dispatch = useDispatch();
   const { user, logout } = useAuth();
   const templates = useSelector(selectTemplates);
-  const wallet = useSelector(selectWallet); // Keep wallet state if needed elsewhere
   const reports = useSelector(selectReports);
-  const reportCredits = useSelector(selectReportCredits);
   const loading = useSelector(selectTemplateLoading);
   
   const [searchQuery, setSearchQuery] = useState('');
@@ -49,11 +44,6 @@ const DashboardPage = () => {
     dispatch(fetchTemplates()).then(result => {
       console.log('📄 Templates fetch result:', result);
     });
-    dispatch(fetchWallet()).then(result => {
-      console.log('💰 Wallet fetch result:', result);
-    }).catch(error => {
-      console.error('❌ Wallet fetch error:', error);
-    });
     dispatch(fetchReports()).then(result => {
       console.log('📊 Reports fetch result:', result);
     });
@@ -66,10 +56,7 @@ const DashboardPage = () => {
   };
 
   const handleTemplateSelect = (templateId) => {
-    if (reportCredits <= 0) {
-      toast.error('Insufficient credits. Please purchase more credits.');
-      return;
-    }
+    // Payment is now handled during final report generation
     navigate(`/generate?templateId=${templateId}`);
   };
 
@@ -118,11 +105,7 @@ const DashboardPage = () => {
                 My Reports
               </Link>
 
-              <div className="flex items-center space-x-2 bg-gray-100 px-3 py-1.5 rounded-lg text-sm text-gray-800">
-                <CreditCard className="w-4 h-4 text-blue-600" />
-                <span className="font-semibold">{reportCredits || 0}</span>
-                <span className="text-gray-600">Credits</span>
-              </div>
+              {/* Credits system removed - now using pay-per-report model */}
 
               <div className="flex items-center space-x-2 text-gray-700">
                 <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 font-semibold">
@@ -198,19 +181,6 @@ const DashboardPage = () => {
                 {(reports || []).length}
               </h3>
               <p className="text-gray-600 text-sm">Reports Generated</p>
-            </div>
-          </div>
-          
-          {/* Credits Remaining Card */}
-          <div className="bg-white p-6 rounded-xl shadow-md border border-gray-100 flex items-center group hover:shadow-lg transition-shadow duration-200">
-            <div className="p-3 rounded-lg bg-yellow-100 group-hover:bg-yellow-200 transition-colors duration-200">
-              <BadgeDollarSign className="w-6 h-6 text-yellow-600" />
-            </div>
-            <div className="ml-4">
-              <h3 className="text-3xl font-bold text-gray-900 font-['Manrope']">
-                {reportCredits || 0}
-              </h3>
-              <p className="text-gray-600 text-sm">Credits Remaining</p>
             </div>
           </div>
         </div>

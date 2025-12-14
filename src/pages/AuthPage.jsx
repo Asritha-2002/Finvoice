@@ -4,7 +4,7 @@
  */
 
 import { useState } from 'react';
-import { replace, useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../hooks';
 import { Button, Input, Card } from '../components/common';
 import toast from 'react-hot-toast';
@@ -47,8 +47,20 @@ const AuthPage = () => {
       
       toast.success('Login successful!');
       
-      console.log('🔄 Redirecting to dashboard...');
-      navigate('/dashboard', { replace: true });
+      // Redirect based on user role
+      const userRole = result?.user?.role || result?.role;
+      console.log('🔄 User role:', userRole);
+      
+      if (userRole === 'admin') {
+        console.log('🔄 Redirecting to admin dashboard...');
+        navigate('/admin/dashboard', { replace: true });
+      } else if (userRole === 'agent') {
+        console.log('🔄 Redirecting to agent dashboard...');
+        navigate('/agent/dashboard', { replace: true });
+      } else {
+        console.log('🔄 Redirecting to user dashboard...');
+        navigate('/dashboard', { replace: true });
+      }
       
     } catch (err) {
       console.error('❌ Login error:', err);
@@ -194,9 +206,9 @@ const AuthPage = () => {
                     <input type="checkbox" className="mr-2 rounded" />
                     <span className="text-gray-600 font-['Inter']">Remember me</span>
                   </label>
-                  <a href="#" className="text-purple-600 hover:text-purple-700 font-['Inter']">
+                  <Link to="/forgot-password" className="text-purple-600 hover:text-purple-700 font-['Inter']">
                     Forgot password?
-                  </a>
+                  </Link>
                 </div>
 
                 {error && (

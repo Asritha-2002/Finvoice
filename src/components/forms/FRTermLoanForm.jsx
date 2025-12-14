@@ -23,6 +23,22 @@ const generateFinancialYearOptions = () => {
   return options;
 };
 
+// Asset categories with row ranges and loan cell mappings (K28-K39)
+const ASSET_SECTIONS = {
+  'Plant and Machinery': { start: 118, end: 127, loanCell: 'k28' },
+  'Service Equipment': { start: 128, end: 136, loanCell: 'k29' },
+  'Shed Construction and Civil works': { start: 137, end: 146, loanCell: 'k30' },
+  'Land': { start: 147, end: 149, loanCell: 'k31' },
+  'Electrical Items & fittings': { start: 150, end: 160, loanCell: 'k32' },
+  'Electronic Items': { start: 161, end: 170, loanCell: 'k33' },
+  'Furniture and Fittings': { start: 171, end: 180, loanCell: 'k34' },
+  'Vehicles': { start: 181, end: 190, loanCell: 'k35' },
+  'Live stock': { start: 191, end: 199, loanCell: 'k36' },
+  'Other Assets': { start: 200, end: 209, loanCell: 'k37' },
+  'Other Assets (Nil Depreciation)': { start: 210, end: 219, loanCell: 'k38' },
+  'Non Current Assets (Deposits , Advances etc)': { start: 220, end: 229, loanCell: 'k39' }
+};
+
 const FRTermLoanForm = ({
   onSubmit,
   initialData = {},
@@ -129,6 +145,20 @@ const FRTermLoanForm = ({
   });
 
   const [currentStep, setCurrentStep] = useState(0);
+  const [activeAssetTab, setActiveAssetTab] = useState(0);
+
+  // Loan percentage state for each asset category (maps to K28-K39)
+  const [loanPercentages, setLoanPercentages] = useState(() => {
+    if (initialData && initialData['Asset Loan Percentages']) {
+      return initialData['Asset Loan Percentages'];
+    }
+    // Default all categories to 0%
+    const defaults = {};
+    Object.keys(ASSET_SECTIONS).forEach(category => {
+      defaults[category] = 0;
+    });
+    return defaults;
+  });
 
   const sections = [
     { key: 'general', title: 'General Information', icon: DocumentTextIcon },
@@ -245,6 +275,113 @@ const FRTermLoanForm = ({
           ...prev['Schedule for Indirect Expenses'][category],
           [expenseKey]: value
         }
+      }
+    }));
+  }, []);
+
+  // Handle loan percentage change for a category
+  const handleLoanPercentageChange = (category, value) => {
+    // Allow empty string for clearing
+    if (value === '' || value === null || value === undefined) {
+      setLoanPercentages(prev => ({
+        ...prev,
+        [category]: ''
+      }));
+      return;
+    }
+    // Only allow valid numbers
+    const numValue = parseFloat(value);
+    if (!isNaN(numValue)) {
+      setLoanPercentages(prev => ({
+        ...prev,
+        [category]: Math.min(100, Math.max(0, numValue))
+      }));
+    }
+  };
+
+  // Handle loan amount change and convert to percentage
+  const handleLoanAmountChange = (category, amount, total) => {
+    // Allow empty string for clearing
+    if (amount === '' || amount === null || amount === undefined) {
+      setLoanPercentages(prev => ({
+        ...prev,
+        [category]: ''
+      }));
+      return;
+    }
+    if (total > 0) {
+      const numAmount = parseFloat(amount);
+      if (!isNaN(numAmount)) {
+        const percentage = (numAmount / total) * 100;
+        setLoanPercentages(prev => ({
+          ...prev,
+          [category]: Math.min(100, Math.max(0, percentage))
+        }));
+      }
+    }
+  };
+
+  // Calculate loan amount from percentage
+  const calculateLoanAmount = (category, total) => {
+    const percentage = loanPercentages[category] || 0;
+    return (total * percentage) / 100;
+  };
+
+  // Get asset items for a category
+  const getAssetItems = useCallback((categoryName) => {
+    const section = ASSET_SECTIONS[categoryName];
+    if (!section) return [];
+    const items = [];
+    for (let i = section.start; i <= section.end; i++) {
+      const desc = formData['Schedule for Assets'][`d${i}`] || '';
+      const amount = formData['Schedule for Assets'][`e${i}`] || '';
+      if (desc !== '' || amount !== '') {
+        items.push({ row: i, description: desc, amount: amount });
+      }
+    }
+    return items;
+  }, [formData]);
+
+  // Add asset item to a category
+  const addAssetItem = useCallback((categoryName) => {
+    const section = ASSET_SECTIONS[categoryName];
+    for (let i = section.start; i <= section.end; i++) {
+      const desc = formData['Schedule for Assets'][`d${i}`];
+      const amount = formData['Schedule for Assets'][`e${i}`];
+      if ((desc === '' || desc === undefined) && (amount === '' || amount === undefined || amount === 0)) {
+        setFormData(prev => ({
+          ...prev,
+          'Schedule for Assets': {
+            ...prev['Schedule for Assets'],
+            [`d${i}`]: 'New Item',
+            [`e${i}`]: 0
+          }
+        }));
+        return;
+      }
+    }
+    alert('Maximum items reached for this category.');
+  }, [formData]);
+
+  // Update asset item
+  const updateAssetItem = useCallback((row, field, value) => {
+    setFormData(prev => ({
+      ...prev,
+      'Schedule for Assets': {
+        ...prev['Schedule for Assets'],
+        [`${field}${row}`]: value
+      }
+    }));
+  }, []);
+
+  // Remove asset item
+  const removeAssetItem = useCallback((row) => {
+    setFormData(prev => ({
+      ...prev,
+      'Schedule for Assets': {
+        ...prev['Schedule for Assets'],
+        [`d${row}`]: '',
+        [`e${row}`]: ''
       }
     }));
   }, []);
@@ -1023,146 +1160,167 @@ const FRTermLoanForm = ({
   );
 
   const renderScheduleForAssets = () => {
-    const assets = [
-      { desc: 'd118', amount: 'e118', defaultDesc: 'Drilling Machine', defaultAmount: 1.2 },
-      { desc: 'd119', amount: 'e119', defaultDesc: 'Lathe Machine', defaultAmount: 0.95 },
-      { desc: 'd120', amount: 'e120', defaultDesc: 'CNC Machine', defaultAmount: 3.5 },
-      { desc: 'd121', amount: 'e121', defaultDesc: 'Hydraulic Press', defaultAmount: 1.75 },
-      { desc: 'd122', amount: 'e122', defaultDesc: 'Cutting Machine', defaultAmount: 0.8 },
-      { desc: 'd123', amount: 'e123', defaultDesc: 'Welding Machine', defaultAmount: 0.6 },
-      { desc: 'd124', amount: 'e124', defaultDesc: 'Air Compressor', defaultAmount: 0.5 },
-      { desc: 'd125', amount: 'e125', defaultDesc: 'Milling Machine', defaultAmount: 1.1 },
-      { desc: 'd126', amount: 'e126', defaultDesc: 'Packaging Line', defaultAmount: 2.0 },
-      { desc: 'd127', amount: 'e127', defaultDesc: 'Compressor Unit', defaultAmount: 0.45 },
-      { desc: 'd128', amount: 'e128', defaultDesc: 'Service Pump', defaultAmount: 0.3 },
-      { desc: 'd129', amount: 'e129', defaultDesc: 'Tool Kit Set', defaultAmount: 0.15 },
-      { desc: 'd130', amount: 'e130', defaultDesc: 'Pressure Washer', defaultAmount: 0.25 },
-      { desc: 'd131', amount: 'e131', defaultDesc: 'Vacuum Cleaner', defaultAmount: 0.12 },
-      { desc: 'd132', amount: 'e132', defaultDesc: 'Diagnostic Tool', defaultAmount: 0.4 },
-      { desc: 'd133', amount: 'e133', defaultDesc: 'Maintenance Bench', defaultAmount: 0.22 },
-      { desc: 'd134', amount: 'e134', defaultDesc: 'Lifting Jack', defaultAmount: 0.35 },
-      { desc: 'd135', amount: 'e135', defaultDesc: 'Air Blower', defaultAmount: 0.08 },
-      { desc: 'd136', amount: 'e136', defaultDesc: 'Grease Pump', defaultAmount: 0.1 },
-      { desc: 'd137', amount: 'e137', defaultDesc: 'Main Factory Shed', defaultAmount: 8.5 },
-      { desc: 'd138', amount: 'e138', defaultDesc: 'Office Block', defaultAmount: 3.5 },
-      { desc: 'd139', amount: 'e139', defaultDesc: 'Warehouse', defaultAmount: 4.2 },
-      { desc: 'd140', amount: 'e140', defaultDesc: 'Compound Wall', defaultAmount: 1.25 },
-      { desc: 'd141', amount: 'e141', defaultDesc: 'Water Drainage', defaultAmount: 0.75 },
-      { desc: 'd142', amount: 'e142', defaultDesc: 'Security Cabin', defaultAmount: 0.55 },
-      { desc: 'd143', amount: 'e143', defaultDesc: 'Road Pavement', defaultAmount: 0.95 },
-      { desc: 'd144', amount: 'e144', defaultDesc: 'Painting and Flooring', defaultAmount: 0.65 },
-      { desc: 'd145', amount: 'e145', defaultDesc: 'Roof Structure', defaultAmount: 1.4 },
-      { desc: 'd146', amount: 'e146', defaultDesc: 'Restroom Construction', defaultAmount: 0.4 },
-      { desc: 'd147', amount: 'e147', defaultDesc: 'Industrial Plot', defaultAmount: 20.0 },
-      { desc: 'd148', amount: 'e148', defaultDesc: 'Parking Area', defaultAmount: 0.15 },
-      { desc: 'd149', amount: 'e149', defaultDesc: 'Boundary Wall', defaultAmount: 0.8 },
-      { desc: 'd150', amount: 'e150', defaultDesc: 'Main Transformer', defaultAmount: 1.2 },
-      { desc: 'd151', amount: 'e151', defaultDesc: 'Wiring and Cabling', defaultAmount: 0.4 },
-      { desc: 'd152', amount: 'e152', defaultDesc: 'Control Panel', defaultAmount: 0.55 },
-      { desc: 'd153', amount: 'e153', defaultDesc: 'UPS System', defaultAmount: 0.35 },
-      { desc: 'd154', amount: 'e154', defaultDesc: 'Inverter', defaultAmount: 0.25 },
-      { desc: 'd155', amount: 'e155', defaultDesc: 'Switchboards', defaultAmount: 0.18 },
-      { desc: 'd156', amount: 'e156', defaultDesc: 'LED Lighting System', defaultAmount: 0.3 },
-      { desc: 'd157', amount: 'e157', defaultDesc: 'CCTV Wiring', defaultAmount: 0.1 },
-      { desc: 'd158', amount: 'e158', defaultDesc: 'Generator', defaultAmount: 0.9 },
-      { desc: 'd159', amount: 'e159', defaultDesc: 'Distribution Box', defaultAmount: 0.15 },
-      { desc: 'd160', amount: 'e160', defaultDesc: 'Electrical Panel', defaultAmount: 0.21 },
-      { desc: 'd161', amount: 'e161', defaultDesc: 'Desktop Computers', defaultAmount: 0.6 },
-      { desc: 'd162', amount: 'e162', defaultDesc: 'Printer', defaultAmount: 0.12 },
-      { desc: 'd163', amount: 'e163', defaultDesc: 'Scanner', defaultAmount: 0.08 },
-      { desc: 'd164', amount: 'e164', defaultDesc: 'Router and Modem', defaultAmount: 0.07 },
-      { desc: 'd165', amount: 'e165', defaultDesc: 'Smart TV', defaultAmount: 0.35 },
-      { desc: 'd166', amount: 'e166', defaultDesc: 'CCTV Camera', defaultAmount: 0.15 },
-      { desc: 'd167', amount: 'e167', defaultDesc: 'Projector', defaultAmount: 0.25 },
-      { desc: 'd168', amount: 'e168', defaultDesc: 'Server System', defaultAmount: 0.9 },
-      { desc: 'd169', amount: 'e169', defaultDesc: 'Tablets', defaultAmount: 0.18 },
-      { desc: 'd170', amount: 'e170', defaultDesc: 'Wireless Devices', defaultAmount: 0.1 },
-      { desc: 'd171', amount: 'e171', defaultDesc: 'Office Chairs', defaultAmount: 0.12 },
-      { desc: 'd172', amount: 'e172', defaultDesc: 'Executive Desk', defaultAmount: 0.18 },
-      { desc: 'd173', amount: 'e173', defaultDesc: 'Conference Table', defaultAmount: 0.25 },
-      { desc: 'd174', amount: 'e174', defaultDesc: 'Storage Cabinets', defaultAmount: 0.1 },
-      { desc: 'd175', amount: 'e175', defaultDesc: 'Display Units', defaultAmount: 0.15 },
-      { desc: 'd176', amount: 'e176', defaultDesc: 'Partitions', defaultAmount: 0.09 },
-      { desc: 'd177', amount: 'e177', defaultDesc: 'Reception Desk', defaultAmount: 0.18 },
-      { desc: 'd178', amount: 'e178', defaultDesc: 'Visitor Sofa', defaultAmount: 0.2 },
-      { desc: 'd179', amount: 'e179', defaultDesc: 'Cupboards', defaultAmount: 0.08 },
-      { desc: 'd180', amount: 'e180', defaultDesc: 'Book Shelf', defaultAmount: 0.07 },
-      { desc: 'd181', amount: 'e181', defaultDesc: 'Company Car', defaultAmount: 6.0 },
-      { desc: 'd182', amount: 'e182', defaultDesc: 'Delivery Van', defaultAmount: 8.5 },
-      { desc: 'd183', amount: 'e183', defaultDesc: 'Forklift', defaultAmount: 3.0 },
-      { desc: 'd184', amount: 'e184', defaultDesc: 'Pickup Truck', defaultAmount: 4.5 },
-      { desc: 'd185', amount: 'e185', defaultDesc: 'Bike', defaultAmount: 0.9 },
-      { desc: 'd186', amount: 'e186', defaultDesc: 'Tractor', defaultAmount: 2.75 },
-      { desc: 'd187', amount: 'e187', defaultDesc: 'Mini Truck', defaultAmount: 3.5 },
-      { desc: 'd188', amount: 'e188', defaultDesc: 'Auto Loader', defaultAmount: 1.8 },
-      { desc: 'd189', amount: 'e189', defaultDesc: 'Electric Vehicle', defaultAmount: 4.0 },
-      { desc: 'd190', amount: 'e190', defaultDesc: 'Spare Van', defaultAmount: 2.5 },
-      { desc: 'd191', amount: 'e191', defaultDesc: 'Cows', defaultAmount: 0.4 },
-      { desc: 'd192', amount: 'e192', defaultDesc: 'Goats', defaultAmount: 0.15 },
-      { desc: 'd193', amount: 'e193', defaultDesc: 'Sheep', defaultAmount: 0.12 },
-      { desc: 'd194', amount: 'e194', defaultDesc: 'Buffaloes', defaultAmount: 0.6 },
-      { desc: 'd195', amount: 'e195', defaultDesc: 'Horses', defaultAmount: 0.8 },
-      { desc: 'd196', amount: 'e196', defaultDesc: 'Pigs', defaultAmount: 0.1 },
-      { desc: 'd197', amount: 'e197', defaultDesc: 'Chickens', defaultAmount: 0.05 },
-      { desc: 'd198', amount: 'e198', defaultDesc: 'Fish Stock', defaultAmount: 0.07 },
-      { desc: 'd199', amount: 'e199', defaultDesc: 'Beehives', defaultAmount: 0.03 },
-      { desc: 'd200', amount: 'e200', defaultDesc: 'Air Conditioner', defaultAmount: 0.35 },
-      { desc: 'd201', amount: 'e201', defaultDesc: 'Water Cooler', defaultAmount: 0.12 },
-      { desc: 'd202', amount: 'e202', defaultDesc: 'Inverter Battery', defaultAmount: 0.1 },
-      { desc: 'd203', amount: 'e203', defaultDesc: 'Time Attendance Machine', defaultAmount: 0.07 },
-      { desc: 'd204', amount: 'e204', defaultDesc: 'Fire Extinguisher', defaultAmount: 0.05 },
-      { desc: 'd205', amount: 'e205', defaultDesc: 'Printer', defaultAmount: 0.09 },
-      { desc: 'd206', amount: 'e206', defaultDesc: 'Router', defaultAmount: 0.04 },
-      { desc: 'd207', amount: 'e207', defaultDesc: 'Speaker System', defaultAmount: 0.06 },
-      { desc: 'd208', amount: 'e208', defaultDesc: 'Heater', defaultAmount: 0.03 },
-      { desc: 'd209', amount: 'e209', defaultDesc: 'Security Alarm', defaultAmount: 0.085 },
-      { desc: 'd210', amount: 'e210', defaultDesc: 'Software License', defaultAmount: 0.25 },
-      { desc: 'd211', amount: 'e211', defaultDesc: 'Patent Rights', defaultAmount: 0.15 },
-      { desc: 'd212', amount: 'e212', defaultDesc: 'Trademark Registration', defaultAmount: 0.1 },
-      { desc: 'd213', amount: 'e213', defaultDesc: 'Copyrights', defaultAmount: 0.12 },
-      { desc: 'd214', amount: 'e214', defaultDesc: 'Brand Value', defaultAmount: 0.3 },
-      { desc: 'd215', amount: 'e215', defaultDesc: 'Franchise Rights', defaultAmount: 0.2 },
-      { desc: 'd216', amount: 'e216', defaultDesc: 'Goodwill', defaultAmount: 0.4 },
-      { desc: 'd217', amount: 'e217', defaultDesc: 'Insurance Deposit', defaultAmount: 0.05 },
-      { desc: 'd218', amount: 'e218', defaultDesc: 'Deferred Tax Asset', defaultAmount: 0.08 },
-      { desc: 'd219', amount: 'e219', defaultDesc: 'Security Software', defaultAmount: 0.15 },
-      { desc: 'd220', amount: 'e220', defaultDesc: 'Lease Deposit', defaultAmount: 0.1 },
-      { desc: 'd221', amount: 'e221', defaultDesc: 'Electricity Deposit', defaultAmount: 0.05 },
-      { desc: 'd222', amount: 'e222', defaultDesc: 'Water Deposit', defaultAmount: 0.03 },
-      { desc: 'd223', amount: 'e223', defaultDesc: 'Advance Rent', defaultAmount: 0.07 },
-      { desc: 'd224', amount: 'e224', defaultDesc: 'Internet Deposit', defaultAmount: 0.04 },
-      { desc: 'd225', amount: 'e225', defaultDesc: 'Telephone Deposit', defaultAmount: 0.02 },
-      { desc: 'd226', amount: 'e226', defaultDesc: 'GST Deposit', defaultAmount: 0.06 },
-      { desc: 'd227', amount: 'e227', defaultDesc: 'Labour Advance', defaultAmount: 0.03 },
-      { desc: 'd228', amount: 'e228', defaultDesc: 'Vendor Advance', defaultAmount: 0.05 },
-      { desc: 'd229', amount: 'e229', defaultDesc: 'Security Deposit', defaultAmount: 0.15 }
-    ];
+    const assetCategories = Object.keys(ASSET_SECTIONS);
+    const activeCategoryName = assetCategories[activeAssetTab] || assetCategories[0];
+    const activeItems = getAssetItems(activeCategoryName);
+    const sectionConfig = ASSET_SECTIONS[activeCategoryName];
+    const maxItems = sectionConfig.end - sectionConfig.start + 1;
+    
+    // Calculate total for the current category
+    const categoryTotal = activeItems.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
 
     return (
-      <div className="space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-96 overflow-y-auto">
-          {assets.map(({ desc, amount, defaultDesc, defaultAmount }) => (
-            <div key={desc} className="flex gap-4 p-2 border rounded">
-              <div className="flex-1">
+      <div className="space-y-6">
+        <div className="bg-blue-50 p-4 rounded-lg">
+          <h3 className="text-lg font-medium text-blue-800 mb-2">Schedule for Assets</h3>
+          <p className="text-sm text-blue-600">
+            Please enter the details for each asset category. Select a category tab to view its items.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2 pb-3 border-b border-gray-200">
+          {assetCategories.map((categoryName, idx) => (
+            <button
+              key={categoryName}
+              onClick={() => setActiveAssetTab(idx)}
+              type="button"
+              className={`px-3 py-1.5 rounded-lg transition-all duration-300 text-xs font-medium ${
+                activeAssetTab === idx 
+                  ? 'bg-gray-900 text-white' 
+                  : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+              }`}
+            >
+              {categoryName}
+            </button>
+          ))}
+        </div>
+
+        <div className="bg-white border border-gray-200 rounded-lg p-4">
+          <div className="flex justify-between items-center mb-4 pb-3 border-b border-gray-200">
+            <h4 className="font-semibold text-gray-800">{activeCategoryName}</h4>
+            <div className="px-4 py-1.5 bg-gray-900 text-white rounded-lg">
+              <span className="text-sm font-bold">
+                Total: ₹{categoryTotal.toLocaleString('en-IN')} Lakhs
+              </span>
+            </div>
+          </div>
+          
+          <div className="grid grid-cols-12 gap-3 mb-3">
+            <div className="col-span-6 font-semibold text-gray-800 bg-gray-100 p-2 rounded-lg text-xs">
+              Item Description
+            </div>
+            <div className="col-span-5 font-semibold text-gray-800 bg-gray-100 p-2 rounded-lg text-xs">
+              Amount (₹ in Lakhs)
+            </div>
+            <div className="col-span-1"></div>
+          </div>
+
+          <div className="space-y-2 max-h-72 overflow-y-auto custom-scrollbar pr-1">
+            {activeItems.length === 0 && (
+              <div className="text-center py-4 text-gray-500 text-sm italic">
+                No items added yet. Click "Add Item" to start.
+              </div>
+            )}
+            {activeItems.map((item) => (
+              <div key={item.row} className="grid grid-cols-12 gap-3">
                 <input
                   type="text"
-                  value={formData['Schedule for Assets'][desc] || defaultDesc}
-                  onChange={(e) => handleAssetChange(desc, e.target.value)}
-                  className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
-                  placeholder="Asset description"
+                  placeholder="Item description"
+                  value={item.description}
+                  onChange={(e) => updateAssetItem(item.row, 'd', e.target.value)}
+                  className="col-span-6 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
                 />
-              </div>
-              <div className="w-24">
                 <input
                   type="number"
-                  value={formData['Schedule for Assets'][amount] || defaultAmount}
-                  onChange={(e) => handleAssetChange(amount, e.target.value)}
-                  className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
-                  placeholder="Amount (in lacs)"
+                  placeholder="Amount"
+                  min="0"
+                  value={item.amount}
+                  onChange={(e) => updateAssetItem(item.row, 'e', e.target.value)}
+                  className="col-span-5 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
                 />
+                <button
+                  type="button"
+                  onClick={() => removeAssetItem(item.row)}
+                  className="col-span-1 px-2 py-2 border-2 border-red-500 text-red-500 rounded-lg hover:bg-red-500 hover:text-white transition-all duration-300 flex items-center justify-center"
+                >
+                  <TrashIcon className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => addAssetItem(activeCategoryName)}
+            disabled={activeItems.length >= maxItems}
+            className={`mt-3 px-4 py-2 text-xs rounded-lg font-medium transition-all duration-300 flex items-center gap-1.5 ${
+              activeItems.length >= maxItems
+                ? 'bg-gray-200 cursor-not-allowed text-gray-500 border border-gray-300'
+                : 'border-2 border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white'
+            }`}
+          >
+            <PlusIcon className="w-4 h-4" />
+            Add Item ({activeItems.length}/{maxItems})
+          </button>
+
+          {/* Loan Requirement Section */}
+          {categoryTotal > 0 && (
+            <div className="mt-6 pt-4 border-t-2 border-purple-200">
+              <div className="bg-purple-50 p-4 rounded-lg">
+                <h5 className="text-sm font-semibold text-purple-800 mb-3 flex items-center gap-2">
+                  <CreditCardIcon className="w-4 h-4" />
+                  Loan Requirement for {activeCategoryName}
+                </h5>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Loan Percentage Input */}
+                  <div>
+                    <label className="block text-xs font-medium text-purple-700 mb-1">
+                      Loan Percentage (%)
+                    </label>
+                    <div className="relative">
+                      <input
+                        type="text"
+                        value={loanPercentages[activeCategoryName] || ''}
+                        onChange={(e) => handleLoanPercentageChange(activeCategoryName, e.target.value)}
+                        className="w-full px-3 py-2 text-sm border-2 border-purple-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-white"
+                        placeholder="Enter loan %"
+                      />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-purple-500 font-medium">%</span>
+                    </div>
+                  </div>
+                  
+                  {/* Loan Amount Input */}
+                  <div>
+                    <label className="block text-xs font-medium text-purple-700 mb-1">
+                      Loan Amount (₹ in Lakhs)
+                    </label>
+                    <div className="relative">
+                      <input
+                        type="text"
+                        value={loanPercentages[activeCategoryName] ? calculateLoanAmount(activeCategoryName, categoryTotal).toFixed(2) : ''}
+                        onChange={(e) => handleLoanAmountChange(activeCategoryName, e.target.value, categoryTotal)}
+                        className="w-full px-3 py-2 text-sm border-2 border-purple-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-white"
+                        placeholder="Enter loan amount"
+                      />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-purple-500 font-medium">₹</span>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Summary Display */}
+                <div className="mt-3 p-3 bg-white rounded-lg border border-purple-200">
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-gray-600">Category Total:</span>
+                    <span className="font-semibold text-gray-900">₹{categoryTotal.toLocaleString('en-IN')} Lakhs</span>
+                  </div>
+                  <div className="flex justify-between items-center text-sm mt-1">
+                    <span className="text-gray-600">Loan Required ({(loanPercentages[activeCategoryName] || 0).toFixed ? (loanPercentages[activeCategoryName] || 0).toFixed(1) : (loanPercentages[activeCategoryName] || 0)}%):</span>
+                    <span className="font-bold text-purple-700">₹{calculateLoanAmount(activeCategoryName, categoryTotal).toLocaleString('en-IN', { maximumFractionDigits: 2 })} Lakhs</span>
+                  </div>
+                </div>
               </div>
             </div>
-          ))}
+          )}
         </div>
       </div>
     );
@@ -1315,9 +1473,21 @@ const FRTermLoanForm = ({
     };
 
     const excelData = extractCellData(formData);
+
+    // Build loan percentages mapping for Excel cells K28-K39
+    const loanPercentageCells = {};
+    Object.entries(ASSET_SECTIONS).forEach(([categoryName, config]) => {
+      if (config.loanCell) {
+        loanPercentageCells[config.loanCell] = loanPercentages[categoryName] || 0;
+      }
+    });
     
-    // Send in backend expected format (direct excelData object)
-    onSubmit({ excelData });
+    // Send in backend expected format with loan percentages
+    onSubmit({ 
+      excelData,
+      'Asset Loan Percentages': loanPercentages,
+      'Loan Percentage Cells': loanPercentageCells
+    });
   };
 
   return (

@@ -24,18 +24,18 @@ const generateFinancialYearOptions = () => {
 };
 
 const ASSET_SECTIONS = {
-  'Plant and Machinery': { start: 134, end: 143 },
-  'Service Equipment': { start: 144, end: 153 },
-  'Shed Construction and Civil works': { start: 154, end: 163 },
-  'Land': { start: 164, end: 166 },
-  'Electrical Items & fittings': { start: 167, end: 176 },
-  'Electronic Items': { start: 177, end: 186 },
-  'Furniture and Fittings': { start: 187, end: 196 },
-  'Vehicles': { start: 197, end: 205 },
-  'Live stock': { start: 206, end: 215 },
-  'Other Assets': { start: 216, end: 225 },
-  'Other Assets (Nil Depreciation)': { start: 226, end: 234 },
-  'Non Current Assets (Deposits , Advances etc)': { start: 235, end: 243 }
+  'Plant and Machinery': { start: 134, end: 143, loanCell: 'k28' },
+  'Service Equipment': { start: 144, end: 153, loanCell: 'k29' },
+  'Shed Construction and Civil works': { start: 154, end: 163, loanCell: 'k30' },
+  'Land': { start: 164, end: 166, loanCell: 'k31' },
+  'Electrical Items & fittings': { start: 167, end: 176, loanCell: 'k32' },
+  'Electronic Items': { start: 177, end: 186, loanCell: 'k33' },
+  'Furniture and Fittings': { start: 187, end: 196, loanCell: 'k34' },
+  'Vehicles': { start: 197, end: 205, loanCell: 'k35' },
+  'Live stock': { start: 206, end: 215, loanCell: 'k36' },
+  'Other Assets': { start: 216, end: 225, loanCell: 'k37' },
+  'Other Assets (Nil Depreciation)': { start: 226, end: 234, loanCell: 'k38' },
+  'Non Current Assets (Deposits , Advances etc)': { start: 235, end: 243, loanCell: 'k39' }
 };
 
 const INDIRECT_EXPENSES_DATA = {
@@ -172,6 +172,18 @@ const FRTermLoanCCForm = ({
   const [assetActiveTab, setAssetActiveTab] = useState(0);
   const [indirectActiveTab, setIndirectActiveTab] = useState(0);
   
+  // Loan percentage state for each asset category (maps to K28-K39)
+  const [loanPercentages, setLoanPercentages] = useState(() => {
+    if (initialData && initialData['Asset Loan Percentages']) {
+      return initialData['Asset Loan Percentages'];
+    }
+    const initialPercentages = {};
+    Object.keys(ASSET_SECTIONS).forEach(key => {
+      initialPercentages[key] = 0; // Default to 0%
+    });
+    return initialPercentages;
+  });
+  
   const [assetItems, setAssetItems] = useState(() => {
     if (initialData && initialData['Fixed Assets Schedule']) {
       return initialData['Fixed Assets Schedule'];
@@ -228,6 +240,11 @@ const FRTermLoanCCForm = ({
             }
             return newData;
         });
+
+        // Load loan percentages if available
+        if (initialData['Asset Loan Percentages']) {
+            setLoanPercentages(initialData['Asset Loan Percentages']);
+        }
     }
   }, [initialData]);
 
@@ -242,6 +259,54 @@ const FRTermLoanCCForm = ({
     if (onFormDataChange) {
       onFormDataChange({ ...formData, [section]: { ...formData[section], [field]: value } });
     }
+  };
+
+  // Handle loan percentage change for a category
+  const handleLoanPercentageChange = (category, value) => {
+    // Allow empty string for clearing
+    if (value === '' || value === null || value === undefined) {
+      setLoanPercentages(prev => ({
+        ...prev,
+        [category]: ''
+      }));
+      return;
+    }
+    // Only allow valid numbers
+    const numValue = parseFloat(value);
+    if (!isNaN(numValue)) {
+      setLoanPercentages(prev => ({
+        ...prev,
+        [category]: Math.min(100, Math.max(0, numValue))
+      }));
+    }
+  };
+
+  // Handle loan amount change and convert to percentage
+  const handleLoanAmountChange = (category, amount, total) => {
+    // Allow empty string for clearing
+    if (amount === '' || amount === null || amount === undefined) {
+      setLoanPercentages(prev => ({
+        ...prev,
+        [category]: ''
+      }));
+      return;
+    }
+    if (total > 0) {
+      const numAmount = parseFloat(amount);
+      if (!isNaN(numAmount)) {
+        const percentage = (numAmount / total) * 100;
+        setLoanPercentages(prev => ({
+          ...prev,
+          [category]: Math.min(100, Math.max(0, percentage))
+        }));
+      }
+    }
+  };
+
+  // Calculate loan amount from percentage
+  const calculateLoanAmount = (category, total) => {
+    const percentage = loanPercentages[category] || 0;
+    return (total * percentage) / 100;
   };
 
   const handleIndirectExpenseChange = (field, value) => {
@@ -315,10 +380,21 @@ const FRTermLoanCCForm = ({
       convertedAssets[category] = { items: itemsArray };
     });
     
+    // Build loan percentages mapping for Excel cells K28-K39
+    const loanPercentageCells = {};
+    Object.keys(ASSET_SECTIONS).forEach(category => {
+      const section = ASSET_SECTIONS[category];
+      const percentage = loanPercentages[category] || 0;
+      // Map to Excel cell (e.g., k28, k29, etc.)
+      loanPercentageCells[section.loanCell] = percentage;
+    });
+    
     // Combine all data
     const payload = {
       ...formData,
-      'Fixed Assets Schedule': convertedAssets
+      'Fixed Assets Schedule': convertedAssets,
+      'Asset Loan Percentages': loanPercentages,
+      'Loan Percentage Cells': loanPercentageCells
     };
     
     onSubmit(payload);
@@ -658,6 +734,65 @@ const FRTermLoanCCForm = ({
                 <PlusIcon className="w-4 h-4" />
                 Add Item ({Object.values(activeItems).filter(item => item.description || item.amount).length}/{maxItems})
               </button>
+
+              {/* Loan Requirement Section */}
+              {categoryTotal > 0 && (
+                <div className="mt-6 pt-4 border-t-2 border-purple-200">
+                  <div className="bg-purple-50 p-4 rounded-lg">
+                    <h5 className="text-sm font-semibold text-purple-800 mb-3 flex items-center gap-2">
+                      <CreditCardIcon className="w-4 h-4" />
+                      Loan Requirement for {activeCategoryName}
+                    </h5>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {/* Loan Percentage Input */}
+                      <div>
+                        <label className="block text-xs font-medium text-purple-700 mb-1">
+                          Loan Percentage (%)
+                        </label>
+                        <div className="relative">
+                          <input
+                            type="text"
+                            value={loanPercentages[activeCategoryName] || ''}
+                            onChange={(e) => handleLoanPercentageChange(activeCategoryName, e.target.value)}
+                            className="w-full px-3 py-2 text-sm border-2 border-purple-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-white"
+                            placeholder="Enter loan %"
+                          />
+                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-purple-500 font-medium">%</span>
+                        </div>
+                      </div>
+                      
+                      {/* Loan Amount Input */}
+                      <div>
+                        <label className="block text-xs font-medium text-purple-700 mb-1">
+                          Loan Amount (₹ in Lakhs)
+                        </label>
+                        <div className="relative">
+                          <input
+                            type="text"
+                            value={loanPercentages[activeCategoryName] ? calculateLoanAmount(activeCategoryName, categoryTotal).toFixed(2) : ''}
+                            onChange={(e) => handleLoanAmountChange(activeCategoryName, e.target.value, categoryTotal)}
+                            className="w-full px-3 py-2 text-sm border-2 border-purple-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-white"
+                            placeholder="Enter loan amount"
+                          />
+                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-purple-500 font-medium">₹</span>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    {/* Summary Display */}
+                    <div className="mt-3 p-3 bg-white rounded-lg border border-purple-200">
+                      <div className="flex justify-between items-center text-sm">
+                        <span className="text-gray-600">Category Total:</span>
+                        <span className="font-semibold text-gray-900">₹{categoryTotal.toLocaleString('en-IN')} Lakhs</span>
+                      </div>
+                      <div className="flex justify-between items-center text-sm mt-1">
+                        <span className="text-gray-600">Loan Required ({(loanPercentages[activeCategoryName] || 0).toFixed(1)}%):</span>
+                        <span className="font-bold text-purple-700">₹{calculateLoanAmount(activeCategoryName, categoryTotal).toLocaleString('en-IN', { maximumFractionDigits: 2 })} Lakhs</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         );

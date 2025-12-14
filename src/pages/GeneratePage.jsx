@@ -21,7 +21,6 @@ import {
   setFormData,
   clearFormData,
 } from '../store/slices/reportSlice';
-import { deductReportCredit, selectReportCredits } from '../store/slices/walletSlice';
 import { Button, Card, Loading } from '../components/common';
 import FRCC1Form from '../components/forms/FRCC1Form';
 import FRCC2Form from '../components/forms/FRCC2Form';
@@ -35,7 +34,7 @@ import FRTermLoanCCForm from '../components/forms/FRTermLoanCCForm';
 import { reportAPI } from '../api/endpoints';
 import { downloadFile } from '../utils';
 import toast from 'react-hot-toast';
-import { DocumentTextIcon, ArrowLeftIcon, ChartBarIcon, CreditCardIcon } from '@heroicons/react/24/outline';
+import { DocumentTextIcon, ArrowLeftIcon, ChartBarIcon } from '@heroicons/react/24/outline';
 
 const GeneratePage = () => {
   const navigate = useNavigate();
@@ -49,7 +48,6 @@ const GeneratePage = () => {
   const generatedExcel = useSelector(selectGeneratedExcel);
   const loading = useSelector(selectTemplateLoading);
   const reportLoading = useSelector(selectReportLoading);
-  const reportCredits = useSelector(selectReportCredits);
   
   const [isProcessing, setIsProcessing] = useState(false);
   const hasMounted = useRef(false);
@@ -88,9 +86,6 @@ const GeneratePage = () => {
       const createdReport = await dispatch(createReport(reportData)).unwrap();
       console.log('✅ [handleExcelGenerated] Report created successfully in background, ID:', createdReport._id);
       
-      console.log('💳 [handleExcelGenerated] Deducting report credit');
-      dispatch(deductReportCredit());
-      
     } catch (error) {
       console.error('❌ [handleExcelGenerated] Background report creation error:', error);
       console.log('❌ [handleExcelGenerated] Error message:', error.message);
@@ -114,18 +109,18 @@ const GeneratePage = () => {
       setTimeout(() => {
         console.log('🚀 [GeneratePage.useEffect] Navigating to Stage1 with Excel data');
         toast.success('Excel generated successfully!');
-        navigate(`/stage1?templateId=${templateId}`);
+        // Pass admin flag to Stage1 if present
+        const adminParam = searchParams.get('admin') === 'true' ? '&admin=true' : '';
+        navigate(`/stage1?templateId=${templateId}${adminParam}`);
         setIsProcessing(false);
       }, 100);
     }
-  }, [generatedExcel, handleExcelGenerated, navigate, templateId]);
+  }, [generatedExcel, handleExcelGenerated, navigate, templateId, searchParams]);
+
+  // Check if admin mode (no credits required)
+  const isAdminMode = searchParams.get('admin') === 'true' && (user?.role === 'admin' || user?.role === 'super_admin');
 
   const handleFormSubmit = async (formData) => {
-    if (reportCredits <= 0) {
-      toast.error('Insufficient credits. Please purchase more credits.');
-      return;
-    }
-
     setIsProcessing(true);
     
     try {
@@ -142,7 +137,12 @@ const GeneratePage = () => {
   };
 
   const handleBackToDashboard = () => {
-    navigate('/dashboard');
+    // Navigate back to admin generate page if in admin mode
+    if (isAdminMode) {
+      navigate('/admin/generate');
+    } else {
+      navigate('/dashboard');
+    }
   };
 
   const handleMyReports = () => {
@@ -229,17 +229,6 @@ const GeneratePage = () => {
                 <ChartBarIcon className="w-4 h-4" />
                 <span>My Reports</span>
               </button>
-
-              {/* Credits Display */}
-              <div className="flex items-center gap-2 px-4 py-2 bg-gray-50 rounded-lg border border-gray-200">
-                <CreditCardIcon className="w-5 h-5 text-gray-700" />
-                <div className="flex flex-col">
-                  <span className="text-base font-bold text-gray-900">
-                    {reportCredits || '99985'}
-                  </span>
-                  <span className="text-xs text-gray-600">Report Credits</span>
-                </div>
-              </div>
 
               {/* User Profile */}
               <div className="flex items-center gap-2 px-3 py-2 bg-gray-50 rounded-lg border border-gray-200">

@@ -26,12 +26,36 @@ export const authAPI = {
     const response = await apiClient.get(`/users/verify-email?token=${token}`);
     return response.data;
   },
+
+  // Forgot password - Request OTP
+  forgotPassword: async (email) => {
+    const response = await apiClient.post('/users/forgot-password', { email });
+    return response.data;
+  },
+
+  // Verify OTP
+  verifyOTP: async (email, otp) => {
+    const response = await apiClient.post('/users/verify-otp', { email, otp });
+    return response.data;
+  },
+
+  // Reset password
+  resetPassword: async (resetToken, newPassword) => {
+    const response = await apiClient.post('/users/reset-password', { 
+      resetToken, 
+      newPassword 
+    });
+    return response.data;
+  },
 };
 
 // ============================================================================
-// Wallet APIs
+// Wallet APIs (DEPRECATED - Use pay-per-report system)
 // ============================================================================
 
+/**
+ * @deprecated Wallet system is deprecated. New system uses direct payment per report.
+ */
 export const walletAPI = {
   // Get user wallet
   getMyWallet: async () => {
@@ -191,16 +215,61 @@ export const reportAPI = {
   getFullReportDownloadUrl: (fileName) => {
     return `${API_BASE_URL}/temp/${fileName}`;
   },
+
+  // Create payment order for report (pay-per-report model)
+  createReportPaymentOrder: async (templateId, reportTitle, stageId = null, amount = null, selectedSheets = null) => {
+    const response = await apiClient.post('/reports/create-payment-order', {
+      template_id: templateId,
+      report_title: reportTitle,
+      stage_id: stageId,
+      amount: amount,
+      selected_sheets: selectedSheets
+    });
+    return response.data;
+  },
+
+  // Verify payment for report
+  verifyReportPayment: async (reportId, paymentData) => {
+    const response = await apiClient.post(`/reports/${reportId}/verify-payment`, paymentData);
+    return response.data;
+  },
 };
 
 // ============================================================================
-// Order APIs
+// Pricing APIs
 // ============================================================================
 
+export const pricingAPI = {
+  // Get pricing for a specific template
+  getTemplatePricing: async (templateId) => {
+    const response = await apiClient.get(`/report-pricing/${templateId}`);
+    return response.data;
+  },
+
+  // Get all pricing (for display)
+  getAllPricing: async () => {
+    const response = await apiClient.get('/report-pricing');
+    return response.data;
+  },
+};
+
+// ============================================================================
+// Order APIs (Legacy credit-based system - DEPRECATED)
+// ============================================================================
+
+/**
+ * @deprecated Order APIs are for legacy credit system. Use reportAPI.createReportPaymentOrder instead.
+ */
 export const orderAPI = {
   // Create order
   createOrder: async (orderData) => {
-    const response = await apiClient.post('/orders', orderData);
+    const response = await apiClient.post('/orders/create', orderData);
+    return response.data;
+  },
+
+  // Verify payment
+  verifyPayment: async (paymentData) => {
+    const response = await apiClient.post('/orders/verify', paymentData);
     return response.data;
   },
 
@@ -286,25 +355,100 @@ export const adminAPI = {
   // Get all users (super admin only)
   getAllUsers: async (params = {}) => {
     const queryString = new URLSearchParams(params).toString();
-    const response = await apiClient.get(`/users/all?${queryString}`);
+    const response = await apiClient.get(`/users?${queryString}`);
     return response.data;
   },
 
-  // Update user role (super admin only)
-  updateUserRole: async (userId, role) => {
-    const response = await apiClient.put(`/users/${userId}/role`, { role });
-    return response.data;
-  },
-
-  // Update user credits (super admin only)
-  updateUserCredits: async (userId, credits) => {
-    const response = await apiClient.put(`/users/${userId}/credits`, credits);
+  // Update user (super admin only)
+  updateUser: async (userId, userData) => {
+    const response = await apiClient.patch(`/users/${userId}`, userData);
     return response.data;
   },
 
   // Delete user (super admin only)
   deleteUser: async (userId) => {
     const response = await apiClient.delete(`/users/${userId}`);
+    return response.data;
+  },
+
+  // Get all withdrawals
+  getWithdrawals: async (params = {}) => {
+    const queryString = new URLSearchParams(params).toString();
+    const response = await apiClient.get(`/withdrawals?${queryString}`);
+    return response.data;
+  },
+
+  // Update withdrawal status
+  updateWithdrawalStatus: async (withdrawalId, status, remarks) => {
+    const response = await apiClient.patch(`/withdrawals/${withdrawalId}/status`, { 
+      status, 
+      admin_remarks: remarks 
+    });
+    return response.data;
+  },
+
+  // Get all pricing
+  getPricing: async () => {
+    const response = await apiClient.get('/report-pricing');
+    return response.data;
+  },
+
+  // Create/Update pricing
+  savePricing: async (pricingData) => {
+    const response = await apiClient.post('/report-pricing', pricingData);
+    return response.data;
+  },
+
+  // Update pricing
+  updatePricing: async (pricingId, pricingData) => {
+    const response = await apiClient.put(`/report-pricing/${pricingId}`, pricingData);
+    return response.data;
+  },
+
+  // Delete pricing
+  deletePricing: async (pricingId) => {
+    const response = await apiClient.delete(`/report-pricing/${pricingId}`);
+    return response.data;
+  },
+};
+
+// ============================================================================
+// Agent APIs
+// ============================================================================
+
+export const agentAPI = {
+  // Get my referrals
+  getMyReferrals: async (params = {}) => {
+    const queryString = new URLSearchParams(params).toString();
+    const response = await apiClient.get(`/users/my-referrals?${queryString}`);
+    return response.data;
+  },
+
+  // Get my commissions
+  getMyCommissions: async () => {
+    const response = await apiClient.get('/commissions');
+    return response.data;
+  },
+
+  // Get withdrawal balance
+  getWithdrawalBalance: async () => {
+    const response = await apiClient.get('/withdrawals/balance');
+    return response.data;
+  },
+
+  // Get my withdrawals
+  getMyWithdrawals: async () => {
+    const response = await apiClient.get('/withdrawals');
+    return response.data;
+  },
+
+  // Request withdrawal
+  requestWithdrawal: async (amount, paymentMethod, paymentDetails) => {
+    const response = await apiClient.post('/withdrawals', {
+      amount,
+      payment_method: paymentMethod,
+      payment_details: paymentDetails
+    });
     return response.data;
   },
 };
@@ -354,6 +498,7 @@ export default {
   order: orderAPI,
   commission: commissionAPI,
   admin: adminAPI,
+  agent: agentAPI,
   user: userAPI,
   excelFile: excelFileAPI,
   schemeEligibility: schemeEligibilityAPI,

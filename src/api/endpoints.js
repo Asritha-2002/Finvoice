@@ -410,6 +410,13 @@ export const adminAPI = {
     const response = await apiClient.delete(`/report-pricing/${pricingId}`);
     return response.data;
   },
+
+  // Get payment analytics for reports
+  getPayments: async (params = {}) => {
+    const queryString = new URLSearchParams(params).toString();
+    const response = await apiClient.get(`/admin-reports/payments?${queryString}`);
+    return response.data;
+  },
 };
 
 // ============================================================================

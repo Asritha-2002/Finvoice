@@ -48,7 +48,7 @@ const AuthPage = () => {
       toast.success('Login successful!');
       
       // Redirect based on user role
-      const userRole = result?.user?.role || result?.role;
+      const userRole = result?.data?.user?.role || result?.role;
       console.log('🔄 User role:', userRole);
       
       if (userRole === 'admin') {

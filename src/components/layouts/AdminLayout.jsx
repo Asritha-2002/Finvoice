@@ -23,7 +23,8 @@ import {
   User,
   Settings,
   BarChart3,
-  Zap
+  Zap,
+  CreditCard
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -46,6 +47,7 @@ const AdminLayout = ({ children }) => {
     { to: '/admin/reports', icon: FileText, label: 'Report Validation' },
     { to: '/admin/templates', icon: FileStack, label: 'Template Config' },
     { to: '/admin/withdrawals', icon: Wallet, label: 'Withdrawals' },
+    { to: '/admin/payments', icon: CreditCard, label: 'Transactions' },
     { to: '/admin/profile', icon: User, label: 'Profile' },
   ];
 

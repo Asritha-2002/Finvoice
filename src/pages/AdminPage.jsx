@@ -24,7 +24,8 @@ import {
   ArrowLeftIcon,
   MagnifyingGlassIcon,
   ChevronLeftIcon,
-  ChevronRightIcon
+  ChevronRightIcon,
+  CurrencyRupeeIcon
 } from '@heroicons/react/24/outline';
 
 const AdminPage = () => {
@@ -174,14 +175,24 @@ const AdminPage = () => {
               <h1 className="text-3xl font-bold text-gray-900 mb-2">Admin Panel</h1>
               <p className="text-gray-600">Manage users, roles, and system settings</p>
             </div>
-            <Button
-              onClick={() => setShowCreateAdminModal(true)}
-              variant="primary"
-              className="flex items-center gap-2"
-            >
-              <PlusIcon className="w-4 h-4" />
-              Create Super Admin
-            </Button>
+            <div className="flex gap-3">
+              <Button
+                onClick={() => navigate('/admin/payments')}
+                variant="secondary"
+                className="flex items-center gap-2"
+              >
+                <CurrencyRupeeIcon className="w-4 h-4" />
+                Payment Analytics
+              </Button>
+              <Button
+                onClick={() => setShowCreateAdminModal(true)}
+                variant="primary"
+                className="flex items-center gap-2"
+              >
+                <PlusIcon className="w-4 h-4" />
+                Create Super Admin
+              </Button>
+            </div>
           </div>
         </div>
 

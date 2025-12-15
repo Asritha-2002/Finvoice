@@ -17,6 +17,7 @@ import {
   FRCC1FormPage,
   ProfilePage,
   AdminPage,
+  AdminPaymentsPage,
 } from "./pages";
 import {
   AdminDashboardPage,
@@ -232,6 +233,14 @@ function App() {
           element={
             <ProtectedRoute>
               <AdminPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/payments"
+          element={
+            <ProtectedRoute>
+              <AdminPaymentsPage />
             </ProtectedRoute>
           }
         />

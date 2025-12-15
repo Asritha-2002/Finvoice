@@ -15,6 +15,7 @@ export { default as APITestPage } from './APITestPage';
 export { default as FRCC1FormPage } from './FRCC1FormPage';
 export { default as ProfilePage } from './ProfilePage';
 export { default as AdminPage } from './AdminPage';
+export { default as AdminPaymentsPage } from './AdminPaymentsPage';
 export { default as FRTermLoanFormPage } from './FRTermLoanFormPage';
 export { default as FRTermLoanWithStockFormPage } from './FRTermLoanWithStockFormPage';
 

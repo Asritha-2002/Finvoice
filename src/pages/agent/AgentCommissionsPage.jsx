@@ -36,43 +36,22 @@ const AgentCommissionsPage = () => {
   const fetchCommissions = async () => {
     try {
       setLoading(true);
-      
+
       // Fetch commissions from API
-      // For now, generate sample data based on referrals
-      const referralsResponse = await api.get('/users/my-referrals');
-      const referrals = referralsResponse.data?.data || [];
-      
-      // Generate commission records from referrals (placeholder)
-      const commissionRecords = referrals.map((referral, index) => ({
-        _id: `comm_${index}`,
-        referral_id: referral._id,
-        referral_name: referral.name,
-        referral_email: referral.email,
-        report_type: ['CC1', 'CC2', 'CC3', 'Term Loan'][Math.floor(Math.random() * 4)],
-        report_amount: [500, 750, 1000, 1200][Math.floor(Math.random() * 4)],
-        commission_rate: user?.commission_rate || 10,
-        commission_amount: 0, // Will be calculated
-        status: ['pending', 'paid'][Math.floor(Math.random() * 2)],
-        created_at: referral.createdAt || new Date().toISOString()
-      }));
+      const response = await api.get('/commissions');
+      const commissionsData = response.data?.commissions || [];
+      const summaryData = response.data?.summary || { total: 0, accrued: 0, paid: 0 };
 
-      // Calculate commission amounts
-      commissionRecords.forEach(record => {
-        record.commission_amount = (record.report_amount * record.commission_rate) / 100;
-      });
+      setCommissions(commissionsData);
 
-      setCommissions(commissionRecords);
+      // Calculate stats from real data
+      const totalEarned = summaryData.total;
+      const paid = summaryData.paid;
+      const pending = summaryData.accrued;
 
-      // Calculate stats
-      const totalEarned = commissionRecords.reduce((sum, c) => sum + c.commission_amount, 0);
-      const paid = commissionRecords
-        .filter(c => c.status === 'paid')
-        .reduce((sum, c) => sum + c.commission_amount, 0);
-      const pending = totalEarned - paid;
-      
-      const thisMonth = commissionRecords
+      const thisMonth = commissionsData
         .filter(c => {
-          const date = new Date(c.created_at);
+          const date = new Date(c.createdAt);
           const now = new Date();
           return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
         })
@@ -115,7 +94,7 @@ const AgentCommissionsPage = () => {
         return;
     }
 
-    const filtered = commissions.filter(c => new Date(c.created_at) >= startDate);
+    const filtered = commissions.filter(c => new Date(c.createdAt) >= startDate);
     setFilteredCommissions(filtered);
   };
 
@@ -127,11 +106,11 @@ const AgentCommissionsPage = () => {
 
     const headers = ['Date', 'Referral', 'Report Type', 'Report Amount', 'Commission Rate', 'Commission Amount', 'Status'];
     const rows = filteredCommissions.map(c => [
-      new Date(c.created_at).toLocaleDateString(),
-      c.referral_name,
-      c.report_type,
-      `₹${c.report_amount}`,
-      `${c.commission_rate}%`,
+      new Date(c.createdAt).toLocaleDateString(),
+      c.user_id?.name || 'N/A',
+      c.order_id?.pack_type || 'N/A',
+      `₹${c.order_id?.amount_paid || 0}`,
+      `${c.rate_percent}%`,
       `₹${c.commission_amount}`,
       c.status
     ]);
@@ -286,29 +265,29 @@ const AgentCommissionsPage = () => {
                 {filteredCommissions.map((commission) => (
                   <tr key={commission._id} className="hover:bg-gray-50">
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {new Date(commission.created_at).toLocaleDateString()}
+                      {new Date(commission.createdAt).toLocaleDateString()}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div>
-                        <p className="text-sm font-medium text-gray-800">{commission.referral_name}</p>
-                        <p className="text-xs text-gray-500">{commission.referral_email}</p>
+                        <p className="text-sm font-medium text-gray-800">{commission.user_id?.name}</p>
+                        <p className="text-xs text-gray-500">{commission.user_id?.email}</p>
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span className="flex items-center text-sm text-gray-700">
                         <FileText size={14} className="mr-1 text-gray-400" />
-                        {commission.report_type}
+                        {commission.order_id?.pack_type || 'N/A'}
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
-                      ₹{commission.report_amount.toLocaleString()}
+                      ₹{commission.order_id?.amount_paid?.toLocaleString() || 'N/A'}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span className="text-sm font-semibold text-green-600">
                         ₹{commission.commission_amount.toLocaleString()}
                       </span>
                       <span className="text-xs text-gray-400 ml-1">
-                        ({commission.commission_rate}%)
+                        ({commission.rate_percent}%)
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">

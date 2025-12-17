@@ -7,7 +7,8 @@ import {
   ArrowUpRight,
   Copy,
   CheckCircle,
-  Clock
+  Clock,
+  RefreshCw
 } from 'lucide-react';
 import { AgentLayout } from '../../components/layouts';
 import useAuth from '../../hooks/useAuth';
@@ -59,8 +60,8 @@ const RecentReferrals = ({ referrals }) => (
     {referrals.length === 0 ? (
       <p className="text-gray-500 text-sm text-center py-4">No referrals yet. Share your referral code to get started!</p>
     ) : (
-      <div className="space-y-3">
-        {referrals.slice(0, 5).map((referral, index) => (
+      <div className="space-y-3 max-h-96 overflow-y-auto">
+        {referrals.slice(0, 10).map((referral, index) => (
           <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
             <div className="flex items-center space-x-3">
               <div className="h-10 w-10 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 font-medium">
@@ -87,8 +88,8 @@ const PendingWithdrawals = ({ withdrawals }) => (
     {withdrawals.length === 0 ? (
       <p className="text-gray-500 text-sm text-center py-4">No withdrawal requests yet</p>
     ) : (
-      <div className="space-y-3">
-        {withdrawals.slice(0, 5).map((withdrawal) => (
+      <div className="space-y-3 max-h-96 overflow-y-auto">
+        {withdrawals.slice(0, 10).map((withdrawal) => (
           <div key={withdrawal._id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
             <div>
               <p className="text-sm font-medium text-gray-800">₹{withdrawal.amount?.toLocaleString()}</p>
@@ -123,9 +124,24 @@ const AgentDashboardPage = () => {
   const [withdrawals, setWithdrawals] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const [dataFetched, setDataFetched] = useState(false);
+
   useEffect(() => {
+    // Prevent double execution in React Strict Mode (development)
+    if (dataFetched) return;
+    
     fetchDashboardData();
-  }, []);
+    setDataFetched(true);
+    
+    // Refresh data every 2 minutes only when page is visible
+    const interval = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        fetchDashboardData();
+      }
+    }, 120000);
+    
+    return () => clearInterval(interval);
+  }, [dataFetched]);
 
   const fetchDashboardData = async () => {
     try {
@@ -134,7 +150,9 @@ const AgentDashboardPage = () => {
       // Fetch referrals
       try {
         const referralsResponse = await api.get('/users/my-referrals');
-        const referralsList = referralsResponse.data?.data || [];
+        console.log('Referrals response:', referralsResponse.data);
+        const referralsList = referralsResponse.data?.data?.users || [];
+        console.log('Referrals list:', referralsList);
         setReferrals(referralsList);
         
         setStats(prev => ({
@@ -148,7 +166,9 @@ const AgentDashboardPage = () => {
       // Fetch withdrawals
       try {
         const withdrawalsResponse = await api.get('/withdrawals');
-        const withdrawalsList = withdrawalsResponse.data?.data || [];
+        console.log('Withdrawals response:', withdrawalsResponse.data);
+        const withdrawalsList = withdrawalsResponse.data?.data?.withdrawals || [];
+        console.log('Withdrawals list:', withdrawalsList);
         setWithdrawals(withdrawalsList);
         
         const withdrawnAmount = withdrawalsList
@@ -163,18 +183,31 @@ const AgentDashboardPage = () => {
         console.error('Error fetching withdrawals:', error);
       }
 
-      // Calculate commissions (placeholder - would come from actual commission tracking)
-      setStats(prev => ({
-        ...prev,
-        totalCommissions: prev.totalReferrals * 50, // Placeholder calculation
-        pendingCommissions: prev.totalReferrals * 50 - prev.withdrawnAmount
-      }));
+      // Fetch agent stats
+      try {
+        const statsResponse = await api.get('/users/agent-stats');
+        const agentStats = statsResponse.data?.data || {};
+        
+        setStats({
+          totalReferrals: agentStats.referred_users || 0,
+          totalCommissions: agentStats.total_earned || 0,
+          availableBalance: agentStats.available_balance || 0,
+          pendingCommissions: agentStats.pending_withdrawal || 0,
+          withdrawnAmount: agentStats.total_withdrawn || 0
+        });
+      } catch (error) {
+        console.error('Error fetching agent stats:', error);
+      }
 
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleRefresh = () => {
+    fetchDashboardData();
   };
 
   const handleCopyReferralCode = () => {
@@ -196,9 +229,18 @@ const AgentDashboardPage = () => {
 
   return (
     <AgentLayout>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-800">Agent Dashboard</h1>
-        <p className="text-gray-500 mt-1">Welcome back, {user?.name || 'Agent'}! Here's your overview.</p>
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-800">Agent Dashboard</h1>
+          <p className="text-gray-500 mt-1">Welcome back, {user?.name || 'Agent'}! Here's your overview.</p>
+        </div>
+        <button
+          onClick={handleRefresh}
+          className="flex items-center px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+        >
+          <RefreshCw size={18} className="mr-2" />
+          Refresh
+        </button>
       </div>
 
       {/* Referral Code Card */}
@@ -250,17 +292,21 @@ const AgentDashboardPage = () => {
       {/* Commission Rate Info */}
       <div className="mt-8 bg-white rounded-lg shadow-md p-6">
         <h3 className="text-lg font-semibold text-gray-800 mb-4">Your Commission Details</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="text-center p-4 bg-purple-50 rounded-lg">
             <p className="text-3xl font-bold text-purple-600">{user?.commission_rate || 10}%</p>
             <p className="text-sm text-gray-600">Commission Rate</p>
           </div>
           <div className="text-center p-4 bg-green-50 rounded-lg">
-            <p className="text-3xl font-bold text-green-600">₹{stats.totalCommissions.toLocaleString()}</p>
-            <p className="text-sm text-gray-600">Lifetime Earnings</p>
+            <p className="text-3xl font-bold text-green-600">₹{stats.availableBalance.toLocaleString()}</p>
+            <p className="text-sm text-gray-600">Available Balance</p>
           </div>
           <div className="text-center p-4 bg-blue-50 rounded-lg">
-            <p className="text-3xl font-bold text-blue-600">{stats.totalReferrals}</p>
+            <p className="text-3xl font-bold text-blue-600">₹{stats.totalCommissions.toLocaleString()}</p>
+            <p className="text-sm text-gray-600">Lifetime Earnings</p>
+          </div>
+          <div className="text-center p-4 bg-yellow-50 rounded-lg">
+            <p className="text-3xl font-bold text-yellow-600">{stats.totalReferrals}</p>
             <p className="text-sm text-gray-600">Active Referrals</p>
           </div>
         </div>

@@ -14,6 +14,8 @@ const AdminUsersPage = () => {
   const [showModal, setShowModal] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
   const [actionMenu, setActionMenu] = useState(null);
+  const [showCommissionModal, setShowCommissionModal] = useState(false);
+  const [commissionRate, setCommissionRate] = useState(0);
 
   useEffect(() => {
     fetchUsers();
@@ -94,6 +96,26 @@ const AdminUsersPage = () => {
       }
     }
     setActionMenu(null);
+  };
+
+  const handleEditCommission = (user) => {
+    setSelectedUser(user);
+    setCommissionRate(user.commission_rate || 0);
+    setShowCommissionModal(true);
+    setActionMenu(null);
+  };
+
+  const handleUpdateCommission = async () => {
+    try {
+      await api.put(`/users/${selectedUser._id}/commission-rate`, {
+        commission_rate: commissionRate
+      });
+      toast.success('Commission rate updated successfully');
+      setShowCommissionModal(false);
+      fetchUsers();
+    } catch (error) {
+      toast.error('Failed to update commission rate');
+    }
   };
 
   const handleViewUser = (user) => {
@@ -279,6 +301,14 @@ const AdminUsersPage = () => {
                           >
                             <Eye size={16} className="mr-2" /> View Details
                           </button>
+                          {user.role === 'agent' && (
+                            <button
+                              onClick={() => handleEditCommission(user)}
+                              className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                            >
+                              <Edit2 size={16} className="mr-2" /> Edit Commission
+                            </button>
+                          )}
                           <button
                             onClick={() => handleRoleChange(user._id, user.role === 'agent' ? 'user' : 'agent')}
                             className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
@@ -401,6 +431,71 @@ const AdminUsersPage = () => {
                   className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
                 >
                   Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Commission Rate Edit Modal */}
+      {showCommissionModal && selectedUser && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+            <div className="p-6">
+              <div className="flex justify-between items-start mb-6">
+                <h2 className="text-xl font-bold text-gray-800">Edit Commission Rate</h2>
+                <button
+                  onClick={() => setShowCommissionModal(false)}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  ×
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                <div className="flex items-center space-x-4">
+                  <div className="h-12 w-12 rounded-full bg-blue-500 flex items-center justify-center text-white font-medium">
+                    {selectedUser.name?.charAt(0).toUpperCase() || 'U'}
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold text-gray-800">{selectedUser.name}</h3>
+                    <p className="text-gray-500">{selectedUser.email}</p>
+                  </div>
+                </div>
+
+                <div className="pt-4">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Commission Rate (%)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.1"
+                    value={commissionRate}
+                    onChange={(e) => setCommissionRate(parseFloat(e.target.value) || 0)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="Enter commission rate"
+                  />
+                  <p className="text-xs text-gray-500 mt-1">
+                    Rate must be between 0% and 100%
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-6 flex justify-end space-x-3">
+                <button
+                  onClick={() => setShowCommissionModal(false)}
+                  className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleUpdateCommission}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                >
+                  Update Commission
                 </button>
               </div>
             </div>

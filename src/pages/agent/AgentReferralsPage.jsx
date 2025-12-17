@@ -24,7 +24,7 @@ const AgentReferralsPage = () => {
     try {
       setLoading(true);
       const response = await api.get('/users/my-referrals');
-      setReferrals(response.data?.data || []);
+      setReferrals(response.data?.data?.users || []);
     } catch (error) {
       console.error('Error fetching referrals:', error);
       toast.error('Failed to fetch referrals');
@@ -121,7 +121,7 @@ const AgentReferralsPage = () => {
             <div>
               <p className="text-sm text-gray-500">Active Users</p>
               <p className="text-2xl font-bold text-green-600">
-                {referrals.filter(r => r.status === 'active').length}
+                {referrals.filter(r => r.is_active !== false).length}
               </p>
             </div>
             <Users className="text-green-500" size={24} />

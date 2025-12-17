@@ -137,16 +137,22 @@ const GeneratePage = () => {
   };
 
   const handleBackToDashboard = () => {
-    // Navigate back to admin generate page if in admin mode
+    // Navigate back to appropriate dashboard based on user role
     if (isAdminMode) {
       navigate('/admin/generate');
+    } else if (user?.role === 'agent') {
+      navigate('/agent/dashboard');
     } else {
       navigate('/dashboard');
     }
   };
 
   const handleMyReports = () => {
-    navigate('/reports');
+    if (user?.role === 'agent') {
+      navigate('/agent/reports');
+    } else {
+      navigate('/reports');
+    }
   };
 
   const handleLogout = () => {
@@ -165,7 +171,7 @@ const GeneratePage = () => {
           <p className="text-gray-600 mb-4">
             Please select a template from the dashboard first.
           </p>
-          <Button onClick={() => navigate('/dashboard')} variant="primary">
+          <Button onClick={() => user?.role === 'agent' ? navigate('/agent/dashboard') : navigate('/dashboard')} variant="primary">
             <ArrowLeftIcon className="w-4 h-4 inline mr-2" />
             Back to Dashboard
           </Button>

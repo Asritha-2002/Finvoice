@@ -6,6 +6,7 @@
 import { useEffect, useState, useMemo, useRef, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
+import { useAuth } from "../hooks";
 import { Button, Loading } from "../components/common";
 import PaymentModal from "../components/common/PaymentModal";
 import { reportAPI } from "../api/endpoints";
@@ -53,6 +54,7 @@ const Stage1Page = () => {
   const [reportTitle, setReportTitle] = useState('');
   const [searchParams] = useSearchParams();
   const dispatch = useDispatch();
+  const { user } = useAuth();
   const reportId = searchParams.get("reportId");
   const templateId = searchParams.get("templateId");
   const isAdminMode = searchParams.get("admin") === "true";
@@ -678,7 +680,15 @@ const Stage1Page = () => {
       {/* Header */}
       <header className="flex items-center gap-3 px-4 py-3 border-b border-gray-200 bg-white">
         <Button
-          onClick={() => navigate(isAdminMode ? "/admin/generate" : "/dashboard")}
+          onClick={() => {
+            if (isAdminMode) {
+              navigate("/admin/generate");
+            } else if (user?.role === 'agent') {
+              navigate("/agent/dashboard");
+            } else {
+              navigate("/dashboard");
+            }
+          }}
           variant="secondary"
           size="sm"
         >
@@ -746,7 +756,7 @@ const Stage1Page = () => {
                   report again.
                 </p>
                 <Button
-                  onClick={() => navigate("/dashboard")}
+                  onClick={() => user?.role === 'agent' ? navigate("/agent/dashboard") : navigate("/dashboard")}
                   variant="primary"
                 >
                   <i className="fas fa-arrow-left mr-2"></i>

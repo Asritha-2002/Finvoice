@@ -133,10 +133,15 @@ const authSlice = createSlice({
         console.log('🔑 Login fulfilled - payload:', action.payload);
         state.loading = false;
         if (action.payload.success && action.payload.data) {
-          state.user = action.payload.data.user;
+          // Map phone to mobile for consistency
+          const userData = {
+            ...action.payload.data.user,
+            mobile: action.payload.data.user.phone || action.payload.data.user.mobile
+          };
+          state.user = userData;
           state.token = action.payload.data.token;
           state.isAuthenticated = true;
-          console.log('✅ Auth state updated - isAuthenticated:', true, 'user:', action.payload.data.user);
+          console.log('✅ Auth state updated - isAuthenticated:', true, 'user:', userData);
         } else {
           console.warn('⚠️ Login response structure unexpected:', action.payload);
         }
@@ -156,7 +161,12 @@ const authSlice = createSlice({
       .addCase(getProfile.fulfilled, (state, action) => {
         state.loading = false;
         if (action.payload.success && action.payload.data) {
-          state.user = action.payload.data.user;
+          // Map phone to mobile for consistency
+          const userData = {
+            ...action.payload.data,
+            mobile: action.payload.data.phone || action.payload.data.mobile
+          };
+          state.user = userData;
         }
       })
       .addCase(getProfile.rejected, (state, action) => {

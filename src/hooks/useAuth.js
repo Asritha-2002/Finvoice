@@ -9,6 +9,7 @@ import {
   logout,
   getProfile,
   clearError,
+  updateUser,
 } from '../store/slices/authSlice';
 
 /**
@@ -42,6 +43,10 @@ const useAuth = () => {
     dispatch(clearError());
   };
 
+  const handleUpdateUser = (userData) => {
+    dispatch(updateUser(userData));
+  };
+
   return {
     user,
     isAuthenticated,
@@ -51,6 +56,7 @@ const useAuth = () => {
     register: handleRegister,
     logout: handleLogout,
     getProfile: handleGetProfile,
+    updateUser: handleUpdateUser,
     clearError: handleClearError,
   };
 };

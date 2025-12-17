@@ -34,7 +34,7 @@ const AgentLayout = ({ children, activeTab }) => {
   };
 
   const navigation = [
-    { name: 'Dashboard', href: '/agent', icon: HomeIcon, tab: 'dashboard' },
+    { name: 'Dashboard', href: '/agent/dashboard', icon: HomeIcon, tab: 'dashboard' },
     { name: 'My Reports', href: '/agent/reports', icon: DocumentTextIcon, tab: 'reports' },
     { name: 'Referred Users', href: '/agent/referrals', icon: UsersIcon, tab: 'referrals' },
     { name: 'Commissions', href: '/agent/commissions', icon: CurrencyDollarIcon, tab: 'commissions' },
@@ -154,7 +154,7 @@ const AgentLayout = ({ children, activeTab }) => {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-y-auto">
+      <main className="flex-1 overflow-y-auto p-4">
         {children}
       </main>
     </div>

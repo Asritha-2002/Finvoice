@@ -21,6 +21,8 @@ const AgentProfilePage = () => {
   const [activeTab, setActiveTab] = useState('profile');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [isEditingPayment, setIsEditingPayment] = useState(false);
   
   const [profileData, setProfileData] = useState({
     name: '',
@@ -29,11 +31,13 @@ const AgentProfilePage = () => {
   });
 
   const [bankDetails, setBankDetails] = useState({
-    account_name: '',
+    account_holder_name: '',
     account_number: '',
     bank_name: '',
     ifsc_code: '',
-    branch: ''
+    branch: '',
+    upi_id: '',
+    phone_pe_number: ''
   });
 
   const [upiDetails, setUpiDetails] = useState({
@@ -46,20 +50,45 @@ const AgentProfilePage = () => {
     confirm_password: ''
   });
 
+  const [originalProfileData, setOriginalProfileData] = useState({
+    name: '',
+    email: '',
+    mobile: ''
+  });
+
+  const [originalBankDetails, setOriginalBankDetails] = useState({
+    account_holder_name: '',
+    account_number: '',
+    bank_name: '',
+    ifsc_code: '',
+    branch: '',
+    upi_id: '',
+    phone_pe_number: ''
+  });
+
   useEffect(() => {
     if (user) {
-      setProfileData({
+      const profileData = {
         name: user.name || '',
         email: user.email || '',
         mobile: user.mobile || ''
-      });
-      setBankDetails(user.bank_details || {
-        account_name: '',
+      };
+      setProfileData(profileData);
+      setOriginalProfileData(profileData);
+      
+      const bankDetails = {
+        account_holder_name: '',
         account_number: '',
         bank_name: '',
         ifsc_code: '',
-        branch: ''
-      });
+        branch: '',
+        upi_id: '',
+        phone_pe_number: '',
+        ...(user.bank_details || {})
+      };
+      setBankDetails(bankDetails);
+      setOriginalBankDetails(bankDetails);
+      
       setUpiDetails(user.upi_details || {
         upi_id: ''
       });
@@ -89,11 +118,21 @@ const AgentProfilePage = () => {
   const handleSaveProfile = async () => {
     try {
       setLoading(true);
-      await api.patch(`/users/${user._id}`, profileData);
-      toast.success('Profile updated successfully');
+      await api.put('/users/profile', profileData);
+      
+      // Fetch updated profile from server
+      const profileResponse = await api.get('/users/profile');
       if (updateUser) {
-        updateUser({ ...user, ...profileData });
+        // Map phone to mobile for consistency
+        const userData = profileResponse.data?.data || profileResponse.data;
+        const mappedUserData = {
+          ...userData,
+          mobile: userData.phone || userData.mobile
+        };
+        updateUser(mappedUserData);
       }
+      
+      toast.success('Profile updated successfully');
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to update profile');
     } finally {
@@ -101,17 +140,54 @@ const AgentProfilePage = () => {
     }
   };
 
+  const handleEditProfile = () => {
+    setIsEditing(true);
+  };
+
+  const handleCancelEdit = () => {
+    setProfileData(originalProfileData);
+    setIsEditing(false);
+  };
+
+  const handleSaveProfileChanges = async () => {
+    await handleSaveProfile();
+    setIsEditing(false);
+  };
+
+  const handleEditPayment = () => {
+    setIsEditingPayment(true);
+  };
+
+  const handleCancelPaymentEdit = () => {
+    setBankDetails(originalBankDetails);
+    setIsEditingPayment(false);
+  };
+
+  const handleSavePaymentChanges = async () => {
+    await handleSavePaymentDetails();
+    setIsEditingPayment(false);
+  };
+
   const handleSavePaymentDetails = async () => {
     try {
       setLoading(true);
-      await api.patch(`/users/${user._id}`, {
-        bank_details: bankDetails,
-        upi_details: upiDetails
+      await api.put('/users/profile', {
+        bank_details: bankDetails
       });
-      toast.success('Payment details updated successfully');
+      
+      // Fetch updated profile from server
+      const profileResponse = await api.get('/users/profile');
       if (updateUser) {
-        updateUser({ ...user, bank_details: bankDetails, upi_details: upiDetails });
+        // Map phone to mobile for consistency
+        const userData = profileResponse.data?.data || profileResponse.data;
+        const mappedUserData = {
+          ...userData,
+          mobile: userData.phone || userData.mobile
+        };
+        updateUser(mappedUserData);
       }
+      
+      toast.success('Payment details updated successfully');
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to update payment details');
     } finally {
@@ -132,7 +208,7 @@ const AgentProfilePage = () => {
 
     try {
       setLoading(true);
-      await api.patch(`/users/${user._id}/password`, {
+      await api.patch('/users/password', {
         current_password: passwordData.current_password,
         new_password: passwordData.new_password
       });
@@ -221,7 +297,10 @@ const AgentProfilePage = () => {
                       name="name"
                       value={profileData.name}
                       onChange={handleProfileChange}
-                      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                      disabled={!isEditing}
+                      className={`w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+                        !isEditing ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : ''
+                      }`}
                     />
                   </div>
                 </div>
@@ -236,8 +315,8 @@ const AgentProfilePage = () => {
                       type="email"
                       name="email"
                       value={profileData.email}
-                      onChange={handleProfileChange}
-                      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                      disabled
+                      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-500 cursor-not-allowed"
                     />
                   </div>
                 </div>
@@ -253,7 +332,10 @@ const AgentProfilePage = () => {
                       name="mobile"
                       value={profileData.mobile}
                       onChange={handleProfileChange}
-                      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                      disabled={!isEditing}
+                      className={`w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+                        !isEditing ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : ''
+                      }`}
                     />
                   </div>
                 </div>
@@ -272,14 +354,33 @@ const AgentProfilePage = () => {
               </div>
 
               <div className="flex justify-end pt-4 border-t border-gray-200">
-                <button
-                  onClick={handleSaveProfile}
-                  disabled={loading}
-                  className="flex items-center px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
-                >
-                  <Save size={18} className="mr-2" />
-                  {loading ? 'Saving...' : 'Save Changes'}
-                </button>
+                {!isEditing ? (
+                  <button
+                    onClick={handleEditProfile}
+                    className="flex items-center px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                  >
+                    <User size={18} className="mr-2" />
+                    Edit Profile
+                  </button>
+                ) : (
+                  <div className="flex space-x-3">
+                    <button
+                      onClick={handleCancelEdit}
+                      disabled={loading}
+                      className="flex items-center px-6 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors disabled:opacity-50"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={handleSaveProfileChanges}
+                      disabled={loading}
+                      className="flex items-center px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
+                    >
+                      <Save size={18} className="mr-2" />
+                      {loading ? 'Saving...' : 'Save Changes'}
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -300,10 +401,13 @@ const AgentProfilePage = () => {
                     </label>
                     <input
                       type="text"
-                      name="account_name"
-                      value={bankDetails.account_name}
+                      name="account_holder_name"
+                      value={bankDetails.account_holder_name}
                       onChange={handleBankChange}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                      disabled={!isEditingPayment}
+                      className={`w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+                        !isEditingPayment ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : ''
+                      }`}
                       placeholder="Enter account holder name"
                     />
                   </div>
@@ -316,7 +420,10 @@ const AgentProfilePage = () => {
                       name="account_number"
                       value={bankDetails.account_number}
                       onChange={handleBankChange}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                      disabled={!isEditingPayment}
+                      className={`w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+                        !isEditingPayment ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : ''
+                      }`}
                       placeholder="Enter account number"
                     />
                   </div>
@@ -329,7 +436,10 @@ const AgentProfilePage = () => {
                       name="bank_name"
                       value={bankDetails.bank_name}
                       onChange={handleBankChange}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                      disabled={!isEditingPayment}
+                      className={`w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+                        !isEditingPayment ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : ''
+                      }`}
                       placeholder="Enter bank name"
                     />
                   </div>
@@ -342,7 +452,10 @@ const AgentProfilePage = () => {
                       name="ifsc_code"
                       value={bankDetails.ifsc_code}
                       onChange={handleBankChange}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                      disabled={!isEditingPayment}
+                      className={`w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+                        !isEditingPayment ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : ''
+                      }`}
                       placeholder="Enter IFSC code"
                     />
                   </div>
@@ -355,7 +468,10 @@ const AgentProfilePage = () => {
                       name="branch"
                       value={bankDetails.branch}
                       onChange={handleBankChange}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                      disabled={!isEditingPayment}
+                      className={`w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+                        !isEditingPayment ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : ''
+                      }`}
                       placeholder="Enter branch name"
                     />
                   </div>
@@ -375,23 +491,61 @@ const AgentProfilePage = () => {
                   <input
                     type="text"
                     name="upi_id"
-                    value={upiDetails.upi_id}
-                    onChange={handleUpiChange}
-                    className="w-full md:w-1/2 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    value={bankDetails.upi_id}
+                    onChange={handleBankChange}
+                    disabled={!isEditingPayment}
+                    className={`w-full md:w-1/2 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+                      !isEditingPayment ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : ''
+                    }`}
                     placeholder="example@upi"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    PhonePe Number
+                  </label>
+                  <input
+                    type="text"
+                    name="phone_pe_number"
+                    value={bankDetails.phone_pe_number}
+                    onChange={handleBankChange}
+                    disabled={!isEditingPayment}
+                    className={`w-full md:w-1/2 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+                      !isEditingPayment ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : ''
+                    }`}
+                    placeholder="Enter PhonePe number"
                   />
                 </div>
               </div>
 
               <div className="flex justify-end pt-4 border-t border-gray-200">
-                <button
-                  onClick={handleSavePaymentDetails}
-                  disabled={loading}
-                  className="flex items-center px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
-                >
-                  <Save size={18} className="mr-2" />
-                  {loading ? 'Saving...' : 'Save Payment Details'}
-                </button>
+                {!isEditingPayment ? (
+                  <button
+                    onClick={handleEditPayment}
+                    className="flex items-center px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                  >
+                    <CreditCard size={18} className="mr-2" />
+                    Edit Payment Details
+                  </button>
+                ) : (
+                  <div className="flex space-x-3">
+                    <button
+                      onClick={handleCancelPaymentEdit}
+                      disabled={loading}
+                      className="flex items-center px-6 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors disabled:opacity-50"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={handleSavePaymentChanges}
+                      disabled={loading}
+                      className="flex items-center px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
+                    >
+                      <Save size={18} className="mr-2" />
+                      {loading ? 'Saving...' : 'Save Changes'}
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           )}

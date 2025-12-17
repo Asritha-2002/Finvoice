@@ -3,14 +3,15 @@
  * Login and Registration Forms - Modern Design
  */
 
-import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../hooks';
 import { Button, Input, Card } from '../components/common';
 import toast from 'react-hot-toast';
 
 const AuthPage = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { login, register, loading, error, clearError } = useAuth();
   const [activeTab, setActiveTab] = useState('login');
   
@@ -26,7 +27,17 @@ const AuthPage = () => {
     password: '',
     confirmPassword: '',
     role: 'user',
+    referral_code: '',
   });
+
+  // Check for referral code in URL parameters
+  useEffect(() => {
+    const refCode = searchParams.get('ref');
+    if (refCode) {
+      setRegisterData(prev => ({ ...prev, referral_code: refCode }));
+      setActiveTab('register'); // Switch to register tab
+    }
+  }, [searchParams]);
 
   const handleLoginChange = (e) => {
     setLoginData({ ...loginData, [e.target.name]: e.target.value });
@@ -93,6 +104,7 @@ const AuthPage = () => {
         password: '',
         confirmPassword: '',
         role: 'user',
+        referral_code: '',
       });
     } catch (err) {
       toast.error(err || 'Registration failed');
@@ -293,6 +305,21 @@ const AuthPage = () => {
                       <option value="ca">CA Professional</option>
                     </select>
                   </div>
+                </div>
+
+                {/* Referral Code */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2 font-['Inter']">
+                    Referral Code (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    name="referral_code"
+                    value={registerData.referral_code}
+                    onChange={handleRegisterChange}
+                    placeholder="Enter referral code"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all font-['Inter']"
+                  />
                 </div>
 
                 {/* Password and Confirm Password - Side by Side */}

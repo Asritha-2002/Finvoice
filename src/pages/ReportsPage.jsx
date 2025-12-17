@@ -539,7 +539,7 @@ const ReportsPage = () => {
             <p className="text-gray-600 mb-6">
               Generate your first report from the dashboard
             </p>
-            <Button onClick={() => navigate('/dashboard')} variant="primary">
+            <Button onClick={() => user?.role === 'agent' ? navigate('/agent/dashboard') : navigate('/dashboard')} variant="primary">
               <FileText className="w-4 h-4 mr-2" />
               Generate Report
             </Button>

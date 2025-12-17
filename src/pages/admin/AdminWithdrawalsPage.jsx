@@ -385,33 +385,94 @@ const AdminWithdrawalsPage = () => {
                 </div>
 
                 {/* Payment Details */}
-                {selectedWithdrawal.payment_method === 'bank_transfer' && selectedWithdrawal.agent_id?.bank_details && (
+                {selectedWithdrawal.payment_method === 'bank_transfer' && selectedWithdrawal.payment_details && (
                   <div className="pt-4 border-t border-gray-200">
                     <h4 className="font-medium text-gray-800 mb-2">Bank Details</h4>
                     <div className="bg-gray-50 p-3 rounded-lg text-sm space-y-1">
-                      <p><span className="text-gray-500">Account Name:</span> {selectedWithdrawal.agent_id.bank_details.account_name || 'N/A'}</p>
-                      <p><span className="text-gray-500">Account Number:</span> {selectedWithdrawal.agent_id.bank_details.account_number || 'N/A'}</p>
-                      <p><span className="text-gray-500">Bank Name:</span> {selectedWithdrawal.agent_id.bank_details.bank_name || 'N/A'}</p>
-                      <p><span className="text-gray-500">IFSC Code:</span> {selectedWithdrawal.agent_id.bank_details.ifsc_code || 'N/A'}</p>
+                      <p><span className="text-gray-500">Account Name:</span> {selectedWithdrawal.payment_details.account_holder_name || 'N/A'}</p>
+                      <p><span className="text-gray-500">Account Number:</span> {selectedWithdrawal.payment_details.account_number || 'N/A'}</p>
+                      <p><span className="text-gray-500">Bank Name:</span> {selectedWithdrawal.payment_details.bank_name || 'N/A'}</p>
+                      <p><span className="text-gray-500">IFSC Code:</span> {selectedWithdrawal.payment_details.ifsc_code || 'N/A'}</p>
                     </div>
                   </div>
                 )}
 
-                {selectedWithdrawal.payment_method === 'upi' && selectedWithdrawal.agent_id?.upi_details && (
+                {selectedWithdrawal.payment_method === 'upi' && selectedWithdrawal.payment_details && (
                   <div className="pt-4 border-t border-gray-200">
                     <h4 className="font-medium text-gray-800 mb-2">UPI Details</h4>
                     <div className="bg-gray-50 p-3 rounded-lg text-sm">
-                      <p><span className="text-gray-500">UPI ID:</span> {selectedWithdrawal.agent_id.upi_details.upi_id || 'N/A'}</p>
+                      <p><span className="text-gray-500">UPI ID:</span> {selectedWithdrawal.payment_details.upi_id || 'N/A'}</p>
                     </div>
                   </div>
                 )}
 
-                {/* Admin Notes */}
-                {selectedWithdrawal.admin_notes && (
+                {/* Razorpay Payout Details */}
+                {(selectedWithdrawal.razorpay_payout_id || selectedWithdrawal.payment_link_url) && (
                   <div className="pt-4 border-t border-gray-200">
-                    <h4 className="font-medium text-gray-800 mb-2">Admin Notes</h4>
+                    <h4 className="font-medium text-gray-800 mb-2">Razorpay Payment Details</h4>
+                    <div className="bg-blue-50 p-3 rounded-lg text-sm space-y-1">
+                      {selectedWithdrawal.razorpay_payout_id && (
+                        <p><span className="text-gray-600">Payout ID:</span> {selectedWithdrawal.razorpay_payout_id}</p>
+                      )}
+                      {selectedWithdrawal.payment_link_id && (
+                        <p><span className="text-gray-600">Payment Link ID:</span> {selectedWithdrawal.payment_link_id}</p>
+                      )}
+                      {selectedWithdrawal.payout_status && (
+                        <p><span className="text-gray-600">Status:</span> 
+                          <span className={`ml-1 px-2 py-1 text-xs rounded-full ${
+                            selectedWithdrawal.payout_status === 'processed' ? 'bg-green-100 text-green-800' :
+                            selectedWithdrawal.payout_status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                            selectedWithdrawal.payout_status === 'failed' ? 'bg-red-100 text-red-800' :
+                            'bg-gray-100 text-gray-800'
+                          }`}>
+                            {selectedWithdrawal.payout_status}
+                          </span>
+                        </p>
+                      )}
+                      {selectedWithdrawal.payment_link_url && (
+                        <p><span className="text-gray-600">Payment Link:</span> 
+                          <a 
+                            href={selectedWithdrawal.payment_link_url} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="ml-1 text-blue-600 hover:text-blue-800 underline"
+                          >
+                            Open Payment Link
+                          </a>
+                        </p>
+                      )}
+                      {selectedWithdrawal.transaction_id && (
+                        <p><span className="text-gray-600">Transaction ID:</span> {selectedWithdrawal.transaction_id}</p>
+                      )}
+                      {selectedWithdrawal.payout_failure_reason && (
+                        <p><span className="text-red-600">Failure Reason:</span> {selectedWithdrawal.payout_failure_reason}</p>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Invoice */}
+                {selectedWithdrawal.invoice_number && (
+                  <div className="pt-4 border-t border-gray-200">
+                    <h4 className="font-medium text-gray-800 mb-2">Invoice</h4>
+                    <div className="flex items-center space-x-2">
+                      <span className="text-sm text-gray-600">Invoice: {selectedWithdrawal.invoice_number}</span>
+                      <button
+                        onClick={() => {/* TODO: Generate PDF on frontend */}}
+                        className="px-3 py-1 bg-blue-600 text-white text-xs rounded-lg hover:bg-blue-700 transition-colors"
+                      >
+                        Download Invoice
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Admin Remarks */}
+                {selectedWithdrawal.admin_remarks && (
+                  <div className="pt-4 border-t border-gray-200">
+                    <h4 className="font-medium text-gray-800 mb-2">Admin Remarks</h4>
                     <p className="text-sm text-gray-600 bg-gray-50 p-3 rounded-lg">
-                      {selectedWithdrawal.admin_notes}
+                      {selectedWithdrawal.admin_remarks}
                     </p>
                   </div>
                 )}

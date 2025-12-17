@@ -32,6 +32,8 @@ import {
 import {
   AgentDashboardPage,
   AgentReferralsPage,
+  AgentReferralLinkPage,
+  AgentReportsPage,
   AgentCommissionsPage,
   AgentWithdrawalsPage,
   AgentProfilePage,
@@ -417,6 +419,10 @@ function App() {
 
         {/* Agent Routes */}
         <Route
+          path="/agent"
+          element={<Navigate to="/agent/dashboard" replace />}
+        />
+        <Route
           path="/agent/dashboard"
           element={
             <AgentRoute>
@@ -425,10 +431,26 @@ function App() {
           }
         />
         <Route
+          path="/agent/reports"
+          element={
+            <AgentRoute>
+              <AgentReportsPage />
+            </AgentRoute>
+          }
+        />
+        <Route
           path="/agent/referrals"
           element={
             <AgentRoute>
               <AgentReferralsPage />
+            </AgentRoute>
+          }
+        />
+        <Route
+          path="/agent/referral-link"
+          element={
+            <AgentRoute>
+              <AgentReferralLinkPage />
             </AgentRoute>
           }
         />

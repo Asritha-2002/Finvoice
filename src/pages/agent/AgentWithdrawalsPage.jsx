@@ -7,7 +7,9 @@ import {
   XCircle,
   AlertCircle,
   CreditCard,
-  Smartphone
+  Smartphone,
+  RefreshCw,
+  FileText
 } from 'lucide-react';
 import { AgentLayout } from '../../components/layouts';
 import useAuth from '../../hooks/useAuth';
@@ -26,9 +28,20 @@ const AgentWithdrawalsPage = () => {
     payment_method: 'bank_transfer'
   });
 
+  const [dataFetched, setDataFetched] = useState(false);
+
   useEffect(() => {
+    // Prevent double execution in React Strict Mode (development)
+    if (dataFetched) return;
+    
     fetchData();
-  }, []);
+    setDataFetched(true);
+    
+    // Refresh data every 30 seconds to show updated commission balances
+    const interval = setInterval(fetchData, 30000);
+    
+    return () => clearInterval(interval);
+  }, [dataFetched]);
 
   const fetchData = async () => {
     try {
@@ -36,26 +49,16 @@ const AgentWithdrawalsPage = () => {
 
       // Fetch withdrawals
       const withdrawalsResponse = await api.get('/withdrawals');
-      const withdrawalsList = withdrawalsResponse.data?.data || [];
+      const withdrawalsList = withdrawalsResponse.data?.data?.withdrawals || [];
       setWithdrawals(withdrawalsList);
 
-      // Calculate available balance (placeholder - would come from actual commission tracking)
-      const pendingWithdrawals = withdrawalsList
-        .filter(w => ['pending', 'approved'].includes(w.status))
-        .reduce((sum, w) => sum + (w.amount || 0), 0);
-
-      const completedWithdrawals = withdrawalsList
-        .filter(w => w.status === 'completed')
-        .reduce((sum, w) => sum + (w.amount || 0), 0);
-
-      // Fetch referrals to calculate earnings
+      // Fetch agent stats for real balance
       try {
-        const referralsResponse = await api.get('/users/my-referrals');
-        const referrals = referralsResponse.data?.data || [];
-        const totalEarnings = referrals.length * 50; // Placeholder calculation
-        setAvailableBalance(Math.max(0, totalEarnings - pendingWithdrawals - completedWithdrawals));
+        const statsResponse = await api.get('/users/agent-stats');
+        const agentStats = statsResponse.data?.data || {};
+        setAvailableBalance(agentStats.available_balance || 0);
       } catch (error) {
-        console.error('Error fetching referrals:', error);
+        console.error('Error fetching agent stats:', error);
         setAvailableBalance(0);
       }
 
@@ -65,6 +68,10 @@ const AgentWithdrawalsPage = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleRefresh = () => {
+    fetchData();
   };
 
   const handleInputChange = (e) => {
@@ -97,9 +104,39 @@ const AgentWithdrawalsPage = () => {
 
     try {
       setSubmitting(true);
+      
+      // Prepare payment details based on payment method
+      let payment_details = null;
+      
+      if (formData.payment_method === 'bank_transfer') {
+        if (!user?.bank_details?.account_number) {
+          toast.error('Please update your bank details in profile');
+          return;
+        }
+        payment_details = {
+          account_holder_name: user.bank_details.account_holder_name || user.name,
+          account_number: user.bank_details.account_number,
+          ifsc_code: user.bank_details.ifsc_code,
+          bank_name: user.bank_details.bank_name,
+          upi_id: user.bank_details.upi_id,
+          phone_pe_number: user.bank_details.phone_pe_number
+        };
+      } else if (formData.payment_method === 'upi') {
+        if (!user?.bank_details?.upi_id) {
+          toast.error('Please update your UPI ID in profile');
+          return;
+        }
+        payment_details = {
+          account_holder_name: user.name,
+          upi_id: user.bank_details.upi_id,
+          phone_pe_number: user.bank_details.phone_pe_number
+        };
+      }
+      
       await api.post('/withdrawals', {
         amount,
-        payment_method: formData.payment_method
+        payment_method: formData.payment_method,
+        payment_details
       });
       
       toast.success('Withdrawal request submitted successfully');
@@ -168,14 +205,23 @@ const AgentWithdrawalsPage = () => {
           <h1 className="text-2xl font-bold text-gray-800">Withdrawals</h1>
           <p className="text-gray-500 mt-1">Request and track your withdrawals</p>
         </div>
-        <button
-          onClick={() => setShowModal(true)}
-          disabled={availableBalance < 100}
-          className="mt-4 md:mt-0 flex items-center px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          <Plus size={18} className="mr-2" />
-          Request Withdrawal
-        </button>
+        <div className="flex space-x-3 mt-4 md:mt-0">
+          <button
+            onClick={handleRefresh}
+            className="flex items-center px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+          >
+            <RefreshCw size={18} className="mr-2" />
+            Refresh
+          </button>
+          <button
+            onClick={() => setShowModal(true)}
+            disabled={availableBalance < 100}
+            className="flex items-center px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <Plus size={18} className="mr-2" />
+            Request Withdrawal
+          </button>
+        </div>
       </div>
 
       {/* Balance Card */}
@@ -268,9 +314,61 @@ const AgentWithdrawalsPage = () => {
                   </span>
                 </div>
                 
-                {withdrawal.admin_notes && (
+                {/* Invoice Download */}
+                {withdrawal.invoice_number && (
+                  <div className="mt-2">
+                    <div className="flex items-center space-x-2">
+                      <span className="text-xs text-gray-500">Invoice: {withdrawal.invoice_number}</span>
+                      <button
+                        onClick={() => {/* TODO: Generate PDF on frontend */}}
+                        className="inline-flex items-center px-3 py-1 bg-blue-600 text-white text-xs rounded-lg hover:bg-blue-700 transition-colors"
+                      >
+                        <FileText size={12} className="mr-1" />
+                        Download Invoice
+                      </button>
+                    </div>
+                  </div>
+                )}
+                
+                {withdrawal.admin_remarks && (
                   <div className="mt-3 bg-gray-50 p-2 rounded text-sm text-gray-600">
-                    <span className="font-medium">Note:</span> {withdrawal.admin_notes}
+                    <span className="font-medium">Note:</span> {withdrawal.admin_remarks}
+                  </div>
+                )}
+
+                {/* Payout Status for Approved Withdrawals */}
+                {withdrawal.status === 'approved' && (
+                  <div className="mt-3 bg-green-50 p-3 rounded-lg border border-green-200">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-green-800">
+                          {withdrawal.payout_status === 'processed' ? 'Payment Sent' : 'Payment Processing'}
+                        </p>
+                        <p className="text-xs text-green-600">
+                          {withdrawal.payout_status === 'processed'
+                            ? `₹${withdrawal.amount} sent ${withdrawal.payment_method === 'upi'
+                                ? `to ${withdrawal.upi_id || 'your UPI ID'}`
+                                : `to A/C ${withdrawal.account_number ? '****' + withdrawal.account_number.slice(-4) : 'ending with ****'}`
+                              }`
+                            : `Your payment is being processed via ${withdrawal.payment_method === 'upi' ? 'UPI' : 'Bank Transfer'}`
+                          }
+                        </p>
+                        {withdrawal.razorpay_payout_id && (
+                          <p className="text-xs text-green-500 mt-1">
+                            Payout ID: {withdrawal.razorpay_payout_id}
+                          </p>
+                        )}
+                      </div>
+                      <div className="text-right">
+                        <span className={`px-2 py-1 text-xs rounded-full ${
+                          withdrawal.payout_status === 'processed'
+                            ? 'bg-green-100 text-green-800'
+                            : 'bg-yellow-100 text-yellow-800'
+                        }`}>
+                          {withdrawal.payout_status === 'processed' ? 'Completed' : 'Processing'}
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>
@@ -369,8 +467,8 @@ const AgentWithdrawalsPage = () => {
                       <p className="text-sm text-red-500">No bank details found. Please update your profile.</p>
                     )
                   ) : (
-                    user?.upi_details?.upi_id ? (
-                      <p className="text-sm text-gray-600">{user.upi_details.upi_id}</p>
+                    user?.bank_details?.upi_id ? (
+                      <p className="text-sm text-gray-600">{user.bank_details.upi_id}</p>
                     ) : (
                       <p className="text-sm text-red-500">No UPI ID found. Please update your profile.</p>
                     )

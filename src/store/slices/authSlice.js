@@ -167,6 +167,10 @@ const authSlice = createSlice({
             mobile: action.payload.data.phone || action.payload.data.mobile
           };
           state.user = userData;
+          
+          // Update localStorage to keep it in sync
+          const userKey = import.meta.env.VITE_USER_STORAGE_KEY || 'ca_user_data';
+          localStorage.setItem(userKey, JSON.stringify(userData));
         }
       })
       .addCase(getProfile.rejected, (state, action) => {

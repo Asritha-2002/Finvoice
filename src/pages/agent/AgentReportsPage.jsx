@@ -265,14 +265,6 @@ const AgentReportsPage = () => {
                             PDF
                           </button>
                         )}
-                        {report.excel_file_url && (
-                          <button
-                            onClick={() => handleDownload(report, 'excel')}
-                            className="px-3 py-1 text-sm text-green-600 hover:text-green-800 hover:bg-green-50 rounded-md transition-colors"
-                          >
-                            Excel
-                          </button>
-                        )}
                         {report.json_file_url && (
                           <button
                             onClick={() => handleDownload(report, 'json')}

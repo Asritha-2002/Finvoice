@@ -36,10 +36,20 @@ export const fetchProfile = createAsyncThunk(
 
 export const updateProfile = createAsyncThunk(
   'user/updateProfile',
-  async (profileData, { rejectWithValue }) => {
+  async (profileData, { dispatch, rejectWithValue }) => {
     try {
       console.log("triggred");
       const response = await api.user.updateProfile(profileData);
+      
+      // If update was successful, also update the auth state to keep it in sync
+      if (response.data && response.data.data) {
+        // Use a dynamic import to avoid circular dependency
+        const authActions = await import('./authSlice');
+        if (authActions && authActions.updateUser) {
+          dispatch(authActions.updateUser(response.data.data));
+        }
+      }
+      
       return response.data;
     } catch (error) {
       return rejectWithValue(error.response?.data?.error || 'Failed to update profile');

@@ -7,7 +7,7 @@
  * - Filter and search reports
  */
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import {
   FileText,
   Check,
@@ -28,9 +28,11 @@ import {
   User,
   Calendar,
   MessageSquare,
-  Loader2
+  Loader2,
+  Upload
 } from 'lucide-react';
 import { AdminLayout } from '../../components/layouts';
+import { useAuth } from '../../hooks';
 import api from '../../api/apiClient';
 import toast from 'react-hot-toast';
 
@@ -43,6 +45,7 @@ const VALIDATION_STATUSES = [
 ];
 
 const AdminReportsPage = () => {
+  const { user } = useAuth();
   const [reports, setReports] = useState([]);
   const [stats, setStats] = useState({
     pending: 0,
@@ -65,9 +68,16 @@ const AdminReportsPage = () => {
   const [showApproveModal, setShowApproveModal] = useState(false);
   const [showRejectModal, setShowRejectModal] = useState(false);
   const [showPdfViewer, setShowPdfViewer] = useState(false);
+  const [showUploadModal, setShowUploadModal] = useState(false);
   const [selectedReport, setSelectedReport] = useState(null);
   const [pdfBlobUrl, setPdfBlobUrl] = useState(null);
   const [loadingPdf, setLoadingPdf] = useState(false);
+  
+  // Upload modal state
+  const [uploadFile, setUploadFile] = useState(null);
+  const [revisionNotes, setRevisionNotes] = useState('');
+  const [uploadLoading, setUploadLoading] = useState(false);
+  const fileInputRef = useRef(null);
   
   // Form data for modals
   const [approvalNotes, setApprovalNotes] = useState('');
@@ -255,6 +265,85 @@ const AdminReportsPage = () => {
       toast.success('Excel downloaded');
     } catch (error) {
       toast.error('Failed to download Excel file');
+    }
+  };
+
+  const handleOpenUploadModal = (report) => {
+    setSelectedReport(report);
+    setUploadFile(null);
+    setRevisionNotes('');
+    setShowUploadModal(true);
+  };
+
+  const handleFileSelect = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      // Validate file type
+      const validTypes = [
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'application/vnd.ms-excel'
+      ];
+      const validExts = ['.xlsx', '.xls'];
+      const ext = file.name.toLowerCase().slice(file.name.lastIndexOf('.'));
+      
+      if (!validTypes.includes(file.type) && !validExts.includes(ext)) {
+        toast.error('Please select a valid Excel file (.xlsx or .xls)');
+        return;
+      }
+      
+      // Validate file size (25 MB)
+      if (file.size > 25 * 1024 * 1024) {
+        toast.error('File size must be less than 25 MB');
+        return;
+      }
+      
+      setUploadFile(file);
+    }
+  };
+
+  const handleUploadRevisedExcel = async () => {
+    if (!selectedReport || !uploadFile) {
+      toast.error('Please select an Excel file to upload');
+      return;
+    }
+    
+    try {
+      setUploadLoading(true);
+      
+      const formData = new FormData();
+      formData.append('excel', uploadFile);
+      if (revisionNotes.trim()) {
+        formData.append('revision_notes', revisionNotes.trim());
+      }
+      
+      const response = await api.post(
+        `/admin-reports/${selectedReport._id}/upload-revised-excel`,
+        formData,
+        {
+          headers: { 'Content-Type': 'multipart/form-data' },
+          timeout: 120000 // 2 minutes timeout for PDF regeneration
+        }
+      );
+      
+      if (response.data?.success) {
+        toast.success('Excel uploaded and PDF regenerated successfully');
+        setShowUploadModal(false);
+        setUploadFile(null);
+        setRevisionNotes('');
+        setSelectedReport(null);
+        fetchReports();
+      } else if (response.data?.partial_success) {
+        toast.warning('Excel uploaded but PDF regeneration failed. You may need to retry.');
+        setShowUploadModal(false);
+        fetchReports();
+      } else {
+        toast.error(response.data?.error || 'Upload failed');
+      }
+    } catch (error) {
+      console.error('Upload error:', error);
+      toast.error(error.response?.data?.error || 'Failed to upload revised Excel');
+    } finally {
+      setUploadLoading(false);
     }
   };
 
@@ -514,13 +603,13 @@ const AdminReportsPage = () => {
 
                     {/* Report Info */}
                     <div className={activeTab === 'pending_validation' ? 'col-span-3' : 'col-span-4'}>
-                      <h3 className="font-medium text-gray-800">{report.title}</h3>
+                      <h3 className="font-medium text-gray-800 truncate" title={report.title}>{report.title}</h3>
                       <div className="flex items-center gap-2 mt-1">
-                        <span className="text-xs px-2 py-0.5 bg-purple-100 text-purple-700 rounded-full">
+                        <span className="text-xs px-2 py-0.5 bg-purple-100 text-purple-700 rounded-full truncate" title={report.templateId || report.report_type}>
                           {report.templateId || report.report_type}
                         </span>
                         {report.client_name && (
-                          <span className="text-xs text-gray-500">• {report.client_name}</span>
+                          <span className="text-xs text-gray-500 truncate" title={report.client_name}>• {report.client_name}</span>
                         )}
                       </div>
                     </div>
@@ -575,8 +664,8 @@ const AdminReportsPage = () => {
                         <FileSpreadsheet size={18} />
                       </button>
 
-                      {/* Approve/Reject buttons for pending reports */}
-                      {['pending_validation', 'under_review'].includes(report.validation_status) && (
+                      {/* Approve/Reject buttons - only for under_review status (must start review first) */}
+                      {report.validation_status === 'under_review' && (
                         <>
                           <button
                             onClick={() => { setSelectedReport(report); setShowApproveModal(true); }}
@@ -595,14 +684,26 @@ const AdminReportsPage = () => {
                         </>
                       )}
 
-                      {/* Mark as Under Review */}
+                      {/* Mark as Under Review - Start Review button */}
                       {report.validation_status === 'pending_validation' && (
                         <button
                           onClick={() => handleMarkUnderReview(report)}
-                          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                          title="Mark Under Review"
+                          className="flex items-center gap-1 px-3 py-1.5 text-sm text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors border border-blue-200"
+                          title="Start Review"
                         >
-                          <AlertCircle size={18} />
+                          <AlertCircle size={16} />
+                          <span>Start Review</span>
+                        </button>
+                      )}
+
+                      {/* Upload Revised Excel - only for under_review status */}
+                      {report.validation_status === 'under_review' && (
+                        <button
+                          onClick={() => handleOpenUploadModal(report)}
+                          className="p-2 text-orange-600 hover:bg-orange-50 rounded-lg transition-colors"
+                          title="Upload Revised Excel"
+                        >
+                          <Upload size={18} />
                         </button>
                       )}
 
@@ -736,6 +837,28 @@ const AdminReportsPage = () => {
                 />
                 <span className="text-sm text-gray-700">Send approval email to user</span>
               </label>
+
+              {user?.signature_url ? (
+                <div className="bg-blue-50 p-3 rounded-lg border border-blue-100 flex items-start gap-3">
+                  <div className="mt-0.5">
+                    <CheckCircle className="text-blue-600" size={16} />
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-blue-800">Signature will be applied</p>
+                    <p className="text-[10px] text-blue-600 mt-0.5">Your digital signature will be automatically added to the PDF.</p>
+                  </div>
+                </div>
+              ) : (
+                <div className="bg-amber-50 p-3 rounded-lg border border-amber-100 flex items-start gap-3">
+                  <div className="mt-0.5">
+                    <AlertCircle className="text-amber-600" size={16} />
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-amber-800">No signature found</p>
+                    <p className="text-[10px] text-amber-600 mt-0.5">Upload your signature in Profile to include it in reports.</p>
+                  </div>
+                </div>
+              )}
             </div>
             
             <div className="p-6 border-t border-gray-200 flex justify-end gap-3">
@@ -873,6 +996,135 @@ const AdminReportsPage = () => {
               ) : (
                 <p className="text-red-600">Failed to load PDF</p>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Upload Revised Excel Modal */}
+      {showUploadModal && selectedReport && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full">
+            <div className="p-6 border-b border-gray-200">
+              <h2 className="text-xl font-semibold text-gray-800">Upload Revised Excel</h2>
+              <p className="text-gray-500 mt-1">{selectedReport.title}</p>
+            </div>
+            
+            <div className="p-6 space-y-4">
+              <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
+                <p className="text-sm text-orange-800">
+                  <strong>Note:</strong> Uploading a revised Excel will regenerate the PDF report automatically.
+                  The original files will be kept in the revision history.
+                </p>
+              </div>
+
+              {user?.signature_url && (
+                <div className="bg-blue-50 p-3 rounded-lg border border-blue-100 flex items-start gap-3">
+                  <div className="mt-0.5">
+                    <CheckCircle className="text-blue-600" size={16} />
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-blue-800">Signature will be applied</p>
+                    <p className="text-[10px] text-blue-600 mt-0.5">Your digital signature will be automatically added to the regenerated PDF.</p>
+                  </div>
+                </div>
+              )}
+
+              {/* File Upload Area */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Excel File <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleFileSelect}
+                  accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
+                  className="hidden"
+                />
+                <div
+                  onClick={() => fileInputRef.current?.click()}
+                  className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${
+                    uploadFile 
+                      ? 'border-green-400 bg-green-50' 
+                      : 'border-gray-300 hover:border-purple-400 hover:bg-purple-50'
+                  }`}
+                >
+                  {uploadFile ? (
+                    <div className="flex items-center justify-center gap-3">
+                      <FileSpreadsheet className="text-green-600" size={24} />
+                      <div className="text-left">
+                        <p className="text-sm font-medium text-gray-800">{uploadFile.name}</p>
+                        <p className="text-xs text-gray-500">
+                          {(uploadFile.size / 1024 / 1024).toFixed(2)} MB
+                        </p>
+                      </div>
+                      <button
+                        onClick={(e) => { e.stopPropagation(); setUploadFile(null); }}
+                        className="p-1 text-red-500 hover:bg-red-100 rounded"
+                      >
+                        <X size={16} />
+                      </button>
+                    </div>
+                  ) : (
+                    <div>
+                      <Upload className="mx-auto text-gray-400 mb-2" size={32} />
+                      <p className="text-sm text-gray-600">
+                        Click to select or drag & drop Excel file
+                      </p>
+                      <p className="text-xs text-gray-400 mt-1">
+                        Max size: 25 MB (.xlsx, .xls)
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Revision Notes */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Revision Notes (Optional)
+                </label>
+                <textarea
+                  value={revisionNotes}
+                  onChange={(e) => setRevisionNotes(e.target.value)}
+                  rows={2}
+                  placeholder="Describe what was changed..."
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
+                />
+              </div>
+            </div>
+            
+            <div className="p-6 border-t border-gray-200 flex justify-end gap-3">
+              <button
+                onClick={() => { 
+                  setShowUploadModal(false); 
+                  setSelectedReport(null); 
+                  setUploadFile(null);
+                  setRevisionNotes('');
+                }}
+                disabled={uploadLoading}
+                className="px-4 py-2 text-gray-600 hover:text-gray-800 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleUploadRevisedExcel}
+                disabled={uploadLoading || !uploadFile}
+                className="flex items-center px-6 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 disabled:opacity-50"
+              >
+                {uploadLoading ? (
+                  <>
+                    <Loader2 className="animate-spin mr-2" size={16} />
+                    Uploading & Regenerating...
+                  </>
+                ) : (
+                  <>
+                    <Upload size={16} className="mr-2" />
+                    Upload & Regenerate PDF
+                  </>
+                )}
+              </button>
             </div>
           </div>
         </div>

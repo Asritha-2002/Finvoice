@@ -56,6 +56,7 @@ const useAuth = () => {
     register: handleRegister,
     logout: handleLogout,
     getProfile: handleGetProfile,
+    refreshUser: handleGetProfile, // Alias for getProfile
     updateUser: handleUpdateUser,
     clearError: handleClearError,
   };

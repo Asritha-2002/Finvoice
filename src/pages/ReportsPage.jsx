@@ -169,20 +169,6 @@ const ReportsPage = () => {
     toast.success('Logged out successfully');
   };
 
-  const handleDownloadReport = async (report) => {
-    try {
-      if (report.excel_file_url) {
-        downloadFile(report.excel_file_url, `${report.title || 'report'}.xlsx`);
-        toast.success('Excel file download started');
-      } else {
-        toast.error('Excel file not available');
-      }
-    } catch (error) {
-      console.error('Error downloading report:', error);
-      toast.error('Failed to download report');
-    }
-  };
-
   const handleDownloadInvoice = async (report) => {
     try {
       // Create a temporary div to render the invoice
@@ -658,13 +644,13 @@ const ReportsPage = () => {
                               Invoice
                             </button>
                           )}
-                          {report.validation_status === 'approved' && report.excel_file_url && (
+                          {report.validation_status === 'approved' && report.pdf_file_url && (
                             <button
-                              onClick={() => handleDownloadReport(report)}
-                              className="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors duration-200"
+                              onClick={() => downloadFile(report.pdf_file_url, `${report.title || 'report'}.pdf`)}
+                              className="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200"
                             >
                               <Download className="w-4 h-4 mr-2" />
-                              Download Excel
+                              Download PDF
                             </button>
                           )}
                         </div>

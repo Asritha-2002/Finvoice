@@ -22,7 +22,8 @@ const ProfilePage = () => {
     phone: '',
     address: '',
     profile_logo: '',
-    company_logo: ''
+    company_logo: '',
+    signature_url: ''
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -43,7 +44,8 @@ const ProfilePage = () => {
         phone: user.phone || '',
         address: user.address || '',
         profile_logo: user.profile_logo || '',
-        company_logo: user.company_logo || ''
+        company_logo: user.company_logo || '',
+        signature_url: user.signature_url || ''
       });
     }
     // Update form data when profile is fetched (for latest data)
@@ -54,7 +56,8 @@ const ProfilePage = () => {
         phone: profile.phone || '',
         address: profile.address || '',
         profile_logo: profile.profile_logo || '',
-        company_logo: profile.company_logo || ''
+        company_logo: profile.company_logo || '',
+        signature_url: profile.signature_url || ''
       });
     }
   }, [user, profile]);
@@ -89,7 +92,7 @@ const ProfilePage = () => {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
+    if (e) e.preventDefault();
     setIsSubmitting(true);
 
     try {
@@ -206,6 +209,42 @@ const ProfilePage = () => {
               </div>
             </div>
 
+            {/* Signature Section (Admin Only) */}
+            {(user?.role === 'admin' || user?.role === 'super_admin') && (
+              <div className="border-b border-gray-200 pb-6">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">Digital Signature</h3>
+                <p className="text-sm text-gray-500 mb-4">
+                  This signature will be automatically stamped on all generated reports.
+                </p>
+                <div className="flex items-center gap-4">
+                  <div className="w-32 h-16 border border-gray-200 rounded bg-white flex items-center justify-center overflow-hidden">
+                    {formData.signature_url ? (
+                      <img
+                        src={formData.signature_url}
+                        alt="Signature"
+                        className="max-w-full max-h-full object-contain"
+                      />
+                    ) : (
+                      <span className="text-xs text-gray-400">No signature</span>
+                    )}
+                  </div>
+                  <div>
+                    <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
+                      <ArrowUpTrayIcon className="w-4 h-4" />
+                      <span>Upload Signature</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleFileUpload('signature_url')}
+                        className="hidden"
+                      />
+                    </label>
+                    <p className="text-sm text-gray-500 mt-1">Transparent PNG recommended. Max 2MB.</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Company Information */}
             <div className="border-b border-gray-200 pb-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Company Information</h3>
@@ -282,7 +321,6 @@ const ProfilePage = () => {
                 variant="primary"
                 loading={isSubmitting}
                 disabled={isSubmitting}
-                onClick={handleSubmit}
               >
                 Save Changes
               </Button>

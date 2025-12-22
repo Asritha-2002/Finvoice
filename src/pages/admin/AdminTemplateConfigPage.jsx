@@ -56,6 +56,7 @@ const AdminTemplateConfigPage = () => {
     after_generate_remove_formulas: [],
     after_generate_hide: [],
     after_generate_lock: [],
+    analysis_sheets: [],
     is_active: true,
     is_featured: false,
     display_order: 0
@@ -166,6 +167,7 @@ const AdminTemplateConfigPage = () => {
       after_generate_remove_formulas: template.after_generate_remove_formulas || [],
       after_generate_hide: template.after_generate_hide || [],
       after_generate_lock: template.after_generate_lock || [],
+      analysis_sheets: template.analysis_sheets || [],
       is_active: template.is_active,
       is_featured: template.is_featured || false,
       display_order: template.display_order || 0
@@ -202,7 +204,7 @@ const AdminTemplateConfigPage = () => {
       ...prev,
       sheet_pricing: [
         ...prev.sheet_pricing,
-        { sheet_name: '', display_name: '', price: 0, is_included: true, is_optional: false }
+        { sheet_name: '', display_name: '', price: 0, is_included: true, is_optional: false, is_visible: true }
       ]
     }));
   };
@@ -220,6 +222,32 @@ const AdminTemplateConfigPage = () => {
     setPricingData(prev => ({
       ...prev,
       sheet_pricing: prev.sheet_pricing.filter((_, i) => i !== index)
+    }));
+  };
+
+  const handleAddAnalysisSheet = () => {
+    setFormData(prev => ({
+      ...prev,
+      analysis_sheets: [
+        ...prev.analysis_sheets,
+        { sheet_name: '', display_name: '', required: false, is_visible: true, amount_display: '' }
+      ]
+    }));
+  };
+
+  const handleAnalysisSheetChange = (index, field, value) => {
+    setFormData(prev => ({
+      ...prev,
+      analysis_sheets: prev.analysis_sheets.map((sheet, i) => 
+        i === index ? { ...sheet, [field]: value } : sheet
+      )
+    }));
+  };
+
+  const handleRemoveAnalysisSheet = (index) => {
+    setFormData(prev => ({
+      ...prev,
+      analysis_sheets: prev.analysis_sheets.filter((_, i) => i !== index)
     }));
   };
 
@@ -261,6 +289,7 @@ const AdminTemplateConfigPage = () => {
       after_generate_remove_formulas: [],
       after_generate_hide: [],
       after_generate_lock: [],
+      analysis_sheets: [],
       is_active: true,
       is_featured: false,
       display_order: 0
@@ -462,6 +491,21 @@ const AdminTemplateConfigPage = () => {
                         )}
                       </div>
                     </div>
+
+                    <div>
+                      <h4 className="text-sm font-medium text-gray-700 mb-2">Analysis Sheets (Term Loan)</h4>
+                      <div className="flex flex-wrap gap-1">
+                        {(template.analysis_sheets || []).map((sheet, i) => (
+                          <span key={i} className="text-xs px-2 py-1 bg-white rounded border flex items-center gap-1">
+                            {sheet.sheet_name}
+                            {sheet.required && <span className="text-[10px] text-red-500 font-bold">*</span>}
+                          </span>
+                        ))}
+                        {(!template.analysis_sheets || template.analysis_sheets.length === 0) && (
+                          <span className="text-xs text-gray-400">None</span>
+                        )}
+                      </div>
+                    </div>
                   </div>
                   
                   {/* Sheet Pricing */}
@@ -637,6 +681,89 @@ const AdminTemplateConfigPage = () => {
                       placeholder="Coverpage"
                     />
                   </div>
+
+                  {/* Analysis Sheets Configuration */}
+                  <div className="border-t border-gray-100 pt-4">
+                    <div className="flex justify-between items-center mb-3">
+                      <h4 className="text-sm font-medium text-gray-700">Analysis Sheets (Term Loan Only)</h4>
+                      <button
+                        type="button"
+                        onClick={handleAddAnalysisSheet}
+                        className="text-xs flex items-center text-purple-600 hover:text-purple-700"
+                      >
+                        <Plus size={14} className="mr-1" />
+                        Add Sheet
+                      </button>
+                    </div>
+                    
+                    <div className="space-y-3">
+                      {formData.analysis_sheets.map((sheet, index) => (
+                        <div key={index} className="grid grid-cols-12 gap-2 items-center bg-gray-50 p-2 rounded-lg">
+                          <div className="col-span-2">
+                            <input
+                              type="text"
+                              value={sheet.sheet_name}
+                              onChange={(e) => handleAnalysisSheetChange(index, 'sheet_name', e.target.value)}
+                              placeholder="Sheet Name"
+                              className="w-full px-2 py-1 text-xs border border-gray-300 rounded"
+                            />
+                          </div>
+                          <div className="col-span-3">
+                            <input
+                              type="text"
+                              value={sheet.display_name}
+                              onChange={(e) => handleAnalysisSheetChange(index, 'display_name', e.target.value)}
+                              placeholder="Display Name"
+                              className="w-full px-2 py-1 text-xs border border-gray-300 rounded"
+                            />
+                          </div>
+                          <div className="col-span-3">
+                            <input
+                              type="text"
+                              value={sheet.amount_display || ''}
+                              onChange={(e) => handleAnalysisSheetChange(index, 'amount_display', e.target.value)}
+                              placeholder="Amt Display (e.g. ₹500)"
+                              className="w-full px-2 py-1 text-xs border border-gray-300 rounded"
+                            />
+                          </div>
+                          <div className="col-span-3 flex items-center justify-around">
+                            <label className="flex items-center cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={sheet.required}
+                                onChange={(e) => handleAnalysisSheetChange(index, 'required', e.target.checked)}
+                                className="h-3 w-3 text-purple-600 rounded"
+                              />
+                              <span className="ml-1 text-[10px] text-gray-600">Req</span>
+                            </label>
+                            <label className="flex items-center cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={sheet.is_visible !== false}
+                                onChange={(e) => handleAnalysisSheetChange(index, 'is_visible', e.target.checked)}
+                                className="h-3 w-3 text-purple-600 rounded"
+                              />
+                              <span className="ml-1 text-[10px] text-gray-600">Visible</span>
+                            </label>
+                          </div>
+                          <div className="col-span-1 flex justify-end">
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveAnalysisSheet(index)}
+                              className="text-red-500 hover:text-red-700"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                      {formData.analysis_sheets.length === 0 && (
+                        <p className="text-xs text-gray-400 text-center py-2 italic">
+                          No analysis sheets configured.
+                        </p>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -806,6 +933,15 @@ const AdminTemplateConfigPage = () => {
                             className="mr-1"
                           />
                           Optional
+                        </label>
+                        <label className="flex items-center text-sm">
+                          <input
+                            type="checkbox"
+                            checked={sp.is_visible !== false}
+                            onChange={(e) => handleSheetPricingChange(index, 'is_visible', e.target.checked)}
+                            className="mr-1"
+                          />
+                          Visible
                         </label>
                         <button
                           type="button"

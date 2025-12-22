@@ -7,51 +7,17 @@ import { useEffect, useState, useMemo, useRef, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { useAuth } from "../hooks";
-import { Button, Loading } from "../components/common";
-import PaymentModal from "../components/common/PaymentModal";
+import { Button, Loading, PaymentModal, AnalysisSheetsModal } from "../components/common";
 import { reportAPI } from "../api/endpoints";
 import { deductAICredits } from "../store/slices/walletSlice";
 import { applyFinalEdits } from "../store/slices/reportSlice";
 import toast from "react-hot-toast";
 
-const TERM_LOAN_FULL_REPORT_SHEETS = [
-  "Cover page",
-  "Index",
-  "profile",
-  "Descriptive",
-  "project cost",
-  "PL BS",
-  "Graph",
-  "RATIO",
-  "FA Sch",
-  "Dep IT act",
-  "Loan sch",
-  "Repayment",
-  "CFs",
-  "IRR",
-  "MIRR",
-  "NPV",
-  "PI Index",
-  "WACC",
-  "Payback period I",
-  "Payback period II",
-  "Altman Z",
-  "Sensitivity Analysis",
-  "workings for sensittivity1",
-  "Workings for Sensitivity2",
-  "CF workings",
-  "Final workings",
-  "MPBF ",
-  "workings for sensitivity1",
-  "Gaurantors",
-  "BEP analysis",
-  "Sales",
-];
-
 const Stage1Page = () => {
   const navigate = useNavigate();
-  const [showPaymentModal, setShowPaymentModal] = useState(false);
-  const [reportTitle, setReportTitle] = useState('');
+  const [showPaymentModal, setShowPaymentModal] = useState(false);  const [showAnalysisModal, setShowAnalysisModal] = useState(false);
+  const [analysisData, setAnalysisData] = useState(null);  const [reportTitle, setReportTitle] = useState('');
+  const [initialSheetSelections, setInitialSheetSelections] = useState(null);
   const [searchParams] = useSearchParams();
   const dispatch = useDispatch();
   const { user } = useAuth();
@@ -604,19 +570,38 @@ const Stage1Page = () => {
       return;
     }
 
-    // Show payment modal for regular users
+    const isTermLoan = (templateId || "").toUpperCase().includes("TERM_LOAN");
+
+    if (isTermLoan) {
+      setShowAnalysisModal(true);
+    } else {
+      // Show payment modal for regular users
+      const title = `${templateId} Report - ${new Date().toLocaleDateString()}`;
+      setReportTitle(title);
+      setShowPaymentModal(true);
+    }
+  };
+
+  const handleAnalysisConfirm = (data) => {
+    setAnalysisData(data);
+    setShowAnalysisModal(false);
+    
     const title = `${templateId} Report - ${new Date().toLocaleDateString()}`;
     setReportTitle(title);
+    
+    // Pass analysis selections to payment modal
+    setInitialSheetSelections(data.allSelections || {});
+    
     setShowPaymentModal(true);
   };
 
   const handlePaymentSuccess = async (paymentData) => {
     console.log('✅ Payment successful:', paymentData);
     // Store the paid report_id to link the generation
-    await generateReport(paymentData.report_id);
+    await generateReport(paymentData.report_id, analysisData);
   };
 
-  const generateReport = async (paidReportId = null) => {
+  const generateReport = async (paidReportId = null, analysisOptions = null) => {
     try {
       setIsGeneratingFullReport(true);
       toast.loading(
@@ -630,15 +615,11 @@ const Stage1Page = () => {
       console.log("🚀 Generating full AI report with form data:", formData);
       console.log("🔑 Admin mode:", isAdminMode);
 
-      const selectedSheets = isTermLoanTemplate
-        ? TERM_LOAN_FULL_REPORT_SHEETS
-        : undefined;
-
       // Call the full report generation API
       const result = await reportAPI.generateFullReport(templateId, formData, {
-        sheets: selectedSheets,
         isAdmin: isAdminMode,
         paidReportId: paidReportId, // Link to the paid report
+        analysisOptions: analysisOptions // Pass analysis options to backend
       });
 
       toast.dismiss("fullReportGeneration");
@@ -698,10 +679,10 @@ const Stage1Page = () => {
         {/* <Button onClick={handleProceed} variant="primary" size="md">
           Edit Report
         </Button> */}
-        <Button onClick={handleDownloadExcel} variant="outline" size="md">
+        {/* <Button onClick={handleDownloadExcel} variant="outline" size="md">
           <i className="fas fa-download mr-2"></i>
           Download Excel
-        </Button>
+        </Button> */}
         {isEditableTemplate && (
           <Button
             onClick={() => setIsEditMode((prev) => !prev)}
@@ -902,7 +883,16 @@ const Stage1Page = () => {
         onClose={() => setShowPaymentModal(false)}
         templateId={templateId}
         reportTitle={reportTitle}
+        initialSelections={initialSheetSelections}
         onPaymentSuccess={handlePaymentSuccess}
+        analysisOptions={analysisData}
+      />
+
+      <AnalysisSheetsModal
+        isOpen={showAnalysisModal}
+        onClose={() => setShowAnalysisModal(false)}
+        templateId={templateId}
+        onConfirm={handleAnalysisConfirm}
       />
     </div>
   );

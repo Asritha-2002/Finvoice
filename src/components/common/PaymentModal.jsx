@@ -12,7 +12,9 @@ const PaymentModal = ({
   onClose, 
   templateId, 
   reportTitle,
-  onPaymentSuccess 
+  initialSelections,
+  onPaymentSuccess,
+  analysisOptions
 }) => {
   const [loading, setLoading] = useState(false);
   const [pricing, setPricing] = useState(null);
@@ -30,16 +32,34 @@ const PaymentModal = ({
     try {
       setLoadingPricing(true);
       const response = await pricingAPI.getTemplatePricing(templateId);
-      setPricing(response.data);
+      const pricingData = response.data;
+      setPricing(pricingData);
       
-      // Initialize selected sheets (all included sheets are selected by default)
-      if (response.data.sheet_pricing && Array.isArray(response.data.sheet_pricing)) {
-        const initialSelection = {};
-        response.data.sheet_pricing.forEach(sheet => {
-          initialSelection[sheet.sheet_name] = sheet.is_included;
+      const initialSelection = {};
+
+      // 1. Initialize from analysis_sheets (Term Loan specific)
+      if (pricingData.analysis_sheets && Array.isArray(pricingData.analysis_sheets)) {
+        pricingData.analysis_sheets.forEach(sheet => {
+          if (initialSelections && initialSelections[sheet.sheet_name] !== undefined) {
+            initialSelection[sheet.sheet_name] = initialSelections[sheet.sheet_name];
+          } else {
+            initialSelection[sheet.sheet_name] = sheet.required || false;
+          }
         });
-        setSelectedSheets(initialSelection);
       }
+      
+      // 2. Initialize from sheet_pricing (General)
+      if (pricingData.sheet_pricing && Array.isArray(pricingData.sheet_pricing)) {
+        pricingData.sheet_pricing.forEach(sheet => {
+          if (initialSelections && initialSelections[sheet.sheet_name] !== undefined) {
+            initialSelection[sheet.sheet_name] = initialSelections[sheet.sheet_name];
+          } else if (initialSelection[sheet.sheet_name] === undefined) {
+            initialSelection[sheet.sheet_name] = sheet.is_included;
+          }
+        });
+      }
+
+      setSelectedSheets(initialSelection);
     } catch (error) {
       console.error('Failed to fetch pricing:', error);
       // Use default pricing if fetch fails
@@ -63,19 +83,53 @@ const PaymentModal = ({
   const calculateTotalPrice = () => {
     if (!pricing) return 500;
     
-    if (!pricing.sheet_pricing || pricing.sheet_pricing.length === 0) {
-      return pricing.effective_price || pricing.total_price || pricing.base_price || 500;
-    }
-
     let total = pricing.base_price || 0;
     
-    pricing.sheet_pricing.forEach(sheet => {
-      if (selectedSheets[sheet.sheet_name]) {
-        total += sheet.price || 0;
-      }
-    });
+    // Add prices from analysis_sheets
+    if (pricing.analysis_sheets && Array.isArray(pricing.analysis_sheets)) {
+      pricing.analysis_sheets.forEach(sheet => {
+        if (selectedSheets[sheet.sheet_name]) {
+          total += sheet.price || 0;
+        }
+      });
+    }
+
+    // Add prices from sheet_pricing (only if not already covered by analysis_sheets)
+    if (pricing.sheet_pricing && Array.isArray(pricing.sheet_pricing)) {
+      pricing.sheet_pricing.forEach(sheet => {
+        // Check if this sheet was already handled in analysis_sheets to avoid double charging
+        const isAnalysisSheet = pricing.analysis_sheets?.some(as => as.sheet_name === sheet.sheet_name);
+        if (!isAnalysisSheet && selectedSheets[sheet.sheet_name]) {
+          total += sheet.price || 0;
+        }
+      });
+    }
 
     return total;
+  };
+
+  const calculateAdditionalPrice = () => {
+    if (!pricing) return 0;
+    let additional = 0;
+
+    if (pricing.analysis_sheets && Array.isArray(pricing.analysis_sheets)) {
+      pricing.analysis_sheets.forEach(sheet => {
+        if (selectedSheets[sheet.sheet_name]) {
+          additional += sheet.price || 0;
+        }
+      });
+    }
+
+    if (pricing.sheet_pricing && Array.isArray(pricing.sheet_pricing)) {
+      pricing.sheet_pricing.forEach(sheet => {
+        const isAnalysisSheet = pricing.analysis_sheets?.some(as => as.sheet_name === sheet.sheet_name);
+        if (!isAnalysisSheet && selectedSheets[sheet.sheet_name]) {
+          additional += sheet.price || 0;
+        }
+      });
+    }
+    
+    return additional;
   };
 
   const handlePayment = async () => {
@@ -86,13 +140,34 @@ const PaymentModal = ({
       const finalAmount = calculateTotalPrice();
 
       // Prepare selected sheets data
-      const selectedSheetsData = pricing?.sheet_pricing?.filter(
-        sheet => selectedSheets[sheet.sheet_name]
-      ).map(sheet => ({
-        sheet_name: sheet.sheet_name,
-        display_name: sheet.display_name,
-        price: sheet.price
-      })) || [];
+      const selectedSheetsData = [];
+      
+      // Add analysis sheets
+      if (pricing?.analysis_sheets) {
+        pricing.analysis_sheets.forEach(sheet => {
+          if (selectedSheets[sheet.sheet_name]) {
+            selectedSheetsData.push({
+              sheet_name: sheet.sheet_name,
+              display_name: sheet.display_name,
+              price: sheet.price
+            });
+          }
+        });
+      }
+
+      // Add other sheets
+      if (pricing?.sheet_pricing) {
+        pricing.sheet_pricing.forEach(sheet => {
+          const isAnalysis = pricing.analysis_sheets?.some(as => as.sheet_name === sheet.sheet_name);
+          if (!isAnalysis && selectedSheets[sheet.sheet_name]) {
+            selectedSheetsData.push({
+              sheet_name: sheet.sheet_name,
+              display_name: sheet.display_name,
+              price: sheet.price
+            });
+          }
+        });
+      }
 
       // Step 1: Create payment order
       const orderResponse = await reportAPI.createReportPaymentOrder(
@@ -100,7 +175,8 @@ const PaymentModal = ({
         reportTitle || `Report - ${templateId}`,
         null, // stage_id
         finalAmount,
-        selectedSheetsData
+        selectedSheetsData,
+        analysisOptions
       );
 
       const { 
@@ -248,35 +324,90 @@ const PaymentModal = ({
 
               {/* Pricing Breakdown */}
               <div className="bg-white border border-gray-200 rounded-lg p-4 mb-4 max-h-64 overflow-y-auto">
-                <h3 className="font-semibold text-gray-900 mb-3">Pricing Details</h3>
+                <h3 className="font-semibold text-gray-900 mb-3">Price Summary</h3>
                 
                 {/* Base Price */}
-                <div className="flex justify-between items-center mb-3 pb-3 border-b border-gray-200">
-                  <span className="text-gray-700">Base Price</span>
-                  <span className="font-semibold text-gray-900">₹{pricing?.base_price || 0}</span>
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-gray-600">Base Price:</span>
+                  <span className="font-medium text-gray-900">₹{pricing?.base_price || 0}</span>
                 </div>
 
-                {/* Sheet Pricing */}
-                {pricing?.sheet_pricing && pricing.sheet_pricing.length > 0 && (
-                  <div className="space-y-2">
-                    <p className="text-sm font-medium text-gray-700 mb-2">Additional Sheets:</p>
-                    {pricing.sheet_pricing.map((sheet, index) => (
+                {/* Additional Sheets Total */}
+                <div className="flex justify-between items-center mb-3 pb-3 border-b border-gray-200">
+                  <span className="text-gray-600">+ Included Sheets:</span>
+                  <span className="font-medium text-gray-900">₹{calculateAdditionalPrice()}</span>
+                </div>
+
+                {/* Sheet Selection List */}
+                {((pricing?.analysis_sheets && pricing.analysis_sheets.length > 0) || 
+                  (pricing?.sheet_pricing && pricing.sheet_pricing.length > 0)) && (
+                  <div className="space-y-2 mt-4">
+                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Selected Analysis Sheets:</p>
+                    
+                    {/* Show Analysis Sheets first (Term Loan) */}
+                    {pricing?.analysis_sheets?.filter(s => s.is_visible !== false).map((sheet, index) => (
                       <label 
-                        key={index}
-                        className="flex items-center justify-between p-2 hover:bg-gray-50 rounded cursor-pointer transition-colors"
+                        key={`analysis-${index}`}
+                        className={`flex items-center justify-between p-2 rounded cursor-pointer transition-colors ${
+                          selectedSheets[sheet.sheet_name] ? 'bg-purple-50 border border-purple-100' : 'hover:bg-gray-50 border border-transparent'
+                        }`}
                       >
                         <div className="flex items-center flex-1">
                           <input
                             type="checkbox"
                             checked={selectedSheets[sheet.sheet_name] || false}
                             onChange={() => toggleSheet(sheet.sheet_name)}
-                            className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                            disabled={sheet.required}
+                            className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500 disabled:opacity-50"
                           />
-                          <span className="ml-3 text-sm text-gray-700">
-                            {sheet.display_name || sheet.sheet_name}
-                          </span>
+                          <div className="ml-3">
+                            <p className="text-sm font-medium text-gray-700">
+                              {sheet.display_name || sheet.sheet_name}
+                            </p>
+                            {sheet.required && (
+                              <p className="text-[10px] text-gray-500">Required</p>
+                            )}
+                          </div>
                         </div>
-                        <span className="text-sm font-medium text-gray-900">
+                        <span className="text-sm font-semibold text-gray-900">
+                          ₹{sheet.price || 0}
+                        </span>
+                      </label>
+                    ))}
+
+                    {/* Show other sheet pricing only if not already in analysis_sheets and not "Cover" or "Pla" if analysis exists */}
+                    {pricing?.sheet_pricing?.filter(s => {
+                      if (s.is_visible === false) return false;
+                      const isAnalysis = pricing.analysis_sheets?.some(as => as.sheet_name === s.sheet_name);
+                      const isCoverOrPla = s.sheet_name.toLowerCase().includes('cover') || s.sheet_name.toLowerCase().includes('pla');
+                      // If analysis sheets exist, hide cover/pla from this list as per user request
+                      if (pricing.analysis_sheets?.length > 0 && isCoverOrPla) return false;
+                      return !isAnalysis;
+                    }).map((sheet, index) => (
+                      <label 
+                        key={`sheet-${index}`}
+                        className={`flex items-center justify-between p-2 rounded cursor-pointer transition-colors ${
+                          selectedSheets[sheet.sheet_name] ? 'bg-purple-50 border border-purple-100' : 'hover:bg-gray-50 border border-transparent'
+                        }`}
+                      >
+                        <div className="flex items-center flex-1">
+                          <input
+                            type="checkbox"
+                            checked={selectedSheets[sheet.sheet_name] || false}
+                            onChange={() => toggleSheet(sheet.sheet_name)}
+                            disabled={!sheet.is_optional}
+                            className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500 disabled:opacity-50"
+                          />
+                          <div className="ml-3">
+                            <p className="text-sm font-medium text-gray-700">
+                              {sheet.display_name || sheet.sheet_name}
+                            </p>
+                            {!sheet.is_optional && (
+                              <p className="text-[10px] text-gray-500">Required</p>
+                            )}
+                          </div>
+                        </div>
+                        <span className="text-sm font-semibold text-gray-900">
                           ₹{sheet.price || 0}
                         </span>
                       </label>
@@ -292,12 +423,12 @@ const PaymentModal = ({
               </div>
 
               {/* Total Amount */}
-              <div className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg p-4 mb-4">
+              <div className="bg-gradient-to-r from-purple-600 to-blue-600 rounded-lg p-4 mb-4 text-white shadow-md">
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-700 font-medium">Total Amount</span>
-                  <span className="text-3xl font-bold text-gray-900">
+                  <span className="font-medium opacity-90">Total Price:</span>
+                  <span className="text-3xl font-bold">
                     ₹{amount}
-                    <span className="text-base text-gray-600 font-normal">.00</span>
+                    <span className="text-base font-normal opacity-80">.00</span>
                   </span>
                 </div>
               </div>

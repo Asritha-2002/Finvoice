@@ -212,6 +212,15 @@ const FRTermLoanWithStockForm = ({
     return defaults;
   });
 
+  // Track visited asset categories
+  const [visitedAssetCategories, setVisitedAssetCategories] = useState(new Set([0]));
+
+  // Track categories that have items entered
+  const [categoriesWithItems, setCategoriesWithItems] = useState(new Set());
+
+  // Error states for validation
+  const [assetValidationErrors, setAssetValidationErrors] = useState({});
+
   const sections = [
     { key: 'general', title: 'General Information', icon: DocumentTextIcon },
     { key: 'employment', title: 'Expected Employment Generation', icon: ChartBarIcon },
@@ -312,6 +321,26 @@ const FRTermLoanWithStockForm = ({
     const dataKey = sectionDataKeys[sectionKey];
     const required = requiredFields[dataKey] || [];
     
+    // Special validation for Schedule for Assets
+    if (sectionKey === 'assets') {
+      const assetCategories = Object.keys(ASSET_SECTIONS);
+      
+      // Check if all categories have been visited
+      if (visitedAssetCategories.size < assetCategories.length) {
+        return false;
+      }
+      
+      // Check that categories with items have loan percentages
+      for (const categoryName of categoriesWithItems) {
+        const loanPercentage = loanPercentages[categoryName];
+        if (loanPercentage === undefined || loanPercentage === null || loanPercentage === '' || loanPercentage === 0) {
+          return false;
+        }
+      }
+      
+      return true;
+    }
+    
     if (required.length === 0) return true;
     
     const sectionData = formData[dataKey] || {};
@@ -319,7 +348,7 @@ const FRTermLoanWithStockForm = ({
       const value = sectionData[fieldId];
       return value !== undefined && value !== null && value !== '';
     });
-  }, [formData, currentStep, sections]);
+  }, [formData, currentStep, sections, visitedAssetCategories, categoriesWithItems, loanPercentages]);
 
   const handleFieldChange = useCallback((sectionTitle, fieldId, value) => {
     setFormData(prev => ({
@@ -398,30 +427,104 @@ const FRTermLoanWithStockForm = ({
           [`e${emptyRow}`]: 0
         }
       }));
+      // Track that this category now has items
+      setCategoriesWithItems(prev => new Set([...prev, sectionName]));
     } else {
       alert('Maximum items reached for this category.');
     }
   }, [formData]);
 
   const updateAssetItem = useCallback((row, field, value) => {
-    setFormData(prev => ({
-      ...prev,
-      'Schedule for Assets': {
-        ...prev['Schedule for Assets'],
-        [`${field}${row}`]: value
+    // Find which category this row belongs to
+    let categoryName = null;
+    for (const [cat, config] of Object.entries(ASSET_SECTIONS)) {
+      if (row >= config.start && row <= config.end) {
+        categoryName = cat;
+        break;
       }
-    }));
+    }
+
+    setFormData(prev => {
+      const newData = {
+        ...prev,
+        'Schedule for Assets': {
+          ...prev['Schedule for Assets'],
+          [`${field}${row}`]: value
+        }
+      };
+
+      // Track categories with items
+      if (categoryName) {
+        const section = ASSET_SECTIONS[categoryName];
+        let hasItems = false;
+        for (let i = section.start; i <= section.end; i++) {
+          const desc = newData['Schedule for Assets'][`d${i}`] || '';
+          const amount = newData['Schedule for Assets'][`e${i}`] || '';
+          if (desc !== '' || (amount !== '' && amount !== 0 && amount !== '0')) {
+            hasItems = true;
+            break;
+          }
+        }
+        
+        setCategoriesWithItems(prev => {
+          const newSet = new Set(prev);
+          if (hasItems) {
+            newSet.add(categoryName);
+          } else {
+            newSet.delete(categoryName);
+          }
+          return newSet;
+        });
+      }
+
+      return newData;
+    });
   }, []);
 
   const removeAssetItem = useCallback((row) => {
-    setFormData(prev => ({
-      ...prev,
-      'Schedule for Assets': {
-        ...prev['Schedule for Assets'],
-        [`d${row}`]: '',
-        [`e${row}`]: ''
+    // Find which category this row belongs to
+    let categoryName = null;
+    for (const [cat, config] of Object.entries(ASSET_SECTIONS)) {
+      if (row >= config.start && row <= config.end) {
+        categoryName = cat;
+        break;
       }
-    }));
+    }
+
+    setFormData(prev => {
+      const newData = {
+        ...prev,
+        'Schedule for Assets': {
+          ...prev['Schedule for Assets'],
+          [`d${row}`]: '',
+          [`e${row}`]: ''
+        }
+      };
+
+      // Check if category still has items after removal
+      if (categoryName) {
+        const section = ASSET_SECTIONS[categoryName];
+        let hasItems = false;
+        for (let i = section.start; i <= section.end; i++) {
+          const desc = newData['Schedule for Assets'][`d${i}`] || '';
+          const amount = newData['Schedule for Assets'][`e${i}`] || '';
+          if (desc !== '' || (amount !== '' && amount !== 0 && amount !== '0')) {
+            hasItems = true;
+            break;
+          }
+        }
+        
+        if (!hasItems) {
+          setCategoriesWithItems(prev => {
+            const newSet = new Set(prev);
+            newSet.delete(categoryName);
+            return newSet;
+          });
+        }
+      }
+
+      return newData;
+    });
   }, []);
 
   const fillTestData = useCallback(() => {
@@ -476,8 +579,41 @@ const FRTermLoanWithStockForm = ({
     }));
   }, []);
 
+  // Handle asset tab switching with validation
+  const handleAssetTabChange = (newTabIndex) => {
+    const assetCategories = Object.keys(ASSET_SECTIONS);
+    const currentCategoryName = assetCategories[activeAssetTab];
+    const currentItems = getAssetItems(currentCategoryName);
+    const hasItems = currentItems.some(item => item.description.trim() !== '' || (item.amount && item.amount !== 0));
+    
+    // If current category has items, validate loan percentage
+    if (hasItems) {
+      const loanPercentage = loanPercentages[currentCategoryName];
+      if (loanPercentage === undefined || loanPercentage === null || loanPercentage === '' || loanPercentage === 0) {
+        setAssetValidationErrors(prev => ({
+          ...prev,
+          [currentCategoryName]: 'Please enter Loan Percentage (%) before switching to another category.'
+        }));
+        return; // Prevent tab switch
+      }
+    }
+
+    // Clear any existing error for current category
+    setAssetValidationErrors(prev => {
+      const newErrors = { ...prev };
+      delete newErrors[currentCategoryName];
+      return newErrors;
+    });
+
+    // Mark both current and new category as visited
+    setVisitedAssetCategories(prev => new Set([...prev, activeAssetTab, newTabIndex]));
+    
+    // Switch to new tab
+    setActiveAssetTab(newTabIndex);
+  };
+
   const handleNext = () => {
-    if (currentStep < sections.length - 1) {
+    if (canProceed && currentStep < sections.length - 1) {
       setCurrentStep(prev => prev + 1);
     }
   };
@@ -1003,13 +1139,21 @@ const FRTermLoanWithStockForm = ({
               <p className="text-sm text-blue-600">
                 Please enter the details for each asset category. Select a category tab to view its items.
               </p>
+              <div className="mt-3 p-3 bg-white rounded-lg border border-blue-200">
+                <p className="text-sm text-blue-700">
+                  <strong>Progress:</strong> {visitedAssetCategories.size} of {assetCategories.length} categories visited. 
+                  {visitedAssetCategories.size < assetCategories.length && (
+                    <span className="text-red-600 font-medium">Please visit all categories before proceeding.</span>
+                  )}
+                </p>
+              </div>
             </div>
 
             <div className="flex flex-wrap gap-2 pb-3 border-b border-gray-200">
               {assetCategories.map((categoryName, idx) => (
                 <button
                   key={categoryName}
-                  onClick={() => setActiveAssetTab(idx)}
+                  onClick={() => handleAssetTabChange(idx)}
                   type="button"
                   className={`px-3 py-1.5 rounded-lg transition-all duration-300 text-xs font-medium ${
                     activeAssetTab === idx 
@@ -1031,6 +1175,13 @@ const FRTermLoanWithStockForm = ({
                   </span>
                 </div>
               </div>
+
+              {/* Display validation errors */}
+              {assetValidationErrors[activeCategoryName] && (
+                <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+                  <p className="text-sm text-red-700 font-medium">{assetValidationErrors[activeCategoryName]}</p>
+                </div>
+              )}
               
               <div className="grid grid-cols-12 gap-3 mb-3">
                 <div className="col-span-6 font-semibold text-gray-800 bg-gray-100 p-2 rounded-lg text-xs">

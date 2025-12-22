@@ -95,14 +95,14 @@ const GeneratePage = () => {
   }, [templateId, template, user, dispatch]);
 
   useEffect(() => {
-    if (generatedExcel && generatedExcel.data && generatedExcel.data.excelBase64 && hasMounted.current) {
+    if (generatedExcel && generatedExcel.data && generatedExcel.data.htmlContent && hasMounted.current) {
       console.log('📢 [GeneratePage.useEffect] generatedExcel updated in Redux');
       console.log('📢 [GeneratePage.useEffect] generatedExcel object:', {
         success: generatedExcel?.success,
         message: generatedExcel?.message,
         hasData: !!generatedExcel?.data,
         fileName: generatedExcel?.data?.fileName,
-        base64Length: generatedExcel?.data?.excelBase64?.length
+        htmlContentLength: generatedExcel?.data?.htmlContent?.length
       });
       
       console.log('🚀 [GeneratePage.useEffect] Scheduling navigation in 100ms to ensure Redux state is stable');

@@ -25,18 +25,18 @@ const generateFinancialYearOptions = () => {
 
 // Asset categories with row ranges and loan cell mappings (K28-K39)
 const ASSET_SECTIONS = {
-  'Plant and Machinery': { start: 118, end: 127, loanCell: 'k28' },
-  'Service Equipment': { start: 128, end: 136, loanCell: 'k29' },
-  'Shed Construction and Civil works': { start: 137, end: 146, loanCell: 'k30' },
-  'Land': { start: 147, end: 149, loanCell: 'k31' },
-  'Electrical Items & fittings': { start: 150, end: 160, loanCell: 'k32' },
-  'Electronic Items': { start: 161, end: 170, loanCell: 'k33' },
-  'Furniture and Fittings': { start: 171, end: 180, loanCell: 'k34' },
-  'Vehicles': { start: 181, end: 190, loanCell: 'k35' },
-  'Live stock': { start: 191, end: 199, loanCell: 'k36' },
-  'Other Assets': { start: 200, end: 209, loanCell: 'k37' },
-  'Other Assets (Nil Depreciation)': { start: 210, end: 219, loanCell: 'k38' },
-  'Non Current Assets (Deposits , Advances etc)': { start: 220, end: 229, loanCell: 'k39' }
+  'Plant and Machinery': { start: 121, end: 130, loanCell: 'k28' },
+  'Service Equipment': { start: 131, end: 140, loanCell: 'k29' },
+  'Shed Construction and Civil works': { start: 141, end: 150, loanCell: 'k30' },
+  'Land': { start: 151, end: 153, loanCell: 'k31' },
+  'Electrical Items & fittings': { start: 154, end: 163, loanCell: 'k32' },
+  'Electronic Items': { start: 164, end: 173, loanCell: 'k33' },
+  'Furniture and Fittings': { start: 174, end: 183, loanCell: 'k34' },
+  'Vehicles': { start: 184, end: 193, loanCell: 'k35' },
+  'Live stock': { start: 194, end: 202, loanCell: 'k36' },
+  'Other Assets': { start: 203, end: 212, loanCell: 'k37' },
+  'Other Assets (Nil Depreciation)': { start: 213, end: 222, loanCell: 'k38' },
+  'Non Current Assets (Deposits , Advances etc)': { start: 223, end: 232, loanCell: 'k39' }
 };
 
 const FRTermLoanForm = ({
@@ -57,71 +57,70 @@ const FRTermLoanForm = ({
     'Schedule for Assets': {},
     'Schedule for Indirect Expenses': {
       'Administrative & Office Expenses': {
-        'd241': 'Office rent', 'e241': 0,
-        'd242': 'Electricity and water charges', 'e242': 0,
-        'd243': 'Telephone, mobile & internet expenses', 'e243': 0,
-        'd244': 'Postage and courier charges', 'e244': 0,
-        'd245': 'Printing and stationery', 'e245': 0,
-        'd246': 'Office maintenance & repairs', 'e246': 0,
-        'd247': 'Petrol, Diesel and Gas Charges', 'e247': 0,
-        'd248': 'Computer maintenance & AMC', 'e248': 0,
-        'd249': 'Legal and professional fees', 'e249': 0,
-        'd250': 'Audit fees', 'e250': 0,
-        'd251': 'Consultancy charges', 'e251': 0,
-        'd252': 'License and registration fees', 'e252': 0,
-        'd253': 'Bank charges', 'e253': 0,
-        'd254': 'Software subscription fees', 'e254': 0,
-        'd255': 'Security expenses', 'e255': 0,
-        'd256': 'Office cleaning expenses', 'e256': 0,
-        'd257': 'Staff welfare expenses', 'e257': 0,
-        'd258': 'Conveyance expenses', 'e258': 0,
-        'd259': 'Travelling expenses (non-production staff)', 'e259': 0,
-        'd260': 'Meeting & conference expenses', 'e260': 0,
-        'd261': 'Other Administrative & Office Expenses', 'e261': 0
+        'd238': 'Office rent', 'e238': 0,
+        'd239': 'Electricity and water charges', 'e239': 0,
+        'd240': 'Telephone, mobile & internet expenses', 'e240': 0,
+        'd241': 'Postage and courier charges', 'e241': 0,
+        'd242': 'Printing and stationery', 'e242': 0,
+        'd243': 'Office maintenance & repairs', 'e243': 0,
+        'd244': 'Petrol, Diesel and Gas Charges', 'e244': 0,
+        'd245': 'Computer maintenance & AMC', 'e245': 0,
+        'd246': 'Legal and professional fees', 'e246': 0,
+        'd247': 'Audit fees', 'e247': 0,
+        'd248': 'Consultancy charges', 'e248': 0,
+        'd249': 'License and registration fees', 'e249': 0,
+        'd250': 'Bank charges', 'e250': 0,
+        'd251': 'Software subscription fees', 'e251': 0,
+        'd252': 'Security expenses', 'e252': 0,
+        'd253': 'Office cleaning expenses', 'e253': 0,
+        'd254': 'Staff welfare expenses', 'e254': 0,
+        'd255': 'Conveyance expenses', 'e255': 0,
+        'd256': 'Travelling expenses (non-production staff)', 'e256': 0,
+        'd257': 'Meeting & conference expenses', 'e257': 0,
+        'd258': 'Other Administrative & Office Expenses', 'e258': 0
       },
       'Employee Related Expenses': {
-        'd262': 'Salaries and wages (office & admin staff)', 'e262': 0.22,
-        'd263': 'Provident fund and ESI contribution', 'e263': 0,
-        'd264': 'Gratuity and pension', 'e264': 0,
-        'd265': 'Staff training and development', 'e265': 0,
-        'd266': 'Recruitment expenses', 'e266': 0,
-        'd267': 'Employee insurance', 'e267': 0,
-        'd268': 'Refreshments & canteen expenses (office staff)', 'e268': 0,
-        'd269': 'Other Employee related expenses', 'e269': 0
+        'd260': 'Provident fund and ESI contribution', 'e260': 0,
+        'd261': 'Gratuity and pension', 'e261': 0,
+        'd262': 'Staff training and development', 'e262': 0,
+        'd263': 'Recruitment expenses', 'e263': 0,
+        'd264': 'Employee insurance', 'e264': 0,
+        'd265': 'Refreshments & canteen expenses (office staff)', 'e265': 0,
+        'd266': 'Other Employee related expenses', 'e266': 0
       },
       'Selling and Distribution Expenses': {
-        'd270': 'Advertising & publicity', 'e270': 0,
-        'd271': 'Sales promotion expenses', 'e271': 0,
-        'd272': 'Trade show / exhibition expenses', 'e272': 0,
-        'd273': 'Dealer commission', 'e273': 0,
-        'd274': 'Freight inward', 'e274': 0,
-        'd275': 'Freight and forwarding (outward)', 'e275': 0,
-        'd276': 'Packing and delivery expenses', 'e276': 0,
-        'd277': 'Customer discounts / rebates', 'e277': 0,
-        'd278': 'Warranty & after-sales service expenses', 'e278': 0,
-        'd279': 'Bad debts written off', 'e279': 0,
-        'd280': 'Business entertainment expenses', 'e280': 0.08,
-        'd281': 'Other Selling and Distribution Expenses', 'e281': 8000
+        'd267': 'Advertising & publicity', 'e267': 0,
+        'd268': 'Sales promotion expenses', 'e268': 0,
+        'd269': 'Trade show / exhibition expenses', 'e269': 0,
+        'd270': 'Dealer commission', 'e270': 0,
+        'd271': 'Freight inward', 'e271': 0,
+        'd272': 'Freight and forwarding (outward)', 'e272': 0,
+        'd273': 'Packing and delivery expenses', 'e273': 0,
+        'd274': 'Customer discounts / rebates', 'e274': 0,
+        'd275': 'Warranty & after-sales service expenses', 'e275': 0,
+        'd276': 'Bad debts written off', 'e276': 0,
+        'd277': 'Business entertainment expenses', 'e277': 0.08,
+        'd278': 'Other Selling and Distribution Expenses', 'e278': 8000
       },
       'General Overheads': {
-        'd282': 'Insurance (office, employee, general liability)', 'e282': 0,
-        'd283': 'Repairs & maintenance (non-production)', 'e283': 0,
-        'd284': 'Subscription & membership fees', 'e284': 0,
-        'd285': 'Vehicle running expenses (admin vehicles)', 'e285': 0,
-        'd286': 'Fuel & maintenance for delivery vehicles', 'e286': 0,
-        'd287': 'Rent, rates, and taxes (non-factory premises)', 'e287': 0,
-        'd288': 'AMC (Annual Maintenance Contracts)', 'e288': 0,
-        'd289': 'Other General Overhead expenses', 'e289': 0.1
+        'd279': 'Insurance (office, employee, general liability)', 'e279': 0,
+        'd280': 'Repairs & maintenance (non-production)', 'e280': 0,
+        'd281': 'Subscription & membership fees', 'e281': 0,
+        'd282': 'Vehicle running expenses (admin vehicles)', 'e282': 0,
+        'd283': 'Fuel & maintenance for delivery vehicles', 'e283': 0,
+        'd284': 'Rent, rates, and taxes (non-factory premises)', 'e284': 0,
+        'd285': 'AMC (Annual Maintenance Contracts)', 'e285': 0,
+        'd286': 'Other General Overhead expenses', 'e286': 0.1
       },
       'Miscellaneous Expenses': {
-        'd290': 'Donation & charity (if not CSR)', 'e290': 0,
-        'd291': 'CSR expenses', 'e291': 0,
-        'd292': 'Loss on sale of fixed assets', 'e292': 0,
-        'd293': 'Provision for doubtful debts', 'e293': 0,
-        'd294': 'Entertainment & hospitality', 'e294': 0,
-        'd295': 'Gifts and samples', 'e295': 0,
-        'd296': 'Internet domain renewal & web hosting', 'e296': 0,
-        'd297': 'Miscellaneous expenses', 'e297': 0
+        'd287': 'Donation & charity (if not CSR)', 'e287': 0,
+        'd288': 'CSR expenses', 'e288': 0,
+        'd289': 'Loss on sale of fixed assets', 'e289': 0,
+        'd290': 'Provision for doubtful debts', 'e290': 0,
+        'd291': 'Entertainment & hospitality', 'e291': 0,
+        'd292': 'Gifts and samples', 'e292': 0,
+        'd293': 'Internet domain renewal & web hosting', 'e293': 0,
+        'd294': 'Miscellaneous expenses', 'e294': 0
       }
     }
   };
@@ -159,6 +158,15 @@ const FRTermLoanForm = ({
     });
     return defaults;
   });
+
+  // Track visited asset categories
+  const [visitedAssetCategories, setVisitedAssetCategories] = useState(new Set([0]));
+
+  // Track categories that have items entered
+  const [categoriesWithItems, setCategoriesWithItems] = useState(new Set());
+
+  // Error states for validation
+  const [assetValidationErrors, setAssetValidationErrors] = useState({});
 
   const sections = [
     { key: 'general', title: 'General Information', icon: DocumentTextIcon },
@@ -200,9 +208,9 @@ const FRTermLoanForm = ({
   const requiredFields = {
     'General Information': ['i7', 'i8', 'i9', 'i14', 'i15', 'i16', 'i19', 'i20', 'i21', 'i22'],
     'Expected Employment Generation': ['i24', 'i25', 'i26'],
-    'Term Loan Details': ['i45', 'i46', 'i47', 'i50', 'i51', 'i52', 'i53', 'i54', 'i55'],
+    'Term Loan Details': ['i45', 'i46', 'i47', 'i48', 'h49', 'i51', 'i52', 'i53', 'i54', 'i55', 'i56'],
     'Financial Years': ['i70', 'i71', 'i72', 'i73', 'i74', 'i75', 'i76', 'i77'],
-    'Indirect Expenses Increment': ['h63', 'h64', 'h65', 'h66', 'h67', 'i68'],
+    'Indirect Expenses Increment': ['h64', 'h65', 'h66', 'h67', 'h68'],
     'Schedule for Assets': [], // Add required fields if any
     'Schedule for Indirect Expenses': [] // Add required fields if any
   };
@@ -227,6 +235,26 @@ const FRTermLoanForm = ({
     
     const dataKey = sectionDataKeys[sectionKey];
     const required = requiredFields[dataKey] || [];
+    
+    // Special validation for Schedule for Assets
+    if (sectionKey === 'assets') {
+      const assetCategories = Object.keys(ASSET_SECTIONS);
+      
+      // Check if all categories have been visited
+      if (visitedAssetCategories.size < assetCategories.length) {
+        return false;
+      }
+      
+      // Check that categories with items have loan percentages
+      for (const categoryName of categoriesWithItems) {
+        const loanPercentage = loanPercentages[categoryName];
+        if (loanPercentage === undefined || loanPercentage === null || loanPercentage === '' || loanPercentage === 0) {
+          return false;
+        }
+      }
+      
+      return true;
+    }
     
     if (required.length === 0) return true; // No required fields for this section
     
@@ -357,6 +385,8 @@ const FRTermLoanForm = ({
             [`e${i}`]: 0
           }
         }));
+        // Track that this category now has items
+        setCategoriesWithItems(prev => new Set([...prev, categoryName]));
         return;
       }
     }
@@ -365,25 +395,97 @@ const FRTermLoanForm = ({
 
   // Update asset item
   const updateAssetItem = useCallback((row, field, value) => {
-    setFormData(prev => ({
-      ...prev,
-      'Schedule for Assets': {
-        ...prev['Schedule for Assets'],
-        [`${field}${row}`]: value
+    // Find which category this row belongs to
+    let categoryName = null;
+    for (const [cat, config] of Object.entries(ASSET_SECTIONS)) {
+      if (row >= config.start && row <= config.end) {
+        categoryName = cat;
+        break;
       }
-    }));
+    }
+
+    setFormData(prev => {
+      const newData = {
+        ...prev,
+        'Schedule for Assets': {
+          ...prev['Schedule for Assets'],
+          [`${field}${row}`]: value
+        }
+      };
+
+      // Track categories with items
+      if (categoryName) {
+        const section = ASSET_SECTIONS[categoryName];
+        let hasItems = false;
+        for (let i = section.start; i <= section.end; i++) {
+          const desc = newData['Schedule for Assets'][`d${i}`] || '';
+          const amount = newData['Schedule for Assets'][`e${i}`] || '';
+          if (desc !== '' || (amount !== '' && amount !== 0 && amount !== '0')) {
+            hasItems = true;
+            break;
+          }
+        }
+        
+        setCategoriesWithItems(prev => {
+          const newSet = new Set(prev);
+          if (hasItems) {
+            newSet.add(categoryName);
+          } else {
+            newSet.delete(categoryName);
+          }
+          return newSet;
+        });
+      }
+
+      return newData;
+    });
   }, []);
 
   // Remove asset item
   const removeAssetItem = useCallback((row) => {
-    setFormData(prev => ({
-      ...prev,
-      'Schedule for Assets': {
-        ...prev['Schedule for Assets'],
-        [`d${row}`]: '',
-        [`e${row}`]: ''
+    // Find which category this row belongs to
+    let categoryName = null;
+    for (const [cat, config] of Object.entries(ASSET_SECTIONS)) {
+      if (row >= config.start && row <= config.end) {
+        categoryName = cat;
+        break;
       }
-    }));
+    }
+
+    setFormData(prev => {
+      const newData = {
+        ...prev,
+        'Schedule for Assets': {
+          ...prev['Schedule for Assets'],
+          [`d${row}`]: '',
+          [`e${row}`]: ''
+        }
+      };
+
+      // Check if category still has items after removal
+      if (categoryName) {
+        const section = ASSET_SECTIONS[categoryName];
+        let hasItems = false;
+        for (let i = section.start; i <= section.end; i++) {
+          const desc = newData['Schedule for Assets'][`d${i}`] || '';
+          const amount = newData['Schedule for Assets'][`e${i}`] || '';
+          if (desc !== '' || (amount !== '' && amount !== 0)) {
+            hasItems = true;
+            break;
+          }
+        }
+        
+        if (!hasItems) {
+          setCategoriesWithItems(prev => {
+            const newSet = new Set(prev);
+            newSet.delete(categoryName);
+            return newSet;
+          });
+        }
+      }
+
+      return newData;
+    });
   }, []);
 
   const fillTestData = useCallback(() => {
@@ -415,15 +517,17 @@ const FRTermLoanForm = ({
         'j26': 84  // Auto-calculated: Year 1 + Year 2 + Year 3 employment
       },
       'Term Loan Details': {
-        'i45': 60,
-        'i46': 6,
-        'i47': 'EMI',
-        'i50': '2025-04-01',
-        'i51': 12,
-        'i52': 12,
+        'i45': 'Monthly',
+        'i46': 5,
+        'i47': 'Fixed EMI',
+        'i48': 6,
+        'h49': 2.0,
+        'i51': '2024-25',
+        'i52': '2025-04-01',
         'i53': '2025-04-01',
         'i54': 6,
-        'i55': 6
+        'i55': 6,
+        'i56': 1.25
       },
       'Financial Years': {
         'i70': '2024-25',
@@ -436,195 +540,100 @@ const FRTermLoanForm = ({
         'i77': '2031-32'
       },
       'Indirect Expenses Increment': {
-        'h63': 15.0,
-        'h64': 50.0,
+        'h64': 15.0,
         'h65': 50.0,
-        'h66': 33.5,
-        'h67': 2.0,
-        'i68': 1.25
+        'h66': 50.0,
+        'h67': 33.5,
+        'h68': 2.0
       },
       'Cost of Project': {},
       'Schedule for Assets': {
-        'd118': 'Drilling Machine', 'e118': 1.2,
-        'd119': 'Lathe Machine', 'e119': 0.95,
-        'd120': 'CNC Machine', 'e120': 3.5,
-        'd121': 'Hydraulic Press', 'e121': 1.75,
-        'd122': 'Cutting Machine', 'e122': 0.8,
-        'd123': 'Welding Machine', 'e123': 0.6,
-        'd124': 'Air Compressor', 'e124': 0.5,
-        'd125': 'Milling Machine', 'e125': 1.1,
-        'd126': 'Packaging Line', 'e126': 2.0,
-        'd127': 'Compressor Unit', 'e127': 0.45,
-        'd128': 'Service Pump', 'e128': 0.3,
-        'd129': 'Tool Kit Set', 'e129': 0.15,
-        'd130': 'Pressure Washer', 'e130': 0.25,
-        'd131': 'Vacuum Cleaner', 'e131': 0.12,
-        'd132': 'Diagnostic Tool', 'e132': 0.4,
-        'd133': 'Maintenance Bench', 'e133': 0.22,
-        'd134': 'Lifting Jack', 'e134': 0.35,
-        'd135': 'Air Blower', 'e135': 0.08,
-        'd136': 'Grease Pump', 'e136': 0.1,
-        'd137': 'Main Factory Shed', 'e137': 8.5,
-        'd138': 'Office Block', 'e138': 3.5,
-        'd139': 'Warehouse', 'e139': 4.2,
-        'd140': 'Compound Wall', 'e140': 1.25,
-        'd141': 'Water Drainage', 'e141': 0.75,
-        'd142': 'Security Cabin', 'e142': 0.55,
-        'd143': 'Road Pavement', 'e143': 0.95,
-        'd144': 'Painting and Flooring', 'e144': 0.65,
-        'd145': 'Roof Structure', 'e145': 1.4,
-        'd146': 'Restroom Construction', 'e146': 0.4,
-        'd147': 'Industrial Plot', 'e147': 20.0,
-        'd148': 'Parking Area', 'e148': 0.15,
-        'd149': 'Boundary Wall', 'e149': 0.8,
-        'd150': 'Main Transformer', 'e150': 1.2,
-        'd151': 'Wiring and Cabling', 'e151': 0.4,
-        'd152': 'Control Panel', 'e152': 0.55,
-        'd153': 'UPS System', 'e153': 0.35,
-        'd154': 'Inverter', 'e154': 0.25,
-        'd155': 'Switchboards', 'e155': 0.18,
-        'd156': 'LED Lighting System', 'e156': 0.3,
-        'd157': 'CCTV Wiring', 'e157': 0.1,
-        'd158': 'Generator', 'e158': 0.9,
-        'd159': 'Distribution Box', 'e159': 0.15,
-        'd160': 'Desktop Computers', 'e160': 0.6,
-        'd161': 'Printer', 'e161': 0.12,
-        'd162': 'Scanner', 'e162': 0.08,
-        'd163': 'Router and Modem', 'e163': 0.07,
-        'd164': 'Smart TV', 'e164': 0.35,
-        'd165': 'CCTV Camera', 'e165': 0.15,
-        'd166': 'Projector', 'e166': 0.25,
-        'd167': 'Server System', 'e167': 0.9,
-        'd168': 'Tablets', 'e168': 0.18,
-        'd169': 'Wireless Devices', 'e169': 0.1,
-        'd170': 'Office Chairs', 'e170': 0.12,
-        'd171': 'Executive Desk', 'e171': 0.18,
-        'd172': 'Conference Table', 'e172': 0.25,
-        'd173': 'Storage Cabinets', 'e173': 0.1,
-        'd174': 'Display Units', 'e174': 0.15,
-        'd175': 'Partitions', 'e175': 0.09,
-        'd176': 'Reception Desk', 'e176': 0.18,
-        'd177': 'Visitor Sofa', 'e177': 0.2,
-        'd178': 'Cupboards', 'e178': 0.08,
-        'd179': 'Book Shelf', 'e179': 0.07,
-        'd180': 'Company Car', 'e180': 6.0,
-        'd181': 'Delivery Van', 'e181': 8.5,
-        'd182': 'Forklift', 'e182': 3.0,
-        'd183': 'Pickup Truck', 'e183': 4.5,
-        'd184': 'Bike', 'e184': 0.9,
-        'd185': 'Tractor', 'e185': 2.75,
-        'd186': 'Mini Truck', 'e186': 3.5,
-        'd187': 'Auto Loader', 'e187': 1.8,
-        'd188': 'Electric Vehicle', 'e188': 4.0,
-        'd189': 'Spare Van', 'e189': 2.5,
-        'd190': 'Cows', 'e190': 0.4,
-        'd191': 'Goats', 'e191': 0.15,
-        'd192': 'Sheep', 'e192': 0.12,
-        'd193': 'Buffaloes', 'e193': 0.6,
-        'd194': 'Horses', 'e194': 0.8,
-        'd195': 'Pigs', 'e195': 0.1,
-        'd196': 'Chickens', 'e196': 0.05,
-        'd197': 'Fish Stock', 'e197': 0.07,
-        'd198': 'Beehives', 'e198': 0.03,
-        'd199': 'Air Conditioner', 'e199': 0.35,
-        'd200': 'Water Cooler', 'e200': 0.12,
-        'd201': 'Inverter Battery', 'e201': 0.1,
-        'd202': 'Time Attendance Machine', 'e202': 0.07,
-        'd203': 'Fire Extinguisher', 'e203': 0.05,
-        'd204': 'Projector', 'e204': 0.2,
-        'd205': 'Printer', 'e205': 0.09,
-        'd206': 'Router', 'e206': 0.04,
-        'd207': 'Speaker System', 'e207': 0.06,
-        'd208': 'Heater', 'e208': 0.03,
-        'd209': 'Software License', 'e209': 0.25,
-        'd210': 'Patent Rights', 'e210': 0.15,
-        'd211': 'Trademark Registration', 'e211': 0.1,
-        'd212': 'Copyrights', 'e212': 0.12,
-        'd213': 'Brand Value', 'e213': 0.3,
-        'd214': 'Franchise Rights', 'e214': 0.2,
-        'd215': 'Goodwill', 'e215': 0.4,
-        'd216': 'Insurance Deposit', 'e216': 0.05,
-        'd217': 'Deferred Tax Asset', 'e217': 0.08,
-        'd218': 'Security Deposit', 'e218': 0.15,
-        'd219': 'Security Software', 'e219': 0.15,
-        'd220': 'Lease Deposit', 'e220': 0.1,
-        'd221': 'Electricity Deposit', 'e221': 0.05,
-        'd222': 'Water Deposit', 'e222': 0.03,
-        'd223': 'Advance Rent', 'e223': 0.07,
-        'd224': 'Internet Deposit', 'e224': 0.04,
-        'd225': 'Telephone Deposit', 'e225': 0.02,
-        'd226': 'GST Deposit', 'e226': 0.06,
-        'd227': 'Labour Advance', 'e227': 0.03,
-        'd228': 'Vendor Advance', 'e228': 0.05,
-        'd229': 'Security Deposit', 'e229': 0.15
+        'd121': 'Drilling Machine', 'e121': 1.2,
+        'd122': 'Lathe Machine', 'e122': 0.95,
+        'd123': 'CNC Machine', 'e123': 3.5,
+        'd131': 'Service Pump', 'e131': 0.3,
+        'd132': 'Tool Kit Set', 'e132': 0.15,
+        'd141': 'Office Block', 'e141': 3.5,
+        'd142': 'Warehouse', 'e142': 4.2,
+        'd151': 'Industrial Plot', 'e151': 20.0,
+        'd154': 'Main Transformer', 'e154': 1.2,
+        'd155': 'Wiring and Cabling', 'e155': 0.4,
+        'd164': 'Desktop Computers', 'e164': 0.6,
+        'd165': 'Printer', 'e165': 0.12,
+        'd174': 'Office Desks', 'e174': 0.8,
+        'd175': 'Chairs', 'e175': 0.4,
+        'd184': 'Delivery Van', 'e184': 12.5,
+        'd194': 'Cattle', 'e194': 5.0,
+        'd203': 'Other Asset 1', 'e203': 1.0,
+        'd213': 'Other Asset Nil 1', 'e213': 2.0,
+        'd223': 'Security Deposit', 'e223': 1.5
       },
       'Schedule for Indirect Expenses': {
         'Administrative & Office Expenses': {
-          'd241': 'Office rent', 'e241': 5000,
-          'd242': 'Electricity and water charges', 'e242': 2000,
-          'd243': 'Telephone, mobile & internet expenses', 'e243': 1500,
-          'd244': 'Postage and courier charges', 'e244': 500,
-          'd245': 'Printing and stationery', 'e245': 1000,
-          'd246': 'Office maintenance & repairs', 'e246': 800,
-          'd247': 'Petrol, Diesel and Gas Charges', 'e247': 1200,
-          'd248': 'Computer maintenance & AMC', 'e248': 600,
-          'd249': 'Legal and professional fees', 'e249': 2000,
-          'd250': 'Audit fees', 'e250': 1500,
-          'd251': 'Consultancy charges', 'e251': 3000,
-          'd252': 'License and registration fees', 'e252': 500,
-          'd253': 'Bank charges', 'e253': 300,
-          'd254': 'Software subscription fees', 'e254': 800,
-          'd255': 'Security expenses', 'e255': 400,
-          'd256': 'Office cleaning expenses', 'e256': 600,
-          'd257': 'Staff welfare expenses', 'e257': 700,
-          'd258': 'Conveyance expenses', 'e258': 900,
-          'd259': 'Travelling expenses (non-production staff)', 'e259': 1500,
-          'd260': 'Meeting & conference expenses', 'e260': 1000,
-          'd261': 'Other Administrative & Office Expenses', 'e261': 500
+          'd238': 'Office rent', 'e238': 5000,
+          'd239': 'Electricity and water charges', 'e239': 2000,
+          'd240': 'Telephone, mobile & internet expenses', 'e240': 1500,
+          'd241': 'Postage and courier charges', 'e241': 500,
+          'd242': 'Printing and stationery', 'e242': 1000,
+          'd243': 'Office maintenance & repairs', 'e243': 800,
+          'd244': 'Petrol, Diesel and Gas Charges', 'e244': 1200,
+          'd245': 'Computer maintenance & AMC', 'e245': 600,
+          'd246': 'Legal and professional fees', 'e246': 2000,
+          'd247': 'Audit fees', 'e247': 1500,
+          'd248': 'Consultancy charges', 'e248': 3000,
+          'd249': 'License and registration fees', 'e249': 500,
+          'd250': 'Bank charges', 'e250': 300,
+          'd251': 'Software subscription fees', 'e251': 800,
+          'd252': 'Security expenses', 'e252': 400,
+          'd253': 'Office cleaning expenses', 'e253': 600,
+          'd254': 'Staff welfare expenses', 'e254': 700,
+          'd255': 'Conveyance expenses', 'e255': 900,
+          'd256': 'Travelling expenses (non-production staff)', 'e256': 1500,
+          'd257': 'Meeting & conference expenses', 'e257': 1000,
+          'd258': 'Other Administrative & Office Expenses', 'e258': 500
         },
         'Employee Related Expenses': {
-          'd262': 'Salaries and wages (office & admin staff)', 'e262': 25000,
-          'd263': 'Provident fund and ESI contribution', 'e263': 2500,
-          'd264': 'Gratuity and pension', 'e264': 800,
-          'd265': 'Staff training and development', 'e265': 500,
-          'd266': 'Recruitment expenses', 'e266': 300,
-          'd267': 'Employee insurance', 'e267': 400,
-          'd268': 'Refreshments & canteen expenses (office staff)', 'e268': 600,
-          'd269': 'Other Employee related expenses', 'e269': 200
+          'd260': 'Provident fund and ESI contribution', 'e260': 2500,
+          'd261': 'Gratuity and pension', 'e261': 800,
+          'd262': 'Staff training and development', 'e262': 500,
+          'd263': 'Recruitment expenses', 'e263': 300,
+          'd264': 'Employee insurance', 'e264': 400,
+          'd265': 'Refreshments & canteen expenses (office staff)', 'e265': 600,
+          'd266': 'Other Employee related expenses', 'e266': 200
         },
         'Selling and Distribution Expenses': {
-          'd270': 'Advertising & publicity', 'e270': 2000,
-          'd271': 'Sales promotion expenses', 'e271': 1500,
-          'd272': 'Trade show / exhibition expenses', 'e272': 1000,
-          'd273': 'Dealer commission', 'e273': 3000,
-          'd274': 'Freight inward', 'e274': 800,
-          'd275': 'Freight and forwarding (outward)', 'e275': 1200,
-          'd276': 'Packing and delivery expenses', 'e276': 600,
-          'd277': 'Customer discounts / rebates', 'e277': 500,
-          'd278': 'Warranty & after-sales service expenses', 'e278': 400,
-          'd279': 'Bad debts written off', 'e279': 200,
-          'd280': 'Business entertainment expenses', 'e280': 800,
-          'd281': 'Other Selling and Distribution Expenses', 'e281': 10000
+          'd267': 'Advertising & publicity', 'e267': 2000,
+          'd268': 'Sales promotion expenses', 'e268': 1500,
+          'd269': 'Trade show / exhibition expenses', 'e269': 1000,
+          'd270': 'Dealer commission', 'e270': 3000,
+          'd271': 'Freight inward', 'e271': 800,
+          'd272': 'Freight and forwarding (outward)', 'e272': 1200,
+          'd273': 'Packing and delivery expenses', 'e273': 600,
+          'd274': 'Customer discounts / rebates', 'e274': 500,
+          'd275': 'Warranty & after-sales service expenses', 'e275': 400,
+          'd276': 'Bad debts written off', 'e276': 200,
+          'd277': 'Business entertainment expenses', 'e277': 800,
+          'd278': 'Other Selling and Distribution Expenses', 'e278': 10000
         },
         'General Overheads': {
-          'd282': 'Insurance (office, employee, general liability)', 'e282': 1200,
-          'd283': 'Repairs & maintenance (non-production)', 'e283': 900,
-          'd284': 'Subscription & membership fees', 'e284': 500,
-          'd285': 'Vehicle running expenses (admin vehicles)', 'e285': 2000,
-          'd286': 'Fuel & maintenance for delivery vehicles', 'e286': 1500,
-          'd287': 'Rent, rates, and taxes (non-factory premises)', 'e287': 800,
-          'd288': 'AMC (Annual Maintenance Contracts)', 'e288': 600,
-          'd289': 'Other General Overhead expenses', 'e289': 12000
+          'd279': 'Insurance (office, employee, general liability)', 'e279': 1200,
+          'd280': 'Repairs & maintenance (non-production)', 'e280': 900,
+          'd281': 'Subscription & membership fees', 'e281': 500,
+          'd282': 'Vehicle running expenses (admin vehicles)', 'e282': 2000,
+          'd283': 'Fuel & maintenance for delivery vehicles', 'e283': 1500,
+          'd284': 'Rent, rates, and taxes (non-factory premises)', 'e284': 800,
+          'd285': 'AMC (Annual Maintenance Contracts)', 'e285': 600,
+          'd286': 'Other General Overhead expenses', 'e286': 12000
         },
         'Miscellaneous Expenses': {
-          'd290': 'Donation & charity (if not CSR)', 'e290': 500,
-          'd291': 'CSR expenses', 'e291': 300,
-          'd292': 'Loss on sale of fixed assets', 'e292': 0,
-          'd293': 'Provision for doubtful debts', 'e293': 200,
-          'd294': 'Entertainment & hospitality', 'e294': 400,
-          'd295': 'Gifts and samples', 'e295': 300,
-          'd296': 'Internet domain renewal & web hosting', 'e296': 400,
-          'd297': 'Miscellaneous expenses', 'e297': 600
+          'd287': 'Donation & charity (if not CSR)', 'e287': 500,
+          'd288': 'CSR expenses', 'e288': 300,
+          'd289': 'Loss on sale of fixed assets', 'e289': 0,
+          'd290': 'Provision for doubtful debts', 'e290': 200,
+          'd291': 'Entertainment & hospitality', 'e291': 400,
+          'd292': 'Gifts and samples', 'e292': 300,
+          'd293': 'Internet domain renewal & web hosting', 'e293': 400,
+          'd294': 'Miscellaneous expenses', 'e294': 600
         }
       }
     });
@@ -943,31 +952,34 @@ const FRTermLoanForm = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-1.5">
           <label className="block text-xs font-semibold text-gray-800">
-            Term Loan Tenure (months)
+            Installment period
           </label>
-          <input
-            type="number"
+          <select
             value={(formData['Term Loan Details'] && formData['Term Loan Details']['i45']) || ''}
             onChange={(e) => handleFieldChange('Term Loan Details', 'i45', e.target.value)}
             className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
-            placeholder="Enter tenure"
-          />
+          >
+            <option value="">Select</option>
+            <option value="Monthly">Monthly</option>
+            <option value="Quarterly">Quarterly</option>
+            <option value="Half yearly">Half yearly</option>
+          </select>
         </div>
         <div className="space-y-1.5">
           <label className="block text-xs font-semibold text-gray-800">
-            Moratorium period (months)
+            Term Loan Tenure (years)
           </label>
           <input
             type="number"
             value={(formData['Term Loan Details'] && formData['Term Loan Details']['i46']) || ''}
             onChange={(e) => handleFieldChange('Term Loan Details', 'i46', e.target.value)}
             className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
-            placeholder="Enter moratorium"
+            placeholder="Enter tenure in years"
           />
         </div>
         <div className="space-y-1.5">
           <label className="block text-xs font-semibold text-gray-800">
-            EMI or Principal Amount shared Equally
+            Fixed EMI or Fixed Principal Amount over Loan Term period
           </label>
           <select
             value={(formData['Term Loan Details'] && formData['Term Loan Details']['i47']) || ''}
@@ -975,43 +987,59 @@ const FRTermLoanForm = ({
             className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
           >
             <option value="">Select</option>
-            <option value="EMI">EMI</option>
-            <option value="Principal Amount shared Equally">Principal Amount shared Equally</option>
+            <option value="Fixed EMI">Fixed EMI</option>
+            <option value="Fixed Principal">Fixed Principal</option>
           </select>
         </div>
         <div className="space-y-1.5">
           <label className="block text-xs font-semibold text-gray-800">
-            Month first EMI will be paid
+            Moratorium period (months)
           </label>
           <input
-            type="date"
-            value={(formData['Term Loan Details'] && formData['Term Loan Details']['i50']) || ''}
-            onChange={(e) => handleFieldChange('Term Loan Details', 'i50', e.target.value)}
+            type="number"
+            value={(formData['Term Loan Details'] && formData['Term Loan Details']['i48']) || ''}
+            onChange={(e) => handleFieldChange('Term Loan Details', 'i48', e.target.value)}
             className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter moratorium"
           />
         </div>
         <div className="space-y-1.5">
           <label className="block text-xs font-semibold text-gray-800">
-            No of EMIs paid in first financial year
+            Processing fees rate (%)
           </label>
           <input
             type="number"
+            step="0.01"
+            value={(formData['Term Loan Details'] && formData['Term Loan Details']['h49']) || ''}
+            onChange={(e) => handleFieldChange('Term Loan Details', 'h49', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter rate"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Loan Financial year
+          </label>
+          <select
             value={(formData['Term Loan Details'] && formData['Term Loan Details']['i51']) || ''}
             onChange={(e) => handleFieldChange('Term Loan Details', 'i51', e.target.value)}
             className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
-            placeholder="Enter number"
-          />
+          >
+            <option value="">Select Year</option>
+            {generateFinancialYearOptions().map(option => (
+              <option key={option} value={option}>{option}</option>
+            ))}
+          </select>
         </div>
         <div className="space-y-1.5">
           <label className="block text-xs font-semibold text-gray-800">
-            No of EMIs paid in Second financial year
+            Loan Start Month (Month immediately after Santion Month)
           </label>
           <input
-            type="number"
+            type="date"
             value={(formData['Term Loan Details'] && formData['Term Loan Details']['i52']) || ''}
             onChange={(e) => handleFieldChange('Term Loan Details', 'i52', e.target.value)}
             className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
-            placeholder="Enter number"
           />
         </div>
         <div className="space-y-1.5">
@@ -1047,6 +1075,21 @@ const FRTermLoanForm = ({
             onChange={(e) => handleFieldChange('Term Loan Details', 'i55', e.target.value)}
             className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
             placeholder="Enter number"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Average DSCR Ratio required
+          </label>
+          <input
+            type="number"
+            step="0.01"
+            min="1.75"
+            max="5.00"
+            value={(formData['Term Loan Details'] && formData['Term Loan Details']['i56']) || ''}
+            onChange={(e) => handleFieldChange('Term Loan Details', 'i56', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter ratio"
           />
         </div>
       </div>
@@ -1140,24 +1183,42 @@ const FRTermLoanForm = ({
             placeholder="Enter amount"
           />
         </div>
-        <div className="space-y-1.5">
-          <label className="block text-xs font-semibold text-gray-800">
-            Average DSCR Ratio required
-          </label>
-          <input
-            type="number"
-            step="0.01"
-            min="1.75"
-            max="5.00"
-            value={(formData['Indirect Expenses Increment'] && formData['Indirect Expenses Increment']['i68']) || ''}
-            onChange={(e) => handleFieldChange('Indirect Expenses Increment', 'i68', e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
-            placeholder="Enter ratio"
-          />
-        </div>
       </div>
     </div>
   );
+
+  // Handle asset tab switching with validation
+  const handleAssetTabChange = (newTabIndex) => {
+    const assetCategories = Object.keys(ASSET_SECTIONS);
+    const currentCategoryName = assetCategories[activeAssetTab];
+    const currentItems = getAssetItems(currentCategoryName);
+    const hasItems = currentItems.some(item => item.description.trim() !== '' || (item.amount && item.amount !== 0));
+    
+    // If current category has items, validate loan percentage
+    if (hasItems) {
+      const loanPercentage = loanPercentages[currentCategoryName];
+      if (loanPercentage === undefined || loanPercentage === null || loanPercentage === '' || loanPercentage === 0) {
+        setAssetValidationErrors(prev => ({
+          ...prev,
+          [currentCategoryName]: 'Please enter Loan Percentage (%) before switching to another category.'
+        }));
+        return; // Prevent tab switch
+      }
+    }
+
+    // Clear any existing error for current category
+    setAssetValidationErrors(prev => {
+      const newErrors = { ...prev };
+      delete newErrors[currentCategoryName];
+      return newErrors;
+    });
+
+    // Mark both current and new category as visited
+    setVisitedAssetCategories(prev => new Set([...prev, activeAssetTab, newTabIndex]));
+    
+    // Switch to new tab
+    setActiveAssetTab(newTabIndex);
+  };
 
   const renderScheduleForAssets = () => {
     const assetCategories = Object.keys(ASSET_SECTIONS);
@@ -1176,13 +1237,21 @@ const FRTermLoanForm = ({
           <p className="text-sm text-blue-600">
             Please enter the details for each asset category. Select a category tab to view its items.
           </p>
+          <div className="mt-3 p-3 bg-white rounded-lg border border-blue-200">
+            <p className="text-sm text-blue-700">
+              <strong>Progress:</strong> {visitedAssetCategories.size} of {assetCategories.length} categories visited. 
+              {visitedAssetCategories.size < assetCategories.length && (
+                <span className="text-red-600 font-medium">Please visit all categories before proceeding.</span>
+              )}
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap gap-2 pb-3 border-b border-gray-200">
           {assetCategories.map((categoryName, idx) => (
             <button
               key={categoryName}
-              onClick={() => setActiveAssetTab(idx)}
+              onClick={() => handleAssetTabChange(idx)}
               type="button"
               className={`px-3 py-1.5 rounded-lg transition-all duration-300 text-xs font-medium ${
                 activeAssetTab === idx 
@@ -1204,6 +1273,13 @@ const FRTermLoanForm = ({
               </span>
             </div>
           </div>
+
+          {/* Display validation errors */}
+          {assetValidationErrors[activeCategoryName] && (
+            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+              <p className="text-sm text-red-700 font-medium">{assetValidationErrors[activeCategoryName]}</p>
+            </div>
+          )}
           
           <div className="grid grid-cols-12 gap-3 mb-3">
             <div className="col-span-6 font-semibold text-gray-800 bg-gray-100 p-2 rounded-lg text-xs">
@@ -1352,7 +1428,6 @@ const FRTermLoanForm = ({
         { desc: 'd261', amount: 'e261', defaultDesc: 'Other Administrative & Office Expenses', defaultAmount: 0 }
       ],
       'Employee Related Expenses': [
-        { desc: 'd262', amount: 'e262', defaultDesc: 'Salaries and wages (office & admin staff)', defaultAmount: 22000 },
         { desc: 'd263', amount: 'e263', defaultDesc: 'Provident fund and ESI contribution', defaultAmount: 0 },
         { desc: 'd264', amount: 'e264', defaultDesc: 'Gratuity and pension', defaultAmount: 0 },
         { desc: 'd265', amount: 'e265', defaultDesc: 'Staff training and development', defaultAmount: 0 },

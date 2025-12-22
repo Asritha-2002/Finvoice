@@ -29,7 +29,8 @@ import {
   Calendar,
   MessageSquare,
   Loader2,
-  Upload
+  Upload,
+  Settings
 } from 'lucide-react';
 import { AdminLayout } from '../../components/layouts';
 import { useAuth } from '../../hooks';
@@ -772,6 +773,54 @@ const AdminReportsPage = () => {
                             )}
                           </div>
                         </div>
+
+                        {/* Term Loan Analysis Options */}
+                        {(report.requested_sheets?.length > 0 || report.analysis_options) && (
+                          <div className="col-span-1 md:col-span-3 mt-4 pt-4 border-t border-gray-200">
+                            <h4 className="text-sm font-medium text-gray-700 mb-3 flex items-center">
+                              <Settings size={16} className="mr-2" />
+                              Requested Analysis & Parameters
+                            </h4>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                              {report.requested_sheets?.length > 0 && (
+                                <div>
+                                  <p className="text-xs font-semibold text-gray-500 uppercase mb-2">Requested Sheets</p>
+                                  <div className="flex flex-wrap gap-2">
+                                    {report.requested_sheets.map((sheet, idx) => (
+                                      <span key={idx} className="px-2 py-1 bg-blue-50 text-blue-700 text-xs rounded border border-blue-100">
+                                        {sheet}
+                                      </span>
+                                    ))}
+                                  </div>
+                                </div>
+                              )}
+                              {report.analysis_options?.extra_data && (
+                                <div>
+                                  <p className="text-xs font-semibold text-gray-500 uppercase mb-2">Analysis Parameters</p>
+                                  <div className="space-y-2 text-sm">
+                                    {report.analysis_options.extra_data.sensitivity && (
+                                      <div className="p-2 bg-orange-50 rounded border border-orange-100">
+                                        <p className="text-xs font-medium text-orange-800">Sensitivity Analysis</p>
+                                        <p className="text-gray-700">Selling Price Decrease: <span className="font-bold">{report.analysis_options.extra_data.sensitivity.sellingPriceDecrease}%</span></p>
+                                      </div>
+                                    )}
+                                    {report.analysis_options.extra_data.bep && (
+                                      <div className="p-2 bg-green-50 rounded border border-green-100">
+                                        <p className="text-xs font-medium text-green-800">BEP Analysis</p>
+                                        <div className="grid grid-cols-2 gap-x-4 gap-y-1 mt-1">
+                                          <p className="text-xs text-gray-500">Unit: <span className="text-gray-800 font-medium">{report.analysis_options.extra_data.bep.productManufactured}</span></p>
+                                          <p className="text-xs text-gray-500">Price: <span className="text-gray-800 font-medium">₹{report.analysis_options.extra_data.bep.sellingPricePerUnit}</span></p>
+                                          <p className="text-xs text-gray-500">Growth: <span className="text-gray-800 font-medium">{report.analysis_options.extra_data.bep.sellingPriceGrowth}%</span></p>
+                                          <p className="text-xs text-gray-500">Capacity: <span className="text-gray-800 font-medium">{report.analysis_options.extra_data.bep.plantCapacity}</span></p>
+                                        </div>
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
                   )}

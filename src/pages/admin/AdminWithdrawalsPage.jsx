@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Search, Filter, CheckCircle, XCircle, Clock, DollarSign, Eye } from 'lucide-react';
+import { Search, Filter, CheckCircle, XCircle, Clock, DollarSign, Eye, RefreshCw, IndianRupee } from 'lucide-react';
 import { AdminLayout } from '../../components/layouts';
 import api from '../../api/apiClient';
 import toast from 'react-hot-toast';
@@ -77,6 +77,7 @@ const AdminWithdrawalsPage = () => {
     const badges = {
       pending: { bg: 'bg-yellow-100', text: 'text-yellow-800', icon: Clock },
       approved: { bg: 'bg-blue-100', text: 'text-blue-800', icon: CheckCircle },
+      processing: { bg: 'bg-purple-100', text: 'text-purple-800', icon: RefreshCw },
       completed: { bg: 'bg-green-100', text: 'text-green-800', icon: CheckCircle },
       rejected: { bg: 'bg-red-100', text: 'text-red-800', icon: XCircle }
     };
@@ -86,12 +87,13 @@ const AdminWithdrawalsPage = () => {
   const getStats = () => {
     const pending = withdrawals.filter(w => w.status === 'pending').length;
     const approved = withdrawals.filter(w => w.status === 'approved').length;
+    const processing = withdrawals.filter(w => w.status === 'processing').length;
     const completed = withdrawals.filter(w => w.status === 'completed').length;
     const totalAmount = withdrawals
       .filter(w => w.status === 'completed')
       .reduce((sum, w) => sum + (w.amount || 0), 0);
     
-    return { pending, approved, completed, totalAmount };
+    return { pending, approved, processing, completed, totalAmount };
   };
 
   const stats = getStats();
@@ -114,7 +116,7 @@ const AdminWithdrawalsPage = () => {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
         <div className="bg-white rounded-lg shadow-md p-4">
           <div className="flex items-center justify-between">
             <div>
@@ -131,6 +133,15 @@ const AdminWithdrawalsPage = () => {
               <p className="text-2xl font-bold text-blue-600">{stats.approved}</p>
             </div>
             <CheckCircle className="text-blue-400" size={24} />
+          </div>
+        </div>
+        <div className="bg-white rounded-lg shadow-md p-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-gray-500">Processing</p>
+              <p className="text-2xl font-bold text-purple-600">{stats.processing}</p>
+            </div>
+            <RefreshCw className="text-purple-400" size={24} />
           </div>
         </div>
         <div className="bg-white rounded-lg shadow-md p-4">
@@ -485,7 +496,7 @@ const AdminWithdrawalsPage = () => {
                     <button
                       onClick={() => handleStatusChange(selectedWithdrawal._id, 'approved')}
                       disabled={processingId === selectedWithdrawal._id}
-                      className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+                      className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
                     >
                       Approve
                     </button>
@@ -498,7 +509,7 @@ const AdminWithdrawalsPage = () => {
                     </button>
                   </>
                 )}
-                {selectedWithdrawal.status === 'approved' && (
+                {(selectedWithdrawal.status === 'pending' || selectedWithdrawal.status === 'approved' || selectedWithdrawal.status === 'processing') && (
                   <button
                     onClick={() => handleStatusChange(selectedWithdrawal._id, 'completed')}
                     disabled={processingId === selectedWithdrawal._id}

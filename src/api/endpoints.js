@@ -182,7 +182,9 @@ export const reportAPI = {
     const {
       aiApiKey = null,
       aiProvider = 'grok',
-      sheets
+      sheets,
+      analysisOptions = null,
+      paidReportId = null
     } = options || {};
 
     console.log('🔗 [endpoints.generateFullReport] templateId:', templateId, 'type:', typeof templateId);
@@ -190,6 +192,14 @@ export const reportAPI = {
 
     if (Array.isArray(sheets) && sheets.length) {
       payload.selectedSheets = sheets;
+    }
+
+    if (analysisOptions) {
+      payload.analysisOptions = analysisOptions;
+    }
+
+    if (paidReportId) {
+      payload.paidReportId = paidReportId;
     }
 
     if (aiApiKey) {
@@ -217,13 +227,14 @@ export const reportAPI = {
   },
 
   // Create payment order for report (pay-per-report model)
-  createReportPaymentOrder: async (templateId, reportTitle, stageId = null, amount = null, selectedSheets = null) => {
+  createReportPaymentOrder: async (templateId, reportTitle, stageId = null, amount = null, selectedSheets = null, analysisOptions = null) => {
     const response = await apiClient.post('/reports/create-payment-order', {
       template_id: templateId,
       report_title: reportTitle,
       stage_id: stageId,
       amount: amount,
-      selected_sheets: selectedSheets
+      selected_sheets: selectedSheets,
+      analysis_options: analysisOptions
     });
     return response.data;
   },

@@ -24,87 +24,86 @@ const generateFinancialYearOptions = () => {
 };
 
 const ASSET_SECTIONS = {
-  'Plant and Machinery': { start: 134, end: 143, loanCell: 'k28' },
-  'Service Equipment': { start: 144, end: 153, loanCell: 'k29' },
-  'Shed Construction and Civil works': { start: 154, end: 163, loanCell: 'k30' },
-  'Land': { start: 164, end: 166, loanCell: 'k31' },
-  'Electrical Items & fittings': { start: 167, end: 176, loanCell: 'k32' },
-  'Electronic Items': { start: 177, end: 186, loanCell: 'k33' },
-  'Furniture and Fittings': { start: 187, end: 196, loanCell: 'k34' },
-  'Vehicles': { start: 197, end: 205, loanCell: 'k35' },
-  'Live stock': { start: 206, end: 215, loanCell: 'k36' },
-  'Other Assets': { start: 216, end: 225, loanCell: 'k37' },
-  'Other Assets (Nil Depreciation)': { start: 226, end: 234, loanCell: 'k38' },
-  'Non Current Assets (Deposits , Advances etc)': { start: 235, end: 243, loanCell: 'k39' }
+  'Plant and Machinery': { start: 136, end: 145, loanCell: 'k28' },
+  'Service Equipment': { start: 146, end: 155, loanCell: 'k29' },
+  'Shed Construction and Civil works': { start: 156, end: 158, loanCell: 'k30' },
+  'Land': { start: 159, end: 168, loanCell: 'k31' },
+  'Electrical Items & fittings': { start: 169, end: 178, loanCell: 'k32' },
+  'Electronic Items': { start: 179, end: 188, loanCell: 'k33' },
+  'Furniture and Fittings': { start: 189, end: 198, loanCell: 'k34' },
+  'Vehicles': { start: 199, end: 207, loanCell: 'k35' },
+  'Live stock': { start: 208, end: 217, loanCell: 'k36' },
+  'Other Assets': { start: 218, end: 227, loanCell: 'k37' },
+  'Other Assets (Nil Depreciation)': { start: 228, end: 236, loanCell: 'k38' },
+  'Non Current Assets (Deposits , Advances etc)': { start: 237, end: 245, loanCell: 'k39' }
 };
 
 const INDIRECT_EXPENSES_DATA = {
   "Administrative & Office Expenses": [
-    { label: "Office rent", d: "d249", e: "e249" },
-    { label: "Electricity and water charges", d: "d250", e: "e250" },
-    { label: "Telephone, mobile & internet expenses", d: "d251", e: "e251" },
-    { label: "Postage and courier charges", d: "d252", e: "e252" },
-    { label: "Printing and stationery", d: "d253", e: "e253" },
-    { label: "Office maintenance & repairs", d: "d254", e: "e254" },
-    { label: "Petrol, Diesel and Gas Charges", d: "d255", e: "e255" },
-    { label: "Computer maintenance & AMC", d: "d256", e: "e256" },
-    { label: "Legal and professional fees", d: "d257", e: "e257" },
-    { label: "Audit fees", d: "d258", e: "e258" },
-    { label: "Consultancy charges", d: "d259", e: "e259" },
-    { label: "License and registration fees", d: "d260", e: "e260" },
-    { label: "Bank charges", d: "d261", e: "e261" },
-    { label: "Software subscription fees", d: "d262", e: "e262" },
-    { label: "Security expenses", d: "d263", e: "e263" },
-    { label: "Office cleaning expenses", d: "d264", e: "e264" },
-    { label: "Staff welfare expenses", d: "d265", e: "e265" },
-    { label: "Conveyance expenses", d: "d266", e: "e266" },
-    { label: "Travelling expenses (non-production staff)", d: "d267", e: "e267" },
-    { label: "Meeting & conference expenses", d: "d268", e: "e268" },
-    { label: "Other Administrative & Office Expenses", d: "d269", e: "e269" }
+    { label: "Office rent", d: "d251", e: "e251" },
+    { label: "Electricity and water charges", d: "d252", e: "e252" },
+    { label: "Telephone, mobile & internet expenses", d: "d253", e: "e253" },
+    { label: "Postage and courier charges", d: "d254", e: "e254" },
+    { label: "Printing and stationery", d: "d255", e: "e255" },
+    { label: "Office maintenance & repairs", d: "d256", e: "e256" },
+    { label: "Petrol, Diesel and Gas Charges", d: "d257", e: "e257" },
+    { label: "Computer maintenance & AMC", d: "d258", e: "e258" },
+    { label: "Legal and professional fees", d: "d259", e: "e259" },
+    { label: "Audit fees", d: "d260", e: "e260" },
+    { label: "Consultancy charges", d: "d261", e: "e261" },
+    { label: "License and registration fees", d: "d262", e: "e262" },
+    { label: "Bank charges", d: "d263", e: "e263" },
+    { label: "Software subscription fees", d: "d264", e: "e264" },
+    { label: "Security expenses", d: "d265", e: "e265" },
+    { label: "Office cleaning expenses", d: "d266", e: "e266" },
+    { label: "Staff welfare expenses", d: "d267", e: "e267" },
+    { label: "Conveyance expenses", d: "d268", e: "e268" },
+    { label: "Travelling expenses (non-production staff)", d: "d269", e: "e269" },
+    { label: "Meeting & conference expenses", d: "d270", e: "e270" },
+    { label: "Other Administrative & Office Expenses", d: "d271", e: "e271" }
   ],
   "Employee Related Expenses": [
-    { label: "Salaries and wages (office & admin staff)", d: "d270", e: "e270" },
-    { label: "Provident fund and ESI contribution", d: "d271", e: "e271" },
-    { label: "Gratuity and pension", d: "d272", e: "e272" },
-    { label: "Staff training and development", d: "d273", e: "e273" },
-    { label: "Recruitment expenses", d: "d274", e: "e274" },
-    { label: "Employee insurance", d: "d275", e: "e275" },
-    { label: "Refreshments & canteen expenses (office staff)", d: "d276", e: "e276" },
-    { label: "Other Employee related expenses", d: "d277", e: "e277" }
+    { label: "Provident fund and ESI contribution", d: "d273", e: "e273" },
+    { label: "Gratuity and pension", d: "d274", e: "e274" },
+    { label: "Staff training and development", d: "d275", e: "e275" },
+    { label: "Recruitment expenses", d: "d276", e: "e276" },
+    { label: "Employee insurance", d: "d277", e: "e277" },
+    { label: "Refreshments & canteen expenses (office staff)", d: "d278", e: "e278" },
+    { label: "Other Employee related expenses", d: "d279", e: "e279" }
   ],
   "Selling and Distribution Expenses": [
-    { label: "Advertising & publicity", d: "d278", e: "e278" },
-    { label: "Sales promotion expenses", d: "d279", e: "e279" },
-    { label: "Trade show / exhibition expenses", d: "d280", e: "e280" },
-    { label: "Dealer commission", d: "d281", e: "e281" },
-    { label: "Freight inward", d: "d282", e: "e282" },
-    { label: "Freight and forwarding (outward)", d: "d283", e: "e283" },
-    { label: "Packing and delivery expenses", d: "d284", e: "e284" },
-    { label: "Customer discounts / rebates", d: "d285", e: "e285" },
-    { label: "Warranty & after-sales service expenses", d: "d286", e: "e286" },
-    { label: "Bad debts written off", d: "d287", e: "e287" },
-    { label: "Business entertainment expenses", d: "d288", e: "e288" },
-    { label: "Other Selling and Distribution Expenses", d: "d289", e: "e289" }
+    { label: "Advertising & publicity", d: "d280", e: "e280" },
+    { label: "Sales promotion expenses", d: "d281", e: "e281" },
+    { label: "Trade show / exhibition expenses", d: "d282", e: "e282" },
+    { label: "Dealer commission", d: "d283", e: "e283" },
+    { label: "Freight inward", d: "d284", e: "e284" },
+    { label: "Freight and forwarding (outward)", d: "d285", e: "e285" },
+    { label: "Packing and delivery expenses", d: "d286", e: "e286" },
+    { label: "Customer discounts / rebates", d: "d287", e: "e287" },
+    { label: "Warranty & after-sales service expenses", d: "d288", e: "e288" },
+    { label: "Bad debts written off", d: "d289", e: "e289" },
+    { label: "Business entertainment expenses", d: "d290", e: "e290" },
+    { label: "Other Selling and Distribution Expenses", d: "d291", e: "e291" }
   ],
   "General Overheads": [
-    { label: "Insurance (office, employee, general liability)", d: "d290", e: "e290" },
-    { label: "Repairs & maintenance (non-production)", d: "d291", e: "e291" },
-    { label: "Subscription & membership fees", d: "d292", e: "e292" },
-    { label: "Vehicle running expenses (admin vehicles)", d: "d293", e: "e293" },
-    { label: "Fuel & maintenance for delivery vehicles", d: "d294", e: "e294" },
-    { label: "Rent, rates, and taxes (non-factory premises)", d: "d295", e: "e295" },
-    { label: "AMC (Annual Maintenance Contracts)", d: "d296", e: "e296" },
-    { label: "Other General Overhead expenses", d: "d297", e: "e297" }
+    { label: "Insurance (office, employee, general liability)", d: "d292", e: "e292" },
+    { label: "Repairs & maintenance (non-production)", d: "d293", e: "e293" },
+    { label: "Subscription & membership fees", d: "d294", e: "e294" },
+    { label: "Vehicle running expenses (admin vehicles)", d: "d295", e: "e295" },
+    { label: "Fuel & maintenance for delivery vehicles", d: "d296", e: "e296" },
+    { label: "Rent, rates, and taxes (non-factory premises)", d: "d297", e: "e297" },
+    { label: "AMC (Annual Maintenance Contracts)", d: "d298", e: "e298" },
+    { label: "Other General Overhead expenses", d: "d299", e: "e299" }
   ],
   "Miscellaneous Expenses": [
-    { label: "Donation & charity (if not CSR)", d: "d298", e: "e298" },
-    { label: "CSR expenses", d: "d299", e: "e299" },
-    { label: "Loss on sale of fixed assets", d: "d300", e: "e300" },
-    { label: "Provision for doubtful debts", d: "d301", e: "e301" },
-    { label: "Entertainment & hospitality", d: "d302", e: "e302" },
-    { label: "Gifts and samples", d: "d303", e: "e303" },
-    { label: "Internet domain renewal & web hosting", d: "d304", e: "e304" },
-    { label: "Miscellaneous expenses", d: "d305", e: "e305" }
+    { label: "Donation & charity (if not CSR)", d: "d300", e: "e300" },
+    { label: "CSR expenses", d: "d301", e: "e301" },
+    { label: "Loss on sale of fixed assets", d: "d302", e: "e302" },
+    { label: "Provision for doubtful debts", d: "d303", e: "e303" },
+    { label: "Entertainment & hospitality", d: "d304", e: "e304" },
+    { label: "Gifts and samples", d: "d305", e: "e305" },
+    { label: "Internet domain renewal & web hosting", d: "d306", e: "e306" },
+    { label: "Miscellaneous expenses", d: "d307", e: "e307" }
   ]
 };
 
@@ -141,7 +140,8 @@ const FRTermLoanCCForm = ({
         'i78': '', 'i79': '', 'i80': '', 'i81': '', 'i82': '', 'i83': '', 'i84': '', 'i85': ''
     },
     'Cost of Project details': {
-        'i40': ''
+        'i40': '',
+        'k40': ''
     },
     'Schedule for Indirect Expenses': {} // Will be populated with d/e keys
   }), []);
@@ -183,6 +183,15 @@ const FRTermLoanCCForm = ({
     });
     return initialPercentages;
   });
+
+  // Track visited asset categories
+  const [visitedAssetCategories, setVisitedAssetCategories] = useState(new Set([0]));
+
+  // Track categories that have items entered
+  const [categoriesWithItems, setCategoriesWithItems] = useState(new Set());
+
+  // Error states for validation
+  const [assetValidationErrors, setAssetValidationErrors] = useState({});
   
   const [assetItems, setAssetItems] = useState(() => {
     if (initialData && initialData['Fixed Assets Schedule']) {
@@ -340,32 +349,82 @@ const FRTermLoanCCForm = ({
             [row]: { description: '', amount: '' }
           }
         }));
+        // Track that this category now has items
+        setCategoriesWithItems(prev => new Set([...prev, category]));
         break;
       }
     }
   };
 
   const removeAssetItem = (category, row) => {
-    setAssetItems(prev => ({
-      ...prev,
-      [category]: {
-        ...prev[category],
-        [row]: { description: '', amount: '' }
+    setAssetItems(prev => {
+      const newItems = {
+        ...prev,
+        [category]: {
+          ...prev[category],
+          [row]: { description: '', amount: '' }
+        }
+      };
+
+      // Check if category still has items after removal
+      const categoryItems = newItems[category];
+      let hasItems = false;
+      for (const itemKey in categoryItems) {
+        const item = categoryItems[itemKey];
+        if (item.description && item.description.trim() !== '' || (item.amount && item.amount !== '' && item.amount !== 0 && item.amount !== '0')) {
+          hasItems = true;
+          break;
+        }
       }
-    }));
+      
+      if (!hasItems) {
+        setCategoriesWithItems(prev => {
+          const newSet = new Set(prev);
+          newSet.delete(category);
+          return newSet;
+        });
+      }
+
+      return newItems;
+    });
   };
 
   const updateAssetItem = (category, row, field, value) => {
-    setAssetItems(prev => ({
-      ...prev,
-      [category]: {
-        ...prev[category],
-        [row]: {
-          ...prev[category][row],
-          [field]: value
+    setAssetItems(prev => {
+      const newItems = {
+        ...prev,
+        [category]: {
+          ...prev[category],
+          [row]: {
+            ...prev[category][row],
+            [field]: value
+          }
+        }
+      };
+
+      // Track categories with items
+      const categoryItems = newItems[category];
+      let hasItems = false;
+      for (const itemKey in categoryItems) {
+        const item = categoryItems[itemKey];
+        if (item.description && item.description.trim() !== '' || (item.amount && item.amount !== '' && item.amount !== 0 && item.amount !== '0')) {
+          hasItems = true;
+          break;
         }
       }
-    }));
+      
+      setCategoriesWithItems(prevSet => {
+        const newSet = new Set(prevSet);
+        if (hasItems) {
+          newSet.add(category);
+        } else {
+          newSet.delete(category);
+        }
+        return newSet;
+      });
+
+      return newItems;
+    });
   };
 
   const handleSubmit = () => {
@@ -380,6 +439,26 @@ const FRTermLoanCCForm = ({
       convertedAssets[category] = { items: itemsArray };
     });
     
+    // Convert month inputs to mmm-yy format
+    const updatedFormData = {
+      ...formData,
+      'Means of Finance details': {
+        ...formData['Means of Finance details']
+      }
+    };
+    if (updatedFormData['Means of Finance details']?.['i59']) {
+      const [year, month] = updatedFormData['Means of Finance details']['i59'].split('-');
+      const date = new Date(year, month - 1, 1);
+      const monthName = date.toLocaleString('en-US', { month: 'short' });
+      updatedFormData['Means of Finance details']['i59'] = `${monthName}-${year.slice(-2)}`;
+    }
+    if (updatedFormData['Means of Finance details']?.['i60']) {
+      const [year, month] = updatedFormData['Means of Finance details']['i60'].split('-');
+      const date = new Date(year, month - 1, 1);
+      const monthName = date.toLocaleString('en-US', { month: 'short' });
+      updatedFormData['Means of Finance details']['i60'] = `${monthName}-${year.slice(-2)}`;
+    }
+    
     // Build loan percentages mapping for Excel cells K28-K39
     const loanPercentageCells = {};
     Object.keys(ASSET_SECTIONS).forEach(category => {
@@ -391,7 +470,7 @@ const FRTermLoanCCForm = ({
     
     // Combine all data
     const payload = {
-      ...formData,
+      ...updatedFormData,
       'Fixed Assets Schedule': convertedAssets,
       'Asset Loan Percentages': loanPercentages,
       'Loan Percentage Cells': loanPercentageCells
@@ -453,8 +532,69 @@ const FRTermLoanCCForm = ({
     { key: 'expenses', title: 'Schedule for Indirect Expenses', icon: ChartBarIcon }
   ];
 
+  // Define required fields for each section
+  const requiredFields = {
+    'General Information': ['i7', 'i8', 'i9', 'i14', 'i15', 'i16', 'i19', 'i20', 'i21', 'i22'],
+    'Expected Employment Generation': ['i24', 'i25', 'i26'],
+    'Means of Finance details': ['h45', 'i46', 'i47', 'i48', 'i49', 'h50', 'h52', 'h53', 'i58', 'i59', 'i60', 'i61', 'i62', 'i63'],
+    'Indirect Expenses Increment': ['h71', 'h72', 'h73', 'h74', 'h75', 'i76'],
+    'Financial Years': ['i78', 'i79', 'i80', 'i81', 'i82', 'i83', 'i84', 'i85'],
+    'Cost of Project details': ['i40'],
+    'Schedule for Assets': [], // Add required fields if any
+    'Schedule for Indirect Expenses': [] // Add required fields if any
+  };
+
+  // Check if user can proceed to next step
+  const canProceed = useMemo(() => {
+    const currentSection = sections[currentStep];
+    const sectionKey = currentSection.key;
+    
+    // Map section keys to data keys
+    const sectionDataKeys = {
+      'general': 'General Information',
+      'employment': 'Expected Employment Generation',
+      'term': 'Means of Finance details',
+      'indirect': 'Indirect Expenses Increment',
+      'years': 'Financial Years',
+      'cost': 'Cost of Project details',
+      'assets': 'Schedule for Assets',
+      'expenses': 'Schedule for Indirect Expenses'
+    };
+    
+    const dataKey = sectionDataKeys[sectionKey];
+    const required = requiredFields[dataKey] || [];
+    
+    // Special validation for Schedule for Assets
+    if (sectionKey === 'assets') {
+      const assetCategories = Object.keys(ASSET_SECTIONS);
+      
+      // Check if all categories have been visited
+      if (visitedAssetCategories.size < assetCategories.length) {
+        return false;
+      }
+      
+      // Check that categories with items have loan percentages set (allow 0%)
+      for (const categoryName of categoriesWithItems) {
+        const loanPercentage = loanPercentages[categoryName];
+        if (loanPercentage === undefined || loanPercentage === null || loanPercentage === '') {
+          return false;
+        }
+      }
+      
+      return true;
+    }
+    
+    if (required.length === 0) return true; // No required fields for this section
+    
+    const sectionData = formData[dataKey] || {};
+    return required.every(fieldId => {
+      const value = sectionData[fieldId];
+      return value !== undefined && value !== null && value !== '';
+    });
+  }, [formData, currentStep, sections, visitedAssetCategories, categoriesWithItems, loanPercentages]);
+
   const handleNext = () => {
-    if (currentStep < sections.length - 1) {
+    if (canProceed && currentStep < sections.length - 1) {
       setCurrentStep(prev => prev + 1);
     }
   };
@@ -478,9 +618,9 @@ const FRTermLoanCCForm = ({
         'i26': '2', 'j26': '10000'  // Unskilled
       },
       'Means of Finance details': {
-        'h45': '10.5', 'i46': 'Per month', 'i47': '60', 'i48': '1. EMI shared equally over loan Term period', 'i49': '6',
+        'h45': '10.5', 'i46': 'Monthly', 'i47': '7', 'i48': 'Fixed EMI', 'i49': '0',
         'h50': '25', 'h52': '12', 'h53': '1',
-        'i58': '2024-04-01', 'i59': '12', 'i60': '12', 'i61': '2024-06-01', 'i62': '10', 'i63': '12'
+        'i58': '2024-25', 'i59': '2024-04', 'i60': '2024-06', 'i61': '12', 'i62': '10', 'i63': '12'
       },
       'Indirect Expenses Increment': {
         'h71': '5', 'h72': '5', 'h73': '5', 'h74': '5', 'h75': '5', 'i76': '2.5'
@@ -489,20 +629,21 @@ const FRTermLoanCCForm = ({
         'i78': '2024-25', 'i79': '2025-26', 'i80': '2026-27', 'i81': '2027-28', 'i82': '2028-29', 'i83': '2029-30', 'i84': '2030-31', 'i85': '2031-32'
       },
       'Cost of Project details': {
-        'i40': '500000'
+        'i40': '500000',
+        'k40': '50'
       },
       'Schedule for Indirect Expenses': {
-         'e249': '12000', 'e250': '5000', 'e270': '25000', 'e278': '10000'
+         'e251': '12000', 'e252': '5000', 'e280': '25000', 'e273': '10000'
       }
     };
 
     const testAssets = {
       'Plant and Machinery': {
-        '134': { description: 'Sewing Machine', amount: '50000' },
-        '135': { description: 'Cutting Table', amount: '20000' }
+        '136': { description: 'Sewing Machine', amount: '50000' },
+        '137': { description: 'Cutting Table', amount: '20000' }
       },
       'Furniture and Fittings': {
-        '187': { description: 'Office Chair', amount: '5000' }
+        '189': { description: 'Office Chair', amount: '5000' }
       }
     };
 
@@ -522,6 +663,47 @@ const FRTermLoanCCForm = ({
         });
         return newAssets;
     });
+
+    setLoanPercentages({
+      'Plant and Machinery': 80,
+      'Furniture and Fittings': 70
+    });
+  };
+
+  // Handle asset tab switching with validation
+  const handleAssetTabChange = (newTabIndex) => {
+    const assetCategories = Object.keys(ASSET_SECTIONS);
+    const currentCategoryName = assetCategories[assetActiveTab];
+    const currentItems = assetItems[currentCategoryName] || {};
+    const hasItems = Object.keys(currentItems).some(row => {
+      const item = currentItems[row];
+      return item.description.trim() !== '' || (item.amount && item.amount !== 0);
+    });
+    
+    // If current category has items, validate loan percentage
+    if (hasItems) {
+      const loanPercentage = loanPercentages[currentCategoryName];
+      if (loanPercentage === undefined || loanPercentage === null || loanPercentage === '' || loanPercentage === 0) {
+        setAssetValidationErrors(prev => ({
+          ...prev,
+          [currentCategoryName]: 'Please enter Loan Percentage (%) before switching to another category.'
+        }));
+        return; // Prevent tab switch
+      }
+    }
+
+    // Clear any existing error for current category
+    setAssetValidationErrors(prev => {
+      const newErrors = { ...prev };
+      delete newErrors[currentCategoryName];
+      return newErrors;
+    });
+
+    // Mark both current and new category as visited
+    setVisitedAssetCategories(prev => new Set([...prev, assetActiveTab, newTabIndex]));
+    
+    // Switch to new tab
+    setAssetActiveTab(newTabIndex);
   };
 
   const renderCurrentStep = () => {
@@ -573,9 +755,9 @@ const FRTermLoanCCForm = ({
         return (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {renderInput('Means of Finance details', 'h45', 'Term Loan Rate of Interest', 'number')}
-            {renderInput('Means of Finance details', 'i46', 'Installment period', 'text', ['Per month', 'Per Quarter', 'Per Halfyearly', 'Per Annum'])}
-            {renderInput('Means of Finance details', 'i47', 'Term Loan Tenure period', 'number')}
-            {renderInput('Means of Finance details', 'i48', 'EMI or Principal Amount shared Equally', 'text', ['1. EMI shared equally over loan Term period', '2.Principal amount shard Equally over Loan term period'])}
+            {renderInput('Means of Finance details', 'i46', 'Installment period', 'text', ['Monthly', 'Quarterly', 'Half yearly', 'Yearly'])}
+            {renderInput('Means of Finance details', 'i47', 'Term Loan Tenure (Years)', 'number')}
+            {renderInput('Means of Finance details', 'i48', 'Fixed EMI or Fixed Principal Amount over Loan Term period', 'text', ['Fixed EMI', 'Fixed Principal'])}
             {renderInput('Means of Finance details', 'i49', 'Moratorium period (months)', 'number')}
             {renderInput('Means of Finance details', 'h50', 'Margin money for Working capital requirement', 'number')}
             {renderInput('Means of Finance details', 'h52', 'Working capital Loan Rate of Interest', 'number')}
@@ -584,10 +766,10 @@ const FRTermLoanCCForm = ({
             <div className="col-span-2 border-t pt-4 mt-4">
               <h3 className="text-lg font-medium text-gray-900 mb-4">Schedule Details</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {renderInput('Means of Finance details', 'i58', 'From which month first EMI (Term Loan) will be paid', 'date')}
-                {renderInput('Means of Finance details', 'i59', 'No of Months EMI\'s paid in 1st financial year', 'number')}
-                {renderInput('Means of Finance details', 'i60', 'No of Months EMI\'s paid in Next financial year', 'number')}
-                {renderInput('Means of Finance details', 'i61', 'From which month first sale bill will be generated', 'date')}
+                {renderInput('Means of Finance details', 'i58', 'Loan Financial Year', 'text', generateFinancialYearOptions())}
+                {renderInput('Means of Finance details', 'i59', 'Loan Start Month (Month immediately after Santion Month)', 'month')}
+                {renderInput('Means of Finance details', 'i60', 'In which month first sale bill will be generated', 'month')}
+                {renderInput('Means of Finance details', 'i61', 'No of Months EMI\'s paid in Next financial year', 'number')}
                 {renderInput('Means of Finance details', 'i62', 'No of months Turnover done in first Financial year', 'number')}
                 {renderInput('Means of Finance details', 'i63', 'No of months Turnover done in Next Financial year', 'number')}
               </div>
@@ -625,6 +807,7 @@ const FRTermLoanCCForm = ({
         return (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {renderInput('Cost of Project details', 'i40', 'Working capital Requirement', 'number')}
+            {renderInput('Cost of Project details', 'k40', 'Loan Percentage for Working Capital (%)', 'number')}
           </div>
         );
 
@@ -645,13 +828,21 @@ const FRTermLoanCCForm = ({
               <p className="text-sm text-blue-600">
                 Please enter the details for each asset category. Select a category tab to view its items.
               </p>
+              <div className="mt-3 p-3 bg-white rounded-lg border border-blue-200">
+                <p className="text-sm text-blue-700">
+                  <strong>Progress:</strong> {visitedAssetCategories.size} of {assetCategories.length} categories visited. 
+                  {visitedAssetCategories.size < assetCategories.length && (
+                    <span className="text-red-600 font-medium">Please visit all categories before proceeding.</span>
+                  )}
+                </p>
+              </div>
             </div>
 
             <div className="flex flex-wrap gap-2 pb-3 border-b border-gray-200">
               {assetCategories.map((categoryName, idx) => (
                 <button
                   key={categoryName}
-                  onClick={() => setAssetActiveTab(idx)}
+                  onClick={() => handleAssetTabChange(idx)}
                   type="button"
                   className={`px-3 py-1.5 rounded-lg transition-all duration-300 text-xs font-medium ${
                     assetActiveTab === idx 
@@ -673,6 +864,13 @@ const FRTermLoanCCForm = ({
                   </span>
                 </div>
               </div>
+
+              {/* Display validation errors */}
+              {assetValidationErrors[activeCategoryName] && (
+                <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+                  <p className="text-sm text-red-700 font-medium">{assetValidationErrors[activeCategoryName]}</p>
+                </div>
+              )}
               
               <div className="grid grid-cols-12 gap-3 mb-3">
                 <div className="col-span-6 font-semibold text-gray-800 bg-gray-100 p-2 rounded-lg text-xs">
@@ -987,12 +1185,19 @@ const FRTermLoanCCForm = ({
               type="button"
               className="px-5 py-2 bg-[#9333EA] text-white rounded-lg hover:bg-gray-800 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-gray-300 font-medium text-sm flex items-center gap-1" 
               onClick={handleNext}
+              disabled={!canProceed}
             >
               Next
               <ChevronRightIcon className="w-4 h-4" />
             </button>
           )}
         </div>
+
+        {!canProceed && currentStep < sections.length - 1 && (
+          <div className="mt-3 text-xs text-red-600 text-center">
+            Please fill all required fields to proceed
+          </div>
+        )}
       </div>
     </div>
   );

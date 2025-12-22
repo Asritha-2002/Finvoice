@@ -144,13 +144,11 @@ const reportSlice = createSlice({
           message: action.payload?.message,
           hasData: !!action.payload?.data,
           fileName: action.payload?.data?.fileName,
-          base64Length: action.payload?.data?.excelBase64?.length,
           hasHtmlContent: !!action.payload?.data?.htmlContent,
           htmlContentLength: action.payload?.data?.htmlContent?.length,
           hasHtmlJsonData: !!action.payload?.data?.htmlJsonData,
           htmlJsonDataCells: action.payload?.data?.htmlJsonData ? Object.keys(action.payload.data.htmlJsonData.data || {}).length : 0,
-          hasPdfBase64: !!action.payload?.data?.pdfBase64,
-          pdfBase64Length: action.payload?.data?.pdfBase64?.length
+          pdfFileName: action.payload?.data?.pdfFileName
         });
         state.loading = false;
         state.generatedExcel = action.payload;
@@ -182,7 +180,7 @@ const reportSlice = createSlice({
           hasData: !!action.payload?.data,
           hasHtmlContent: !!action.payload?.data?.htmlContent,
           htmlContentLength: action.payload?.data?.htmlContent?.length,
-          hasPdfBase64: !!action.payload?.data?.pdfBase64
+          pdfFileName: action.payload?.data?.pdfFileName
         });
         console.log('✅ [Redux applyFinalEdits.fulfilled] Updating generatedExcel with new data');
         // Update the generatedExcel with the new calculated data including updated HTML

@@ -696,6 +696,22 @@ const AdminTemplateConfigPage = () => {
                       </button>
                     </div>
                     
+                    {/* Column Headers */}
+                    <div className="grid grid-cols-12 gap-2 items-center mb-2 px-2">
+                      <div className="col-span-2">
+                        <span className="text-xs font-semibold text-gray-700">Sheet Name (Key)</span>
+                      </div>
+                      <div className="col-span-3">
+                        <span className="text-xs font-semibold text-gray-700">Display Name</span>
+                      </div>
+                      <div className="col-span-3">
+                        <span className="text-xs font-semibold text-gray-700">Amount Display</span>
+                      </div>
+                      <div className="col-span-3">
+                        <span className="text-xs font-semibold text-gray-700">Include / Visible</span>
+                      </div>
+                    </div>
+
                     <div className="space-y-3">
                       {formData.analysis_sheets.map((sheet, index) => (
                         <div key={index} className="grid grid-cols-12 gap-2 items-center bg-gray-50 p-2 rounded-lg">

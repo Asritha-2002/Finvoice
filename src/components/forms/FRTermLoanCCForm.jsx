@@ -15,11 +15,10 @@ import {
 
 const generateFinancialYearOptions = () => {
   const options = [];
-  for (let start = 2024; start <= 2033; start++) {
+  const currentYear = new Date().getFullYear();
+  for (let start = currentYear; start <= currentYear + 10; start++) {
     options.push(`${start}-${(start + 1).toString().slice(-2)}`);
   }
-  options.unshift('Sept to Mar 2025-26');
-  options.push('Apr to Sept 2025-26');
   return options;
 };
 
@@ -131,13 +130,10 @@ const FRTermLoanCCForm = ({
     'Means of Finance details': {
         'h45': '', 'i46': '', 'i47': '', 'i48': '', 'i49': '', 
         'h50': '', 'h52': '', 'h53': '',
-        'i58': '', 'i59': '', 'i60': '', 'i61': '', 'i62': '', 'i63': ''
+        'i58': '', 'i59': '', 'i60': '', 'i63': ''
     },
     'Indirect Expenses Increment': {
-        'h71': '', 'h72': '', 'h73': '', 'h74': '', 'h75': '', 'i76': ''
-    },
-    'Financial Years': {
-        'i78': '', 'i79': '', 'i80': '', 'i81': '', 'i82': '', 'i83': '', 'i84': '', 'i85': ''
+        'h71': '', 'h72': '', 'h73': '', 'h74': '', 'h75': ''
     },
     'Cost of Project details': {
         'i40': '',
@@ -526,7 +522,6 @@ const FRTermLoanCCForm = ({
     { key: 'employment', title: 'Expected Employment Generation', icon: DocumentTextIcon },
     { key: 'term', title: 'Means of Finance details', icon: CurrencyDollarIcon },
     { key: 'indirect', title: 'Indirect Expenses Increment', icon: ChartBarIcon },
-    { key: 'years', title: 'Financial Years', icon: CalendarIcon },
     { key: 'cost', title: 'Cost of Project details', icon: CurrencyDollarIcon },
     { key: 'assets', title: 'Schedule for Assets', icon: BuildingOfficeIcon },
     { key: 'expenses', title: 'Schedule for Indirect Expenses', icon: ChartBarIcon }
@@ -536,9 +531,8 @@ const FRTermLoanCCForm = ({
   const requiredFields = {
     'General Information': ['i7', 'i8', 'i9', 'i14', 'i15', 'i16', 'i19', 'i20', 'i21', 'i22'],
     'Expected Employment Generation': ['i24', 'i25', 'i26'],
-    'Means of Finance details': ['h45', 'i46', 'i47', 'i48', 'i49', 'h50', 'h52', 'h53', 'i58', 'i59', 'i60', 'i61', 'i62', 'i63'],
-    'Indirect Expenses Increment': ['h71', 'h72', 'h73', 'h74', 'h75', 'i76'],
-    'Financial Years': ['i78', 'i79', 'i80', 'i81', 'i82', 'i83', 'i84', 'i85'],
+    'Means of Finance details': ['h45', 'i46', 'i47', 'i48', 'i49', 'h50', 'h52', 'h53', 'i58', 'i59', 'i60', 'i63'],
+    'Indirect Expenses Increment': ['h71', 'h72', 'h73', 'h74', 'h75'],
     'Cost of Project details': ['i40'],
     'Schedule for Assets': [], // Add required fields if any
     'Schedule for Indirect Expenses': [] // Add required fields if any
@@ -555,7 +549,6 @@ const FRTermLoanCCForm = ({
       'employment': 'Expected Employment Generation',
       'term': 'Means of Finance details',
       'indirect': 'Indirect Expenses Increment',
-      'years': 'Financial Years',
       'cost': 'Cost of Project details',
       'assets': 'Schedule for Assets',
       'expenses': 'Schedule for Indirect Expenses'
@@ -620,13 +613,10 @@ const FRTermLoanCCForm = ({
       'Means of Finance details': {
         'h45': '10.5', 'i46': 'Monthly', 'i47': '7', 'i48': 'Fixed EMI', 'i49': '0',
         'h50': '25', 'h52': '12', 'h53': '1',
-        'i58': '2024-25', 'i59': '2024-04', 'i60': '2024-06', 'i61': '12', 'i62': '10', 'i63': '12'
+        'i58': '2024-25', 'i59': '2024-04', 'i60': '2024-06', 'i63': '2.5'
       },
       'Indirect Expenses Increment': {
-        'h71': '5', 'h72': '5', 'h73': '5', 'h74': '5', 'h75': '5', 'i76': '2.5'
-      },
-      'Financial Years': {
-        'i78': '2024-25', 'i79': '2025-26', 'i80': '2026-27', 'i81': '2027-28', 'i82': '2028-29', 'i83': '2029-30', 'i84': '2030-31', 'i85': '2031-32'
+        'h71': '5', 'h72': '5', 'h73': '5', 'h74': '5', 'h75': '5'
       },
       'Cost of Project details': {
         'i40': '500000',
@@ -768,10 +758,8 @@ const FRTermLoanCCForm = ({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {renderInput('Means of Finance details', 'i58', 'Loan Financial Year', 'text', generateFinancialYearOptions())}
                 {renderInput('Means of Finance details', 'i59', 'Loan Start Month (Month immediately after Santion Month)', 'month')}
-                {renderInput('Means of Finance details', 'i60', 'In which month first sale bill will be generated', 'month')}
-                {renderInput('Means of Finance details', 'i61', 'No of Months EMI\'s paid in Next financial year', 'number')}
-                {renderInput('Means of Finance details', 'i62', 'No of months Turnover done in first Financial year', 'number')}
-                {renderInput('Means of Finance details', 'i63', 'No of months Turnover done in Next Financial year', 'number')}
+                {renderInput('Means of Finance details', 'i60', 'First Sale Bill Month', 'month')}
+                {renderInput('Means of Finance details', 'i63', 'Average DSCR Ratio Required', 'number')}
               </div>
             </div>
           </div>
@@ -785,21 +773,6 @@ const FRTermLoanCCForm = ({
             {renderInput('Indirect Expenses Increment', 'h73', 'Selling and Distribution Expenses', 'number')}
             {renderInput('Indirect Expenses Increment', 'h74', 'General Overheads', 'number')}
             {renderInput('Indirect Expenses Increment', 'h75', 'Miscellaneous Expenses', 'number')}
-            {renderInput('Indirect Expenses Increment', 'i76', 'Average DSCR Ratio Required (min:1.75, max:5.0)', 'number')}
-          </div>
-        );
-
-      case 'years':
-        return (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {renderInput('Financial Years', 'i78', '1st Financial Year')}
-            {renderInput('Financial Years', 'i79', '2nd Financial Year')}
-            {renderInput('Financial Years', 'i80', '3rd Financial Year')}
-            {renderInput('Financial Years', 'i81', '4th Financial Year')}
-            {renderInput('Financial Years', 'i82', '5th Financial Year')}
-            {renderInput('Financial Years', 'i83', '6th Financial Year')}
-            {renderInput('Financial Years', 'i84', '7th Financial Year')}
-            {renderInput('Financial Years', 'i85', '8th Financial Year')}
           </div>
         );
 

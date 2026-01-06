@@ -15,27 +15,28 @@ import {
 
 const generateFinancialYearOptions = () => {
   const options = [];
-  for (let start = 2024; start <= 2033; start++) {
-    options.push(`${start}-${(start + 1).toString().slice(-2)}`);
+  const currentYear = new Date().getFullYear();
+  for (let start = currentYear; start <= currentYear + 20; start++) {
+    const endYear = start + 1;
+    const endYearShort = endYear.toString().slice(-2);
+    options.push(`${start}-${endYearShort}`);
   }
-  options.unshift('Sept to Mar 2025-26');
-  options.push('Apr to Sept 2025-26');
   return options;
 };
 
 const ASSET_SECTIONS = {
-  'Plant and Machinery': { start: 134, end: 143, loanCell: 'k29' },
-  'Service Equipment': { start: 144, end: 153, loanCell: 'k30' },
-  'Shed Construction and Civil works': { start: 154, end: 163, loanCell: 'k31' },
-  'Land': { start: 164, end: 166, loanCell: 'k32' },
-  'Electrical Items & fittings': { start: 167, end: 175, loanCell: 'k33' },
-  'Electronic Items': { start: 176, end: 185, loanCell: 'k34' },
-  'Furniture and Fittings': { start: 186, end: 195, loanCell: 'k35' },
-  'Vehicles': { start: 196, end: 205, loanCell: 'k36' },
-  'Live stock': { start: 206, end: 214, loanCell: 'k37' },
-  'Other Assets': { start: 215, end: 224, loanCell: 'k38' },
-  'Other Assets (Nil Depreciation)': { start: 225, end: 234, loanCell: 'k39' },
-  'Non Current Assets (Deposits , Advances etc)': { start: 235, end: 244, loanCell: 'k40' }
+  'Plant and Machinery': { start: 136, end: 145, loanCell: 'k28' },
+  'Service Equipment': { start: 146, end: 155, loanCell: 'k29' },
+  'Shed Construction and Civil works': { start: 156, end: 165, loanCell: 'k30' },
+  'Land': { start: 166, end: 168, loanCell: 'k31' },
+  'Electrical Items & fittings': { start: 169, end: 177, loanCell: 'k32' },
+  'Electronic Items': { start: 178, end: 187, loanCell: 'k33' },
+  'Furniture and Fittings': { start: 188, end: 197, loanCell: 'k34' },
+  'Vehicles': { start: 198, end: 207, loanCell: 'k35' },
+  'Live stock': { start: 208, end: 216, loanCell: 'k36' },
+  'Other Assets': { start: 217, end: 226, loanCell: 'k37' },
+  'Other Assets (Nil Depreciation)': { start: 227, end: 236, loanCell: 'k38' },
+  'Non Current Assets (Deposits , Advances etc)': { start: 237, end: 246, loanCell: 'k39' }
 };
 
 const FRTermLoanWithStockForm = ({
@@ -67,36 +68,32 @@ const FRTermLoanWithStockForm = ({
         'i23': ''  // Unit location
     },
     'Expected Employment Generation': {
-        'i25': '', 'j25': '', // Skilled
-        'i26': '', 'j26': '', // Semi Skilled
-        'i27': '', 'j27': ''  // Unskilled
+        'i24': '', 'j24': '', // Skilled
+        'i25': '', 'j25': '', // Semi Skilled
+        'i26': '', 'j26': ''  // Unskilled
     },
     'Term Loan Details': {
         'i44': '', // Margin money amount
         'h45': '', // Term Loan Rate of Interest
-        'i46': '', // Term Loan repayment
-        'i47': '', // Term Loan Tenure period
-        'i48': '', // EMI or Principal Amount shared Equally
-        'i49': '', // Moratorium period
-        'h50': '', // Processing fees rate
-        'i52': '', // From which month first EMI
-        'i53': '', // No of Months EMI's paid in 1st FY
-        'i54': '', // No of Months EMI's paid in Next FY
-        'i55': '', // From which month first sale bill
-        'i56': '', // No of months Turnover done in 1st FY
-        'i57': ''  // No of months Turnover done in Next FY
-    },
-    'Financial Years': {
-        'i72': '', 'i73': '', 'i74': '', 'i75': '', 
-        'i76': '', 'i77': '', 'i78': '', 'i79': ''
+        'i45': '', // Installment period (Monthly/Quarterly/Half yearly)
+        'i46': '', // Term Loan Tenure (Years)
+        'i47': '', // Fixed EMI or Fixed Principal
+        'i48': '', // Moratorium period
+        'h49': '', // Processing fees rate
+        'i51': '', // Loan Financial Year
+        'i52': '', // Loan Start Month
+        'i53': '', // From which month first sale bill
+        'i54': '', // From which month first sale bill
+        'i55': '', // No of months Turnover done in 1st FY
+        'i56': ''  // No of months Turnover done in Next FY
     },
     'Indirect Expenses Increment': {
-        'h65': '', // Employee Related Expenses
-        'h66': '', // Administrative & Office Expenses
-        'h67': '', // Selling and Distribution Expenses
-        'h68': '', // General Overheads
-        'h69': '', // Miscellaneous Expenses
-        'i70': ''  // Average DSCR Ratio Required
+        'h64': '', // Employee Related Expenses
+        'h65': '', // Administrative & Office Expenses
+        'h66': '', // Selling and Distribution Expenses
+        'h67': '', // General Overheads
+        'h68': '', // Miscellaneous Expenses
+        'i56': ''  // Average DSCR Ratio Required
     },
     'Schedule for Assets': (() => {
       const assets = {};
@@ -110,71 +107,70 @@ const FRTermLoanWithStockForm = ({
     })(),
     'Schedule for Indirect Expenses': {
       'Administrative & Office Expenses': {
-        'd249': 'Office rent', 'e249': 0,
-        'd250': 'Electricity and water charges', 'e250': 0,
-        'd251': 'Telephone, mobile & internet expenses', 'e251': 0,
-        'd252': 'Postage and courier charges', 'e252': 0,
-        'd253': 'Printing and stationery', 'e253': 0,
-        'd254': 'Office maintenance & repairs', 'e254': 0,
-        'd255': 'Petrol, Diesel and Gas Charges', 'e255': 0,
-        'd256': 'Computer maintenance & AMC', 'e256': 0,
-        'd257': 'Legal and professional fees', 'e257': 0,
-        'd258': 'Audit fees', 'e258': 0,
-        'd259': 'Consultancy charges', 'e259': 0,
-        'd260': 'License and registration fees', 'e260': 0,
-        'd261': 'Bank charges', 'e261': 0,
-        'd262': 'Software subscription fees', 'e262': 0,
-        'd263': 'Security expenses', 'e263': 0,
-        'd264': 'Office cleaning expenses', 'e264': 0,
-        'd265': 'Staff welfare expenses', 'e265': 0,
-        'd266': 'Conveyance expenses', 'e266': 0,
-        'd267': 'Travelling expenses (non-production staff)', 'e267': 0,
-        'd268': 'Meeting & conference expenses', 'e268': 0,
-        'd269': 'Other Administrative & Office Expenses', 'e269': 0
+        'd251': 'Office rent', 'e251': 0,
+        'd252': 'Electricity and water charges', 'e252': 0,
+        'd253': 'Telephone, mobile & internet expenses', 'e253': 0,
+        'd254': 'Postage and courier charges', 'e254': 0,
+        'd255': 'Printing and stationery', 'e255': 0,
+        'd256': 'Office maintenance & repairs', 'e256': 0,
+        'd257': 'Petrol, Diesel and Gas Charges', 'e257': 0,
+        'd258': 'Computer maintenance & AMC', 'e258': 0,
+        'd259': 'Legal and professional fees', 'e259': 0,
+        'd260': 'Audit fees', 'e260': 0,
+        'd261': 'Consultancy charges', 'e261': 0,
+        'd262': 'License and registration fees', 'e262': 0,
+        'd263': 'Bank charges', 'e263': 0,
+        'd264': 'Software subscription fees', 'e264': 0,
+        'd265': 'Security expenses', 'e265': 0,
+        'd266': 'Office cleaning expenses', 'e266': 0,
+        'd267': 'Staff welfare expenses', 'e267': 0,
+        'd268': 'Conveyance expenses', 'e268': 0,
+        'd269': 'Travelling expenses (non-production staff)', 'e269': 0,
+        'd270': 'Meeting & conference expenses', 'e270': 0,
+        'd271': 'Other Administrative & Office Expenses', 'e271': 0
       },
       'Employee Related Expenses': {
-        'd270': 'Salaries and wages (office & admin staff)', 'e270': 22000,
-        'd271': 'Provident fund and ESI contribution', 'e271': 0,
-        'd272': 'Gratuity and pension', 'e272': 0,
-        'd273': 'Staff training and development', 'e273': 0,
-        'd274': 'Recruitment expenses', 'e274': 0,
-        'd275': 'Employee insurance', 'e275': 0,
-        'd276': 'Refreshments & canteen expenses (office staff)', 'e276': 0,
-        'd277': 'Other Employee related expenses', 'e277': 0
+        'd273': 'Provident fund and ESI contribution', 'e273': 0,
+        'd274': 'Gratuity and pension', 'e274': 0,
+        'd275': 'Staff training and development', 'e275': 0,
+        'd276': 'Recruitment expenses', 'e276': 0,
+        'd277': 'Employee insurance', 'e277': 0,
+        'd278': 'Refreshments & canteen expenses (office staff)', 'e278': 0,
+        'd279': 'Other Employee related expenses', 'e279': 0
       },
       'Selling and Distribution Expenses': {
-        'd278': 'Advertising & publicity', 'e278': 0,
-        'd279': 'Sales promotion expenses', 'e279': 0,
-        'd280': 'Trade show / exhibition expenses', 'e280': 0,
-        'd281': 'Dealer commission', 'e281': 0,
-        'd282': 'Freight inward', 'e282': 0,
-        'd283': 'Freight and forwarding (outward)', 'e283': 0,
-        'd284': 'Packing and delivery expenses', 'e284': 0,
-        'd285': 'Customer discounts / rebates', 'e285': 0,
-        'd286': 'Warranty & after-sales service expenses', 'e286': 0,
-        'd287': 'Bad debts written off', 'e287': 0,
-        'd288': 'Business entertainment expenses', 'e288': 0,
-        'd289': 'Other Selling and Distribution Expenses', 'e289': 8000
+        'd280': 'Advertising & publicity', 'e280': 0,
+        'd281': 'Sales promotion expenses', 'e281': 0,
+        'd282': 'Trade show / exhibition expenses', 'e282': 0,
+        'd283': 'Dealer commission', 'e283': 0,
+        'd284': 'Freight inward', 'e284': 0,
+        'd285': 'Freight and forwarding (outward)', 'e285': 0,
+        'd286': 'Packing and delivery expenses', 'e286': 0,
+        'd287': 'Customer discounts / rebates', 'e287': 0,
+        'd288': 'Warranty & after-sales service expenses', 'e288': 0,
+        'd289': 'Bad debts written off', 'e289': 0,
+        'd290': 'Business entertainment expenses', 'e290': 0,
+        'd291': 'Other Selling and Distribution Expenses', 'e291': 8000
       },
       'General Overheads': {
-        'd290': 'Insurance (office, employee, general liability)', 'e290': 0,
-        'd291': 'Repairs & maintenance (non-production)', 'e291': 0,
-        'd292': 'Subscription & membership fees', 'e292': 0,
-        'd293': 'Vehicle running expenses (admin vehicles)', 'e293': 0,
-        'd294': 'Fuel & maintenance for delivery vehicles', 'e294': 0,
-        'd295': 'Rent, rates, and taxes (non-factory premises)', 'e295': 0,
-        'd296': 'AMC (Annual Maintenance Contracts)', 'e296': 0,
-        'd297': 'Other General Overhead expenses', 'e297': 10000
+        'd292': 'Insurance (office, employee, general liability)', 'e292': 0,
+        'd293': 'Repairs & maintenance (non-production)', 'e293': 0,
+        'd294': 'Subscription & membership fees', 'e294': 0,
+        'd295': 'Vehicle running expenses (admin vehicles)', 'e295': 0,
+        'd296': 'Fuel & maintenance for delivery vehicles', 'e296': 0,
+        'd297': 'Rent, rates, and taxes (non-factory premises)', 'e297': 0,
+        'd298': 'AMC (Annual Maintenance Contracts)', 'e298': 0,
+        'd299': 'Other General Overhead expenses', 'e299': 10000
       },
       'Miscellaneous Expenses': {
-        'd298': 'Donation & charity (if not CSR)', 'e298': 0,
-        'd299': 'CSR expenses', 'e299': 0,
-        'd300': 'Loss on sale of fixed assets', 'e300': 0,
-        'd301': 'Provision for doubtful debts', 'e301': 0,
-        'd302': 'Entertainment & hospitality', 'e302': 0,
-        'd303': 'Gifts and samples', 'e303': 0,
-        'd304': 'Internet domain renewal & web hosting', 'e304': 0,
-        'd305': 'Miscellaneous expenses', 'e305': 0
+        'd300': 'Donation & charity (if not CSR)', 'e300': 0,
+        'd301': 'CSR expenses', 'e301': 0,
+        'd302': 'Loss on sale of fixed assets', 'e302': 0,
+        'd303': 'Provision for doubtful debts', 'e303': 0,
+        'd304': 'Entertainment & hospitality', 'e304': 0,
+        'd305': 'Gifts and samples', 'e305': 0,
+        'd306': 'Internet domain renewal & web hosting', 'e306': 0,
+        'd307': 'Miscellaneous expenses', 'e307': 0
       }
     }
   };
@@ -225,7 +221,6 @@ const FRTermLoanWithStockForm = ({
     { key: 'general', title: 'General Information', icon: DocumentTextIcon },
     { key: 'employment', title: 'Expected Employment Generation', icon: ChartBarIcon },
     { key: 'term', title: 'Term Loan Details', icon: CreditCardIcon },
-    { key: 'years', title: 'Financial Years', icon: CalendarIcon },
     { key: 'indirect', title: 'Indirect Expenses Increment', icon: CurrencyDollarIcon },
     { key: 'assets', title: 'Schedule for Assets', icon: BuildingOfficeIcon },
     { key: 'expenses', title: 'Schedule for Indirect Expenses', icon: CurrencyDollarIcon }
@@ -296,10 +291,9 @@ const FRTermLoanWithStockForm = ({
 
   const requiredFields = {
     'General Information': ['i7', 'i8', 'i9', 'i14', 'i15', 'i16', 'i18', 'i20', 'i21', 'i22', 'i23'],
-    'Expected Employment Generation': ['i25', 'i26', 'i27'],
-    'Term Loan Details': ['i44', 'h45', 'i46', 'i47', 'i48', 'i49', 'h50', 'i52', 'i53', 'i54', 'i55', 'i56', 'i57'],
-    'Financial Years': ['i72', 'i73', 'i74', 'i75', 'i76', 'i77', 'i78', 'i79'],
-    'Indirect Expenses Increment': ['h65', 'h66', 'h67', 'h68', 'h69', 'i70'],
+    'Expected Employment Generation': ['i24', 'i25', 'i26'],
+    'Term Loan Details': ['i44', 'h45', 'i45', 'i46', 'i47', 'i48', 'h49', 'i51', 'i52', 'i53'],
+    'Indirect Expenses Increment': ['h64', 'h65', 'h66', 'h67', 'h68', 'i56'],
     'Schedule for Assets': [],
     'Schedule for Indirect Expenses': []
   };
@@ -312,7 +306,6 @@ const FRTermLoanWithStockForm = ({
       'general': 'General Information',
       'employment': 'Expected Employment Generation',
       'term': 'Term Loan Details',
-      'years': 'Financial Years',
       'indirect': 'Indirect Expenses Increment',
       'assets': 'Schedule for Assets',
       'expenses': 'Schedule for Indirect Expenses'
@@ -528,6 +521,49 @@ const FRTermLoanWithStockForm = ({
   }, []);
 
   const fillTestData = useCallback(() => {
+    // Generate test data for assets section
+    const assetsData = {};
+    Object.keys(ASSET_SECTIONS).forEach(category => {
+      const section = ASSET_SECTIONS[category];
+      for (let i = section.start; i <= section.end; i++) {
+        if (i === section.start) {
+          assetsData[`d${i}`] = `${category} Item 1`;
+          assetsData[`e${i}`] = '2';
+        } else {
+          assetsData[`d${i}`] = '';
+          assetsData[`e${i}`] = '';
+        }
+      }
+    });
+
+    // Generate test data for indirect expenses - maintain nested structure
+    const expensesData = {};
+    const expenseCategories = [
+      { name: 'Administrative & Office Expenses', rows: [251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271] },
+      { name: 'Employee Related Expenses', rows: [273, 274, 275, 276, 277, 278, 279] }, // Skip 272 - auto-generated in Excel
+      { name: 'Selling and Distribution Expenses', rows: [280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291] },
+      { name: 'General Overheads', rows: [292, 293, 294, 295, 296, 297, 298, 299] },
+      { name: 'Miscellaneous Expenses', rows: [300, 301, 302, 303, 304, 305, 306, 307] }
+    ];
+
+    expenseCategories.forEach((cat) => {
+      // Create a copy of the category object to avoid read-only property error
+      expensesData[cat.name] = { ...defaultFormData['Schedule for Indirect Expenses'][cat.name] };
+      cat.rows.forEach((row, idx) => {
+        const value = idx === 0 ? (Math.floor(Math.random() * 5000) + 5000) : 0;
+        expensesData[cat.name][`e${row}`] = value;
+      });
+    });
+
+    // Do NOT touch d272 and e272 - these have auto-generated values in Excel
+    // Keep them exactly as they are in defaultFormData
+
+    // Loan percentages for each asset category
+    const loanPercentagesData = {};
+    Object.keys(ASSET_SECTIONS).forEach((category, idx) => {
+      loanPercentagesData[category] = 50 + (idx % 3) * 10; // Varying percentages
+    });
+
     setFormData(prev => ({
       ...prev,
       'General Information': {
@@ -550,33 +586,32 @@ const FRTermLoanWithStockForm = ({
         'i23': 'Urban'
       },
       'Expected Employment Generation': {
-        'i25': '5', 'j25': '100000',
-        'i26': '3', 'j26': '45000',
-        'i27': '2', 'j27': '20000'
+        'i24': '5', 'j24': '100000',
+        'i25': '3', 'j25': '45000',
+        'i26': '2', 'j26': '20000'
       },
       'Term Loan Details': {
-        'i44': '500000',
+        'i44': '200000',
         'h45': '10',
-        'i46': 'Per month',
-        'i47': '60',
-        'i48': 'EMI shared equally over loan Term period',
-        'i49': '6',
-        'h50': '1',
-        'i52': '2025-04-01',
-        'i53': '12',
-        'i54': '12',
-        'i55': '2025-04-01',
-        'i56': '12',
-        'i57': '12'
-      },
-      'Financial Years': {
-        'i72': '2024-25', 'i73': '2025-26', 'i74': '2026-27', 'i75': '2027-28',
-        'i76': '2028-29', 'i77': '2029-30', 'i78': '2030-31', 'i79': '2031-32'
+        'i45': 'Monthly',
+        'i46': '5',
+        'i47': 'Fixed EMI',
+        'i48': '6',
+        'h49': '1',
+        'i51': '2025-26',
+        'i52': '2025-04',
+        'i53': '2025-04',
+        'i53': '01-04-2025'
       },
       'Indirect Expenses Increment': {
-        'h65': '5', 'h66': '2', 'h67': '2', 'h68': '1', 'h69': '1', 'i70': '2.5'
-      }
+        'h64': '5', 'h65': '2', 'h66': '2', 'h67': '1', 'h68': '1', 'i56': '2.5'
+      },
+      'Schedule for Assets': assetsData,
+      'Schedule for Indirect Expenses': expensesData
     }));
+
+    // Set loan percentages
+    setLoanPercentages(loanPercentagesData);
   }, []);
 
   // Handle asset tab switching with validation
@@ -636,7 +671,21 @@ const FRTermLoanWithStockForm = ({
       return result;
     };
 
-    const excelData = extractCellData(formData);
+    let excelData = extractCellData(formData);
+
+    // Convert month inputs to mmm-yy format (e.g., Apr-25, May-25)
+    if (excelData['i52'] && excelData['i52'].includes('-')) {
+      const [year, month] = excelData['i52'].split('-');
+      const date = new Date(year, month - 1, 1);
+      const monthName = date.toLocaleString('en-US', { month: 'short' });
+      excelData['i52'] = `${monthName}-${year.slice(-2)}`;
+    }
+    if (excelData['i53'] && excelData['i53'].includes('-')) {
+      const [year, month] = excelData['i53'].split('-');
+      const date = new Date(year, month - 1, 1);
+      const monthName = date.toLocaleString('en-US', { month: 'short' });
+      excelData['i53'] = `${monthName}-${year.slice(-2)}`;
+    }
 
     // Build loan percentages mapping for Excel cells K28-K39
     const loanPercentageCells = {};
@@ -861,12 +910,30 @@ const FRTermLoanWithStockForm = ({
                 <input
                   type="number"
                   className="w-full p-2 border border-gray-300 rounded-md"
+                  value={formData['Expected Employment Generation']['i24']}
+                  onChange={(e) => handleFieldChange('Expected Employment Generation', 'i24', e.target.value)}
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">Total Cost (Skilled)</label>
+                <input
+                  type="number"
+                  className="w-full p-2 border border-gray-300 rounded-md"
+                  value={formData['Expected Employment Generation']['j24']}
+                  onChange={(e) => handleFieldChange('Expected Employment Generation', 'j24', e.target.value)}
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">Semi Skilled Employees</label>
+                <input
+                  type="number"
+                  className="w-full p-2 border border-gray-300 rounded-md"
                   value={formData['Expected Employment Generation']['i25']}
                   onChange={(e) => handleFieldChange('Expected Employment Generation', 'i25', e.target.value)}
                 />
               </div>
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700">Total Cost (Skilled)</label>
+                <label className="block text-sm font-medium text-gray-700">Total Cost (Semi Skilled)</label>
                 <input
                   type="number"
                   className="w-full p-2 border border-gray-300 rounded-md"
@@ -875,7 +942,7 @@ const FRTermLoanWithStockForm = ({
                 />
               </div>
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700">Semi Skilled Employees</label>
+                <label className="block text-sm font-medium text-gray-700">Unskilled Employees</label>
                 <input
                   type="number"
                   className="w-full p-2 border border-gray-300 rounded-md"
@@ -884,30 +951,12 @@ const FRTermLoanWithStockForm = ({
                 />
               </div>
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700">Total Cost (Semi Skilled)</label>
+                <label className="block text-sm font-medium text-gray-700">Total Cost (Unskilled)</label>
                 <input
                   type="number"
                   className="w-full p-2 border border-gray-300 rounded-md"
                   value={formData['Expected Employment Generation']['j26']}
                   onChange={(e) => handleFieldChange('Expected Employment Generation', 'j26', e.target.value)}
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700">Unskilled Employees</label>
-                <input
-                  type="number"
-                  className="w-full p-2 border border-gray-300 rounded-md"
-                  value={formData['Expected Employment Generation']['i27']}
-                  onChange={(e) => handleFieldChange('Expected Employment Generation', 'i27', e.target.value)}
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700">Total Cost (Unskilled)</label>
-                <input
-                  type="number"
-                  className="w-full p-2 border border-gray-300 rounded-md"
-                  value={formData['Expected Employment Generation']['j27']}
-                  onChange={(e) => handleFieldChange('Expected Employment Generation', 'j27', e.target.value)}
                 />
               </div>
             </div>
@@ -928,38 +977,37 @@ const FRTermLoanWithStockForm = ({
               />
             </div>
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Repayment Frequency</label>
+              <label className="block text-sm font-medium text-gray-700">Installment Period</label>
               <select
                 className="w-full p-2 border border-gray-300 rounded-md"
-                value={formData['Term Loan Details']['i46']}
-                onChange={(e) => handleFieldChange('Term Loan Details', 'i46', e.target.value)}
+                value={formData['Term Loan Details']['i45']}
+                onChange={(e) => handleFieldChange('Term Loan Details', 'i45', e.target.value)}
               >
-                <option value="">Select Frequency</option>
-                <option value="Per month">Per month</option>
-                <option value="Per Quarter">Per Quarter</option>
-                <option value="Per Halfyearly">Per Halfyearly</option>
-                <option value="Per Annum">Per Annum</option>
+                <option value="">Select Period</option>
+                <option value="Monthly">Monthly</option>
+                <option value="Quarterly">Quarterly</option>
+                <option value="Half yearly">Half yearly</option>
               </select>
             </div>
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Tenure (Months)</label>
+              <label className="block text-sm font-medium text-gray-700">Tenure (Years)</label>
               <input
                 type="number"
                 className="w-full p-2 border border-gray-300 rounded-md"
-                value={formData['Term Loan Details']['i47']}
-                onChange={(e) => handleFieldChange('Term Loan Details', 'i47', e.target.value)}
+                value={formData['Term Loan Details']['i46']}
+                onChange={(e) => handleFieldChange('Term Loan Details', 'i46', e.target.value)}
               />
             </div>
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">Repayment Type</label>
               <select
                 className="w-full p-2 border border-gray-300 rounded-md"
-                value={formData['Term Loan Details']['i48']}
-                onChange={(e) => handleFieldChange('Term Loan Details', 'i48', e.target.value)}
+                value={formData['Term Loan Details']['i47']}
+                onChange={(e) => handleFieldChange('Term Loan Details', 'i47', e.target.value)}
               >
                 <option value="">Select Type</option>
-                <option value="EMI shared equally over loan Term period">EMI shared equally</option>
-                <option value="Principal amount shard Equally over Loan term period">Principal shared equally</option>
+                <option value="Fixed EMI">Fixed EMI</option>
+                <option value="Fixed Principal">Fixed Principal</option>
               </select>
             </div>
             <div className="space-y-2">
@@ -967,8 +1015,8 @@ const FRTermLoanWithStockForm = ({
               <input
                 type="number"
                 className="w-full p-2 border border-gray-300 rounded-md"
-                value={formData['Term Loan Details']['i49']}
-                onChange={(e) => handleFieldChange('Term Loan Details', 'i49', e.target.value)}
+                value={formData['Term Loan Details']['i48']}
+                onChange={(e) => handleFieldChange('Term Loan Details', 'i48', e.target.value)}
               />
             </div>
             <div className="space-y-2">
@@ -977,85 +1025,41 @@ const FRTermLoanWithStockForm = ({
                 type="number"
                 step="0.01"
                 className="w-full p-2 border border-gray-300 rounded-md"
-                value={formData['Term Loan Details']['h50']}
-                onChange={(e) => handleFieldChange('Term Loan Details', 'h50', e.target.value)}
+                value={formData['Term Loan Details']['h49']}
+                onChange={(e) => handleFieldChange('Term Loan Details', 'h49', e.target.value)}
               />
             </div>
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">First EMI Date</label>
+              <label className="block text-sm font-medium text-gray-700">Loan Financial Year</label>
+              <select
+                className="w-full p-2 border border-gray-300 rounded-md"
+                value={formData['Term Loan Details']['i51']}
+                onChange={(e) => handleFieldChange('Term Loan Details', 'i51', e.target.value)}
+              >
+                <option value="">Select Year</option>
+                {generateFinancialYearOptions().map(opt => (
+                  <option key={opt} value={opt}>{opt}</option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700">Loan Start Month (Month immediately after Sanction Month)</label>
               <input
-                type="date"
+                type="month"
                 className="w-full p-2 border border-gray-300 rounded-md"
                 value={formData['Term Loan Details']['i52']}
                 onChange={(e) => handleFieldChange('Term Loan Details', 'i52', e.target.value)}
               />
             </div>
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">EMIs in 1st FY</label>
+              <label className="block text-sm font-medium text-gray-700">From which month first sale bill will be generated</label>
               <input
-                type="number"
+                type="month"
                 className="w-full p-2 border border-gray-300 rounded-md"
                 value={formData['Term Loan Details']['i53']}
                 onChange={(e) => handleFieldChange('Term Loan Details', 'i53', e.target.value)}
               />
             </div>
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">EMIs in Next FY</label>
-              <input
-                type="number"
-                className="w-full p-2 border border-gray-300 rounded-md"
-                value={formData['Term Loan Details']['i54']}
-                onChange={(e) => handleFieldChange('Term Loan Details', 'i54', e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">First Sale Bill Date</label>
-              <input
-                type="date"
-                className="w-full p-2 border border-gray-300 rounded-md"
-                value={formData['Term Loan Details']['i55']}
-                onChange={(e) => handleFieldChange('Term Loan Details', 'i55', e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Turnover Months (1st FY)</label>
-              <input
-                type="number"
-                className="w-full p-2 border border-gray-300 rounded-md"
-                value={formData['Term Loan Details']['i56']}
-                onChange={(e) => handleFieldChange('Term Loan Details', 'i56', e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Turnover Months (Next FY)</label>
-              <input
-                type="number"
-                className="w-full p-2 border border-gray-300 rounded-md"
-                value={formData['Term Loan Details']['i57']}
-                onChange={(e) => handleFieldChange('Term Loan Details', 'i57', e.target.value)}
-              />
-            </div>
-          </div>
-        );
-
-      case 'years':
-        return (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {['i72', 'i73', 'i74', 'i75', 'i76', 'i77', 'i78', 'i79'].map((fieldId, idx) => (
-              <div key={fieldId} className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700">{idx + 1}st Financial Year</label>
-                <select
-                  className="w-full p-2 border border-gray-300 rounded-md"
-                  value={formData['Financial Years'][fieldId]}
-                  onChange={(e) => handleFieldChange('Financial Years', fieldId, e.target.value)}
-                >
-                  <option value="">Select Year</option>
-                  {generateFinancialYearOptions().map(opt => (
-                    <option key={opt} value={opt}>{opt}</option>
-                  ))}
-                </select>
-              </div>
-            ))}
           </div>
         );
 
@@ -1067,12 +1071,21 @@ const FRTermLoanWithStockForm = ({
               <input
                 type="number"
                 className="w-full p-2 border border-gray-300 rounded-md"
+                value={formData['Indirect Expenses Increment']['h64']}
+                onChange={(e) => handleFieldChange('Indirect Expenses Increment', 'h64', e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700">Administrative & Office Expenses</label>
+              <input
+                type="number"
+                className="w-full p-2 border border-gray-300 rounded-md"
                 value={formData['Indirect Expenses Increment']['h65']}
                 onChange={(e) => handleFieldChange('Indirect Expenses Increment', 'h65', e.target.value)}
               />
             </div>
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Administrative & Office Expenses</label>
+              <label className="block text-sm font-medium text-gray-700">Selling and Distribution Expenses</label>
               <input
                 type="number"
                 className="w-full p-2 border border-gray-300 rounded-md"
@@ -1081,7 +1094,7 @@ const FRTermLoanWithStockForm = ({
               />
             </div>
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Selling and Distribution Expenses</label>
+              <label className="block text-sm font-medium text-gray-700">General Overheads</label>
               <input
                 type="number"
                 className="w-full p-2 border border-gray-300 rounded-md"
@@ -1090,21 +1103,12 @@ const FRTermLoanWithStockForm = ({
               />
             </div>
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">General Overheads</label>
+              <label className="block text-sm font-medium text-gray-700">Miscellaneous Expenses</label>
               <input
                 type="number"
                 className="w-full p-2 border border-gray-300 rounded-md"
                 value={formData['Indirect Expenses Increment']['h68']}
                 onChange={(e) => handleFieldChange('Indirect Expenses Increment', 'h68', e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Miscellaneous Expenses</label>
-              <input
-                type="number"
-                className="w-full p-2 border border-gray-300 rounded-md"
-                value={formData['Indirect Expenses Increment']['h69']}
-                onChange={(e) => handleFieldChange('Indirect Expenses Increment', 'h69', e.target.value)}
               />
             </div>
             <div className="space-y-2">
@@ -1115,8 +1119,8 @@ const FRTermLoanWithStockForm = ({
                 min="1.75"
                 max="5.0"
                 className="w-full p-2 border border-gray-300 rounded-md"
-                value={formData['Indirect Expenses Increment']['i70']}
-                onChange={(e) => handleFieldChange('Indirect Expenses Increment', 'i70', e.target.value)}
+                value={formData['Indirect Expenses Increment']['i56']}
+                onChange={(e) => handleFieldChange('Indirect Expenses Increment', 'i56', e.target.value)}
               />
             </div>
           </div>
@@ -1314,7 +1318,7 @@ const FRTermLoanWithStockForm = ({
                     if (key.startsWith('d')) return null; // Skip label keys
                     if (key === 'totalComponents') return null;
                     
-                    // Find corresponding label key (e.g., e249 -> d249)
+                    // Find corresponding label key (e.g., e251 -> d251)
                     const labelKey = 'd' + key.substring(1);
                     const label = expenses[labelKey];
                     

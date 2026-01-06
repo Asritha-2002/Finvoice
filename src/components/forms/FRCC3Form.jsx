@@ -17,8 +17,7 @@ const generateFinancialYearOptions = () => {
   for (let start = 2024; start <= 2033; start++) {
     options.push(`${start}-${(start + 1).toString().slice(-2)}`);
   }
-  options.unshift('Sept to Mar 2025-26');
-  options.push('Apr to Sept 2025-26');
+
   return options;
 };
 

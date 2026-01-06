@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { XMarkIcon, CreditCardIcon } from '@heroicons/react/24/outline';
+import { XMarkIcon, CreditCardIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
 import { reportAPI, pricingAPI } from '../../api/endpoints';
 import toast from 'react-hot-toast';
 
 /**
  * Payment Modal for Pay-Per-Report System
  * Shows template pricing and initiates Razorpay payment
+ * For beta version, shows FREE invoice without payment
  */
 const PaymentModal = ({ 
   isOpen, 
@@ -20,6 +21,7 @@ const PaymentModal = ({
   const [pricing, setPricing] = useState(null);
   const [loadingPricing, setLoadingPricing] = useState(true);
   const [selectedSheets, setSelectedSheets] = useState({});
+  const isBetaMode = import.meta.env.REACT_APP_BETA === 'true';
 
   // Fetch template pricing when modal opens
   useEffect(() => {
@@ -137,7 +139,7 @@ const PaymentModal = ({
       setLoading(true);
 
       // Calculate final amount based on selected sheets
-      const finalAmount = calculateTotalPrice();
+      const finalAmount = isBetaMode ? 0 : calculateTotalPrice();
 
       // Prepare selected sheets data
       const selectedSheetsData = [];
@@ -169,7 +171,33 @@ const PaymentModal = ({
         });
       }
 
-      // Step 1: Create payment order
+      // For beta mode, skip Razorpay and directly simulate payment
+      if (isBetaMode) {
+        // Step 1: Create payment order with amount = 0 for beta
+        const orderResponse = await reportAPI.createReportPaymentOrder(
+          templateId,
+          reportTitle || `Report - ${templateId}`,
+          null, // stage_id
+          0, // FREE for beta
+          selectedSheetsData,
+          analysisOptions
+        );
+
+        const { report_id, amount, currency } = orderResponse.data;
+
+        // Step 2: For beta mode, directly verify without Razorpay
+        toast.success('Free Report - No payment required for beta users!');
+        onPaymentSuccess({ 
+          report_id, 
+          amount: 0, 
+          simulated: true,
+          isBeta: true
+        });
+        onClose();
+        return;
+      }
+
+      // Step 1: Create payment order (Production mode)
       const orderResponse = await reportAPI.createReportPaymentOrder(
         templateId,
         reportTitle || `Report - ${templateId}`,
@@ -290,15 +318,31 @@ const PaymentModal = ({
 
           {/* Header */}
           <div className="text-center mb-6">
-            <div className="mx-auto w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mb-4">
-              <CreditCardIcon className="w-8 h-8 text-purple-600" />
-            </div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">
-              Complete Payment
-            </h2>
-            <p className="text-gray-600">
-              Pay to generate your final report
-            </p>
+            {isBetaMode ? (
+              <>
+                <div className="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
+                  <CheckCircleIcon className="w-8 h-8 text-green-600" />
+                </div>
+                <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                  Free Report
+                </h2>
+                <p className="text-gray-600">
+                  No payment required for beta users
+                </p>
+              </>
+            ) : (
+              <>
+                <div className="mx-auto w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mb-4">
+                  <CreditCardIcon className="w-8 h-8 text-purple-600" />
+                </div>
+                <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                  Complete Payment
+                </h2>
+                <p className="text-gray-600">
+                  Pay to generate your final report
+                </p>
+              </>
+            )}
           </div>
 
           {/* Pricing Info */}
@@ -322,112 +366,136 @@ const PaymentModal = ({
                 </div>
               </div>
 
-              {/* Pricing Breakdown */}
-              <div className="bg-white border border-gray-200 rounded-lg p-4 mb-4 max-h-64 overflow-y-auto">
-                <h3 className="font-semibold text-gray-900 mb-3">Price Summary</h3>
-                
-                {/* Base Price */}
-                <div className="flex justify-between items-center mb-2">
-                  <span className="text-gray-600">Base Price:</span>
-                  <span className="font-medium text-gray-900">₹{pricing?.base_price || 0}</span>
-                </div>
-
-                {/* Additional Sheets Total */}
-                <div className="flex justify-between items-center mb-3 pb-3 border-b border-gray-200">
-                  <span className="text-gray-600">+ Included Sheets:</span>
-                  <span className="font-medium text-gray-900">₹{calculateAdditionalPrice()}</span>
-                </div>
-
-                {/* Sheet Selection List */}
-                {((pricing?.analysis_sheets && pricing.analysis_sheets.length > 0) || 
-                  (pricing?.sheet_pricing && pricing.sheet_pricing.length > 0)) && (
-                  <div className="space-y-2 mt-4">
-                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Selected Analysis Sheets:</p>
-                    
-                    {/* Show Analysis Sheets first (Term Loan) */}
-                    {pricing?.analysis_sheets?.filter(s => s.is_visible !== false).map((sheet, index) => (
-                      <label 
-                        key={`analysis-${index}`}
-                        className={`flex items-center justify-between p-2 rounded cursor-pointer transition-colors ${
-                          selectedSheets[sheet.sheet_name] ? 'bg-purple-50 border border-purple-100' : 'hover:bg-gray-50 border border-transparent'
-                        }`}
-                      >
-                        <div className="flex items-center flex-1">
-                          <input
-                            type="checkbox"
-                            checked={selectedSheets[sheet.sheet_name] || false}
-                            onChange={() => toggleSheet(sheet.sheet_name)}
-                            disabled={sheet.required}
-                            className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500 disabled:opacity-50"
-                          />
-                          <div className="ml-3">
-                            <p className="text-sm font-medium text-gray-700">
-                              {sheet.display_name || sheet.sheet_name}
-                            </p>
-                            {sheet.required && (
-                              <p className="text-[10px] text-gray-500">Required</p>
-                            )}
-                          </div>
-                        </div>
-                        <span className="text-sm font-semibold text-gray-900">
-                          ₹{sheet.price || 0}
-                        </span>
-                      </label>
-                    ))}
-
-                    {/* Show other sheet pricing only if not already in analysis_sheets and not "Cover" or "Pla" if analysis exists */}
-                    {pricing?.sheet_pricing?.filter(s => {
-                      if (s.is_visible === false) return false;
-                      const isAnalysis = pricing.analysis_sheets?.some(as => as.sheet_name === s.sheet_name);
-                      const isCoverOrPla = s.sheet_name.toLowerCase().includes('cover') || s.sheet_name.toLowerCase().includes('pla');
-                      // If analysis sheets exist, hide cover/pla from this list as per user request
-                      if (pricing.analysis_sheets?.length > 0 && isCoverOrPla) return false;
-                      return !isAnalysis;
-                    }).map((sheet, index) => (
-                      <label 
-                        key={`sheet-${index}`}
-                        className={`flex items-center justify-between p-2 rounded cursor-pointer transition-colors ${
-                          selectedSheets[sheet.sheet_name] ? 'bg-purple-50 border border-purple-100' : 'hover:bg-gray-50 border border-transparent'
-                        }`}
-                      >
-                        <div className="flex items-center flex-1">
-                          <input
-                            type="checkbox"
-                            checked={selectedSheets[sheet.sheet_name] || false}
-                            onChange={() => toggleSheet(sheet.sheet_name)}
-                            disabled={!sheet.is_optional}
-                            className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500 disabled:opacity-50"
-                          />
-                          <div className="ml-3">
-                            <p className="text-sm font-medium text-gray-700">
-                              {sheet.display_name || sheet.sheet_name}
-                            </p>
-                            {!sheet.is_optional && (
-                              <p className="text-[10px] text-gray-500">Required</p>
-                            )}
-                          </div>
-                        </div>
-                        <span className="text-sm font-semibold text-gray-900">
-                          ₹{sheet.price || 0}
-                        </span>
-                      </label>
-                    ))}
+              {/* Beta Mode Message */}
+              {isBetaMode && (
+                <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
+                  <div className="flex items-start gap-3">
+                    <CheckCircleIcon className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+                    <div>
+                      <h4 className="font-semibold text-green-900 mb-1">Beta Version - FREE</h4>
+                      <p className="text-sm text-green-700">
+                        You're on the beta version! All reports are free during the beta period. 
+                        Full invoices will be generated for your records.
+                      </p>
+                    </div>
                   </div>
-                )}
+                </div>
+              )}
 
-                {pricing?.is_default && (
-                  <div className="text-xs text-amber-600 mt-3 p-2 bg-amber-50 rounded">
-                    * Default pricing (not configured by admin)
+              {/* Pricing Breakdown - Hidden in Beta */}
+              {!isBetaMode && (
+                <div className="bg-white border border-gray-200 rounded-lg p-4 mb-4 max-h-64 overflow-y-auto">
+                  <h3 className="font-semibold text-gray-900 mb-3">Price Summary</h3>
+                  
+                  {/* Base Price */}
+                  <div className="flex justify-between items-center mb-2">
+                    <span className="text-gray-600">Base Price:</span>
+                    <span className="font-medium text-gray-900">₹{pricing?.base_price || 0}</span>
                   </div>
-                )}
-              </div>
+
+                  {/* Additional Sheets Total */}
+                  <div className="flex justify-between items-center mb-3 pb-3 border-b border-gray-200">
+                    <span className="text-gray-600">+ Included Sheets:</span>
+                    <span className="font-medium text-gray-900">₹{calculateAdditionalPrice()}</span>
+                  </div>
+
+                  {/* Sheet Selection List */}
+                  {((pricing?.analysis_sheets && pricing.analysis_sheets.length > 0) || 
+                    (pricing?.sheet_pricing && pricing.sheet_pricing.length > 0)) && (
+                    <div className="space-y-2 mt-4">
+                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Selected Analysis Sheets:</p>
+                      
+                      {/* Show Analysis Sheets first (Term Loan) */}
+                      {pricing?.analysis_sheets?.filter(s => s.is_visible !== false).map((sheet, index) => (
+                        <label 
+                          key={`analysis-${index}`}
+                          className={`flex items-center justify-between p-2 rounded cursor-pointer transition-colors ${
+                            selectedSheets[sheet.sheet_name] ? 'bg-purple-50 border border-purple-100' : 'hover:bg-gray-50 border border-transparent'
+                          }`}
+                        >
+                          <div className="flex items-center flex-1">
+                            <input
+                              type="checkbox"
+                              checked={selectedSheets[sheet.sheet_name] || false}
+                              onChange={() => toggleSheet(sheet.sheet_name)}
+                              disabled={sheet.required}
+                              className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500 disabled:opacity-50"
+                            />
+                            <div className="ml-3">
+                              <p className="text-sm font-medium text-gray-700">
+                                {sheet.display_name || sheet.sheet_name}
+                              </p>
+                              {sheet.required && (
+                                <p className="text-[10px] text-gray-500">Required</p>
+                              )}
+                            </div>
+                          </div>
+                          <span className="text-sm font-semibold text-gray-900">
+                            ₹{sheet.price || 0}
+                          </span>
+                        </label>
+                      ))}
+
+                      {/* Show other sheet pricing only if not already in analysis_sheets and not "Cover" or "Pla" if analysis exists */}
+                      {pricing?.sheet_pricing?.filter(s => {
+                        if (s.is_visible === false) return false;
+                        const isAnalysis = pricing.analysis_sheets?.some(as => as.sheet_name === s.sheet_name);
+                        const isCoverOrPla = s.sheet_name.toLowerCase().includes('cover') || s.sheet_name.toLowerCase().includes('pla');
+                        // If analysis sheets exist, hide cover/pla from this list as per user request
+                        if (pricing.analysis_sheets?.length > 0 && isCoverOrPla) return false;
+                        return !isAnalysis;
+                      }).map((sheet, index) => (
+                        <label 
+                          key={`sheet-${index}`}
+                          className={`flex items-center justify-between p-2 rounded cursor-pointer transition-colors ${
+                            selectedSheets[sheet.sheet_name] ? 'bg-purple-50 border border-purple-100' : 'hover:bg-gray-50 border border-transparent'
+                          }`}
+                        >
+                          <div className="flex items-center flex-1">
+                            <input
+                              type="checkbox"
+                              checked={selectedSheets[sheet.sheet_name] || false}
+                              onChange={() => toggleSheet(sheet.sheet_name)}
+                              disabled={!sheet.is_optional}
+                              className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500 disabled:opacity-50"
+                            />
+                            <div className="ml-3">
+                              <p className="text-sm font-medium text-gray-700">
+                                {sheet.display_name || sheet.sheet_name}
+                              </p>
+                              {!sheet.is_optional && (
+                                <p className="text-[10px] text-gray-500">Required</p>
+                              )}
+                            </div>
+                          </div>
+                          <span className="text-sm font-semibold text-gray-900">
+                            ₹{sheet.price || 0}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  )}
+
+                  {pricing?.is_default && (
+                    <div className="text-xs text-amber-600 mt-3 p-2 bg-amber-50 rounded">
+                      * Default pricing (not configured by admin)
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Total Amount */}
-              <div className="bg-gradient-to-r from-purple-600 to-blue-600 rounded-lg p-4 mb-4 text-white shadow-md">
+              <div className={`rounded-lg p-4 mb-4 shadow-md ${
+                isBetaMode 
+                  ? 'bg-green-500 text-white' 
+                  : 'bg-gradient-to-r from-purple-600 to-blue-600 text-white'
+              }`}>
                 <div className="flex justify-between items-center">
-                  <span className="font-medium opacity-90">Total Price:</span>
+                  <span className="font-medium opacity-90">
+                    {isBetaMode ? 'Cost:' : 'Total Price:'}
+                  </span>
                   <span className="text-3xl font-bold">
-                    ₹{amount}
+                    ₹{isBetaMode ? '0' : calculateTotalPrice()}
                     <span className="text-base font-normal opacity-80">.00</span>
                   </span>
                 </div>
@@ -437,7 +505,11 @@ const PaymentModal = ({
               <button
                 onClick={handlePayment}
                 disabled={loading}
-                className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-3 px-6 rounded-lg font-semibold hover:from-purple-700 hover:to-blue-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                className={`w-full py-3 px-6 rounded-lg font-semibold focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 text-white ${
+                  isBetaMode
+                    ? 'bg-green-600 hover:bg-green-700 focus:ring-green-500'
+                    : 'bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 focus:ring-purple-500'
+                }`}
               >
                 {loading ? (
                   <span className="flex items-center justify-center">
@@ -447,14 +519,16 @@ const PaymentModal = ({
                     </svg>
                     Processing...
                   </span>
+                ) : isBetaMode ? (
+                  'Generate Free Report'
                 ) : (
-                  `Pay ₹${amount}`
+                  `Pay ₹${calculateTotalPrice()}`
                 )}
               </button>
 
               {/* Security Notice */}
               <p className="text-center text-xs text-gray-500 mt-4">
-                🔒 Secure payment powered by Razorpay
+                {isBetaMode ? '🔓 Beta Version - No payment required' : '🔒 Secure payment powered by Razorpay'}
               </p>
             </>
           )}

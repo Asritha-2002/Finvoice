@@ -500,7 +500,7 @@ const FRTermLoanForm = ({
         'i19': 'Graduate',
         'i20': 'Other MSME',
         'i21': 'OC',
-        'i22': 'Urban'
+        'i22': 'Urban(Other than Panchayat)'
       },
       'Expected Employment Generation': {
         'i24': 5,
@@ -842,8 +842,8 @@ const FRTermLoanForm = ({
             className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
           >
             <option value="">Select Location</option>
-            <option value="Rural">Rural</option>
-            <option value="Urban">Urban</option>
+            <option value="Rural(Panchayat)">Rural(Panchayat)</option>
+            <option value="Urban(Other than Panchayat)">Urban(Other than Panchayat)</option>
           </select>
         </div>
       </div>

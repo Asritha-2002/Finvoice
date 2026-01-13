@@ -583,7 +583,7 @@ const FRTermLoanWithStockForm = ({
         'i20': 'Graduate',
         'i21': 'PMEGP',
         'i22': 'OC',
-        'i23': 'Urban'
+        'i23': 'Urban(Other than Panchayat)'
       },
       'Expected Employment Generation': {
         'i24': '5', 'j24': '100000',
@@ -894,8 +894,8 @@ const FRTermLoanWithStockForm = ({
                 onChange={(e) => handleFieldChange('General Information', 'i23', e.target.value)}
               >
                 <option value="">Select Location</option>
-                <option value="Rural">Rural</option>
-                <option value="Urban">Urban</option>
+                <option value="Rural(Panchayat)">Rural(Panchayat)</option>
+                <option value="Urban(Other than Panchayat)">Urban(Other than Panchayat)</option>
               </select>
             </div>
           </div>

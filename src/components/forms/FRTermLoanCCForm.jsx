@@ -603,7 +603,7 @@ const FRTermLoanCCForm = ({
       'General Information': {
         'i7': 'Sole Proprietorship', 'i8': 'John Doe', 'i9': '9876543210', 'i10': '123456789012', 'i11': 'ABCDE1234F', 'i12': '35', 'i13': 'Male',
         'i14': 'Manufacturing sector', 'i15': 'Textile Manufacturing', 'i16': '123 Industrial Area, City', 'i17': 'Doe Textiles', 'i18': 'ABCDE1234F', 'i19': 'Graduate', 'i20': 'PMEGP',
-        'i21': 'OC', 'i22': 'Urban', 'i23': ''
+        'i21': 'OC', 'i22': 'Urban(Other than Panchayat)', 'i23': ''
       },
       'Expected Employment Generation': {
         'i24': '5', 'j24': '15000', // Skilled
@@ -716,7 +716,7 @@ const FRTermLoanCCForm = ({
             {renderInput('General Information', 'i19', 'Education Qualification', 'text', ['Below 8th', 'Above 8th', 'SSC 10th+2', 'Graduate', 'Post Graduate'])}
             {renderInput('General Information', 'i20', 'Project covered under which Scheme', 'text', ['PMEGP', 'Mudra', 'Other MSME'])}
             {renderInput('General Information', 'i21', 'Caste', 'text', ['OC', 'SC', 'ST', 'BC', 'Minority'])}
-            {renderInput('General Information', 'i22', 'Unit location', 'text', ['Rural', 'Urban'])} 
+            {renderInput('General Information', 'i22', 'Unit location', 'text', ['Rural(Panchayat)', 'Urban(Other than Panchayat)'])} 
           </div>
         );
 

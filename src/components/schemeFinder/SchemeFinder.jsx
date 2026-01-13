@@ -281,9 +281,9 @@ const SchemeFinder = () => {
                     className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 font-['Inter'] focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent appearance-none cursor-pointer"
                   >
                     <option value="">Select location</option>
-                    <option value="urban">Urban</option>
-                    <option value="rural">Rural</option>
-                    <option value="semi-urban">Semi-Urban</option>
+                    <option value="Urban(Other than Panchayat)">Urban(Other than Panchayat)</option>
+                    <option value="Rural(Panchayat)">Rural(Panchayat)</option>
+                    <option value="semi-Urban(Other than Panchayat)">Semi-Urban(Other than Panchayat)</option>
                   </select>
                   <ChevronDown className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
                 </div>

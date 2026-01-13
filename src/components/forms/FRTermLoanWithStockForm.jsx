@@ -254,6 +254,18 @@ const FRTermLoanWithStockForm = ({
     }
   }, [initialData]);
 
+  // Calculate loan amount from percentage (for display purposes)
+  const calculateLoanAmount = (category, total) => {
+    const percentage = loanPercentages[category] || 0;
+    return (total * percentage) / 100;
+  };
+
+  // Get total cost for a category
+  const getCategoryTotal = (categoryName) => {
+    const items = getAssetItems(categoryName);
+    return items.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
+  };
+
   // Handle loan percentage change and update loan amount
   const handleLoanPercentageChange = (category, value) => {
     // Allow empty string for clearing
@@ -276,55 +288,23 @@ const FRTermLoanWithStockForm = ({
         ...prev,
         [category]: percentage
       }));
-      // Clear loan amount when percentage is changed
-      setLoanAmounts(prev => ({
-        ...prev,
-        [category]: ''
-      }));
+      
+      // Calculate and set loan amount based on percentage and category total
+      const categoryTotal = getCategoryTotal(category);
+      if (categoryTotal > 0) {
+        const calculatedAmount = (categoryTotal * percentage) / 100;
+        setLoanAmounts(prev => ({
+          ...prev,
+          [category]: calculatedAmount.toFixed(2)
+        }));
+      } else {
+        // Clear loan amount if no total available
+        setLoanAmounts(prev => ({
+          ...prev,
+          [category]: ''
+        }));
+      }
     }
-  };
-
-  // Handle loan amount change and convert to percentage
-  const handleLoanAmountChange = (category, amount, total) => {
-    // Allow empty string for clearing
-    if (amount === '' || amount === null || amount === undefined) {
-      setLoanAmounts(prev => ({
-        ...prev,
-        [category]: ''
-      }));
-      setLoanPercentages(prev => ({
-        ...prev,
-        [category]: 0
-      }));
-      return;
-    }
-
-    const numAmount = parseFloat(amount);
-    if (!isNaN(numAmount) && total > 0) {
-      const percentage = (numAmount / total) * 100;
-      const clampedPercentage = Math.min(100, Math.max(0, percentage));
-
-      setLoanAmounts(prev => ({
-        ...prev,
-        [category]: amount // Keep the raw input value
-      }));
-      setLoanPercentages(prev => ({
-        ...prev,
-        [category]: clampedPercentage
-      }));
-    } else {
-      // Invalid input, just update the amount state
-      setLoanAmounts(prev => ({
-        ...prev,
-        [category]: amount
-      }));
-    }
-  };
-
-  // Calculate loan amount from percentage (for display purposes)
-  const calculateLoanAmount = (category, total) => {
-    const percentage = loanPercentages[category] || 0;
-    return (total * percentage) / 100;
   };
 
   const requiredFields = {

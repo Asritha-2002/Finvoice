@@ -314,6 +314,12 @@ const FRTermLoanForm = ({
     }));
   }, []);
 
+  // Get total cost for a category
+  const getCategoryTotal = (categoryName) => {
+    const items = getAssetItems(categoryName);
+    return items.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
+  };
+
   // Handle loan percentage change and update loan amount
   const handleLoanPercentageChange = (category, value) => {
     // Allow empty string for clearing
@@ -396,12 +402,6 @@ const FRTermLoanForm = ({
   const calculateLoanAmount = (category, total) => {
     const percentage = loanPercentages[category] || 0;
     return (total * percentage) / 100;
-  };
-
-  // Get total cost for a category
-  const getCategoryTotal = (categoryName) => {
-    const items = getAssetItems(categoryName);
-    return items.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
   };
 
   // Get asset items for a category

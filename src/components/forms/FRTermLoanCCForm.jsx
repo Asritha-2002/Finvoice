@@ -279,6 +279,12 @@ const FRTermLoanCCForm = ({
     }
   };
 
+  // Get total cost for an asset category
+  const getCategoryTotal = (categoryName) => {
+    const items = assetItems[categoryName] || {};
+    return Object.values(items).reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
+  };
+
   // Handle loan percentage change and update loan amount
   const handleLoanPercentageChange = (category, value) => {
     // Allow empty string for clearing
@@ -301,11 +307,22 @@ const FRTermLoanCCForm = ({
         ...prev,
         [category]: percentage
       }));
-      // Clear loan amount when percentage is changed
-      setLoanAmounts(prev => ({
-        ...prev,
-        [category]: ''
-      }));
+      
+      // Calculate and set loan amount based on percentage and category total
+      const categoryTotal = getCategoryTotal(category);
+      if (categoryTotal > 0) {
+        const calculatedAmount = (categoryTotal * percentage) / 100;
+        setLoanAmounts(prev => ({
+          ...prev,
+          [category]: calculatedAmount.toFixed(2)
+        }));
+      } else {
+        // Clear loan amount if no total available
+        setLoanAmounts(prev => ({
+          ...prev,
+          [category]: ''
+        }));
+      }
     }
   };
 

@@ -336,11 +336,22 @@ const FRTermLoanForm = ({
         ...prev,
         [category]: percentage
       }));
-      // Clear loan amount when percentage is changed
-      setLoanAmounts(prev => ({
-        ...prev,
-        [category]: ''
-      }));
+
+      // Calculate and set loan amount based on percentage and category total
+      const categoryTotal = getCategoryTotal(category);
+      if (categoryTotal > 0) {
+        const calculatedAmount = (categoryTotal * percentage) / 100;
+        setLoanAmounts(prev => ({
+          ...prev,
+          [category]: calculatedAmount.toFixed(2)
+        }));
+      } else {
+        // Clear loan amount if no total available
+        setLoanAmounts(prev => ({
+          ...prev,
+          [category]: ''
+        }));
+      }
     }
   };
 
@@ -385,6 +396,12 @@ const FRTermLoanForm = ({
   const calculateLoanAmount = (category, total) => {
     const percentage = loanPercentages[category] || 0;
     return (total * percentage) / 100;
+  };
+
+  // Get total cost for a category
+  const getCategoryTotal = (categoryName) => {
+    const items = getAssetItems(categoryName);
+    return items.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
   };
 
   // Get asset items for a category
@@ -1121,7 +1138,7 @@ const FRTermLoanForm = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-1.5">
           <label className="block text-xs font-semibold text-gray-800">
-            Employee Related Expenses (in lacs)
+            Employee Related Expenses (percentage)
           </label>
           <input
             type="number"

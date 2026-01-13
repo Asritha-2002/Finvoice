@@ -565,8 +565,8 @@ const FRTermLoanCCForm = ({
     { key: 'employment', title: 'Expected Employment Generation', icon: DocumentTextIcon },
     { key: 'term', title: 'Means of Finance details', icon: CurrencyDollarIcon },
     { key: 'indirect', title: 'Indirect Expenses Increment', icon: ChartBarIcon },
-    { key: 'cost', title: 'Cost of Project details', icon: CurrencyDollarIcon },
     { key: 'assets', title: 'Schedule for Assets', icon: BuildingOfficeIcon },
+    { key: 'cost', title: 'Cost of Project details', icon: CurrencyDollarIcon },
     { key: 'expenses', title: 'Schedule for Indirect Expenses', icon: ChartBarIcon }
   ];
 

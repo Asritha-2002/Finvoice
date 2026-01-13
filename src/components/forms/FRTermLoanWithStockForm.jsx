@@ -1106,7 +1106,7 @@ const FRTermLoanWithStockForm = ({
         return (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Employee Related Expenses (Prev Year)</label>
+              <label className="block text-sm font-medium text-gray-700">Employee Related Expenses (percentage)</label>
               <input
                 type="number"
                 className="w-full p-2 border border-gray-300 rounded-md"
@@ -1115,7 +1115,7 @@ const FRTermLoanWithStockForm = ({
               />
             </div>
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Administrative & Office Expenses</label>
+              <label className="block text-sm font-medium text-gray-700">Administrative & Office Expenses (percentage)</label>
               <input
                 type="number"
                 className="w-full p-2 border border-gray-300 rounded-md"
@@ -1124,7 +1124,7 @@ const FRTermLoanWithStockForm = ({
               />
             </div>
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Selling and Distribution Expenses</label>
+              <label className="block text-sm font-medium text-gray-700">Selling and Distribution Expenses (percentage)</label>
               <input
                 type="number"
                 className="w-full p-2 border border-gray-300 rounded-md"
@@ -1133,7 +1133,7 @@ const FRTermLoanWithStockForm = ({
               />
             </div>
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">General Overheads</label>
+              <label className="block text-sm font-medium text-gray-700">General Overheads (percentage)</label>
               <input
                 type="number"
                 className="w-full p-2 border border-gray-300 rounded-md"
@@ -1142,7 +1142,7 @@ const FRTermLoanWithStockForm = ({
               />
             </div>
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Miscellaneous Expenses</label>
+              <label className="block text-sm font-medium text-gray-700">Miscellaneous Expenses (percentage)</label>
               <input
                 type="number"
                 className="w-full p-2 border border-gray-300 rounded-md"

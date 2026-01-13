@@ -19,7 +19,7 @@ const Landing = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { navigation, trustedBy } = landingData;
   const navigate = useNavigate();
-  const { handleLogout } = useAuth();
+  const { logout } = useAuth();
 
   // Clear all storage and Redux state when landing page loads
   useEffect(() => {
@@ -47,9 +47,9 @@ const Landing = () => {
     clearAllCookies();
 
     // Logout user and clear auth state
-    handleLogout();
+    logout();
 
-  }, [handleLogout]);
+  }, [logout]);
 
   return (
     <div className="min-h-screen bg-white">

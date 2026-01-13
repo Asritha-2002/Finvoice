@@ -6,7 +6,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../hooks';
-import { Button, Input, Card } from '../components/common';
 import toast from 'react-hot-toast';
 
 const AuthPage = () => {
@@ -75,7 +74,8 @@ const AuthPage = () => {
       
     } catch (err) {
       console.error('❌ Login error:', err);
-      toast.error(err?.message || err || 'Login failed');
+      const errorMessage = typeof err === 'string' ? err : (err?.message || 'Login failed');
+      toast.error(errorMessage);
     }
   };
 
@@ -107,7 +107,8 @@ const AuthPage = () => {
         referral_code: '',
       });
     } catch (err) {
-      toast.error(err || 'Registration failed');
+      const errorMessage = typeof err === 'string' ? err : (err?.message || 'Registration failed');
+      toast.error(errorMessage);
     }
   };
 
@@ -378,7 +379,7 @@ const AuthPage = () => {
       </div>
 
       {/* Add animation styles */}
-      <style jsx>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         @keyframes blob {
           0% {
             transform: translate(0px, 0px) scale(1);
@@ -402,7 +403,7 @@ const AuthPage = () => {
         .animation-delay-4000 {
           animation-delay: 4s;
         }
-      `}</style>
+      ` }} />
     </div>
   );
 };

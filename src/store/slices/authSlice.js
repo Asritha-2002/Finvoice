@@ -41,7 +41,8 @@ export const register = createAsyncThunk(
       const response = await api.auth.register(userData);
       return response;
     } catch (error) {
-      return rejectWithValue(error);
+      const message = error.response?.data?.message || error.response?.data?.error || error.message || 'Registration failed';
+      return rejectWithValue(message);
     }
   }
 );
@@ -60,7 +61,8 @@ export const login = createAsyncThunk(
       
       return response;
     } catch (error) {
-      return rejectWithValue(error);
+      const message = error.response?.data?.message || error.response?.data?.error || error.message || 'Login failed';
+      return rejectWithValue(message);
     }
   }
 );
@@ -72,7 +74,8 @@ export const getProfile = createAsyncThunk(
       const response = await api.auth.getProfile();
       return response;
     } catch (error) {
-      return rejectWithValue(error);
+      const message = error.response?.data?.message || error.response?.data?.error || error.message || 'Failed to get profile';
+      return rejectWithValue(message);
     }
   }
 );
@@ -120,7 +123,7 @@ const authSlice = createSlice({
       })
       .addCase(register.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || action.payload?.error || 'Registration failed';
+        state.error = action.payload || 'Registration failed';
       });
 
     // Login
@@ -149,7 +152,7 @@ const authSlice = createSlice({
       })
       .addCase(login.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || action.payload?.error || 'Login failed';
+        state.error = action.payload || 'Login failed';
         state.isAuthenticated = false;
       });
 
@@ -175,7 +178,7 @@ const authSlice = createSlice({
       })
       .addCase(getProfile.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || action.payload?.error || 'Failed to get profile';
+        state.error = action.payload || 'Failed to get profile';
       });
   },
 });

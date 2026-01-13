@@ -282,7 +282,7 @@ const GeneratePage = () => {
         </div>
 
         {/* Template Information */}
-        {template && (
+        {/* {template && (
           <Card className="mb-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
@@ -324,7 +324,7 @@ const GeneratePage = () => {
               </div>
             </div>
           </Card>
-        )}
+        )} */}
 
         {/* Template Forms */}
         {(templateId === 'frcc1' || templateId === 'Format CC1') && (

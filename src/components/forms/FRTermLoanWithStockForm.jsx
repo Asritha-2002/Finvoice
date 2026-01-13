@@ -601,7 +601,6 @@ const FRTermLoanWithStockForm = ({
         'i51': '2025-26',
         'i52': '2025-04',
         'i53': '2025-04',
-        'i53': '01-04-2025'
       },
       'Indirect Expenses Increment': {
         'h64': '5', 'h65': '2', 'h66': '2', 'h67': '1', 'h68': '1', 'i56': '2.5'

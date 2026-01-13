@@ -475,7 +475,7 @@ const FRTermLoanCCForm = ({
     onSubmit(payload);
   };
 
-  const renderInput = (section, field, label, type = 'text', options = null) => (
+  const renderInput = (section, field, label, type = 'text', options = null, suffix = null) => (
     <div className="space-y-2">
       <label className="block text-sm font-medium text-gray-700">{label}</label>
       {options ? (
@@ -490,12 +490,17 @@ const FRTermLoanCCForm = ({
           ))}
         </select>
       ) : (
-        <input
-          type={type}
-          value={formData[section]?.[field] || ''}
-          onChange={(e) => handleInputChange(section, field, e.target.value)}
-          className="w-full p-2 border border-gray-300 rounded-md"
-        />
+        <div className="relative">
+          <input
+            type={type}
+            value={formData[section]?.[field] || ''}
+            onChange={(e) => handleInputChange(section, field, e.target.value)}
+            className={`w-full p-2 border border-gray-300 rounded-md ${suffix ? 'pr-8' : ''}`}
+          />
+          {suffix && (
+            <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">{suffix}</span>
+          )}
+        </div>
       )}
     </div>
   );
@@ -745,7 +750,7 @@ const FRTermLoanCCForm = ({
         return (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {renderInput('Means of Finance details', 'h45', 'Term Loan Rate of Interest', 'number')}
-            {renderInput('Means of Finance details', 'i46', 'Installment period', 'text', ['Monthly', 'Quarterly', 'Half yearly', 'Yearly'])}
+            {renderInput('Means of Finance details', 'i46', 'Installment period', 'text', ['Monthly', 'Quarterly', 'Half yearly'])}
             {renderInput('Means of Finance details', 'i47', 'Term Loan Tenure (Years)', 'number')}
             {renderInput('Means of Finance details', 'i48', 'Fixed EMI or Fixed Principal Amount over Loan Term period', 'text', ['Fixed EMI', 'Fixed Principal'])}
             {renderInput('Means of Finance details', 'i49', 'Moratorium period (months)', 'number')}
@@ -768,11 +773,11 @@ const FRTermLoanCCForm = ({
       case 'indirect':
         return (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {renderInput('Indirect Expenses Increment', 'h71', 'Employee Related Expenses (lac, of previous year)', 'number')}
-            {renderInput('Indirect Expenses Increment', 'h72', 'Administrative & Office Expenses', 'number')}
-            {renderInput('Indirect Expenses Increment', 'h73', 'Selling and Distribution Expenses', 'number')}
-            {renderInput('Indirect Expenses Increment', 'h74', 'General Overheads', 'number')}
-            {renderInput('Indirect Expenses Increment', 'h75', 'Miscellaneous Expenses', 'number')}
+            {renderInput('Indirect Expenses Increment', 'h71', 'Employee Related Expenses (percentage)', 'number', null, '%')}
+            {renderInput('Indirect Expenses Increment', 'h72', 'Administrative & Office Expenses (percentage)', 'number', null, '%')}
+            {renderInput('Indirect Expenses Increment', 'h73', 'Selling and Distribution Expenses (percentage)', 'number', null, '%')}
+            {renderInput('Indirect Expenses Increment', 'h74', 'General Overheads (percentage)', 'number', null, '%')}
+            {renderInput('Indirect Expenses Increment', 'h75', 'Miscellaneous Expenses (percentage)', 'number', null, '%')}
           </div>
         );
 

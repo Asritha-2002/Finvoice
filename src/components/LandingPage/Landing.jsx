@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FileText, Menu, X } from "lucide-react";
 import landingData from "../../data/landingData.json";
@@ -13,11 +13,43 @@ import AppDownload from "./components/AppDownload";
 import Testimonials from "./components/Testimonials";
 import CTA from "./components/CTA";
 import Footer from "./components/Footer";
+import { useAuth } from "../../hooks/useAuth";
 
 const Landing = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { navigation, trustedBy } = landingData;
   const navigate = useNavigate();
+  const { handleLogout } = useAuth();
+
+  // Clear all storage and Redux state when landing page loads
+  useEffect(() => {
+    // Clear localStorage
+    localStorage.clear();
+
+    // Clear sessionStorage
+    sessionStorage.clear();
+
+    // Clear all cookies
+    const clearAllCookies = () => {
+      const cookies = document.cookie.split(";");
+
+      for (let cookie of cookies) {
+        const eqPos = cookie.indexOf("=");
+        const name = eqPos > -1 ? cookie.substr(0, eqPos).trim() : cookie.trim();
+
+        // Clear cookie by setting expiration to past date
+        document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
+        document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=" + window.location.hostname;
+        document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=." + window.location.hostname;
+      }
+    };
+
+    clearAllCookies();
+
+    // Logout user and clear auth state
+    handleLogout();
+
+  }, [handleLogout]);
 
   return (
     <div className="min-h-screen bg-white">

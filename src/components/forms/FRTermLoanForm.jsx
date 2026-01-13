@@ -809,9 +809,9 @@ const FRTermLoanForm = ({
           >
             <option value="">Select Scheme</option>
             <option value="AP IDP 4.0">AP IDP 4.0</option>
+            <option value="Industrial park Land Allotment">Industrial park Land Allotment</option>
             <option value="PMEGP">PMEGP</option>
             <option value="Mudra">Mudra</option>
-            <option value="APIIC Land application">APIIC Land application</option>
             <option value="Other MSME">Other MSME</option>
           </select>
         </div>

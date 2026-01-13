@@ -866,6 +866,8 @@ const FRTermLoanWithStockForm = ({
                 onChange={(e) => handleFieldChange('General Information', 'i21', e.target.value)}
               >
                 <option value="">Select Scheme</option>
+                <option value="AP IDP 4.0">AP IDP 4.0</option>
+                <option value="Industrial park Land Allotment">Industrial park Land Allotment</option>
                 <option value="PMEGP">PMEGP</option>
                 <option value="Mudra">Mudra</option>
                 <option value="Other MSME">Other MSME</option>

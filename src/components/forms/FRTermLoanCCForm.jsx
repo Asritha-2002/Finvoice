@@ -714,7 +714,7 @@ const FRTermLoanCCForm = ({
             {renderInput('General Information', 'i17', 'Name of firm/Company (Optional)')}
             {renderInput('General Information', 'i18', 'PAN of firm/Company (Optional)')}
             {renderInput('General Information', 'i19', 'Education Qualification', 'text', ['Below 8th', 'Above 8th', 'SSC 10th+2', 'Graduate', 'Post Graduate'])}
-            {renderInput('General Information', 'i20', 'Project covered under which Scheme', 'text', ['PMEGP', 'Mudra', 'Other MSME'])}
+            {renderInput('General Information', 'i20', 'Project covered under which Scheme', 'text', ['AP IDP 4.0', 'Industrial park Land Allotment', 'PMEGP', 'Mudra', 'Other MSME'])}
             {renderInput('General Information', 'i21', 'Caste', 'text', ['OC', 'SC', 'ST', 'BC', 'Minority'])}
             {renderInput('General Information', 'i22', 'Unit location', 'text', ['Rural(Panchayat)', 'Urban(Other than Panchayat)'])} 
           </div>

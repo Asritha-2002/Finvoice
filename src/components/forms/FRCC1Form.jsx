@@ -80,12 +80,12 @@ const sections = [
     title: 'Assumptions',
     icon: ChartBarIcon,
     fields: [
-      { id: 'h28', label: 'Salaries Increment (Multiplier)', type: 'number', min: 1, step: 0.01, required: true, note: 'Enter as multiplier (e.g., 1.05 for 5%)' },
+      { id: 'h28', label: 'Salaries Increment (Annual %)', type: 'number', min: 0, step: 0.1, required: true, note: 'Enter annual increase percentage (e.g., 5 for 5%)' },
       { id: 'i29', label: 'Rent per Month (₹)', type: 'number', min: 0, required: true, note: 'Enter monthly rent amount' },
-      { id: 'h30', label: 'Rental Increment (Multiplier)', type: 'number', min: 1, step: 0.01, required: true, note: 'Enter as multiplier (e.g., 1.05 for 5%)' },
+      { id: 'h30', label: 'Rental Increment (Annual %)', type: 'number', min: 0, step: 0.1, required: true, note: 'Enter annual increase percentage (e.g., 5 for 5%)' },
       { id: 'i31', label: 'Power Charges per Month (₹)', type: 'number', min: 0, required: true, note: 'Enter monthly electricity cost' },
-      { id: 'h32', label: 'Power Charges Increment (Multiplier)', type: 'number', min: 1, step: 0.01, required: true, note: 'Enter as multiplier (e.g., 1.05 for 5%)' },
-      { id: 'h33', label: 'Sales Growth (Multiplier)', type: 'number', min: 1, step: 0.01, required: true, note: 'Enter as multiplier (e.g., 1.05 for 5%)' },
+      { id: 'h32', label: 'Power Charges Increment (Annual %)', type: 'number', min: 0, step: 0.1, required: true, note: 'Enter annual increase percentage (e.g., 5 for 5%)' },
+      { id: 'h33', label: 'Sales Growth (Annual %)', type: 'number', min: 0, step: 0.1, required: true, note: 'Enter annual growth percentage (e.g., 5 for 5%)' },
       { id: 'i34', label: 'No of Months Interest Paid in First Year', type: 'number', min: 1, max: 12, required: true, note: 'Enter number of months' },
       { id: 'i35', label: 'No of Months Turnover Done in First Year', type: 'number', min: 1, max: 12, required: true, note: 'Enter operational months' }
     ]
@@ -313,12 +313,12 @@ const FRCC1Form = ({
         'i23': 20, 'j23': 15000, 'i24': 20, 'j24': 8000, 'i25': 20, 'j25': 10000
       },
       "Assumptions": {
-        "h28": 1.05,
+        "h28": 5,
         "i29": 10000,
-        "h30": 1.05,
+        "h30": 5,
         "i31": 7500,
-        "h32": 1.05,
-        "h33": 1.05,
+        "h32": 5,
+        "h33": 5,
         "i34": 7,
         "i35": 7
       },
@@ -431,12 +431,12 @@ const FRCC1Form = ({
       i25: { label: "Semi Skilled", value: formData["Salaries & Wages"]["i25"] || 20 },
       j25: { label: "Semi Skilled Salary per Month", value: formData["Salaries & Wages"]["j25"] || 10000 },
 
-      h28: { label: "Salaries Increment", value: ((formData["Assumptions"]["h28"] || 1.05) - 1) * 100 },
+      h28: { label: "Salaries Increment", value: formData["Assumptions"]["h28"] || 5 },
       i29: { label: "Rent per month", value: formData["Assumptions"]["i29"] || 10000 },
-      h30: { label: "Rental increment", value: ((formData["Assumptions"]["h30"] || 1.05) - 1) * 100 },
+      h30: { label: "Rental increment", value: formData["Assumptions"]["h30"] || 5 },
       i31: { label: "Power charges per month", value: formData["Assumptions"]["i31"] || 7500 },
-      h32: { label: "Power charges increament(previous year)", value: ((formData["Assumptions"]["h32"] || 1.05) - 1) * 100 },
-      h33: { label: "Sales growth(of previous year)", value: ((formData["Assumptions"]["h33"] || 1.05) - 1) * 100 },
+      h32: { label: "Power charges increament(previous year)", value: formData["Assumptions"]["h32"] || 5 },
+      h33: { label: "Sales growth(of previous year)", value: formData["Assumptions"]["h33"] || 5 },
       i34: { label: "No of Months Interest will be paid in first year", value: formData["Assumptions"]["i34"] || 7 },
       i35: { label: "No of Months Turnover will be done in first year", value: formData["Assumptions"]["i35"] || 7 }
     };

@@ -156,6 +156,19 @@ const FRTermLoanForm = ({
     return defaults;
   });
 
+  // Loan amount state for each asset category (direct entry)
+  const [loanAmounts, setLoanAmounts] = useState(() => {
+    if (initialData && initialData['Asset Loan Amounts']) {
+      return initialData['Asset Loan Amounts'];
+    }
+    // Default all categories to empty
+    const defaults = {};
+    Object.keys(ASSET_SECTIONS).forEach(category => {
+      defaults[category] = '';
+    });
+    return defaults;
+  });
+
   // Track visited asset categories
   const [visitedAssetCategories, setVisitedAssetCategories] = useState(new Set([0]));
 
@@ -301,11 +314,15 @@ const FRTermLoanForm = ({
     }));
   }, []);
 
-  // Handle loan percentage change for a category
+  // Handle loan percentage change and update loan amount
   const handleLoanPercentageChange = (category, value) => {
     // Allow empty string for clearing
     if (value === '' || value === null || value === undefined) {
       setLoanPercentages(prev => ({
+        ...prev,
+        [category]: ''
+      }));
+      setLoanAmounts(prev => ({
         ...prev,
         [category]: ''
       }));
@@ -314,9 +331,15 @@ const FRTermLoanForm = ({
     // Only allow valid numbers
     const numValue = parseFloat(value);
     if (!isNaN(numValue)) {
+      const percentage = Math.min(100, Math.max(0, numValue));
       setLoanPercentages(prev => ({
         ...prev,
-        [category]: Math.min(100, Math.max(0, numValue))
+        [category]: percentage
+      }));
+      // Clear loan amount when percentage is changed
+      setLoanAmounts(prev => ({
+        ...prev,
+        [category]: ''
       }));
     }
   };
@@ -325,25 +348,40 @@ const FRTermLoanForm = ({
   const handleLoanAmountChange = (category, amount, total) => {
     // Allow empty string for clearing
     if (amount === '' || amount === null || amount === undefined) {
-      setLoanPercentages(prev => ({
+      setLoanAmounts(prev => ({
         ...prev,
         [category]: ''
       }));
+      setLoanPercentages(prev => ({
+        ...prev,
+        [category]: 0
+      }));
       return;
     }
-    if (total > 0) {
-      const numAmount = parseFloat(amount);
-      if (!isNaN(numAmount)) {
-        const percentage = (numAmount / total) * 100;
-        setLoanPercentages(prev => ({
-          ...prev,
-          [category]: Math.min(100, Math.max(0, percentage))
-        }));
-      }
+
+    const numAmount = parseFloat(amount);
+    if (!isNaN(numAmount) && total > 0) {
+      const percentage = (numAmount / total) * 100;
+      const clampedPercentage = Math.min(100, Math.max(0, percentage));
+
+      setLoanAmounts(prev => ({
+        ...prev,
+        [category]: amount // Keep the raw input value
+      }));
+      setLoanPercentages(prev => ({
+        ...prev,
+        [category]: clampedPercentage
+      }));
+    } else {
+      // Invalid input, just update the amount state
+      setLoanAmounts(prev => ({
+        ...prev,
+        [category]: amount
+      }));
     }
   };
 
-  // Calculate loan amount from percentage
+  // Calculate loan amount from percentage (for display purposes)
   const calculateLoanAmount = (category, total) => {
     const percentage = loanPercentages[category] || 0;
     return (total * percentage) / 100;
@@ -1331,7 +1369,7 @@ const FRTermLoanForm = ({
                     <div className="relative">
                       <input
                         type="text"
-                        value={loanPercentages[activeCategoryName] ? calculateLoanAmount(activeCategoryName, categoryTotal).toFixed(2) : ''}
+                        value={loanAmounts[activeCategoryName] || ''}
                         onChange={(e) => handleLoanAmountChange(activeCategoryName, e.target.value, categoryTotal)}
                         className="w-full px-3 py-2 text-sm border-2 border-purple-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-white"
                         placeholder="Enter loan amount"
@@ -1348,8 +1386,13 @@ const FRTermLoanForm = ({
                     <span className="font-semibold text-gray-900">₹{categoryTotal.toLocaleString('en-IN')} Lakhs</span>
                   </div>
                   <div className="flex justify-between items-center text-sm mt-1">
-                    <span className="text-gray-600">Loan Required ({(loanPercentages[activeCategoryName] || 0).toFixed ? (loanPercentages[activeCategoryName] || 0).toFixed(1) : (loanPercentages[activeCategoryName] || 0)}%):</span>
-                    <span className="font-bold text-purple-700">₹{calculateLoanAmount(activeCategoryName, categoryTotal).toLocaleString('en-IN', { maximumFractionDigits: 2 })} Lakhs</span>
+                    <span className="text-gray-600">Loan Required ({(loanPercentages[activeCategoryName] || 0).toFixed(1)}%):</span>
+                    <span className="font-bold text-purple-700">
+                      ₹{loanAmounts[activeCategoryName] && loanAmounts[activeCategoryName] !== '' 
+                        ? parseFloat(loanAmounts[activeCategoryName]).toLocaleString('en-IN', { maximumFractionDigits: 2 })
+                        : calculateLoanAmount(activeCategoryName, categoryTotal).toLocaleString('en-IN', { maximumFractionDigits: 2 })
+                      } Lakhs
+                    </span>
                   </div>
                 </div>
               </div>
@@ -1528,7 +1571,7 @@ const FRTermLoanForm = ({
       }
     });
     
-    // Send in backend expected format with loan percentages
+    // Send in backend expected format with loan percentages and amounts
     onSubmit({ 
       excelData,
       'Asset Loan Percentages': loanPercentages,

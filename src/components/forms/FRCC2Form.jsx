@@ -134,7 +134,7 @@ const sections = [
       { idPrefix: 'R183C2', title: 'Vehicles', itemCount: 10, startIndex: 183 },
       { idPrefix: 'R193C2', title: 'Live Stock', itemCount: 9, startIndex: 193 },
       { idPrefix: 'R202C2', title: 'Other Assets', itemCount: 10, startIndex: 202 },
-      { idPrefix: 'R212C2', title: 'Other Assets (Nil Depreciation)', itemCount: 10, startIndex: 212 }
+      { idPrefix: 'R212C2', title: 'Other Assets (Including Amortisable Assets)', itemCount: 10, startIndex: 212 }
     ]
   }
 ];
@@ -226,7 +226,7 @@ const FRCC2Form = ({
       "Vehicles": { items: [], total: 0 },
       "Live Stock": { items: [], total: 0 },
       "Other Assets": { items: [], total: 0 },
-      "Other Assets (Nil Depreciation)": { items: [], total: 0 }
+      "Other Assets (Including Amortisable Assets)": { items: [], total: 0 }
     }
   });
   
@@ -406,7 +406,7 @@ const FRCC2Form = ({
         "Vehicles": { items: [], total: 0 },
         "Live Stock": { items: [], total: 0 },
         "Other Assets": { items: [], total: 0 },
-        "Other Assets (Nil Depreciation)": { items: [], total: 0 }
+        "Other Assets (Including Amortisable Assets)": { items: [], total: 0 }
       }
     });
   }, []);
@@ -496,7 +496,7 @@ const FRCC2Form = ({
       "Vehicles": { headerRow: 183, dataStartRow: 183, maxItems: 10 },
       "Live Stock": { headerRow: 193, dataStartRow: 193, maxItems: 9 },
       "Other Assets": { headerRow: 202, dataStartRow: 202, maxItems: 10 },
-      "Other Assets (Nil Depreciation)": { headerRow: 212, dataStartRow: 212, maxItems: 10 }
+      "Other Assets (Including Amortisable Assets)": { headerRow: 212, dataStartRow: 212, maxItems: 10 }
     };
 
     if (data['Fixed Assets Schedule']) {

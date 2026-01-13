@@ -45,7 +45,7 @@ const FRCC3Form = ({
       'Vehicles': { items: [], total: 0 },
       'Live Stock': { items: [], total: 0 },
       'Other Assets': { items: [], total: 0 },
-      'Other Assets (Nil Depreciation)': { items: [], total: 0 }
+      'Other Assets (Including Amortisable Assets)': { items: [], total: 0 }
     }
   });
 
@@ -63,7 +63,7 @@ const FRCC3Form = ({
     "Vehicles": { headerRow: 158, dataStartRow: 158, maxItems: 10 },
     "Live Stock": { headerRow: 168, dataStartRow: 168, maxItems: 9 },
     "Other Assets": { headerRow: 177, dataStartRow: 177, maxItems: 10 },
-    "Other Assets (Nil Depreciation)": { headerRow: 187, dataStartRow: 187, maxItems: 9 }
+    "Other Assets (Including Amortisable Assets)": { headerRow: 187, dataStartRow: 187, maxItems: 9 }
   };
 
   const sections = [
@@ -248,7 +248,7 @@ const FRCC3Form = ({
         'Vehicles': { items: [{ description: 'Company Car', amount: 800000 }], total: 800000 },
         'Live Stock': { items: [], total: 0 },
         'Other Assets': { items: [], total: 0 },
-        'Other Assets (Nil Depreciation)': { items: [], total: 0 }
+        'Other Assets (Including Amortisable Assets)': { items: [], total: 0 }
       }
     });
   }, []);

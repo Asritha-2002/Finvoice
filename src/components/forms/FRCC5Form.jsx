@@ -24,7 +24,7 @@ const fixedAssetsMapping = {
   "Vehicles": { dataStartRow: 161, maxItems: 10 },                  // 161-170
   "Live stock": { dataStartRow: 171, maxItems: 9 },                 // 171-179
   "Other Assets": { dataStartRow: 180, maxItems: 10 },              // 180-189
-  "Other Assets (Nil Depreciation)": { dataStartRow: 190, maxItems: 10 } // 190-199
+  "Other Assets (Including Amortisable Assets)": { dataStartRow: 190, maxItems: 10 } // 190-199
 };
 
 
@@ -86,7 +86,7 @@ const FRCC5Form = ({
       'Vehicles': { items: [], total: 0 },
       'Live stock': { items: [], total: 0 },
       'Other Assets': { items: [], total: 0 },
-      'Other Assets (Nil Depreciation)': { items: [], total: 0 }
+      'Other Assets (Including Amortisable Assets)': { items: [], total: 0 }
     }
   });
 
@@ -421,7 +421,7 @@ const FRCC5Form = ({
           ], 
           total: 111000
         },
-        'Other Assets (Nil Depreciation)': { 
+        'Other Assets (Including Amortisable Assets)': { 
           items: [
             { description: 'Software License', amount: 25000 },
             { description: 'Patent Rights', amount: 15000 },

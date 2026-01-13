@@ -33,7 +33,7 @@ const ASSET_SECTIONS = {
   'Vehicles': { start: 185, end: 194, loanCell: 'k35' },
   'Live stock': { start: 195, end: 203, loanCell: 'k36' },
   'Other Assets': { start: 204, end: 213, loanCell: 'k37' },
-  'Other Assets (Nil Depreciation)': { start: 214, end: 223, loanCell: 'k38' },
+  'Other Assets (Including Amortisable Assets)': { start: 214, end: 223, loanCell: 'k38' },
   'Non Current Assets (Deposits , Advances etc)': { start: 224, end: 233, loanCell: 'k39' }
 };
 
@@ -378,12 +378,14 @@ const FRTermLoanForm = ({
 
     const numAmount = parseFloat(amount);
     if (!isNaN(numAmount) && total > 0) {
-      const percentage = (numAmount / total) * 100;
+      // Cap the amount at the total
+      const cappedAmount = Math.min(numAmount, total);
+      const percentage = (cappedAmount / total) * 100;
       const clampedPercentage = Math.min(100, Math.max(0, percentage));
 
       setLoanAmounts(prev => ({
         ...prev,
-        [category]: amount // Keep the raw input value
+        [category]: numAmount > total ? total.toString() : amount
       }));
       setLoanPercentages(prev => ({
         ...prev,

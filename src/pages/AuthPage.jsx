@@ -224,8 +224,8 @@ const AuthPage = () => {
                 </div>
 
                 {error && (
-                  <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl font-['Inter']">
-                    {typeof error === 'object' ? (error.message || JSON.stringify(error)) : error}
+                  <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl font-['Inter'] text-sm">
+                    {typeof error === 'string' ? error : (error.message || 'Login failed')}
                   </div>
                 )}
                 
@@ -355,8 +355,8 @@ const AuthPage = () => {
                 </div>
 
                 {error && (
-                  <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl font-['Inter']">
-                    {typeof error === 'object' ? (error.message || JSON.stringify(error)) : error}
+                  <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl font-['Inter'] text-sm">
+                    {typeof error === 'string' ? error : (error.message || 'Registration failed')}
                   </div>
                 )}
                 

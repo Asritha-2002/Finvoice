@@ -120,7 +120,7 @@ const authSlice = createSlice({
       })
       .addCase(register.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || 'Registration failed';
+        state.error = action.payload?.message || action.payload?.error || 'Registration failed';
       });
 
     // Login
@@ -149,7 +149,7 @@ const authSlice = createSlice({
       })
       .addCase(login.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || 'Login failed';
+        state.error = action.payload?.message || action.payload?.error || 'Login failed';
         state.isAuthenticated = false;
       });
 
@@ -175,7 +175,7 @@ const authSlice = createSlice({
       })
       .addCase(getProfile.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || 'Failed to get profile';
+        state.error = action.payload?.message || action.payload?.error || 'Failed to get profile';
       });
   },
 });

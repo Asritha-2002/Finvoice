@@ -32,7 +32,7 @@ const fixedAssetsMapping = {
   "Vehicles": { dataStartRow: 162, maxItems: 10 },                   // 162-171
   "Computers": { dataStartRow: 172, maxItems: 9 },                   // 172-180
   "Other Assets": { dataStartRow: 181, maxItems: 10 },               // 181-190
-  "Other Assets (Nil Depreciation)": { dataStartRow: 191, maxItems: 10 } // 191-200
+  "Other Assets (Including Amortisable Assets)": { dataStartRow: 191, maxItems: 10 } // 191-200
 };
 
 
@@ -60,7 +60,7 @@ const FRCC4Form = ({
       'Vehicles': { items: [], total: 0 },
       'Computers': { items: [], total: 0 },
       'Other Assets': { items: [], total: 0 },
-      'Other Assets (Nil Depreciation)': { items: [], total: 0 }
+      'Other Assets (Including Amortisable Assets)': { items: [], total: 0 }
     }
   });
 
@@ -261,7 +261,7 @@ const FRCC4Form = ({
         'Vehicles': { items: [], total: 0 },
         'Computers': { items: [], total: 0 },
         'Other Assets': { items: [], total: 0 },
-        'Other Assets (Nil Depreciation)': { items: [], total: 0 }
+        'Other Assets (Including Amortisable Assets)': { items: [], total: 0 }
       }
     });
   }, []);

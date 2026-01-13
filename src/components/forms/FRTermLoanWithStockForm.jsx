@@ -35,7 +35,7 @@ const ASSET_SECTIONS = {
   'Vehicles': { start: 198, end: 207, loanCell: 'k35' },
   'Live stock': { start: 208, end: 216, loanCell: 'k36' },
   'Other Assets': { start: 217, end: 226, loanCell: 'k37' },
-  'Other Assets (Nil Depreciation)': { start: 227, end: 236, loanCell: 'k38' },
+  'Other Assets (Including Amortisable Assets)': { start: 227, end: 236, loanCell: 'k38' },
   'Non Current Assets (Deposits , Advances etc)': { start: 237, end: 246, loanCell: 'k39' }
 };
 
@@ -304,6 +304,45 @@ const FRTermLoanWithStockForm = ({
           [category]: ''
         }));
       }
+    }
+  };
+
+  // Handle loan amount change and convert to percentage
+  const handleLoanAmountChange = (category, amount, total) => {
+    // Allow empty string for clearing
+    if (amount === '' || amount === null || amount === undefined) {
+      setLoanAmounts(prev => ({
+        ...prev,
+        [category]: ''
+      }));
+      setLoanPercentages(prev => ({
+        ...prev,
+        [category]: 0
+      }));
+      return;
+    }
+
+    const numAmount = parseFloat(amount);
+    if (!isNaN(numAmount) && total > 0) {
+      // Cap the amount at the total
+      const cappedAmount = Math.min(numAmount, total);
+      const percentage = (cappedAmount / total) * 100;
+      const clampedPercentage = Math.min(100, Math.max(0, percentage));
+
+      setLoanAmounts(prev => ({
+        ...prev,
+        [category]: numAmount > total ? total.toString() : amount
+      }));
+      setLoanPercentages(prev => ({
+        ...prev,
+        [category]: clampedPercentage
+      }));
+    } else {
+      // Invalid input, just update the amount state
+      setLoanAmounts(prev => ({
+        ...prev,
+        [category]: amount
+      }));
     }
   };
 

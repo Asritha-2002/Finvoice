@@ -51,13 +51,17 @@ apiClient.interceptors.response.use(
 
       // Token expired or invalid
       if (status === 401) {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-        window.location.href = '/auth';
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(import.meta.env.VITE_USER_STORAGE_KEY || 'ca_user_data');
+        
+        // Only redirect if not already on the auth page
+        if (window.location.pathname !== '/auth') {
+          window.location.href = '/auth';
+        }
       }
 
       // Return error message from backend
-      return Promise.reject(data?.error || 'An error occurred');
+      return Promise.reject(data?.error || data?.message || 'An error occurred');
     } else if (error.request) {
       // Network error
       return Promise.reject('Network error. Please check your connection.');

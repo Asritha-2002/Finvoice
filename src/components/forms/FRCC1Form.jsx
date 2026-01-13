@@ -105,7 +105,7 @@ const sections = [
       { idPrefix: 'R45C2', title: 'Vehicles', itemCount: 10, startIndex: 161, excelField: 'i46' },
       { idPrefix: 'R46C2', title: 'Live stock', itemCount: 9, startIndex: 171, excelField: 'i47' },
       { idPrefix: 'R47C2', title: 'Other Assets', itemCount: 10, startIndex: 180, excelField: 'i48' },
-      { idPrefix: 'R48C2', title: 'Other Assets (Nil Depreciation)', itemCount: 10, startIndex: 190, excelField: 'i49' }
+      { idPrefix: 'R48C2', title: 'Other Assets (Including Amortisable Assets)', itemCount: 10, startIndex: 190, excelField: 'i49' }
     ]
   }
 ];
@@ -122,7 +122,7 @@ const fixedAssetsMapping = {
   "Vehicles": { headerRow: 161, dataStartRow: 161, maxItems: 10 },
   "Live stock": { headerRow: 171, dataStartRow: 171, maxItems: 9 },
   "Other Assets": { headerRow: 180, dataStartRow: 180, maxItems: 10 },
-  "Other Assets (Nil Depreciation)": { headerRow: 190, dataStartRow: 190, maxItems: 10 }
+  "Other Assets (Including Amortisable Assets)": { headerRow: 190, dataStartRow: 190, maxItems: 10 }
 };
 
 const FRCC1Form = ({ 
@@ -182,7 +182,7 @@ const FRCC1Form = ({
       "Vehicles": { items: [], total: 0 },
       "Live stock": { items: [], total: 0 },
       "Other Assets": { items: [], total: 0 },
-      "Other Assets (Nil Depreciation)": { items: [], total: 0 }
+      "Other Assets (Including Amortisable Assets)": { items: [], total: 0 }
     }
   });
 
@@ -222,7 +222,7 @@ const FRCC1Form = ({
           "Vehicles": { items: [], total: 0 },
           "Live stock": { items: [], total: 0 },
           "Other Assets": { items: [], total: 0 },
-          "Other Assets (Nil Depreciation)": { items: [], total: 0 }
+          "Other Assets (Including Amortisable Assets)": { items: [], total: 0 }
         },
         ...initialData
       }));
@@ -339,7 +339,7 @@ const FRCC1Form = ({
         "Vehicles": { items: [], total: 0 },
         "Live stock": { items: [], total: 0 },
         "Other Assets": { items: [], total: 0 },
-        "Other Assets (Nil Depreciation)": { items: [], total: 0 }
+        "Other Assets (Including Amortisable Assets)": { items: [], total: 0 }
       }
     });
   }, []);
@@ -816,7 +816,7 @@ const FixedAssetsSection = ({ categories, data = {}, onUpdate, onDelete }) => {
     'Vehicles': 10,
     'Live stock': 9,
     'Other Assets': 10,
-    'Other Assets (Nil Depreciation)': 10
+    'Other Assets (Including Amortisable Assets)': 10
   };
 
   const currentCategory = categories[activeTab];

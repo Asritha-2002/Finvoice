@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   DocumentTextIcon,
   CurrencyDollarIcon,
@@ -22,7 +22,8 @@ const generateFinancialYearOptions = () => {
   return options;
 };
 
-const ASSET_SECTIONS = {
+// Default asset sections (tenure ≤ 7)
+const ASSET_SECTIONS_DEFAULT = {
   'Plant and Machinery': { start: 136, end: 145, loanCell: 'k28' },
   'Service Equipment': { start: 146, end: 155, loanCell: 'k29' },
   'Shed Construction and Civil works': { start: 156, end: 158, loanCell: 'k30' },
@@ -37,7 +38,34 @@ const ASSET_SECTIONS = {
   'Non Current Assets (Deposits , Advances etc)': { start: 237, end: 245, loanCell: 'k39' }
 };
 
-const INDIRECT_EXPENSES_DATA = {
+// Asset sections for tenure > 7
+const ASSET_SECTIONS_TENURE_GT7 = {
+  'Plant and Machinery': { start: 148, end: 157, loanCell: 'k28' },
+  'Service Equipment': { start: 158, end: 167, loanCell: 'k29' },
+  'Shed Construction and Civil works': { start: 168, end: 177, loanCell: 'k30' },
+  'Land': { start: 178, end: 180, loanCell: 'k31' },
+  'Electrical Items & fittings': { start: 181, end: 190, loanCell: 'k32' },
+  'Electronic Items': { start: 191, end: 200, loanCell: 'k33' },
+  'Furniture and Fittings': { start: 201, end: 210, loanCell: 'k34' },
+  'Vehicles': { start: 211, end: 219, loanCell: 'k35' },
+  'Live stock': { start: 220, end: 229, loanCell: 'k36' },
+  'Other Assets': { start: 230, end: 239, loanCell: 'k37' },
+  'Other Assets (Including Amortisable Assets)': { start: 240, end: 248, loanCell: 'k38' },
+  'Non Current Assets (Deposits , Advances etc)': { start: 249, end: 257, loanCell: 'k39' }
+};
+
+// Helper function to get correct asset sections based on tenure
+const getAssetSections = (tenure) => {
+  if (tenure === undefined || tenure === null || tenure <= 7) {
+    return ASSET_SECTIONS_DEFAULT;
+  }
+  return ASSET_SECTIONS_TENURE_GT7;
+};
+
+// Default for backward compatibility
+const ASSET_SECTIONS = ASSET_SECTIONS_DEFAULT;
+
+const INDIRECT_EXPENSES_DATA_DEFAULT = {
   "Administrative & Office Expenses": [
     { label: "Office rent", d: "d251", e: "e251" },
     { label: "Electricity and water charges", d: "d252", e: "e252" },
@@ -106,6 +134,94 @@ const INDIRECT_EXPENSES_DATA = {
   ]
 };
 
+// Indirect expenses for tenure > 7 (TERM_LOAN_CC only)
+// Row ranges: Admin 263-283, Employee 285-291 (284 is Salaries formula), 
+// Selling 292-303, General Overheads 305-311 (304 is Net Total formula), Misc 312-319
+const INDIRECT_EXPENSES_DATA_TENURE_GT7 = {
+  "Administrative & Office Expenses": [
+    // Rows 263-283 (21 items)
+    { label: "Bank charges", d: "d263", e: "e263" },
+    { label: "Software subscription fees", d: "d264", e: "e264" },
+    { label: "Security expenses", d: "d265", e: "e265" },
+    { label: "Office cleaning expenses", d: "d266", e: "e266" },
+    { label: "Staff welfare expenses", d: "d267", e: "e267" },
+    { label: "Conveyance expenses", d: "d268", e: "e268" },
+    { label: "Travelling expenses (non-production staff)", d: "d269", e: "e269" },
+    { label: "Meeting & conference expenses", d: "d270", e: "e270" },
+    { label: "Other Administrative & Office Expenses", d: "d271", e: "e271" },
+    { label: "Audit fees", d: "d272", e: "e272" },
+    { label: "Provident fund and ESI contribution", d: "d273", e: "e273" },
+    { label: "Gratuity and pension", d: "d274", e: "e274" },
+    { label: "Staff training and development", d: "d275", e: "e275" },
+    { label: "Recruitment expenses", d: "d276", e: "e276" },
+    { label: "Employee insurance", d: "d277", e: "e277" },
+    { label: "Refreshments & canteen expenses (office staff)", d: "d278", e: "e278" },
+    { label: "Other Employee related expenses", d: "d279", e: "e279" },
+    { label: "Advertising & publicity", d: "d280", e: "e280" },
+    { label: "Sales promotion expenses", d: "d281", e: "e281" },
+    { label: "Trade show / exhibition expenses", d: "d282", e: "e282" },
+    { label: "Dealer commission", d: "d283", e: "e283" }
+  ],
+  "Employee Related Expenses": [
+    // Rows 285-291 (7 items) - Row 284 is Salaries formula (auto-calculated)
+    { label: "Freight and forwarding (outward)", d: "d285", e: "e285" },
+    { label: "Packing and delivery expenses", d: "d286", e: "e286" },
+    { label: "Customer discounts / rebates", d: "d287", e: "e287" },
+    { label: "Warranty & after-sales service expenses", d: "d288", e: "e288" },
+    { label: "Bad debts written off", d: "d289", e: "e289" },
+    { label: "Business entertainment expenses", d: "d290", e: "e290" },
+    { label: "Other Selling and Distribution Expenses", d: "d291", e: "e291" }
+  ],
+  "Selling and Distribution Expenses": [
+    // Rows 292-303 (12 items)
+    { label: "Insurance (office, employee, general liability)", d: "d292", e: "e292" },
+    { label: "Repairs & maintenance (non-production)", d: "d293", e: "e293" },
+    { label: "Subscription & membership fees", d: "d294", e: "e294" },
+    { label: "Vehicle running expenses (admin vehicles)", d: "d295", e: "e295" },
+    { label: "Fuel & maintenance for delivery vehicles", d: "d296", e: "e296" },
+    { label: "Rent, rates, and taxes (non-factory premises)", d: "d297", e: "e297" },
+    { label: "AMC (Annual Maintenance Contracts)", d: "d298", e: "e298" },
+    { label: "Other General Overhead expenses", d: "d299", e: "e299" },
+    { label: "Donation & charity (if not CSR)", d: "d300", e: "e300" },
+    { label: "CSR expenses", d: "d301", e: "e301" },
+    { label: "Loss on sale of fixed assets", d: "d302", e: "e302" },
+    { label: "Provision for doubtful debts", d: "d303", e: "e303" }
+  ],
+  "General Overheads": [
+    // Rows 304-311 (8 items) - Only row 284 is skipped (Salaries formula)
+    { label: "Entertainment & hospitality", d: "d304", e: "e304" },
+    { label: "Gifts and samples", d: "d305", e: "e305" },
+    { label: "Internet domain renewal & web hosting", d: "d306", e: "e306" },
+    { label: "Miscellaneous expenses", d: "d307", e: "e307" },
+    { label: "Fuel & maintenance for delivery vehicles", d: "d308", e: "e308" },
+    { label: "Rent, rates, and taxes (non-factory premises)", d: "d309", e: "e309" },
+    { label: "AMC (Annual Maintenance Contracts)", d: "d310", e: "e310" },
+    { label: "Other General Overhead expenses", d: "d311", e: "e311" }
+  ],
+  "Miscellaneous Expenses": [
+    // Rows 312-319 (8 items)
+    { label: "Donation & charity (if not CSR)", d: "d312", e: "e312" },
+    { label: "CSR expenses", d: "d313", e: "e313" },
+    { label: "Loss on sale of fixed assets", d: "d314", e: "e314" },
+    { label: "Provision for doubtful debts", d: "d315", e: "e315" },
+    { label: "Entertainment & hospitality", d: "d316", e: "e316" },
+    { label: "Gifts and samples", d: "d317", e: "e317" },
+    { label: "Internet domain renewal & web hosting", d: "d318", e: "e318" },
+    { label: "Miscellaneous expenses", d: "d319", e: "e319" }
+  ]
+};
+
+// Helper function to get correct indirect expenses data based on tenure
+const getIndirectExpensesData = (tenure) => {
+  if (tenure === undefined || tenure === null || tenure <= 7) {
+    return INDIRECT_EXPENSES_DATA_DEFAULT;
+  }
+  return INDIRECT_EXPENSES_DATA_TENURE_GT7;
+};
+
+// Default for backward compatibility
+const INDIRECT_EXPENSES_DATA = INDIRECT_EXPENSES_DATA_DEFAULT;
+
 const DEFAULT_INITIAL_DATA = {};
 
 const FRTermLoanCCForm = ({
@@ -116,6 +232,18 @@ const FRTermLoanCCForm = ({
   isProcessing = false,
   onFormDataChange = null
 }) => {
+  // Extract initial tenure from initialData if available (for initial render)
+  const initialTenure = initialData?.['Means of Finance details']?.i47 !== undefined 
+    ? parseInt(initialData['Means of Finance details'].i47, 10)
+    : null;
+
+  // Track live tenure value from form state
+  const [liveTenure, setLiveTenure] = useState(initialTenure);
+
+  // Get the correct asset sections and indirect expenses based on LIVE tenure
+  const CURRENT_ASSET_SECTIONS = useMemo(() => getAssetSections(liveTenure), [liveTenure]);
+  const CURRENT_INDIRECT_EXPENSES_DATA = useMemo(() => getIndirectExpensesData(liveTenure), [liveTenure]);
+
   const defaultFormData = useMemo(() => ({
     'General Information': {
         'i7': '', 'i8': '', 'i9': '', 'i10': '', 'i11': '', 'i12': '', 'i13': '', 
@@ -144,7 +272,7 @@ const FRTermLoanCCForm = ({
 
   const [formData, setFormData] = useState(() => {
     const initialIndirect = {};
-    Object.values(INDIRECT_EXPENSES_DATA).flat().forEach(item => {
+    Object.values(CURRENT_INDIRECT_EXPENSES_DATA).flat().forEach(item => {
       initialIndirect[item.d] = item.label;
       initialIndirect[item.e] = 0;
     });
@@ -174,7 +302,7 @@ const FRTermLoanCCForm = ({
       return initialData['Asset Loan Percentages'];
     }
     const initialPercentages = {};
-    Object.keys(ASSET_SECTIONS).forEach(key => {
+    Object.keys(CURRENT_ASSET_SECTIONS).forEach(key => {
       initialPercentages[key] = 0; // Default to 0%
     });
     return initialPercentages;
@@ -187,7 +315,7 @@ const FRTermLoanCCForm = ({
     }
     // Default all categories to empty
     const defaults = {};
-    Object.keys(ASSET_SECTIONS).forEach(category => {
+    Object.keys(CURRENT_ASSET_SECTIONS).forEach(category => {
       defaults[category] = '';
     });
     return defaults;
@@ -207,8 +335,8 @@ const FRTermLoanCCForm = ({
       return initialData['Fixed Assets Schedule'];
     }
     const initialAssets = {};
-    Object.keys(ASSET_SECTIONS).forEach(key => {
-      const section = ASSET_SECTIONS[key];
+    Object.keys(CURRENT_ASSET_SECTIONS).forEach(key => {
+      const section = CURRENT_ASSET_SECTIONS[key];
       initialAssets[key] = {};
       for (let row = section.start; row <= section.end; row++) {
         initialAssets[key][row] = { description: '', amount: '' };
@@ -221,30 +349,43 @@ const FRTermLoanCCForm = ({
   useEffect(() => {
     if (initialData && Object.keys(initialData).length > 0) {
         if (initialData['Fixed Assets Schedule']) {
-            // Convert old format to new format
+            // Convert and filter assets to match current tenure-based ranges
             const convertedAssets = {};
-            Object.keys(ASSET_SECTIONS).forEach(key => {
-              const section = ASSET_SECTIONS[key];
+            Object.keys(CURRENT_ASSET_SECTIONS).forEach(key => {
+              const section = CURRENT_ASSET_SECTIONS[key];
               convertedAssets[key] = {};
               for (let row = section.start; row <= section.end; row++) {
                 convertedAssets[key][row] = { description: '', amount: '' };
               }
             });
-            // If old format, populate
+            
+            // Load and validate assets against current tenure-based ranges
             if (initialData['Fixed Assets Schedule'] && typeof initialData['Fixed Assets Schedule'] === 'object') {
               Object.keys(initialData['Fixed Assets Schedule']).forEach(category => {
-                if (initialData['Fixed Assets Schedule'][category].items) {
-                  // Old format
-                  initialData['Fixed Assets Schedule'][category].items.forEach((item, index) => {
-                    const section = ASSET_SECTIONS[category];
-                    if (section && section.start + index <= section.end) {
-                      const row = section.start + index;
+                const categoryData = initialData['Fixed Assets Schedule'][category];
+                const section = CURRENT_ASSET_SECTIONS[category];
+                
+                if (!section) return; // Skip unknown categories
+                
+                if (categoryData.items) {
+                  // Old format: convert items array to row-keyed format
+                  categoryData.items.forEach((item, index) => {
+                    const row = section.start + index;
+                    if (row <= section.end) {
                       convertedAssets[category][row] = item;
                     }
                   });
-                } else {
-                  // New format
-                  convertedAssets[category] = { ...convertedAssets[category], ...initialData['Fixed Assets Schedule'][category] };
+                } else if (typeof categoryData === 'object') {
+                  // New format: row-keyed format
+                  // Filter to ONLY include rows within current tenure-based range
+                  Object.keys(categoryData).forEach(row => {
+                    const rowNum = parseInt(row);
+                    // Only include if row is within valid range for current tenure
+                    if (rowNum >= section.start && rowNum <= section.end) {
+                      convertedAssets[category][rowNum] = categoryData[row];
+                    }
+                    // Silently skip rows outside valid range (they belong to different tenure scenario)
+                  });
                 }
               });
             }
@@ -266,6 +407,82 @@ const FRTermLoanCCForm = ({
     }
   }, [initialData]);
 
+  // Track previous tenure to detect when it crosses the threshold
+  const prevTenureRef = useRef(liveTenure);
+  // Track if expenses have been initialized for the current tenure range
+  const expensesInitializedForGT7Ref = useRef(false);
+  
+  // Reinitialize indirect expenses when tenure changes
+  useEffect(() => {
+    const prevTenure = prevTenureRef.current;
+    const prevIsGT7 = prevTenure !== null && prevTenure > 7;
+    const currentIsGT7 = liveTenure !== null && liveTenure > 7;
+    
+    console.log('👀 Tenure useEffect triggered:', {
+      prevTenure,
+      liveTenure,
+      prevIsGT7,
+      currentIsGT7,
+      wasInitializedForGT7: expensesInitializedForGT7Ref.current
+    });
+    
+    // Skip if liveTenure is null (initial state)
+    if (liveTenure === null) {
+      prevTenureRef.current = liveTenure;
+      return;
+    }
+    
+    // Reinitialize if:
+    // 1. First time entering any tenure (prevTenure is null, liveTenure is not null)
+    // 2. Crossing the threshold from ≤7 to >7 or vice versa
+    // 3. First time entering tenure > 7 (and expenses haven't been initialized for GT7)
+    const shouldReinitialize = 
+      (prevTenure === null) ||
+      (prevTenure !== null && prevIsGT7 !== currentIsGT7) ||
+      (currentIsGT7 && !expensesInitializedForGT7Ref.current);
+    
+    if (shouldReinitialize) {
+      console.log('🔄 Reinitializing indirect expenses for tenure change', {
+        prevTenure,
+        liveTenure,
+        prevIsGT7,
+        currentIsGT7,
+        wasInitializedForGT7: expensesInitializedForGT7Ref.current
+      });
+      
+      // Get the new expenses data based on current tenure
+      const newExpensesData = getIndirectExpensesData(liveTenure);
+      
+      // Reinitialize the expenses with new cell mappings
+      const newIndirect = {};
+      Object.values(newExpensesData).flat().forEach(item => {
+        newIndirect[item.d] = item.label;
+        newIndirect[item.e] = 0;
+      });
+      
+      const totalItems = Object.values(newExpensesData).flat().length;
+      console.log('✅ New expenses initialized:', {
+        tenure: liveTenure,
+        tenureIsGT7: liveTenure > 7,
+        totalItems,
+        expenseCount: Object.keys(newIndirect).length / 2,
+        completeCellCount: Object.keys(newIndirect).length,
+        sampleCells: Object.keys(newIndirect).filter(k => k.startsWith('d')).slice(0, 5),
+        lastCells: Object.keys(newIndirect).filter(k => k.startsWith('d')).slice(-5)
+      });
+      
+      setFormData(prev => ({
+        ...prev,
+        'Schedule for Indirect Expenses': newIndirect
+      }));
+      
+      // Track that we've initialized for GT7 or reset if not GT7
+      expensesInitializedForGT7Ref.current = currentIsGT7;
+    }
+    
+    prevTenureRef.current = liveTenure;
+  }, [liveTenure]);
+
   const handleInputChange = (section, field, value) => {
     setFormData(prev => ({
       ...prev,
@@ -274,6 +491,21 @@ const FRTermLoanCCForm = ({
         [field]: value
       }
     }));
+    
+    // Update liveTenure when tenure field (i47) changes
+    if (section === 'Means of Finance details' && field === 'i47') {
+      const newTenure = value !== '' && value !== null && value !== undefined ? parseInt(value, 10) : null;
+      const parsedTenure = isNaN(newTenure) ? null : newTenure;
+      console.log('🔢 Tenure field changed:', {
+        section,
+        field,
+        rawValue: value,
+        parsedTenure,
+        currentLiveTenure: liveTenure
+      });
+      setLiveTenure(parsedTenure);
+    }
+    
     if (onFormDataChange) {
       onFormDataChange({ ...formData, [section]: { ...formData[section], [field]: value } });
     }
@@ -382,7 +614,7 @@ const FRTermLoanCCForm = ({
   };
 
   const addAssetItem = (category) => {
-    const section = ASSET_SECTIONS[category];
+    const section = CURRENT_ASSET_SECTIONS[category];
     const categoryItems = assetItems[category] || {};
     const maxItems = section.end - section.start + 1;
     const currentFilled = Object.values(categoryItems).filter(item => item.description || item.amount).length;
@@ -481,41 +713,121 @@ const FRTermLoanCCForm = ({
   };
 
   const handleSubmit = () => {
-    // Convert assetItems to old format for backend compatibility
+    // Extract tenure for conditional row mapping
+    const tenure = parseInt(formData['Means of Finance details']?.['i47'] || 0);
+    const isTenureGT7 = tenure > 7;
+    
+    console.log('🔍 handleSubmit: tenure =', tenure, ', isTenureGT7 =', isTenureGT7);
+    
+    // Remap assets based on tenure at submission time
     const convertedAssets = {};
+    
     Object.keys(assetItems).forEach(category => {
       const categoryItems = assetItems[category];
-      const itemsArray = Object.keys(categoryItems)
+      const tenureGT7Section = ASSET_SECTIONS_TENURE_GT7[category];
+      const defaultSection = ASSET_SECTIONS_DEFAULT[category];
+      
+      convertedAssets[category] = {};
+      
+      Object.keys(categoryItems)
         .sort((a, b) => a - b)
-        .map(row => categoryItems[row])
-        .filter(item => item.description || item.amount);
-      convertedAssets[category] = { items: itemsArray };
+        .forEach(row => {
+          const rowNum = parseInt(row);
+          const item = categoryItems[row];
+          
+          if (item.description || item.amount) {
+            let targetRow = rowNum;
+            
+            if (isTenureGT7) {
+              // Check if row is in DEFAULT range (tenure ≤ 7) - needs remapping
+              const isInDefaultRange = rowNum >= defaultSection.start && rowNum <= defaultSection.end;
+              // Check if row is already in TENURE_GT7 range - no remapping needed
+              const isInTenureGT7Range = rowNum >= tenureGT7Section.start && rowNum <= tenureGT7Section.end;
+              
+              if (isInDefaultRange && !isInTenureGT7Range) {
+                // User entered in old range - remap to new range
+                const offset = rowNum - defaultSection.start;
+                targetRow = tenureGT7Section.start + offset;
+                console.log(`✓ Asset remapped: ${category} row ${rowNum} → ${targetRow}`);
+              } else if (isInTenureGT7Range) {
+                // Already in tenure > 7 range - keep as is
+                console.log(`✓ Asset kept as-is: ${category} row ${rowNum} (already in tenure > 7 range)`);
+              } else {
+                console.warn(`⚠ Asset skipped: ${category} row ${rowNum} (invalid range)`);
+                return;
+              }
+            } else {
+              // tenure ≤ 7: only keep rows in default range
+              const isInDefaultRange = rowNum >= defaultSection.start && rowNum <= defaultSection.end;
+              if (!isInDefaultRange) {
+                console.warn(`⚠ Asset skipped: ${category} row ${rowNum} (tenure ≤ 7 but row in > 7 range)`);
+                return;
+              }
+            }
+            
+            convertedAssets[category][targetRow] = item;
+          }
+        });
     });
+    
+    // Process indirect expenses - NO remapping needed since form already uses correct cells
+    // Form uses CURRENT_INDIRECT_EXPENSES_DATA which already has correct cell refs for current tenure
+    let filteredIndirectExpenses = {};
+    
+    // Define valid ranges based on tenure
+    // tenure > 7: 263-283, 285-291, 292-303, 304-311, 312-319 (skip 284)
+    // tenure ≤ 7: 251-271, 273-279, 280-291, 292-299, 300-307
+    const validExpenseRows = isTenureGT7
+      ? { min: 263, max: 319, skip: [284] }  // tenure > 7 range
+      : { min: 251, max: 307, skip: [] };     // default range
+    
+    Object.keys(formData['Schedule for Indirect Expenses'] || {}).forEach(cell => {
+      const match = cell.match(/^([de])(\d+)$/);
+      if (match) {
+        const rowNum = parseInt(match[2]);
+        const isValidRow = rowNum >= validExpenseRows.min && 
+                          rowNum <= validExpenseRows.max && 
+                          !validExpenseRows.skip.includes(rowNum);
+        
+        if (isValidRow) {
+          filteredIndirectExpenses[cell] = formData['Schedule for Indirect Expenses'][cell];
+        } else {
+          console.warn(`⚠ Expense filtered out: ${cell} (row ${rowNum} invalid for tenure ${tenure})`);
+        }
+      }
+    });
+    
+    console.log('📊 Filtered expenses:', Object.keys(filteredIndirectExpenses).filter(k => k.startsWith('e') && formData['Schedule for Indirect Expenses'][k]).length, 'expense values');
     
     // Convert month inputs to mmm-yy format
     const updatedFormData = {
       ...formData,
       'Means of Finance details': {
         ...formData['Means of Finance details']
-      }
+      },
+      'Schedule for Indirect Expenses': filteredIndirectExpenses
     };
     if (updatedFormData['Means of Finance details']?.['i59']) {
       const [year, month] = updatedFormData['Means of Finance details']['i59'].split('-');
-      const date = new Date(year, month - 1, 1);
-      const monthName = date.toLocaleString('en-US', { month: 'short' });
-      updatedFormData['Means of Finance details']['i59'] = `${monthName}-${year.slice(-2)}`;
+      if (year && month) {
+        const date = new Date(year, month - 1, 1);
+        const monthName = date.toLocaleString('en-US', { month: 'short' });
+        updatedFormData['Means of Finance details']['i59'] = `${monthName}-${year.slice(-2)}`;
+      }
     }
     if (updatedFormData['Means of Finance details']?.['i60']) {
       const [year, month] = updatedFormData['Means of Finance details']['i60'].split('-');
-      const date = new Date(year, month - 1, 1);
-      const monthName = date.toLocaleString('en-US', { month: 'short' });
-      updatedFormData['Means of Finance details']['i60'] = `${monthName}-${year.slice(-2)}`;
+      if (year && month) {
+        const date = new Date(year, month - 1, 1);
+        const monthName = date.toLocaleString('en-US', { month: 'short' });
+        updatedFormData['Means of Finance details']['i60'] = `${monthName}-${year.slice(-2)}`;
+      }
     }
     
     // Build loan percentages mapping for Excel cells K28-K39
     const loanPercentageCells = {};
-    Object.keys(ASSET_SECTIONS).forEach(category => {
-      const section = ASSET_SECTIONS[category];
+    Object.keys(CURRENT_ASSET_SECTIONS).forEach(category => {
+      const section = CURRENT_ASSET_SECTIONS[category];
       const percentage = loanPercentages[category] || 0;
       // Map to Excel cell (e.g., k28, k29, etc.)
       loanPercentageCells[section.loanCell] = percentage;
@@ -528,6 +840,14 @@ const FRTermLoanCCForm = ({
       'Asset Loan Percentages': loanPercentages,
       'Loan Percentage Cells': loanPercentageCells
     };
+    
+    console.log('📤 Final payload summary:', {
+      tenure,
+      isTenureGT7,
+      assetCategories: Object.keys(convertedAssets),
+      expenseRowRange: isTenureGT7 ? '263-319' : '251-307',
+      expenseCount: Object.keys(filteredIndirectExpenses).filter(k => k.startsWith('e')).length
+    });
     
     onSubmit(payload);
   };
@@ -621,7 +941,7 @@ const FRTermLoanCCForm = ({
     
     // Special validation for Schedule for Assets
     if (sectionKey === 'assets') {
-      const assetCategories = Object.keys(ASSET_SECTIONS);
+      const assetCategories = Object.keys(CURRENT_ASSET_SECTIONS);
       
       // Check if all categories have been visited
       if (visitedAssetCategories.size < assetCategories.length) {
@@ -661,6 +981,25 @@ const FRTermLoanCCForm = ({
   };
 
   const handleFillTestData = () => {
+    const testTenure = 10; // Test with tenure > 7
+    
+    // Get the correct expenses data for test tenure
+    const testExpensesData = getIndirectExpensesData(testTenure);
+    
+    // Build the initial indirect expenses with correct cell mappings for test tenure
+    const testIndirectExpenses = {};
+    Object.values(testExpensesData).flat().forEach(item => {
+      testIndirectExpenses[item.d] = item.label;
+      testIndirectExpenses[item.e] = 0;
+    });
+    
+    // Add some sample values
+    testIndirectExpenses['e263'] = '12000'; // Bank charges
+    testIndirectExpenses['e264'] = '5000';  // Software subscription
+    testIndirectExpenses['e285'] = '10000'; // Freight and forwarding
+    testIndirectExpenses['e292'] = '25000'; // Insurance
+    testIndirectExpenses['e300'] = '500';   // Donation
+    
     const testData = {
       'General Information': {
         'i7': 'Sole Proprietorship', 'i8': 'John Doe', 'i9': '9876543210', 'i10': '123456789012', 'i11': 'ABCDE1234F', 'i12': '35', 'i13': 'Male',
@@ -673,7 +1012,8 @@ const FRTermLoanCCForm = ({
         'i26': '2', 'j26': '10000'  // Unskilled
       },
       'Means of Finance details': {
-        'h45': '10.5', 'i46': 'Monthly', 'i47': '7', 'i48': 'Fixed EMI', 'i49': '0',
+        'h45': '10.5', 'i46': 'Monthly', 'i47': String(testTenure), // Tenure > 7 to test new mapping
+        'i48': 'Fixed EMI', 'i49': '0',
         'h50': '25', 'h52': '12', 'h53': '1',
         'i58': '2024-25', 'i59': '2024-04', 'i60': '2024-06', 'i63': '2.5'
       },
@@ -684,28 +1024,28 @@ const FRTermLoanCCForm = ({
         'i40': '500000',
         'k40': '50'
       },
-      'Schedule for Indirect Expenses': {
-         'e251': '12000', 'e252': '5000', 'e280': '25000', 'e273': '10000'
-      }
+      'Schedule for Indirect Expenses': testIndirectExpenses
     };
 
     const testAssets = {
       'Plant and Machinery': {
-        '136': { description: 'Sewing Machine', amount: '50000' },
-        '137': { description: 'Cutting Table', amount: '20000' }
+        // For tenure > 7, rows shift from 136-145 to 148-157
+        '148': { description: 'Sewing Machine', amount: '50000' },
+        '149': { description: 'Cutting Table', amount: '20000' }
       },
       'Furniture and Fittings': {
-        '189': { description: 'Office Chair', amount: '5000' }
+        // For tenure > 7, rows shift from 189-198 to 201-210
+        '201': { description: 'Office Chair', amount: '5000' }
       }
     };
 
+    // Update liveTenure FIRST to trigger the correct CURRENT_INDIRECT_EXPENSES_DATA
+    setLiveTenure(testTenure);
+    expensesInitializedForGT7Ref.current = testTenure > 7;
+
     setFormData(prev => ({
         ...prev,
-        ...testData,
-        'Schedule for Indirect Expenses': {
-            ...prev['Schedule for Indirect Expenses'],
-            ...testData['Schedule for Indirect Expenses']
-        }
+        ...testData
     }));
 
     setAssetItems(prev => {
@@ -724,7 +1064,7 @@ const FRTermLoanCCForm = ({
 
   // Handle asset tab switching with validation
   const handleAssetTabChange = (newTabIndex) => {
-    const assetCategories = Object.keys(ASSET_SECTIONS);
+    const assetCategories = Object.keys(CURRENT_ASSET_SECTIONS);
     const currentCategoryName = assetCategories[assetActiveTab];
     const currentItems = assetItems[currentCategoryName] || {};
     const hasItems = Object.keys(currentItems).some(row => {
@@ -847,10 +1187,10 @@ const FRTermLoanCCForm = ({
         );
 
       case 'assets':
-        const assetCategories = Object.keys(ASSET_SECTIONS);
+        const assetCategories = Object.keys(CURRENT_ASSET_SECTIONS);
         const activeCategoryName = assetCategories[assetActiveTab] || assetCategories[0];
         const activeItems = assetItems[activeCategoryName] || {};
-        const sectionConfig = ASSET_SECTIONS[activeCategoryName];
+        const sectionConfig = CURRENT_ASSET_SECTIONS[activeCategoryName];
         const maxItems = sectionConfig.end - sectionConfig.start + 1;
         
         // Calculate total for the current category
@@ -1036,9 +1376,9 @@ const FRTermLoanCCForm = ({
         );
 
       case 'expenses':
-        const expenseCategories = Object.keys(INDIRECT_EXPENSES_DATA);
+        const expenseCategories = Object.keys(CURRENT_INDIRECT_EXPENSES_DATA);
         const activeExpenseCategory = expenseCategories[indirectActiveTab] || expenseCategories[0];
-        const activeExpenseItems = INDIRECT_EXPENSES_DATA[activeExpenseCategory];
+        const activeExpenseItems = CURRENT_INDIRECT_EXPENSES_DATA[activeExpenseCategory];
 
         return (
           <div className="space-y-6">

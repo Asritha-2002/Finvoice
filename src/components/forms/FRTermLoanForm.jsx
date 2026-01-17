@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   DocumentTextIcon,
   CurrencyDollarIcon,
@@ -21,8 +21,8 @@ const generateFinancialYearOptions = () => {
   return options;
 };
 
-// Asset categories with row ranges and loan cell mappings (K28-K39)
-const ASSET_SECTIONS = {
+// Asset categories with row ranges and loan cell mappings for tenure ≤ 7 (K28-K39)
+const ASSET_SECTIONS_DEFAULT = {
   'Plant and Machinery': { start: 122, end: 131, loanCell: 'k28' },
   'Service Equipment': { start: 132, end: 141, loanCell: 'k29' },
   'Shed Construction and Civil works': { start: 142, end: 151, loanCell: 'k30' },
@@ -35,6 +35,179 @@ const ASSET_SECTIONS = {
   'Other Assets': { start: 204, end: 213, loanCell: 'k37' },
   'Other Assets (Including Amortisable Assets)': { start: 214, end: 223, loanCell: 'k38' },
   'Non Current Assets (Deposits , Advances etc)': { start: 224, end: 233, loanCell: 'k39' }
+};
+
+// Asset categories for tenure > 7 (shifted by +12 rows)
+const ASSET_SECTIONS_TENURE_GT7 = {
+  'Plant and Machinery': { start: 134, end: 143, loanCell: 'k28' },
+  'Service Equipment': { start: 144, end: 153, loanCell: 'k29' },
+  'Shed Construction and Civil works': { start: 154, end: 163, loanCell: 'k30' },
+  'Land': { start: 164, end: 166, loanCell: 'k31' },
+  'Electrical Items & fittings': { start: 167, end: 176, loanCell: 'k32' },
+  'Electronic Items': { start: 177, end: 186, loanCell: 'k33' },
+  'Furniture and Fittings': { start: 187, end: 196, loanCell: 'k34' },
+  'Vehicles': { start: 197, end: 206, loanCell: 'k35' },
+  'Live stock': { start: 207, end: 215, loanCell: 'k36' },
+  'Other Assets': { start: 216, end: 225, loanCell: 'k37' },
+  'Other Assets (Including Amortisable Assets)': { start: 226, end: 235, loanCell: 'k38' },
+  'Non Current Assets (Deposits , Advances etc)': { start: 236, end: 245, loanCell: 'k39' }
+};
+
+// Helper function to get asset sections based on tenure
+const getAssetSections = (tenure) => {
+  if (tenure === undefined || tenure === null || tenure <= 7) {
+    return ASSET_SECTIONS_DEFAULT;
+  }
+  return ASSET_SECTIONS_TENURE_GT7;
+};
+
+// Indirect expenses data for tenure ≤ 7 (DEFAULT)
+const INDIRECT_EXPENSES_DATA_DEFAULT = {
+  "Administrative & Office Expenses": [
+    { label: "Office rent", d: "d238", e: "e238" },
+    { label: "Electricity and water charges", d: "d239", e: "e239" },
+    { label: "Telephone, mobile & internet expenses", d: "d240", e: "e240" },
+    { label: "Postage and courier charges", d: "d241", e: "e241" },
+    { label: "Printing and stationery", d: "d242", e: "e242" },
+    { label: "Office maintenance & repairs", d: "d243", e: "e243" },
+    { label: "Petrol, Diesel and Gas Charges", d: "d244", e: "e244" },
+    { label: "Computer maintenance & AMC", d: "d245", e: "e245" },
+    { label: "Legal and professional fees", d: "d246", e: "e246" },
+    { label: "Audit fees", d: "d247", e: "e247" },
+    { label: "Consultancy charges", d: "d248", e: "e248" },
+    { label: "License and registration fees", d: "d249", e: "e249" },
+    { label: "Bank charges", d: "d250", e: "e250" },
+    { label: "Software subscription fees", d: "d251", e: "e251" },
+    { label: "Security expenses", d: "d252", e: "e252" },
+    { label: "Office cleaning expenses", d: "d253", e: "e253" },
+    { label: "Staff welfare expenses", d: "d254", e: "e254" },
+    { label: "Conveyance expenses", d: "d255", e: "e255" },
+    { label: "Travelling expenses (non-production staff)", d: "d256", e: "e256" },
+    { label: "Meeting & conference expenses", d: "d257", e: "e257" },
+    { label: "Other Administrative & Office Expenses", d: "d258", e: "e258" }
+  ],
+  "Employee Related Expenses": [
+    { label: "Provident fund and ESI contribution", d: "d260", e: "e260" },
+    { label: "Gratuity and pension", d: "d261", e: "e261" },
+    { label: "Staff training and development", d: "d262", e: "e262" },
+    { label: "Recruitment expenses", d: "d263", e: "e263" },
+    { label: "Employee insurance", d: "d264", e: "e264" },
+    { label: "Refreshments & canteen expenses (office staff)", d: "d265", e: "e265" },
+    { label: "Other Employee related expenses", d: "d266", e: "e266" }
+  ],
+  "Selling and Distribution Expenses": [
+    { label: "Advertising & publicity", d: "d267", e: "e267" },
+    { label: "Sales promotion expenses", d: "d268", e: "e268" },
+    { label: "Trade show / exhibition expenses", d: "d269", e: "e269" },
+    { label: "Dealer commission", d: "d270", e: "e270" },
+    { label: "Freight inward", d: "d271", e: "e271" },
+    { label: "Freight and forwarding (outward)", d: "d272", e: "e272" },
+    { label: "Packing and delivery expenses", d: "d273", e: "e273" },
+    { label: "Customer discounts / rebates", d: "d274", e: "e274" },
+    { label: "Warranty & after-sales service expenses", d: "d275", e: "e275" },
+    { label: "Bad debts written off", d: "d276", e: "e276" },
+    { label: "Business entertainment expenses", d: "d277", e: "e277" },
+    { label: "Other Selling and Distribution Expenses", d: "d278", e: "e278" }
+  ],
+  "General Overheads": [
+    { label: "Insurance (office, employee, general liability)", d: "d279", e: "e279" },
+    { label: "Repairs & maintenance (non-production)", d: "d280", e: "e280" },
+    { label: "Subscription & membership fees", d: "d281", e: "e281" },
+    { label: "Vehicle running expenses (admin vehicles)", d: "d282", e: "e282" },
+    { label: "Fuel & maintenance for delivery vehicles", d: "d283", e: "e283" },
+    { label: "Rent, rates, and taxes (non-factory premises)", d: "d284", e: "e284" },
+    { label: "AMC (Annual Maintenance Contracts)", d: "d285", e: "e285" },
+    { label: "Other General Overhead expenses", d: "d286", e: "e286" }
+  ],
+  "Miscellaneous Expenses": [
+    { label: "Donation & charity (if not CSR)", d: "d287", e: "e287" },
+    { label: "CSR expenses", d: "d288", e: "e288" },
+    { label: "Loss on sale of fixed assets", d: "d289", e: "e289" },
+    { label: "Provision for doubtful debts", d: "d290", e: "e290" },
+    { label: "Entertainment & hospitality", d: "d291", e: "e291" },
+    { label: "Gifts and samples", d: "d292", e: "e292" },
+    { label: "Internet domain renewal & web hosting", d: "d293", e: "e293" },
+    { label: "Miscellaneous expenses", d: "d294", e: "e294" }
+  ]
+};
+
+// Indirect expenses data for tenure > 7 (shifted by +12 rows, skip row 271)
+const INDIRECT_EXPENSES_DATA_TENURE_GT7 = {
+  "Administrative & Office Expenses": [
+    { label: "Office rent", d: "d250", e: "e250" },
+    { label: "Electricity and water charges", d: "d251", e: "e251" },
+    { label: "Telephone, mobile & internet expenses", d: "d252", e: "e252" },
+    { label: "Postage and courier charges", d: "d253", e: "e253" },
+    { label: "Printing and stationery", d: "d254", e: "e254" },
+    { label: "Office maintenance & repairs", d: "d255", e: "e255" },
+    { label: "Petrol, Diesel and Gas Charges", d: "d256", e: "e256" },
+    { label: "Computer maintenance & AMC", d: "d257", e: "e257" },
+    { label: "Legal and professional fees", d: "d258", e: "e258" },
+    { label: "Audit fees", d: "d259", e: "e259" },
+    { label: "Consultancy charges", d: "d260", e: "e260" },
+    { label: "License and registration fees", d: "d261", e: "e261" },
+    { label: "Bank charges", d: "d262", e: "e262" },
+    { label: "Software subscription fees", d: "d263", e: "e263" },
+    { label: "Security expenses", d: "d264", e: "e264" },
+    { label: "Office cleaning expenses", d: "d265", e: "e265" },
+    { label: "Staff welfare expenses", d: "d266", e: "e266" },
+    { label: "Conveyance expenses", d: "d267", e: "e267" },
+    { label: "Travelling expenses (non-production staff)", d: "d268", e: "e268" },
+    { label: "Meeting & conference expenses", d: "d269", e: "e269" },
+    { label: "Other Administrative & Office Expenses", d: "d270", e: "e270" }
+  ],
+  "Employee Related Expenses": [
+    { label: "Provident fund and ESI contribution", d: "d271", e: "e271" },
+    // Skip row 272 (Salaries formula - auto-calculated)
+    { label: "Gratuity and pension", d: "d273", e: "e273" },
+    { label: "Staff training and development", d: "d274", e: "e274" },
+    { label: "Recruitment expenses", d: "d275", e: "e275" },
+    { label: "Employee insurance", d: "d276", e: "e276" },
+    { label: "Refreshments & canteen expenses (office staff)", d: "d277", e: "e277" },
+    { label: "Other Employee related expenses", d: "d278", e: "e278" }
+  ],
+  "Selling and Distribution Expenses": [
+    { label: "Advertising & publicity", d: "d279", e: "e279" },
+    { label: "Sales promotion expenses", d: "d280", e: "e280" },
+    { label: "Trade show / exhibition expenses", d: "d281", e: "e281" },
+    { label: "Dealer commission", d: "d282", e: "e282" },
+    { label: "Freight inward", d: "d283", e: "e283" },
+    { label: "Freight and forwarding (outward)", d: "d284", e: "e284" },
+    { label: "Packing and delivery expenses", d: "d285", e: "e285" },
+    { label: "Customer discounts / rebates", d: "d286", e: "e286" },
+    { label: "Warranty & after-sales service expenses", d: "d287", e: "e287" },
+    { label: "Bad debts written off", d: "d288", e: "e288" },
+    { label: "Business entertainment expenses", d: "d289", e: "e289" },
+    { label: "Other Selling and Distribution Expenses", d: "d290", e: "e290" }
+  ],
+  "General Overheads": [
+    { label: "Insurance (office, employee, general liability)", d: "d291", e: "e291" },
+    { label: "Repairs & maintenance (non-production)", d: "d292", e: "e292" },
+    { label: "Subscription & membership fees", d: "d293", e: "e293" },
+    { label: "Vehicle running expenses (admin vehicles)", d: "d294", e: "e294" },
+    { label: "Fuel & maintenance for delivery vehicles", d: "d295", e: "e295" },
+    { label: "Rent, rates, and taxes (non-factory premises)", d: "d296", e: "e296" },
+    { label: "AMC (Annual Maintenance Contracts)", d: "d297", e: "e297" },
+    { label: "Other General Overhead expenses", d: "d298", e: "e298" }
+  ],
+  "Miscellaneous Expenses": [
+    { label: "Donation & charity (if not CSR)", d: "d299", e: "e299" },
+    { label: "CSR expenses", d: "d300", e: "e300" },
+    { label: "Loss on sale of fixed assets", d: "d301", e: "e301" },
+    { label: "Provision for doubtful debts", d: "d302", e: "e302" },
+    { label: "Entertainment & hospitality", d: "d303", e: "e303" },
+    { label: "Gifts and samples", d: "d304", e: "e304" },
+    { label: "Internet domain renewal & web hosting", d: "d305", e: "e305" },
+    { label: "Miscellaneous expenses", d: "d306", e: "e306" }
+  ]
+};
+
+// Helper function to get indirect expenses data based on tenure
+const getIndirectExpensesData = (tenure) => {
+  if (tenure === undefined || tenure === null || tenure <= 7) {
+    return INDIRECT_EXPENSES_DATA_DEFAULT;
+  }
+  return INDIRECT_EXPENSES_DATA_TENURE_GT7;
 };
 
 const FRTermLoanForm = ({
@@ -142,6 +315,23 @@ const FRTermLoanForm = ({
 
   const [currentStep, setCurrentStep] = useState(0);
   const [activeAssetTab, setActiveAssetTab] = useState(0);
+  const [indirectActiveTab, setIndirectActiveTab] = useState(0);
+
+  // Initialize tenure from initial data (i46 field in Term Loan Details)
+  const initialTenure = initialData?.['Term Loan Details']?.i46 !== undefined
+    ? parseInt(initialData['Term Loan Details'].i46, 10)
+    : null;
+
+  // Live tenure state - tracks real-time tenure value from form input
+  const [liveTenure, setLiveTenure] = useState(initialTenure);
+
+  // Get current asset sections and indirect expenses based on live tenure
+  const CURRENT_ASSET_SECTIONS = useMemo(() => getAssetSections(liveTenure), [liveTenure]);
+  const CURRENT_INDIRECT_EXPENSES_DATA = useMemo(() => getIndirectExpensesData(liveTenure), [liveTenure]);
+
+  // Refs for tracking tenure changes
+  const prevTenureRef = useRef(liveTenure);
+  const expensesInitializedForGT7Ref = useRef(false);
 
   // Loan percentage state for each asset category (maps to K28-K39)
   const [loanPercentages, setLoanPercentages] = useState(() => {
@@ -150,7 +340,7 @@ const FRTermLoanForm = ({
     }
     // Default all categories to 0%
     const defaults = {};
-    Object.keys(ASSET_SECTIONS).forEach(category => {
+    Object.keys(CURRENT_ASSET_SECTIONS).forEach(category => {
       defaults[category] = 0;
     });
     return defaults;
@@ -163,7 +353,7 @@ const FRTermLoanForm = ({
     }
     // Default all categories to empty
     const defaults = {};
-    Object.keys(ASSET_SECTIONS).forEach(category => {
+    Object.keys(CURRENT_ASSET_SECTIONS).forEach(category => {
       defaults[category] = '';
     });
     return defaults;
@@ -213,6 +403,68 @@ const FRTermLoanForm = ({
     }
   }, [formData, onFormDataChange]);
 
+  // Reinitialize indirect expenses when tenure changes
+  useEffect(() => {
+    const prevTenure = prevTenureRef.current;
+    const prevIsGT7 = prevTenure !== null && prevTenure > 7;
+    const currentIsGT7 = liveTenure !== null && liveTenure > 7;
+
+    // Skip if liveTenure is null (initial state before user enters value)
+    if (liveTenure === null) {
+      prevTenureRef.current = liveTenure;
+      return;
+    }
+
+    // Reinitialize expenses when:
+    // 1. First time entering any tenure value (prevTenure is null)
+    // 2. Crossing the 7-year threshold (≤7 to >7 or vice versa)
+    // 3. First time entering tenure > 7
+    const shouldReinitialize = 
+      (prevTenure === null) ||
+      (prevTenure !== null && prevIsGT7 !== currentIsGT7) ||
+      (currentIsGT7 && !expensesInitializedForGT7Ref.current);
+
+    if (shouldReinitialize) {
+      console.log('🔄 [TERM_LOAN] Reinitializing indirect expenses', {
+        prevTenure,
+        liveTenure,
+        prevIsGT7,
+        currentIsGT7,
+        reason: prevTenure === null ? 'first-entry' : prevIsGT7 !== currentIsGT7 ? 'threshold-crossed' : 'first-GT7'
+      });
+
+      // Get correct expenses data for current tenure
+      const newExpensesData = getIndirectExpensesData(liveTenure);
+
+      // Build new expense object with correct cell references
+      const newIndirect = {};
+      Object.values(newExpensesData).flat().forEach(item => {
+        newIndirect[item.d] = item.label;
+        newIndirect[item.e] = 0;
+      });
+
+      console.log('🔄 [TERM_LOAN] New expenses initialized', {
+        expenseCount: Object.keys(newIndirect).length / 2,
+        sections: Object.keys(newExpensesData),
+        sampleCells: Object.keys(newIndirect).slice(0, 10)
+      });
+
+      setFormData(prev => ({
+        ...prev,
+        'Schedule for Indirect Expenses': newIndirect
+      }));
+
+      // Mark that expenses have been initialized for GT7 if applicable
+      if (currentIsGT7) {
+        expensesInitializedForGT7Ref.current = true;
+      } else {
+        expensesInitializedForGT7Ref.current = false;
+      }
+    }
+
+    prevTenureRef.current = liveTenure;
+  }, [liveTenure]);
+
   // Define required fields for each section
   const requiredFields = {
     'General Information': ['i7', 'i8', 'i9', 'i14', 'i15', 'i16', 'i19', 'i20', 'i21', 'i22'],
@@ -245,7 +497,7 @@ const FRTermLoanForm = ({
     
     // Special validation for Schedule for Assets
     if (sectionKey === 'assets') {
-      const assetCategories = Object.keys(ASSET_SECTIONS);
+      const assetCategories = Object.keys(CURRENT_ASSET_SECTIONS);
       
       // Check if all categories have been visited
       if (visitedAssetCategories.size < assetCategories.length) {
@@ -289,7 +541,21 @@ const FRTermLoanForm = ({
 
       return newData;
     });
-  }, []);
+
+    // Update liveTenure when tenure field (i46) changes in Term Loan Details
+    if (sectionTitle === 'Term Loan Details' && fieldId === 'i46') {
+      const newTenure = value !== '' && value !== null && value !== undefined ? parseInt(value, 10) : null;
+      const parsedTenure = isNaN(newTenure) ? null : newTenure;
+      console.log('🔢 [TERM_LOAN] Tenure field changed:', {
+        section: sectionTitle,
+        field: fieldId,
+        rawValue: value,
+        parsedTenure,
+        currentLiveTenure: liveTenure
+      });
+      setLiveTenure(parsedTenure);
+    }
+  }, [liveTenure]);
 
   const handleAssetChange = useCallback((assetKey, value) => {
     setFormData(prev => ({
@@ -408,7 +674,7 @@ const FRTermLoanForm = ({
 
   // Get asset items for a category
   const getAssetItems = useCallback((categoryName) => {
-    const section = ASSET_SECTIONS[categoryName];
+    const section = CURRENT_ASSET_SECTIONS[categoryName];
     if (!section) return [];
     const items = [];
     for (let i = section.start; i <= section.end; i++) {
@@ -423,7 +689,7 @@ const FRTermLoanForm = ({
 
   // Add asset item to a category
   const addAssetItem = useCallback((categoryName) => {
-    const section = ASSET_SECTIONS[categoryName];
+    const section = CURRENT_ASSET_SECTIONS[categoryName];
     for (let i = section.start; i <= section.end; i++) {
       const desc = formData['Schedule for Assets'][`d${i}`];
       const amount = formData['Schedule for Assets'][`e${i}`];
@@ -448,7 +714,7 @@ const FRTermLoanForm = ({
   const updateAssetItem = useCallback((row, field, value) => {
     // Find which category this row belongs to
     let categoryName = null;
-    for (const [cat, config] of Object.entries(ASSET_SECTIONS)) {
+    for (const [cat, config] of Object.entries(CURRENT_ASSET_SECTIONS)) {
       if (row >= config.start && row <= config.end) {
         categoryName = cat;
         break;
@@ -466,7 +732,7 @@ const FRTermLoanForm = ({
 
       // Track categories with items
       if (categoryName) {
-        const section = ASSET_SECTIONS[categoryName];
+        const section = CURRENT_ASSET_SECTIONS[categoryName];
         let hasItems = false;
         for (let i = section.start; i <= section.end; i++) {
           const desc = newData['Schedule for Assets'][`d${i}`] || '';
@@ -496,7 +762,7 @@ const FRTermLoanForm = ({
   const removeAssetItem = useCallback((row) => {
     // Find which category this row belongs to
     let categoryName = null;
-    for (const [cat, config] of Object.entries(ASSET_SECTIONS)) {
+    for (const [cat, config] of Object.entries(CURRENT_ASSET_SECTIONS)) {
       if (row >= config.start && row <= config.end) {
         categoryName = cat;
         break;
@@ -515,7 +781,7 @@ const FRTermLoanForm = ({
 
       // Check if category still has items after removal
       if (categoryName) {
-        const section = ASSET_SECTIONS[categoryName];
+        const section = CURRENT_ASSET_SECTIONS[categoryName];
         let hasItems = false;
         for (let i = section.start; i <= section.end; i++) {
           const desc = newData['Schedule for Assets'][`d${i}`] || '';
@@ -1204,7 +1470,7 @@ const FRTermLoanForm = ({
 
   // Handle asset tab switching with validation
   const handleAssetTabChange = (newTabIndex) => {
-    const assetCategories = Object.keys(ASSET_SECTIONS);
+    const assetCategories = Object.keys(CURRENT_ASSET_SECTIONS);
     const currentCategoryName = assetCategories[activeAssetTab];
     const currentItems = getAssetItems(currentCategoryName);
     const hasItems = currentItems.some(item => item.description.trim() !== '' || (item.amount && item.amount !== 0));
@@ -1236,10 +1502,10 @@ const FRTermLoanForm = ({
   };
 
   const renderScheduleForAssets = () => {
-    const assetCategories = Object.keys(ASSET_SECTIONS);
+    const assetCategories = Object.keys(CURRENT_ASSET_SECTIONS);
     const activeCategoryName = assetCategories[activeAssetTab] || assetCategories[0];
     const activeItems = getAssetItems(activeCategoryName);
-    const sectionConfig = ASSET_SECTIONS[activeCategoryName];
+    const sectionConfig = CURRENT_ASSET_SECTIONS[activeCategoryName];
     const maxItems = sectionConfig.end - sectionConfig.start + 1;
     
     // Calculate total for the current category
@@ -1422,107 +1688,69 @@ const FRTermLoanForm = ({
     );
   };
 
+  const renderIndirectExpenseInput = (item, activeExpenseCategory) => {
+    const fieldD = item.d;
+    const fieldE = item.e;
+    const label = item.label;
+    
+    return (
+      <div key={fieldD} className="grid grid-cols-12 gap-3 py-2 border-b border-gray-100 last:border-0">
+        <div className="col-span-7 flex items-center">
+          <label className="text-sm text-gray-700">{label}</label>
+        </div>
+        <div className="col-span-5">
+          <input
+            type="number"
+            step="0.01"
+            min="0"
+            value={formData['Schedule for Indirect Expenses']?.[activeExpenseCategory]?.[fieldE] || 0}
+            onChange={(e) => handleExpenseChange(activeExpenseCategory, fieldE, e.target.value)}
+            className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+            placeholder="0"
+          />
+        </div>
+      </div>
+    );
+  };
+
   const renderScheduleForIndirectExpenses = () => {
-    const expenseCategories = {
-      'Administrative & Office Expenses': [
-        { desc: 'd241', amount: 'e241', defaultDesc: 'Office rent', defaultAmount: 0 },
-        { desc: 'd242', amount: 'e242', defaultDesc: 'Electricity and water charges', defaultAmount: 0 },
-        { desc: 'd243', amount: 'e243', defaultDesc: 'Telephone, mobile & internet expenses', defaultAmount: 0 },
-        { desc: 'd244', amount: 'e244', defaultDesc: 'Postage and courier charges', defaultAmount: 0 },
-        { desc: 'd245', amount: 'e245', defaultDesc: 'Printing and stationery', defaultAmount: 0 },
-        { desc: 'd246', amount: 'e246', defaultDesc: 'Office maintenance & repairs', defaultAmount: 0 },
-        { desc: 'd247', amount: 'e247', defaultDesc: 'Petrol, Diesel and Gas Charges', defaultAmount: 0 },
-        { desc: 'd248', amount: 'e248', defaultDesc: 'Computer maintenance & AMC', defaultAmount: 0 },
-        { desc: 'd249', amount: 'e249', defaultDesc: 'Legal and professional fees', defaultAmount: 0 },
-        { desc: 'd250', amount: 'e250', defaultDesc: 'Audit fees', defaultAmount: 0 },
-        { desc: 'd251', amount: 'e251', defaultDesc: 'Consultancy charges', defaultAmount: 0 },
-        { desc: 'd252', amount: 'e252', defaultDesc: 'License and registration fees', defaultAmount: 0 },
-        { desc: 'd253', amount: 'e253', defaultDesc: 'Bank charges', defaultAmount: 0 },
-        { desc: 'd254', amount: 'e254', defaultDesc: 'Software subscription fees', defaultAmount: 0 },
-        { desc: 'd255', amount: 'e255', defaultDesc: 'Security expenses', defaultAmount: 0 },
-        { desc: 'd256', amount: 'e256', defaultDesc: 'Office cleaning expenses', defaultAmount: 0 },
-        { desc: 'd257', amount: 'e257', defaultDesc: 'Staff welfare expenses', defaultAmount: 0 },
-        { desc: 'd258', amount: 'e258', defaultDesc: 'Conveyance expenses', defaultAmount: 0 },
-        { desc: 'd259', amount: 'e259', defaultDesc: 'Travelling expenses (non-production staff)', defaultAmount: 0 },
-        { desc: 'd260', amount: 'e260', defaultDesc: 'Meeting & conference expenses', defaultAmount: 0 },
-        { desc: 'd261', amount: 'e261', defaultDesc: 'Other Administrative & Office Expenses', defaultAmount: 0 }
-      ],
-      'Employee Related Expenses': [
-        { desc: 'd263', amount: 'e263', defaultDesc: 'Provident fund and ESI contribution', defaultAmount: 0 },
-        { desc: 'd264', amount: 'e264', defaultDesc: 'Gratuity and pension', defaultAmount: 0 },
-        { desc: 'd265', amount: 'e265', defaultDesc: 'Staff training and development', defaultAmount: 0 },
-        { desc: 'd266', amount: 'e266', defaultDesc: 'Recruitment expenses', defaultAmount: 0 },
-        { desc: 'd267', amount: 'e267', defaultDesc: 'Employee insurance', defaultAmount: 0 },
-        { desc: 'd268', amount: 'e268', defaultDesc: 'Refreshments & canteen expenses (office staff)', defaultAmount: 0 },
-        { desc: 'd269', amount: 'e269', defaultDesc: 'Other Employee related expenses', defaultAmount: 0 }
-      ],
-      'Selling and Distribution Expenses': [
-        { desc: 'd270', amount: 'e270', defaultDesc: 'Advertising & publicity', defaultAmount: 0 },
-        { desc: 'd271', amount: 'e271', defaultDesc: 'Sales promotion expenses', defaultAmount: 0 },
-        { desc: 'd272', amount: 'e272', defaultDesc: 'Trade show / exhibition expenses', defaultAmount: 0 },
-        { desc: 'd273', amount: 'e273', defaultDesc: 'Dealer commission', defaultAmount: 0 },
-        { desc: 'd274', amount: 'e274', defaultDesc: 'Freight inward', defaultAmount: 0 },
-        { desc: 'd275', amount: 'e275', defaultDesc: 'Freight and forwarding (outward)', defaultAmount: 0 },
-        { desc: 'd276', amount: 'e276', defaultDesc: 'Packing and delivery expenses', defaultAmount: 0 },
-        { desc: 'd277', amount: 'e277', defaultDesc: 'Customer discounts / rebates', defaultAmount: 0 },
-        { desc: 'd278', amount: 'e278', defaultDesc: 'Warranty & after-sales service expenses', defaultAmount: 0 },
-        { desc: 'd279', amount: 'e279', defaultDesc: 'Bad debts written off', defaultAmount: 0 },
-        { desc: 'd280', amount: 'e280', defaultDesc: 'Business entertainment expenses', defaultAmount: 0 },
-        { desc: 'd281', amount: 'e281', defaultDesc: 'Other Selling and Distribution Expenses', defaultAmount: 8000 }
-      ],
-      'General Overheads': [
-        { desc: 'd282', amount: 'e282', defaultDesc: 'Insurance (office, employee, general liability)', defaultAmount: 0 },
-        { desc: 'd283', amount: 'e283', defaultDesc: 'Repairs & maintenance (non-production)', defaultAmount: 0 },
-        { desc: 'd284', amount: 'e284', defaultDesc: 'Subscription & membership fees', defaultAmount: 0 },
-        { desc: 'd285', amount: 'e285', defaultDesc: 'Vehicle running expenses (admin vehicles)', defaultAmount: 0 },
-        { desc: 'd286', amount: 'e286', defaultDesc: 'Fuel & maintenance for delivery vehicles', defaultAmount: 0 },
-        { desc: 'd287', amount: 'e287', defaultDesc: 'Rent, rates, and taxes (non-factory premises)', defaultAmount: 0 },
-        { desc: 'd288', amount: 'e288', defaultDesc: 'AMC (Annual Maintenance Contracts)', defaultAmount: 0 },
-        { desc: 'd289', amount: 'e289', defaultDesc: 'Other General Overhead expenses', defaultAmount: 10000 }
-      ],
-      'Miscellaneous Expenses': [
-        { desc: 'd290', amount: 'e290', defaultDesc: 'Donation & charity (if not CSR)', defaultAmount: 0 },
-        { desc: 'd291', amount: 'e291', defaultDesc: 'CSR expenses', defaultAmount: 0 },
-        { desc: 'd292', amount: 'e292', defaultDesc: 'Loss on sale of fixed assets', defaultAmount: 0 },
-        { desc: 'd293', amount: 'e293', defaultDesc: 'Provision for doubtful debts', defaultAmount: 0 },
-        { desc: 'd294', amount: 'e294', defaultDesc: 'Entertainment & hospitality', defaultAmount: 0 },
-        { desc: 'd295', amount: 'e295', defaultDesc: 'Gifts and samples', defaultAmount: 0 },
-        { desc: 'd296', amount: 'e296', defaultDesc: 'Internet domain renewal & web hosting', defaultAmount: 0 },
-        { desc: 'd297', amount: 'e297', defaultDesc: 'Miscellaneous expenses', defaultAmount: 0 }
-      ]
-    };
+    // Get expense categories from current tenure mapping
+    const expenseCategories = Object.keys(CURRENT_INDIRECT_EXPENSES_DATA);
+    const activeExpenseCategory = expenseCategories[indirectActiveTab] || expenseCategories[0];
+    const activeExpenseItems = CURRENT_INDIRECT_EXPENSES_DATA[activeExpenseCategory];
 
     return (
       <div className="space-y-6">
-        {Object.keys(expenseCategories).map(category => (
-          <div key={category} className="border rounded-lg p-4">
-            <h3 className="text-lg font-semibold mb-4">{category}</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-64 overflow-y-auto">
-              {expenseCategories[category].map(({ desc, amount, defaultDesc, defaultAmount }) => (
-                <div key={desc} className="flex gap-4 p-2 border rounded">
-                  <div className="flex-1">
-                    <input
-                      type="text"
-                      value={formData['Schedule for Indirect Expenses'][category]?.[desc] || defaultDesc}
-                      onChange={(e) => handleExpenseChange(category, desc, e.target.value)}
-                      className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
-                      placeholder="Expense description"
-                    />
-                  </div>
-                  <div className="w-24">
-                    <input
-                      type="number"
-                      value={formData['Schedule for Indirect Expenses'][category]?.[amount] || defaultAmount}
-                      onChange={(e) => handleExpenseChange(category, amount, e.target.value)}
-                      className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
-                      placeholder="Amount (in rupees)"
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
+        <div className="bg-blue-50 p-4 rounded-lg">
+          <h3 className="text-lg font-medium text-blue-800 mb-2">Schedule for Indirect Expenses</h3>
+          <p className="text-sm text-blue-600">
+            Please enter the details for each expense category.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2 pb-3 border-b border-gray-200">
+          {expenseCategories.map((categoryName, idx) => (
+            <button
+              key={categoryName}
+              onClick={() => setIndirectActiveTab(idx)}
+              type="button"
+              className={`px-3 py-1.5 rounded-lg transition-all duration-300 text-xs font-medium ${
+                indirectActiveTab === idx 
+                  ? 'bg-gray-900 text-white' 
+                  : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+              }`}
+            >
+              {categoryName}
+            </button>
+          ))}
+        </div>
+
+        <div className="bg-white border border-gray-200 rounded-lg p-4">
+          <h4 className="font-semibold text-gray-800 mb-4">{activeExpenseCategory}</h4>
+          <div className="space-y-2">
+            {activeExpenseItems.map((item) => renderIndirectExpenseInput(item, activeExpenseCategory))}
           </div>
-        ))}
+        </div>
       </div>
     );
   };
@@ -1584,7 +1812,7 @@ const FRTermLoanForm = ({
 
     // Build loan percentages mapping for Excel cells K28-K39
     const loanPercentageCells = {};
-    Object.entries(ASSET_SECTIONS).forEach(([categoryName, config]) => {
+    Object.entries(CURRENT_ASSET_SECTIONS).forEach(([categoryName, config]) => {
       if (config.loanCell) {
         loanPercentageCells[config.loanCell] = loanPercentages[categoryName] || 0;
       }

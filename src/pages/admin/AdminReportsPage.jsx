@@ -322,7 +322,7 @@ const AdminReportsPage = () => {
         formData,
         {
           headers: { 'Content-Type': 'multipart/form-data' },
-          timeout: 120000 // 2 minutes timeout for PDF regeneration
+          timeout: 600000 // 10 minutes timeout for PDF regeneration
         }
       );
       

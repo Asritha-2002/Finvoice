@@ -15,8 +15,14 @@ import {
 
 const generateFinancialYearOptions = () => {
   const options = [];
-  const currentYear = new Date().getFullYear();
-  for (let start = currentYear; start <= currentYear + 20; start++) {
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth();
+  
+  // If we are in Jan/Feb/Mar (months 0, 1, 2), the "current" financial year is still start-year-1
+  const startYear = currentMonth < 3 ? currentYear - 1 : currentYear;
+
+  for (let start = startYear; start <= startYear + 20; start++) {
     const endYear = start + 1;
     const endYearShort = endYear.toString().slice(-2);
     options.push(`${start}-${endYearShort}`);

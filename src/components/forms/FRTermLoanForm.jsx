@@ -384,8 +384,8 @@ const FRTermLoanForm = ({
         for (const sectionKey in initialData) {
           if (initialData.hasOwnProperty(sectionKey)) {
             if (typeof initialData[sectionKey] === 'object' && initialData[sectionKey] !== null &&
-                typeof merged[sectionKey] === 'object' && merged[sectionKey] !== null &&
-                !Array.isArray(initialData[sectionKey])) {
+              typeof merged[sectionKey] === 'object' && merged[sectionKey] !== null &&
+              !Array.isArray(initialData[sectionKey])) {
               merged[sectionKey] = { ...merged[sectionKey], ...initialData[sectionKey] };
             } else {
               merged[sectionKey] = initialData[sectionKey];
@@ -419,7 +419,7 @@ const FRTermLoanForm = ({
     // 1. First time entering any tenure value (prevTenure is null)
     // 2. Crossing the 7-year threshold (≤7 to >7 or vice versa)
     // 3. First time entering tenure > 7
-    const shouldReinitialize = 
+    const shouldReinitialize =
       (prevTenure === null) ||
       (prevTenure !== null && prevIsGT7 !== currentIsGT7) ||
       (currentIsGT7 && !expensesInitializedForGT7Ref.current);
@@ -480,7 +480,7 @@ const FRTermLoanForm = ({
     const currentSection = sections[currentStep];
     const sectionKey = currentSection.key;
     const sectionTitle = currentSection.title;
-    
+
     // Map section keys to data keys
     const sectionDataKeys = {
       'general': 'General Information',
@@ -491,19 +491,19 @@ const FRTermLoanForm = ({
       'assets': 'Schedule for Assets',
       'expenses': 'Schedule for Indirect Expenses'
     };
-    
+
     const dataKey = sectionDataKeys[sectionKey];
     const required = requiredFields[dataKey] || [];
-    
+
     // Special validation for Schedule for Assets
     if (sectionKey === 'assets') {
       const assetCategories = Object.keys(CURRENT_ASSET_SECTIONS);
-      
+
       // Check if all categories have been visited
       if (visitedAssetCategories.size < assetCategories.length) {
         return false;
       }
-      
+
       // Check that categories with items have loan percentages
       for (const categoryName of categoriesWithItems) {
         const loanPercentage = loanPercentages[categoryName];
@@ -511,12 +511,12 @@ const FRTermLoanForm = ({
           return false;
         }
       }
-      
+
       return true;
     }
-    
+
     if (required.length === 0) return true; // No required fields for this section
-    
+
     const sectionData = formData[dataKey] || {};
     return required.every(fieldId => {
       const value = sectionData[fieldId];
@@ -742,7 +742,7 @@ const FRTermLoanForm = ({
             break;
           }
         }
-        
+
         setCategoriesWithItems(prev => {
           const newSet = new Set(prev);
           if (hasItems) {
@@ -791,7 +791,7 @@ const FRTermLoanForm = ({
             break;
           }
         }
-        
+
         if (!hasItems) {
           setCategoriesWithItems(prev => {
             const newSet = new Set(prev);
@@ -1116,7 +1116,8 @@ const FRTermLoanForm = ({
             <option value="">Select Education</option>
             <option value="Below 8th">Below 8th</option>
             <option value="Above 8th">Above 8th</option>
-            <option value="SSC 10th+2">SSC 10th+2</option>
+            <option value="SSC 10th+2">SSC 10th</option>
+            <option value="SSC 10th+2">intermediate +2</option>
             <option value="Graduate">Graduate</option>
             <option value="Post Graduate">Post Graduate</option>
           </select>
@@ -1474,7 +1475,7 @@ const FRTermLoanForm = ({
     const currentCategoryName = assetCategories[activeAssetTab];
     const currentItems = getAssetItems(currentCategoryName);
     const hasItems = currentItems.some(item => item.description.trim() !== '' || (item.amount && item.amount !== 0));
-    
+
     // If current category has items, validate loan percentage
     if (hasItems) {
       const loanPercentage = loanPercentages[currentCategoryName];
@@ -1496,7 +1497,7 @@ const FRTermLoanForm = ({
 
     // Mark both current and new category as visited
     setVisitedAssetCategories(prev => new Set([...prev, activeAssetTab, newTabIndex]));
-    
+
     // Switch to new tab
     setActiveAssetTab(newTabIndex);
   };
@@ -1507,7 +1508,7 @@ const FRTermLoanForm = ({
     const activeItems = getAssetItems(activeCategoryName);
     const sectionConfig = CURRENT_ASSET_SECTIONS[activeCategoryName];
     const maxItems = sectionConfig.end - sectionConfig.start + 1;
-    
+
     // Calculate total for the current category
     const categoryTotal = activeItems.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
 
@@ -1520,7 +1521,7 @@ const FRTermLoanForm = ({
           </p>
           <div className="mt-3 p-3 bg-white rounded-lg border border-blue-200">
             <p className="text-sm text-blue-700">
-              <strong>Progress:</strong> {visitedAssetCategories.size} of {assetCategories.length} categories visited. 
+              <strong>Progress:</strong> {visitedAssetCategories.size} of {assetCategories.length} categories visited.
               {visitedAssetCategories.size < assetCategories.length && (
                 <span className="text-red-600 font-medium">Please visit all categories before proceeding.</span>
               )}
@@ -1534,11 +1535,10 @@ const FRTermLoanForm = ({
               key={categoryName}
               onClick={() => handleAssetTabChange(idx)}
               type="button"
-              className={`px-3 py-1.5 rounded-lg transition-all duration-300 text-xs font-medium ${
-                activeAssetTab === idx 
-                  ? 'bg-gray-900 text-white' 
+              className={`px-3 py-1.5 rounded-lg transition-all duration-300 text-xs font-medium ${activeAssetTab === idx
+                  ? 'bg-gray-900 text-white'
                   : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
-              }`}
+                }`}
             >
               {categoryName}
             </button>
@@ -1561,7 +1561,7 @@ const FRTermLoanForm = ({
               <p className="text-sm text-red-700 font-medium">{assetValidationErrors[activeCategoryName]}</p>
             </div>
           )}
-          
+
           <div className="grid grid-cols-12 gap-3 mb-3">
             <div className="col-span-6 font-semibold text-gray-800 bg-gray-100 p-2 rounded-lg text-xs">
               Item Description
@@ -1610,11 +1610,10 @@ const FRTermLoanForm = ({
             type="button"
             onClick={() => addAssetItem(activeCategoryName)}
             disabled={activeItems.length >= maxItems}
-            className={`mt-3 px-4 py-2 text-xs rounded-lg font-medium transition-all duration-300 flex items-center gap-1.5 ${
-              activeItems.length >= maxItems
+            className={`mt-3 px-4 py-2 text-xs rounded-lg font-medium transition-all duration-300 flex items-center gap-1.5 ${activeItems.length >= maxItems
                 ? 'bg-gray-200 cursor-not-allowed text-gray-500 border border-gray-300'
                 : 'border-2 border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white'
-            }`}
+              }`}
           >
             <PlusIcon className="w-4 h-4" />
             Add Item ({activeItems.length}/{maxItems})
@@ -1645,7 +1644,7 @@ const FRTermLoanForm = ({
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-purple-500 font-medium">%</span>
                     </div>
                   </div>
-                  
+
                   {/* Loan Amount Input */}
                   <div>
                     <label className="block text-xs font-medium text-purple-700 mb-1">
@@ -1663,7 +1662,7 @@ const FRTermLoanForm = ({
                     </div>
                   </div>
                 </div>
-                
+
                 {/* Summary Display */}
                 <div className="mt-3 p-3 bg-white rounded-lg border border-purple-200">
                   <div className="flex justify-between items-center text-sm">
@@ -1673,7 +1672,7 @@ const FRTermLoanForm = ({
                   <div className="flex justify-between items-center text-sm mt-1">
                     <span className="text-gray-600">Loan Required ({(loanPercentages[activeCategoryName] || 0).toFixed(1)}%):</span>
                     <span className="font-bold text-purple-700">
-                      ₹{loanAmounts[activeCategoryName] && loanAmounts[activeCategoryName] !== '' 
+                      ₹{loanAmounts[activeCategoryName] && loanAmounts[activeCategoryName] !== ''
                         ? parseFloat(loanAmounts[activeCategoryName]).toLocaleString('en-IN', { maximumFractionDigits: 2 })
                         : calculateLoanAmount(activeCategoryName, categoryTotal).toLocaleString('en-IN', { maximumFractionDigits: 2 })
                       } Lakhs
@@ -1692,7 +1691,7 @@ const FRTermLoanForm = ({
     const fieldD = item.d;
     const fieldE = item.e;
     const label = item.label;
-    
+
     return (
       <div key={fieldD} className="grid grid-cols-12 gap-3 py-2 border-b border-gray-100 last:border-0">
         <div className="col-span-7 flex items-center">
@@ -1734,11 +1733,10 @@ const FRTermLoanForm = ({
               key={categoryName}
               onClick={() => setIndirectActiveTab(idx)}
               type="button"
-              className={`px-3 py-1.5 rounded-lg transition-all duration-300 text-xs font-medium ${
-                indirectActiveTab === idx 
-                  ? 'bg-gray-900 text-white' 
+              className={`px-3 py-1.5 rounded-lg transition-all duration-300 text-xs font-medium ${indirectActiveTab === idx
+                  ? 'bg-gray-900 text-white'
                   : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
-              }`}
+                }`}
             >
               {categoryName}
             </button>
@@ -1817,9 +1815,9 @@ const FRTermLoanForm = ({
         loanPercentageCells[config.loanCell] = loanPercentages[categoryName] || 0;
       }
     });
-    
+
     // Send in backend expected format with loan percentages and amounts
-    onSubmit({ 
+    onSubmit({
       excelData,
       'Asset Loan Percentages': loanPercentages,
       'Loan Percentage Cells': loanPercentageCells
@@ -1868,8 +1866,8 @@ const FRTermLoanForm = ({
         </div>
 
         <div className="mb-4 flex justify-center">
-          <button 
-            className="px-4 py-2 border-2 border-gray-800 text-gray-800 rounded-lg hover:bg-gray-800 hover:text-white transition-all duration-300 text-xs font-medium" 
+          <button
+            className="px-4 py-2 border-2 border-gray-800 text-gray-800 rounded-lg hover:bg-gray-800 hover:text-white transition-all duration-300 text-xs font-medium"
             onClick={fillTestData}
             type="button"
           >
@@ -1887,9 +1885,9 @@ const FRTermLoanForm = ({
             </span>
           </div>
           <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
-            <div 
-              className="bg-gray-900 h-2 rounded-full transition-all duration-500 ease-out" 
-              style={{ width: `${((currentStep + 1) / sections.length) * 100}%` }} 
+            <div
+              className="bg-gray-900 h-2 rounded-full transition-all duration-500 ease-out"
+              style={{ width: `${((currentStep + 1) / sections.length) * 100}%` }}
             />
           </div>
         </div>
@@ -1902,13 +1900,12 @@ const FRTermLoanForm = ({
                 <button
                   key={section.key}
                   type="button"
-                  className={`px-3 py-2 rounded-lg text-xs font-medium transition-all duration-300 whitespace-nowrap flex items-center gap-1.5 ${
-                    index === currentStep 
-                      ? 'bg-white-900 text-black border border-gray-900'  
+                  className={`px-3 py-2 rounded-lg text-xs font-medium transition-all duration-300 whitespace-nowrap flex items-center gap-1.5 ${index === currentStep
+                      ? 'bg-white-900 text-black border border-gray-900'
                       : index < currentStep
-                      ? 'bg-gray-100 text-gray-700 border border-gray-300'
-                      : 'bg-white text-gray-500 border border-gray-200 cursor-not-allowed'
-                  }`}
+                        ? 'bg-gray-100 text-gray-700 border border-gray-300'
+                        : 'bg-white text-gray-500 border border-gray-200 cursor-not-allowed'
+                    }`}
                   onClick={() => index <= currentStep && setCurrentStep(index)}
                   disabled={index > currentStep}
                 >
@@ -1928,27 +1925,27 @@ const FRTermLoanForm = ({
               {sections[currentStep].title}
             </h2>
           </div>
-          
+
           <div className="bg-ghostwhite rounded-lg p-4" style={{ backgroundColor: '#F8F8FF' }}>
             {renderCurrentStep()}
           </div>
         </div>
 
         <div className="flex justify-between items-center gap-4 pt-6 border-t border-gray-200">
-          <button 
+          <button
             type="button"
-            className="px-5 py-2 border-2 border-gray-800 text-gray-800 rounded-lg hover:bg-gray-800 hover:text-white transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:border-gray-300 disabled:text-gray-400 disabled:hover:bg-transparent font-medium text-sm flex items-center gap-1" 
+            className="px-5 py-2 border-2 border-gray-800 text-gray-800 rounded-lg hover:bg-gray-800 hover:text-white transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:border-gray-300 disabled:text-gray-400 disabled:hover:bg-transparent font-medium text-sm flex items-center gap-1"
             onClick={handlePrevious}
             disabled={currentStep === 0}
           >
             <ChevronLeftIcon className="w-4 h-4" />
             Previous
           </button>
-          
+
           {currentStep === sections.length - 1 ? (
-            <button 
+            <button
               type="button"
-              className="px-6 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-all duration-300 font-semibold text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5" 
+              className="px-6 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-all duration-300 font-semibold text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
               onClick={handleSubmit}
               disabled={isProcessing}
             >
@@ -1968,9 +1965,9 @@ const FRTermLoanForm = ({
               )}
             </button>
           ) : (
-            <button 
+            <button
               type="button"
-              className="px-5 py-2 bg-[#9333EA] text-white rounded-lg hover:bg-gray-800 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-gray-300 font-medium text-sm flex items-center gap-1" 
+              className="px-5 py-2 bg-[#9333EA] text-white rounded-lg hover:bg-gray-800 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-gray-300 font-medium text-sm flex items-center gap-1"
               onClick={handleNext}
               disabled={!canProceed}
             >

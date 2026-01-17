@@ -1116,13 +1116,13 @@ const FRTermLoanCCForm = ({
             {renderInput('General Information', 'i11', 'PAN (Optional)')}
             {renderInput('General Information', 'i12', 'Age')}
             {renderInput('General Information', 'i13', 'Gender', 'text', ['Male', 'Female', 'Others'])}
-            {renderInput('General Information', 'i14', 'Sector', 'text', ['Manufacturing sector', 'Service Sector (With stock)', 'Service sector (Without stock)'])}
+            {renderInput('General Information', 'i14', 'Sector', 'text', ['Manufacturing sector', 'Service Sector (With stock)', 'Trading sector'])}
             {renderInput('General Information', 'i15', 'Nature of Business')}
             {renderInput('General Information', 'i16', 'Address of office/Factory')}
             {renderInput('General Information', 'i17', 'Name of firm/Company (Optional)')}
             {renderInput('General Information', 'i18', 'PAN of firm/Company (Optional)')}
             {renderInput('General Information', 'i19', 'Education Qualification', 'text', ['Below 8th', 'Above 8th', 'SSC 10th','intermediate +2', 'Graduate', 'Post Graduate'])}
-            {renderInput('General Information', 'i20', 'Project covered under which Scheme', 'text', ['AP IDP 4.0', 'Industrial park Land Allotment', 'PMEGP', 'Mudra', 'Other MSME'])}
+            {renderInput('General Information', 'i20', 'Project covered under which Scheme', 'text', ['AP IDP 4.0', 'Industrial park Land Allotment', 'PMEGP', 'Mudra', 'PMFME','PMMSY','Startup India','Other MSME'])}
             {renderInput('General Information', 'i21', 'Caste', 'text', ['OC', 'SC', 'ST', 'BC', 'Minority'])}
             {renderInput('General Information', 'i22', 'Unit location', 'text', ['Rural(Panchayat)', 'Urban(Other than Panchayat)'])} 
           </div>
@@ -1185,10 +1185,28 @@ const FRTermLoanCCForm = ({
         );
 
       case 'cost':
+        const wcReq = parseFloat(formData['Cost of Project details']?.['i40'] || 0);
+        const wcPercent = parseFloat(formData['Cost of Project details']?.['k40'] || 0);
+        const wcLoanAmount = wcReq && wcPercent ? ((wcReq * wcPercent) / 100).toFixed(2) : '';
+
         return (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {renderInput('Cost of Project details', 'i40', 'Working capital Requirement(Lac)', 'number')}
             {renderInput('Cost of Project details', 'k40', 'Loan Percentage for Working Capital (%)', 'number')}
+            
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700">Working Capital Loan Amount (Calculated)</label>
+              <div className="relative">
+                <input 
+                  type="text" 
+                  value={wcLoanAmount}
+                  readOnly 
+                  className="w-full p-2 border border-gray-300 rounded-md bg-gray-100"
+                  placeholder="Automatically calculated"
+                />
+                <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">Lacs</span>
+              </div>
+            </div>
           </div>
         );
 
@@ -1415,6 +1433,40 @@ const FRTermLoanCCForm = ({
             <div className="bg-white border border-gray-200 rounded-lg p-4">
               <h4 className="font-semibold text-gray-800 mb-4">{activeExpenseCategory}</h4>
               <div className="space-y-2">
+                {activeExpenseCategory === 'Employee Related Expenses' && (
+                  (() => {
+                    const skilledNum = parseFloat(formData['Expected Employment Generation']?.['i24'] || 0);
+                    const skilledCost = parseFloat(formData['Expected Employment Generation']?.['j24'] || 0);
+                    
+                    const semiSkilledNum = parseFloat(formData['Expected Employment Generation']?.['i25'] || 0);
+                    const semiSkilledCost = parseFloat(formData['Expected Employment Generation']?.['j25'] || 0);
+
+                    const unskilledNum = parseFloat(formData['Expected Employment Generation']?.['i26'] || 0);
+                    const unskilledCost = parseFloat(formData['Expected Employment Generation']?.['j26'] || 0);
+
+                    const totalSalaries = (skilledNum * skilledCost) + (semiSkilledNum * semiSkilledCost) + (unskilledNum * unskilledCost);
+
+                    return (
+                      <div className="grid grid-cols-12 gap-4 mb-2 items-center bg-gray-50 p-2 rounded border border-gray-200">
+                        <div className="col-span-8">
+                          <label className="block text-sm font-semibold text-gray-700">
+                            Salaries and wages (office & admin staff)
+                          </label>
+                          <span className="text-xs text-gray-500 block">(Auto-calculated from Employment Generation)</span>
+                        </div>
+                        <div className="col-span-4">
+                          <input
+                            type="text"
+                            value={totalSalaries}
+                            readOnly
+                            disabled
+                            className="w-full p-2 border border-gray-300 rounded-md bg-gray-100 text-gray-600"
+                          />
+                        </div>
+                      </div>
+                    );
+                  })()
+                )}
                 {activeExpenseItems.map((item) => renderIndirectExpenseInput(item))}
               </div>
             </div>

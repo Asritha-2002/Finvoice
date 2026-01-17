@@ -815,7 +815,7 @@ const FRTermLoanForm = ({
         'i11': 'DEF789012',
         'i12': 35,
         'i13': 'Male',
-        'i14': 'Service Sector (Without stock)',
+        'i14': 'Trading sector',
         'i15': 'IT Consulting Services',
         'i16': '123 Business Street, City - 500001',
         'i17': 'Tech Solutions Pvt Ltd',
@@ -1053,7 +1053,7 @@ const FRTermLoanForm = ({
             <option value="">Select Sector</option>
             <option value="Manufacturing sector">Manufacturing sector</option>
             <option value="Service Sector (With stock)">Service Sector (With stock)</option>
-            <option value="Service Sector (Without stock)">Service sector (Without stock)</option>
+            <option value="Service Sector (Without stock)">Trading sector</option>
           </select>
         </div>
         <div className="space-y-1.5">
@@ -1136,6 +1136,9 @@ const FRTermLoanForm = ({
             <option value="Industrial park Land Allotment">Industrial park Land Allotment</option>
             <option value="PMEGP">PMEGP</option>
             <option value="Mudra">Mudra</option>
+            <option value="Mudra">PMFME</option>
+            <option value="Mudra">PMMSY</option>
+            <option value="Mudra">Startup India</option>
             <option value="Other MSME">Other MSME</option>
           </select>
         </div>
@@ -1536,8 +1539,8 @@ const FRTermLoanForm = ({
               onClick={() => handleAssetTabChange(idx)}
               type="button"
               className={`px-3 py-1.5 rounded-lg transition-all duration-300 text-xs font-medium ${activeAssetTab === idx
-                  ? 'bg-gray-900 text-white'
-                  : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+                ? 'bg-gray-900 text-white'
+                : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
                 }`}
             >
               {categoryName}
@@ -1611,8 +1614,8 @@ const FRTermLoanForm = ({
             onClick={() => addAssetItem(activeCategoryName)}
             disabled={activeItems.length >= maxItems}
             className={`mt-3 px-4 py-2 text-xs rounded-lg font-medium transition-all duration-300 flex items-center gap-1.5 ${activeItems.length >= maxItems
-                ? 'bg-gray-200 cursor-not-allowed text-gray-500 border border-gray-300'
-                : 'border-2 border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white'
+              ? 'bg-gray-200 cursor-not-allowed text-gray-500 border border-gray-300'
+              : 'border-2 border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white'
               }`}
           >
             <PlusIcon className="w-4 h-4" />
@@ -1734,8 +1737,8 @@ const FRTermLoanForm = ({
               onClick={() => setIndirectActiveTab(idx)}
               type="button"
               className={`px-3 py-1.5 rounded-lg transition-all duration-300 text-xs font-medium ${indirectActiveTab === idx
-                  ? 'bg-gray-900 text-white'
-                  : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+                ? 'bg-gray-900 text-white'
+                : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
                 }`}
             >
               {categoryName}
@@ -1746,6 +1749,40 @@ const FRTermLoanForm = ({
         <div className="bg-white border border-gray-200 rounded-lg p-4">
           <h4 className="font-semibold text-gray-800 mb-4">{activeExpenseCategory}</h4>
           <div className="space-y-2">
+            {activeExpenseCategory === 'Employee Related Expenses' && (
+              (() => {
+                const skilledNum = parseFloat(formData['Expected Employment Generation']?.['i24'] || 0);
+                const skilledCost = parseFloat(formData['Expected Employment Generation']?.['j24'] || 0);
+
+                const semiSkilledNum = parseFloat(formData['Expected Employment Generation']?.['i25'] || 0);
+                const semiSkilledCost = parseFloat(formData['Expected Employment Generation']?.['j25'] || 0);
+
+                const unskilledNum = parseFloat(formData['Expected Employment Generation']?.['i26'] || 0);
+                const unskilledCost = parseFloat(formData['Expected Employment Generation']?.['j26'] || 0);
+
+                const totalSalaries = (skilledNum * skilledCost) + (semiSkilledNum * semiSkilledCost) + (unskilledNum * unskilledCost);
+
+                return (
+                  <div className="grid grid-cols-12 gap-4 mb-2 items-center bg-gray-50 p-2 rounded border border-gray-200">
+                    <div className="col-span-7">
+                      <label className="block text-sm font-semibold text-gray-700">
+                        Salaries and wages (office & admin staff)
+                      </label>
+                      <span className="text-xs text-gray-500 block">(Auto-calculated from Employment Generation)</span>
+                    </div>
+                    <div className="col-span-5">
+                      <input
+                        type="text"
+                        value={totalSalaries}
+                        readOnly
+                        disabled
+                        className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg bg-gray-100 text-gray-600 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                );
+              })()
+            )}
             {activeExpenseItems.map((item) => renderIndirectExpenseInput(item, activeExpenseCategory))}
           </div>
         </div>
@@ -1901,10 +1938,10 @@ const FRTermLoanForm = ({
                   key={section.key}
                   type="button"
                   className={`px-3 py-2 rounded-lg text-xs font-medium transition-all duration-300 whitespace-nowrap flex items-center gap-1.5 ${index === currentStep
-                      ? 'bg-white-900 text-black border border-gray-900'
-                      : index < currentStep
-                        ? 'bg-gray-100 text-gray-700 border border-gray-300'
-                        : 'bg-white text-gray-500 border border-gray-200 cursor-not-allowed'
+                    ? 'bg-white-900 text-black border border-gray-900'
+                    : index < currentStep
+                      ? 'bg-gray-100 text-gray-700 border border-gray-300'
+                      : 'bg-white text-gray-500 border border-gray-200 cursor-not-allowed'
                     }`}
                   onClick={() => index <= currentStep && setCurrentStep(index)}
                   disabled={index > currentStep}

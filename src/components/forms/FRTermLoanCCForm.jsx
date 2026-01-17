@@ -1187,7 +1187,7 @@ const FRTermLoanCCForm = ({
       case 'cost':
         return (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {renderInput('Cost of Project details', 'i40', 'Working capital Requirement', 'number')}
+            {renderInput('Cost of Project details', 'i40', 'Working capital Requirement(Lac)', 'number')}
             {renderInput('Cost of Project details', 'k40', 'Loan Percentage for Working Capital (%)', 'number')}
           </div>
         );

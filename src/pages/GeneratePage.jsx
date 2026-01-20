@@ -31,6 +31,7 @@ import FRCC6Form from '../components/forms/FRCC6Form';
 import FRTermLoanForm from '../components/forms/FRTermLoanForm';
 import FRTermLoanWithStockForm from '../components/forms/FRTermLoanWithStockForm';
 import FRTermLoanCCForm from '../components/forms/FRTermLoanCCForm';
+import ReportSectionSelector from '../components/forms/ReportSectionSelector';
 import { reportAPI } from '../api/endpoints';
 import { downloadFile } from '../utils';
 import toast from 'react-hot-toast';
@@ -50,6 +51,8 @@ const GeneratePage = () => {
   const reportLoading = useSelector(selectReportLoading);
   
   const [isProcessing, setIsProcessing] = useState(false);
+  const [showSectionSelector, setShowSectionSelector] = useState(false);
+  const [tempFormData, setTempFormData] = useState(null);
   const hasMounted = useRef(false);
 
   useEffect(() => {
@@ -120,11 +123,29 @@ const GeneratePage = () => {
   // Check if admin mode (no credits required)
   const isAdminMode = searchParams.get('admin') === 'true' && (user?.role === 'admin' || user?.role === 'super_admin');
 
-  const handleFormSubmit = async (formData) => {
+  const handleFormSubmit = (formData) => {
+    // Stage 1: Capture Excel Form Data and show Section Selector
+    setTempFormData(formData);
+    setShowSectionSelector(true);
+    window.scrollTo(0, 0);
+  };
+
+  const handleSectionSelectionSubmit = async (sectionData) => {
+    // Stage 2: Combine all data and trigger generation
     setIsProcessing(true);
     
+    // Merge original form data with selected sections and prompts data
+    // sectionData contains { selected_sections, prompts_data }
+    const finalFormData = {
+        ...tempFormData,
+        ...sectionData 
+    };
+
+    // Save final merged data to Redux so it's available in Stage 1
+    dispatch(setFormData(finalFormData));
+    
     try {
-      await dispatch(applyFormData({ templateId, formData })).unwrap();
+      await dispatch(applyFormData({ templateId, formData: finalFormData })).unwrap();
     } catch (error) {
       toast.error(error || 'Failed to generate Excel');
       setIsProcessing(false);
@@ -264,12 +285,21 @@ const GeneratePage = () => {
       <main className="max-w-7xl mx-auto px-6 py-6">
         {/* Back Button */}
         <button
-          onClick={handleBackToDashboard}
+          onClick={() => showSectionSelector ? setShowSectionSelector(false) : handleBackToDashboard()}
           className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors text-sm font-medium mb-4"
         >
           <ArrowLeftIcon className="w-4 h-4" />
-          <span>Back to Dashboard</span>
+          <span>{showSectionSelector ? 'Back to Form' : 'Back to Dashboard'}</span>
         </button>
+
+        {showSectionSelector ? (
+            <ReportSectionSelector 
+                onBack={() => setShowSectionSelector(false)}
+                onSubmit={handleSectionSelectionSubmit}
+                initialData={{ prompts_data: tempFormData }} 
+            />
+        ) : (
+            <>
 
         {/* Page Title */}
         <div className="mb-6">
@@ -431,6 +461,8 @@ isProcessing={isProcessing}
               <p className="text-gray-600">No template selected. Please go back to the dashboard.</p>
             </div>
           </Card>
+        )}
+            </>
         )}
       </main>
     </div>

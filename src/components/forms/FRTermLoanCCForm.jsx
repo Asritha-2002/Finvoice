@@ -263,7 +263,7 @@ const FRTermLoanCCForm = ({
     },
     'Means of Finance details': {
         'h45': '', 'i46': '', 'i47': '', 'i48': '', 'i49': '', 
-        'h50': '', 'h52': '', 'h53': '',
+        'h52': '', 'h53': '',
         'i58': '', 'i59': '', 'i60': '', 'i63': ''
     },
     'Indirect Expenses Increment': {
@@ -919,7 +919,7 @@ const FRTermLoanCCForm = ({
   const requiredFields = {
     'General Information': ['i7', 'i8', 'i9', 'i14', 'i15', 'i16', 'i19', 'i20', 'i21', 'i22'],
     'Expected Employment Generation': ['i24', 'i25', 'i26'],
-    'Means of Finance details': ['h45', 'i46', 'i47', 'i48', 'i49', 'h50', 'h52', 'h53', 'i58', 'i59', 'i60', 'i63'],
+    'Means of Finance details': ['h45', 'i46', 'i47', 'i48', 'i49', 'h52', 'h53', 'i58', 'i59', 'i60', 'i63'],
     'Indirect Expenses Increment': ['h71', 'h72', 'h73', 'h74', 'h75'],
     'Cost of Project details': ['i40'],
     'Schedule for Assets': [], // Add required fields if any
@@ -987,7 +987,7 @@ const FRTermLoanCCForm = ({
   };
 
   const handleFillTestData = () => {
-    const testTenure = 10; // Test with tenure > 7
+    const testTenure = 7; // Test with tenure > 7
     
     // Get the correct expenses data for test tenure
     const testExpensesData = getIndirectExpensesData(testTenure);
@@ -1013,22 +1013,22 @@ const FRTermLoanCCForm = ({
         'i21': 'OC', 'i22': 'Urban(Other than Panchayat)', 'i23': ''
       },
       'Expected Employment Generation': {
-        'i24': '5', 'j24': '15000', // Skilled
-        'i25': '3', 'j25': '12000', // Semi Skilled
-        'i26': '2', 'j26': '10000'  // Unskilled
+        'i24': '1', 'j24': '8000', // Skilled
+        'i25': '1', 'j25': '7500', // Semi Skilled
+        'i26': '0', 'j26': '0'  // Unskilled
       },
       'Means of Finance details': {
-        'h45': '10.5', 'i46': 'Monthly', 'i47': String(testTenure), // Tenure > 7 to test new mapping
+        'h45': '12', 'i46': 'Monthly', 'i47': String(testTenure), // Tenure > 7 to test new mapping
         'i48': 'Fixed EMI', 'i49': '0',
-        'h50': '25', 'h52': '12', 'h53': '1',
-        'i58': '2024-25', 'i59': '2024-04', 'i60': '2024-06', 'i63': '2.5'
+        'h52': '12', 'h53': '1',
+        'i58': '2025-26', 'i59': '2025-04', 'i60': '2025-06', 'i63': '3'
       },
       'Indirect Expenses Increment': {
-        'h71': '5', 'h72': '5', 'h73': '5', 'h74': '5', 'h75': '5'
+        'h71': '2', 'h72': '2', 'h73': '2', 'h74': '2', 'h75': '2'
       },
       'Cost of Project details': {
-        'i40': '500000',
-        'k40': '50'
+        'i40': '1',
+        'k40': '95'
       },
       'Schedule for Indirect Expenses': testIndirectExpenses
     };
@@ -1036,12 +1036,9 @@ const FRTermLoanCCForm = ({
     const testAssets = {
       'Plant and Machinery': {
         // For tenure > 7, rows shift from 136-145 to 148-157
-        '148': { description: 'Sewing Machine', amount: '50000' },
-        '149': { description: 'Cutting Table', amount: '20000' }
       },
       'Furniture and Fittings': {
         // For tenure > 7, rows shift from 189-198 to 201-210
-        '201': { description: 'Office Chair', amount: '5000' }
       }
     };
 
@@ -1062,10 +1059,6 @@ const FRTermLoanCCForm = ({
         return newAssets;
     });
 
-    setLoanPercentages({
-      'Plant and Machinery': 80,
-      'Furniture and Fittings': 70
-    });
   };
 
   // Handle asset tab switching with validation
@@ -1157,7 +1150,7 @@ const FRTermLoanCCForm = ({
             {renderInput('Means of Finance details', 'i47', 'Term Loan Tenure (Years)', 'number')}
             {renderInput('Means of Finance details', 'i48', 'Fixed EMI or Fixed Principal Amount over Loan Term period', 'text', ['Fixed EMI', 'Fixed Principal'])}
             {renderInput('Means of Finance details', 'i49', 'Moratorium period (months)', 'number')}
-            {renderInput('Means of Finance details', 'h50', 'Margin money for Working capital requirement', 'number')}
+            {/* {renderInput('Means of Finance details', 'h50', 'Margin money for Working capital requirement', 'number')} */}
             {renderInput('Means of Finance details', 'h52', 'Working capital Loan Rate of Interest', 'number')}
             {renderInput('Means of Finance details', 'h53', 'Processing fees rate', 'number')}
             

@@ -816,9 +816,7 @@ const FRTermLoanCCForm = ({
     if (updatedFormData['Means of Finance details']?.['i59']) {
       const [year, month] = updatedFormData['Means of Finance details']['i59'].split('-');
       if (year && month) {
-        const date = new Date(year, month - 1, 1);
-        const monthName = date.toLocaleString('en-US', { month: 'short' });
-        updatedFormData['Means of Finance details']['i59'] = `${monthName}-${year.slice(-2)}`;
+        updatedFormData['Means of Finance details']['i59'] = `${month.padStart(2, '0')}-01-${year}`;
       }
     }
     if (updatedFormData['Means of Finance details']?.['i60']) {

@@ -233,6 +233,36 @@ const ReportsPage = () => {
     }
   };
 
+  const handleDownloadExcel = async (report) => {
+    try {
+      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/reports/${report._id}/download-excel-clean`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to download Excel file');
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${report.title || 'report'}-clean.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      toast.success('Excel file downloaded successfully');
+    } catch (error) {
+      console.error('Error downloading Excel file:', error);
+      toast.error('Failed to download Excel file');
+    }
+  };
+
   const getStatusBadge = (validationStatus) => {
     const statusConfig = {
       approved: {
@@ -651,6 +681,15 @@ const ReportsPage = () => {
                             >
                               <Download className="w-4 h-4 mr-2" />
                               Download PDF
+                            </button>
+                          )}
+                          {report.validation_status === 'approved' && (
+                            <button
+                              onClick={() => handleDownloadExcel(report)}
+                              className="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors duration-200"
+                            >
+                              <Download className="w-4 h-4 mr-2" />
+                              Download Excel
                             </button>
                           )}
                         </div>

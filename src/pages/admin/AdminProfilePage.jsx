@@ -25,7 +25,6 @@ const AdminProfilePage = () => {
   const { user, refreshUser, updateUser } = useAuth();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [signatureLoading, setSignatureLoading] = useState(false);
   
   // Profile data
   const [profileData, setProfileData] = useState({
@@ -82,49 +81,6 @@ const AdminProfilePage = () => {
       toast.error(error.response?.data?.error || 'Failed to update profile');
     } finally {
       setSaving(false);
-    }
-  };
-
-  const handleSignatureUpload = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    // Validate file type
-    if (!file.type.startsWith('image/')) {
-      toast.error('Please upload an image file');
-      return;
-    }
-
-    // Validate file size (max 2MB)
-    if (file.size > 2 * 1024 * 1024) {
-      toast.error('Image size should be less than 2MB');
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append('signature', file);
-
-    try {
-      setSignatureLoading(true);
-      const response = await api.post('/users/profile/signature', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data'
-        }
-      });
-      
-      toast.success('Signature uploaded successfully');
-      
-      // Update local state immediately if response has the URL
-      if (response.data?.success && response.data?.data?.signature_url) {
-        updateUser({ signature_url: response.data.data.signature_url });
-      }
-      
-      if (refreshUser) refreshUser();
-    } catch (error) {
-      console.error('Signature upload error:', error);
-      toast.error(error.response?.data?.error || 'Failed to upload signature');
-    } finally {
-      setSignatureLoading(false);
     }
   };
 
@@ -299,73 +255,6 @@ const AdminProfilePage = () => {
               </button>
             </div>
           </form>
-        </div>
-
-        {/* Signature Management */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden mt-6">
-          <div className="px-6 py-4 border-b border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
-              <FileText size={20} />
-              Digital Signature
-            </h3>
-          </div>
-          
-          <div className="p-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-              <div>
-                <p className="text-sm text-gray-600 mb-4">
-                  Upload your digital signature to be included in generated PDF reports. 
-                  The signature will appear at the bottom left corner of every page.
-                </p>
-                <div className="space-y-4">
-                  <div className="flex items-center gap-4">
-                    <label className="cursor-pointer flex items-center gap-2 px-4 py-2 bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 transition-colors border border-purple-200">
-                      {signatureLoading ? (
-                        <Loader2 className="animate-spin" size={18} />
-                      ) : (
-                        <Upload size={18} />
-                      )}
-                      <span>{user?.signature_url ? 'Change Signature' : 'Upload Signature'}</span>
-                      <input 
-                        type="file" 
-                        className="hidden" 
-                        accept="image/*"
-                        onChange={handleSignatureUpload}
-                        disabled={signatureLoading}
-                      />
-                    </label>
-                  </div>
-                  <ul className="text-xs text-gray-500 space-y-1 list-disc pl-4">
-                    <li>Recommended format: PNG with transparent background</li>
-                    <li>Maximum file size: 2MB</li>
-                    <li>Aspect ratio: Horizontal (approx 3:1) works best</li>
-                  </ul>
-                </div>
-              </div>
-
-              <div className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-gray-200 rounded-2xl bg-gray-50 min-h-[160px]">
-                {user?.signature_url ? (
-                  <div className="relative group">
-                    <img 
-                      src={user.signature_url} 
-                      alt="Admin Signature" 
-                      className="max-h-32 object-contain mix-blend-multiply"
-                    />
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center">
-                      <p className="text-white text-xs font-medium">Current Signature</p>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="text-center">
-                    <div className="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-3">
-                      <ImageIcon className="text-gray-400" size={24} />
-                    </div>
-                    <p className="text-sm text-gray-500">No signature uploaded yet</p>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </AdminLayout>

@@ -1831,12 +1831,12 @@ const FRTermLoanForm = ({
 
     let excelData = extractCellData(formData);
 
-    // Convert month inputs to mmm-yy format (e.g., Apr-25, May-25)
+    // Convert month inputs to MM-01-YYYY format (e.g., 04-01-2025, 05-01-2025)
     if (excelData['i52'] && excelData['i52'].includes('-')) {
       const [year, month] = excelData['i52'].split('-');
-      const date = new Date(year, month - 1, 1);
-      const monthName = date.toLocaleString('en-US', { month: 'short' });
-      excelData['i52'] = `${monthName}-${year.slice(-2)}`;
+      if (year && month) {
+        excelData['i52'] = `${month.padStart(2, '0')}-01-${year}`;
+      }
     }
     if (excelData['i53'] && excelData['i53'].includes('-')) {
       const [year, month] = excelData['i53'].split('-');

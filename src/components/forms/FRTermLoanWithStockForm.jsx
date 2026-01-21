@@ -79,8 +79,7 @@ const FRTermLoanWithStockForm = ({
       'i26': '', 'j26': ''  // Unskilled
     },
     'Term Loan Details': {
-      'i44': '', // Margin money amount
-      'h45': '', // Term Loan Rate of Interest
+      'h44': '', // Term Loan Rate of Interest
       'i45': '', // Installment period (Monthly/Quarterly/Half yearly)
       'i46': '', // Term Loan Tenure (Years)
       'i47': '', // Fixed EMI or Fixed Principal
@@ -355,7 +354,7 @@ const FRTermLoanWithStockForm = ({
   const requiredFields = {
     'General Information': ['i7', 'i8', 'i9', 'i14', 'i15', 'i16', 'i18', 'i20', 'i21', 'i22', 'i23'],
     'Expected Employment Generation': ['i24', 'i25', 'i26'],
-    'Term Loan Details': ['i44', 'h45', 'i45', 'i46', 'i47', 'i48', 'h49', 'i51', 'i52', 'i53'],
+    'Term Loan Details': [ 'h44', 'i45', 'i46', 'i47', 'i48', 'h49', 'i51', 'i52', 'i53'],
     'Indirect Expenses Increment': ['h64', 'h65', 'h66', 'h67', 'h68', 'i56'],
     'Schedule for Assets': [],
     'Schedule for Indirect Expenses': []
@@ -654,8 +653,7 @@ const FRTermLoanWithStockForm = ({
         'i26': '2', 'j26': '20000'
       },
       'Term Loan Details': {
-        'i44': '200000',
-        'h45': '10',
+        'h44': '10',
         'i45': 'Monthly',
         'i46': '5',
         'i47': 'Fixed EMI',
@@ -735,12 +733,12 @@ const FRTermLoanWithStockForm = ({
 
     let excelData = extractCellData(formData);
 
-    // Convert month inputs to mmm-yy format (e.g., Apr-25, May-25)
+    // Convert month inputs to MM-01-YYYY format (e.g., 04-01-2025)
     if (excelData['i52'] && excelData['i52'].includes('-')) {
       const [year, month] = excelData['i52'].split('-');
-      const date = new Date(year, month - 1, 1);
-      const monthName = date.toLocaleString('en-US', { month: 'short' });
-      excelData['i52'] = `${monthName}-${year.slice(-2)}`;
+      if (year && month) {
+        excelData['i52'] = `${month.padStart(2, '0')}-01-${year}`;
+      }
     }
     if (excelData['i53'] && excelData['i53'].includes('-')) {
       const [year, month] = excelData['i53'].split('-');
@@ -1040,8 +1038,8 @@ const FRTermLoanWithStockForm = ({
                 type="number"
                 step="0.01"
                 className="w-full p-2 border border-gray-300 rounded-md"
-                value={formData['Term Loan Details']['h45']}
-                onChange={(e) => handleFieldChange('Term Loan Details', 'h45', e.target.value)}
+                value={formData['Term Loan Details']['h44']}
+                onChange={(e) => handleFieldChange('Term Loan Details', 'h44', e.target.value)}
               />
             </div>
             <div className="space-y-2">

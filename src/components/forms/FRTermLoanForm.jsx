@@ -64,70 +64,70 @@ const getAssetSections = (tenure) => {
 // Indirect expenses data for tenure ≤ 7 (DEFAULT)
 const INDIRECT_EXPENSES_DATA_DEFAULT = {
   "Administrative & Office Expenses": [
-    { label: "Office rent", d: "d238", e: "e238" },
-    { label: "Electricity and water charges", d: "d239", e: "e239" },
-    { label: "Telephone, mobile & internet expenses", d: "d240", e: "e240" },
-    { label: "Postage and courier charges", d: "d241", e: "e241" },
-    { label: "Printing and stationery", d: "d242", e: "e242" },
-    { label: "Office maintenance & repairs", d: "d243", e: "e243" },
-    { label: "Petrol, Diesel and Gas Charges", d: "d244", e: "e244" },
-    { label: "Computer maintenance & AMC", d: "d245", e: "e245" },
-    { label: "Legal and professional fees", d: "d246", e: "e246" },
-    { label: "Audit fees", d: "d247", e: "e247" },
-    { label: "Consultancy charges", d: "d248", e: "e248" },
-    { label: "License and registration fees", d: "d249", e: "e249" },
-    { label: "Bank charges", d: "d250", e: "e250" },
-    { label: "Software subscription fees", d: "d251", e: "e251" },
-    { label: "Security expenses", d: "d252", e: "e252" },
-    { label: "Office cleaning expenses", d: "d253", e: "e253" },
-    { label: "Staff welfare expenses", d: "d254", e: "e254" },
-    { label: "Conveyance expenses", d: "d255", e: "e255" },
-    { label: "Travelling expenses (non-production staff)", d: "d256", e: "e256" },
-    { label: "Meeting & conference expenses", d: "d257", e: "e257" },
-    { label: "Other Administrative & Office Expenses", d: "d258", e: "e258" }
+    { label: "Office rent", d: "d239", e: "e239" },
+    { label: "Electricity and water charges", d: "d240", e: "e240" },
+    { label: "Telephone, mobile & internet expenses", d: "d241", e: "e241" },
+    { label: "Postage and courier charges", d: "d242", e: "e242" },
+    { label: "Printing and stationery", d: "d243", e: "e243" },
+    { label: "Office maintenance & repairs", d: "d244", e: "e244" },
+    { label: "Petrol, Diesel and Gas Charges", d: "d245", e: "e245" },
+    { label: "Computer maintenance & AMC", d: "d246", e: "e246" },
+    { label: "Legal and professional fees", d: "d247", e: "e247" },
+    { label: "Audit fees", d: "d248", e: "e248" },
+    { label: "Consultancy charges", d: "d249", e: "e249" },
+    { label: "License and registration fees", d: "d250", e: "e250" },
+    { label: "Bank charges", d: "d251", e: "e251" },
+    { label: "Software subscription fees", d: "d252", e: "e252" },
+    { label: "Security expenses", d: "d253", e: "e253" },
+    { label: "Office cleaning expenses", d: "d254", e: "e254" },
+    { label: "Staff welfare expenses", d: "d255", e: "e255" },
+    { label: "Conveyance expenses", d: "d256", e: "e256" },
+    { label: "Travelling expenses (non-production staff)", d: "d257", e: "e257" },
+    { label: "Meeting & conference expenses", d: "d258", e: "e258" },
+    { label: "Other Administrative & Office Expenses", d: "d259", e: "e259" }
   ],
   "Employee Related Expenses": [
-    { label: "Provident fund and ESI contribution", d: "d260", e: "e260" },
-    { label: "Gratuity and pension", d: "d261", e: "e261" },
-    { label: "Staff training and development", d: "d262", e: "e262" },
-    { label: "Recruitment expenses", d: "d263", e: "e263" },
-    { label: "Employee insurance", d: "d264", e: "e264" },
-    { label: "Refreshments & canteen expenses (office staff)", d: "d265", e: "e265" },
-    { label: "Other Employee related expenses", d: "d266", e: "e266" }
+    { label: "Provident fund and ESI contribution", d: "d261", e: "e261" },
+    { label: "Gratuity and pension", d: "d262", e: "e262" },
+    { label: "Staff training and development", d: "d263", e: "e263" },
+    { label: "Recruitment expenses", d: "d264", e: "e264" },
+    { label: "Employee insurance", d: "d265", e: "e265" },
+    { label: "Refreshments & canteen expenses (office staff)", d: "d266", e: "e266" },
+    { label: "Other Employee related expenses", d: "d267", e: "e267" }
   ],
   "Selling and Distribution Expenses": [
-    { label: "Advertising & publicity", d: "d267", e: "e267" },
-    { label: "Sales promotion expenses", d: "d268", e: "e268" },
-    { label: "Trade show / exhibition expenses", d: "d269", e: "e269" },
-    { label: "Dealer commission", d: "d270", e: "e270" },
-    { label: "Freight inward", d: "d271", e: "e271" },
-    { label: "Freight and forwarding (outward)", d: "d272", e: "e272" },
-    { label: "Packing and delivery expenses", d: "d273", e: "e273" },
-    { label: "Customer discounts / rebates", d: "d274", e: "e274" },
-    { label: "Warranty & after-sales service expenses", d: "d275", e: "e275" },
-    { label: "Bad debts written off", d: "d276", e: "e276" },
-    { label: "Business entertainment expenses", d: "d277", e: "e277" },
-    { label: "Other Selling and Distribution Expenses", d: "d278", e: "e278" }
+    { label: "Advertising & publicity", d: "d268", e: "e268" },
+    { label: "Sales promotion expenses", d: "d269", e: "e269" },
+    { label: "Trade show / exhibition expenses", d: "d270", e: "e270" },
+    { label: "Dealer commission", d: "d271", e: "e271" },
+    { label: "Freight inward", d: "d272", e: "e272" },
+    { label: "Freight and forwarding (outward)", d: "d273", e: "e273" },
+    { label: "Packing and delivery expenses", d: "d274", e: "e274" },
+    { label: "Customer discounts / rebates", d: "d275", e: "e275" },
+    { label: "Warranty & after-sales service expenses", d: "d276", e: "e276" },
+    { label: "Bad debts written off", d: "d277", e: "e277" },
+    { label: "Business entertainment expenses", d: "d278", e: "e278" },
+    { label: "Other Selling and Distribution Expenses", d: "d279", e: "e279" }
   ],
   "General Overheads": [
-    { label: "Insurance (office, employee, general liability)", d: "d279", e: "e279" },
-    { label: "Repairs & maintenance (non-production)", d: "d280", e: "e280" },
-    { label: "Subscription & membership fees", d: "d281", e: "e281" },
-    { label: "Vehicle running expenses (admin vehicles)", d: "d282", e: "e282" },
-    { label: "Fuel & maintenance for delivery vehicles", d: "d283", e: "e283" },
-    { label: "Rent, rates, and taxes (non-factory premises)", d: "d284", e: "e284" },
-    { label: "AMC (Annual Maintenance Contracts)", d: "d285", e: "e285" },
-    { label: "Other General Overhead expenses", d: "d286", e: "e286" }
+    { label: "Insurance (office, employee, general liability)", d: "d280", e: "e280" },
+    { label: "Repairs & maintenance (non-production)", d: "d281", e: "e281" },
+    { label: "Subscription & membership fees", d: "d282", e: "e282" },
+    { label: "Vehicle running expenses (admin vehicles)", d: "d283", e: "e283" },
+    { label: "Fuel & maintenance for delivery vehicles", d: "d284", e: "e284" },
+    { label: "Rent, rates, and taxes (non-factory premises)", d: "d285", e: "e285" },
+    { label: "AMC (Annual Maintenance Contracts)", d: "d286", e: "e286" },
+    { label: "Other General Overhead expenses", d: "d287", e: "e287" }
   ],
   "Miscellaneous Expenses": [
-    { label: "Donation & charity (if not CSR)", d: "d287", e: "e287" },
-    { label: "CSR expenses", d: "d288", e: "e288" },
-    { label: "Loss on sale of fixed assets", d: "d289", e: "e289" },
-    { label: "Provision for doubtful debts", d: "d290", e: "e290" },
-    { label: "Entertainment & hospitality", d: "d291", e: "e291" },
-    { label: "Gifts and samples", d: "d292", e: "e292" },
-    { label: "Internet domain renewal & web hosting", d: "d293", e: "e293" },
-    { label: "Miscellaneous expenses", d: "d294", e: "e294" }
+    { label: "Donation & charity (if not CSR)", d: "d288", e: "e288" },
+    { label: "CSR expenses", d: "d289", e: "e289" },
+    { label: "Loss on sale of fixed assets", d: "d290", e: "e290" },
+    { label: "Provision for doubtful debts", d: "d291", e: "e291" },
+    { label: "Entertainment & hospitality", d: "d292", e: "e292" },
+    { label: "Gifts and samples", d: "d293", e: "e293" },
+    { label: "Internet domain renewal & web hosting", d: "d294", e: "e294" },
+    { label: "Miscellaneous expenses", d: "d295", e: "e295" }
   ]
 };
 
@@ -227,70 +227,70 @@ const FRTermLoanForm = ({
     'Schedule for Assets': {},
     'Schedule for Indirect Expenses': {
       'Administrative & Office Expenses': {
-        'd238': 'Office rent', 'e238': 0,
-        'd239': 'Electricity and water charges', 'e239': 0,
-        'd240': 'Telephone, mobile & internet expenses', 'e240': 0,
-        'd241': 'Postage and courier charges', 'e241': 0,
-        'd242': 'Printing and stationery', 'e242': 0,
-        'd243': 'Office maintenance & repairs', 'e243': 0,
-        'd244': 'Petrol, Diesel and Gas Charges', 'e244': 0,
-        'd245': 'Computer maintenance & AMC', 'e245': 0,
-        'd246': 'Legal and professional fees', 'e246': 0,
-        'd247': 'Audit fees', 'e247': 0,
-        'd248': 'Consultancy charges', 'e248': 0,
-        'd249': 'License and registration fees', 'e249': 0,
-        'd250': 'Bank charges', 'e250': 0,
-        'd251': 'Software subscription fees', 'e251': 0,
-        'd252': 'Security expenses', 'e252': 0,
-        'd253': 'Office cleaning expenses', 'e253': 0,
-        'd254': 'Staff welfare expenses', 'e254': 0,
-        'd255': 'Conveyance expenses', 'e255': 0,
-        'd256': 'Travelling expenses (non-production staff)', 'e256': 0,
-        'd257': 'Meeting & conference expenses', 'e257': 0,
-        'd258': 'Other Administrative & Office Expenses', 'e258': 0
+        'd239': 'Office rent', 'e239': 0,
+        'd240': 'Electricity and water charges', 'e240': 0,
+        'd241': 'Telephone, mobile & internet expenses', 'e241': 0,
+        'd242': 'Postage and courier charges', 'e242': 0,
+        'd243': 'Printing and stationery', 'e243': 0,
+        'd244': 'Office maintenance & repairs', 'e244': 0,
+        'd245': 'Petrol, Diesel and Gas Charges', 'e245': 0,
+        'd246': 'Computer maintenance & AMC', 'e246': 0,
+        'd247': 'Legal and professional fees', 'e247': 0,
+        'd248': 'Audit fees', 'e248': 0,
+        'd249': 'Consultancy charges', 'e249': 0,
+        'd250': 'License and registration fees', 'e250': 0,
+        'd251': 'Bank charges', 'e251': 0,
+        'd252': 'Software subscription fees', 'e252': 0,
+        'd253': 'Security expenses', 'e253': 0,
+        'd254': 'Office cleaning expenses', 'e254': 0,
+        'd255': 'Staff welfare expenses', 'e255': 0,
+        'd256': 'Conveyance expenses', 'e256': 0,
+        'd257': 'Travelling expenses (non-production staff)', 'e257': 0,
+        'd258': 'Meeting & conference expenses', 'e258': 0,
+        'd259': 'Other Administrative & Office Expenses', 'e259': 0
       },
       'Employee Related Expenses': {
-        'd260': 'Provident fund and ESI contribution', 'e260': 0,
-        'd261': 'Gratuity and pension', 'e261': 0,
-        'd262': 'Staff training and development', 'e262': 0,
-        'd263': 'Recruitment expenses', 'e263': 0,
-        'd264': 'Employee insurance', 'e264': 0,
-        'd265': 'Refreshments & canteen expenses (office staff)', 'e265': 0,
-        'd266': 'Other Employee related expenses', 'e266': 0
+        'd261': 'Provident fund and ESI contribution', 'e261': 0,
+        'd262': 'Gratuity and pension', 'e262': 0,
+        'd263': 'Staff training and development', 'e263': 0,
+        'd264': 'Recruitment expenses', 'e264': 0,
+        'd265': 'Employee insurance', 'e265': 0,
+        'd266': 'Refreshments & canteen expenses (office staff)', 'e266': 0,
+        'd267': 'Other Employee related expenses', 'e267': 0
       },
       'Selling and Distribution Expenses': {
-        'd267': 'Advertising & publicity', 'e267': 0,
-        'd268': 'Sales promotion expenses', 'e268': 0,
-        'd269': 'Trade show / exhibition expenses', 'e269': 0,
-        'd270': 'Dealer commission', 'e270': 0,
-        'd271': 'Freight inward', 'e271': 0,
-        'd272': 'Freight and forwarding (outward)', 'e272': 0,
-        'd273': 'Packing and delivery expenses', 'e273': 0,
-        'd274': 'Customer discounts / rebates', 'e274': 0,
-        'd275': 'Warranty & after-sales service expenses', 'e275': 0,
-        'd276': 'Bad debts written off', 'e276': 0,
-        'd277': 'Business entertainment expenses', 'e277': 0.08,
-        'd278': 'Other Selling and Distribution Expenses', 'e278': 8000
+        'd268': 'Advertising & publicity', 'e268': 0,
+        'd269': 'Sales promotion expenses', 'e269': 0,
+        'd270': 'Trade show / exhibition expenses', 'e270': 0,
+        'd271': 'Dealer commission', 'e271': 0,
+        'd272': 'Freight inward', 'e272': 0,
+        'd273': 'Freight and forwarding (outward)', 'e273': 0,
+        'd274': 'Packing and delivery expenses', 'e274': 0,
+        'd275': 'Customer discounts / rebates', 'e275': 0,
+        'd276': 'Warranty & after-sales service expenses', 'e276': 0,
+        'd277': 'Bad debts written off', 'e277': 0,
+        'd278': 'Business entertainment expenses', 'e278': 0.08,
+        'd279': 'Other Selling and Distribution Expenses', 'e279': 8000
       },
       'General Overheads': {
-        'd279': 'Insurance (office, employee, general liability)', 'e279': 0,
-        'd280': 'Repairs & maintenance (non-production)', 'e280': 0,
-        'd281': 'Subscription & membership fees', 'e281': 0,
-        'd282': 'Vehicle running expenses (admin vehicles)', 'e282': 0,
-        'd283': 'Fuel & maintenance for delivery vehicles', 'e283': 0,
-        'd284': 'Rent, rates, and taxes (non-factory premises)', 'e284': 0,
-        'd285': 'AMC (Annual Maintenance Contracts)', 'e285': 0,
-        'd286': 'Other General Overhead expenses', 'e286': 0.1
+        'd280': 'Insurance (office, employee, general liability)', 'e280': 0,
+        'd281': 'Repairs & maintenance (non-production)', 'e281': 0,
+        'd282': 'Subscription & membership fees', 'e282': 0,
+        'd283': 'Vehicle running expenses (admin vehicles)', 'e283': 0,
+        'd284': 'Fuel & maintenance for delivery vehicles', 'e284': 0,
+        'd285': 'Rent, rates, and taxes (non-factory premises)', 'e285': 0,
+        'd286': 'AMC (Annual Maintenance Contracts)', 'e286': 0,
+        'd287': 'Other General Overhead expenses', 'e287': 0.1
       },
       'Miscellaneous Expenses': {
-        'd287': 'Donation & charity (if not CSR)', 'e287': 0,
-        'd288': 'CSR expenses', 'e288': 0,
-        'd289': 'Loss on sale of fixed assets', 'e289': 0,
-        'd290': 'Provision for doubtful debts', 'e290': 0,
-        'd291': 'Entertainment & hospitality', 'e291': 0,
-        'd292': 'Gifts and samples', 'e292': 0,
-        'd293': 'Internet domain renewal & web hosting', 'e293': 0,
-        'd294': 'Miscellaneous expenses', 'e294': 0
+        'd288': 'Donation & charity (if not CSR)', 'e288': 0,
+        'd289': 'CSR expenses', 'e289': 0,
+        'd290': 'Loss on sale of fixed assets', 'e290': 0,
+        'd291': 'Provision for doubtful debts', 'e291': 0,
+        'd292': 'Entertainment & hospitality', 'e292': 0,
+        'd293': 'Gifts and samples', 'e293': 0,
+        'd294': 'Internet domain renewal & web hosting', 'e294': 0,
+        'd295': 'Miscellaneous expenses', 'e295': 0
       }
     }
   };
@@ -469,7 +469,7 @@ const FRTermLoanForm = ({
   const requiredFields = {
     'General Information': ['i7', 'i8', 'i9', 'i14', 'i15', 'i16', 'i19', 'i20', 'i21', 'i22'],
     'Expected Employment Generation': ['i24', 'i25', 'i26'],
-    'Term Loan Details': ['i45', 'i46', 'i47', 'i48', 'h49', 'i51', 'i52', 'i53', 'i56'],
+    'Term Loan Details': ['h44', 'i45', 'i46', 'i47', 'i48', 'h49', 'i51', 'i52', 'i53', 'i56'],
     'Indirect Expenses Increment': ['h64', 'h65', 'h66', 'h67', 'h68'],
     'Schedule for Assets': [], // Add required fields if any
     'Schedule for Indirect Expenses': [] // Add required fields if any
@@ -834,6 +834,7 @@ const FRTermLoanForm = ({
         'j26': 84  // Auto-calculated: Year 1 + Year 2 + Year 3 employment
       },
       'Term Loan Details': {
+        'h44': 2.0,
         'i45': 'Monthly',
         'i46': 5,
         'i47': 'Fixed EMI',
@@ -1194,7 +1195,7 @@ const FRTermLoanForm = ({
         </div>
         <div className="space-y-1.5">
           <label className="block text-xs font-semibold text-gray-800">
-            Total cost for skilled employees (in lacs)
+            Total cost for skilled employees 
           </label>
           <input
             type="number"
@@ -1218,7 +1219,7 @@ const FRTermLoanForm = ({
         </div>
         <div className="space-y-1.5">
           <label className="block text-xs font-semibold text-gray-800">
-            Total cost for semi skilled employees (in lacs)
+            Total cost for semi skilled employees
           </label>
           <input
             type="number"
@@ -1242,7 +1243,7 @@ const FRTermLoanForm = ({
         </div>
         <div className="space-y-1.5">
           <label className="block text-xs font-semibold text-gray-800">
-            Total cost for unskilled employees (in lacs)
+            Total cost for unskilled employees
           </label>
           <input
             type="number"
@@ -1259,6 +1260,21 @@ const FRTermLoanForm = ({
   const renderTermLoanDetails = () => (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="space-y-1.5">
+          <label className="block text-xs font-semibold text-gray-800">
+            Term Loan Rate of Interest (%)
+          </label>
+          <input
+            type="number"
+            step="0.01"
+            min="1"
+            max="3"
+            value={(formData['Term Loan Details'] && formData['Term Loan Details']['h44']) || ''}
+            onChange={(e) => handleFieldChange('Term Loan Details', 'h44', e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            placeholder="Enter rate (1-3%)"
+          />
+        </div>
         <div className="space-y-1.5">
           <label className="block text-xs font-semibold text-gray-800">
             Installment period
@@ -1831,11 +1847,10 @@ const FRTermLoanForm = ({
 
     let excelData = extractCellData(formData);
 
-    // Convert month inputs to MM-01-YYYY format (e.g., 04-01-2025, 05-01-2025)
     if (excelData['i52'] && excelData['i52'].includes('-')) {
       const [year, month] = excelData['i52'].split('-');
       if (year && month) {
-        excelData['i52'] = `${month.padStart(2, '0')}-01-${year}`;
+        excelData['i52'] = `01-${month.padStart(2, '0')}-${year}`;
       }
     }
     if (excelData['i53'] && excelData['i53'].includes('-')) {

@@ -1850,7 +1850,7 @@ const FRTermLoanForm = ({
     if (excelData['i52'] && excelData['i52'].includes('-')) {
       const [year, month] = excelData['i52'].split('-');
       if (year && month) {
-        excelData['i52'] = `01-${month.padStart(2, '0')}-${year}`;
+        excelData['i52'] = `${month.padStart(2, '0')}-01-${year}`;
       }
     }
     if (excelData['i53'] && excelData['i53'].includes('-')) {

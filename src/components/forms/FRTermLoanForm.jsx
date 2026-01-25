@@ -43,13 +43,13 @@ const ASSET_SECTIONS_TENURE_GT7 = {
   'Service Equipment': { start: 144, end: 153, loanCell: 'k29' },
   'Shed Construction and Civil works': { start: 154, end: 163, loanCell: 'k30' },
   'Land': { start: 164, end: 166, loanCell: 'k31' },
-  'Electrical Items & fittings': { start: 167, end: 176, loanCell: 'k32' },
+  'Electrical Items and fittings': { start: 167, end: 176, loanCell: 'k32' },
   'Electronic Items': { start: 177, end: 186, loanCell: 'k33' },
   'Furniture and Fittings': { start: 187, end: 196, loanCell: 'k34' },
   'Vehicles': { start: 197, end: 206, loanCell: 'k35' },
   'Live stock': { start: 207, end: 215, loanCell: 'k36' },
   'Other Assets': { start: 216, end: 225, loanCell: 'k37' },
-  'Other Assets (Including Amortisable Assets)': { start: 226, end: 235, loanCell: 'k38' },
+  'Other Assets(Nil Depreciation)': { start: 226, end: 235, loanCell: 'k38' },
   'Non Current Assets (Deposits , Advances etc)': { start: 236, end: 245, loanCell: 'k39' }
 };
 
@@ -131,74 +131,73 @@ const INDIRECT_EXPENSES_DATA_DEFAULT = {
   ]
 };
 
-// Indirect expenses data for tenure > 7 (shifted by +12 rows, skip row 271)
+// Indirect expenses data for tenure > 7 (shifted by +12 rows, skip row 272)
 const INDIRECT_EXPENSES_DATA_TENURE_GT7 = {
   "Administrative & Office Expenses": [
-    { label: "Office rent", d: "d250", e: "e250" },
-    { label: "Electricity and water charges", d: "d251", e: "e251" },
-    { label: "Telephone, mobile & internet expenses", d: "d252", e: "e252" },
-    { label: "Postage and courier charges", d: "d253", e: "e253" },
-    { label: "Printing and stationery", d: "d254", e: "e254" },
-    { label: "Office maintenance & repairs", d: "d255", e: "e255" },
-    { label: "Petrol, Diesel and Gas Charges", d: "d256", e: "e256" },
-    { label: "Computer maintenance & AMC", d: "d257", e: "e257" },
-    { label: "Legal and professional fees", d: "d258", e: "e258" },
-    { label: "Audit fees", d: "d259", e: "e259" },
-    { label: "Consultancy charges", d: "d260", e: "e260" },
-    { label: "License and registration fees", d: "d261", e: "e261" },
-    { label: "Bank charges", d: "d262", e: "e262" },
-    { label: "Software subscription fees", d: "d263", e: "e263" },
-    { label: "Security expenses", d: "d264", e: "e264" },
-    { label: "Office cleaning expenses", d: "d265", e: "e265" },
-    { label: "Staff welfare expenses", d: "d266", e: "e266" },
-    { label: "Conveyance expenses", d: "d267", e: "e267" },
-    { label: "Travelling expenses (non-production staff)", d: "d268", e: "e268" },
-    { label: "Meeting & conference expenses", d: "d269", e: "e269" },
-    { label: "Other Administrative & Office Expenses", d: "d270", e: "e270" }
+    { label: "Office rent", d: "d251", e: "e251" },
+    { label: "Electricity and water charges", d: "d252", e: "e252" },
+    { label: "Telephone, mobile & internet expenses", d: "d253", e: "e253" },
+    { label: "Postage and courier charges", d: "d254", e: "e254" },
+    { label: "Printing and stationery", d: "d255", e: "e255" },
+    { label: "Office maintenance & repairs", d: "d256", e: "e256" },
+    { label: "Petrol, Diesel and Gas Charges", d: "d257", e: "e257" },
+    { label: "Computer maintenance & AMC", d: "d258", e: "e258" },
+    { label: "Legal and professional fees", d: "d259", e: "e259" },
+    { label: "Audit fees", d: "d260", e: "e260" },
+    { label: "Consultancy charges", d: "d261", e: "e261" },
+    { label: "License and registration fees", d: "d262", e: "e262" },
+    { label: "Bank charges", d: "d263", e: "e263" },
+    { label: "Software subscription fees", d: "d264", e: "e264" },
+    { label: "Security expenses", d: "d265", e: "e265" },
+    { label: "Office cleaning expenses", d: "d266", e: "e266" },
+    { label: "Staff welfare expenses", d: "d267", e: "e267" },
+    { label: "Conveyance expenses", d: "d268", e: "e268" },
+    { label: "Travelling expenses (non-production staff)", d: "d269", e: "e269" },
+    { label: "Meeting & conference expenses", d: "d270", e: "e270" },
+    { label: "Other Administrative & Office Expenses", d: "d271", e: "e271" }
   ],
   "Employee Related Expenses": [
-    { label: "Provident fund and ESI contribution", d: "d271", e: "e271" },
-    // Skip row 272 (Salaries formula - auto-calculated)
-    { label: "Gratuity and pension", d: "d273", e: "e273" },
-    { label: "Staff training and development", d: "d274", e: "e274" },
-    { label: "Recruitment expenses", d: "d275", e: "e275" },
-    { label: "Employee insurance", d: "d276", e: "e276" },
-    { label: "Refreshments & canteen expenses (office staff)", d: "d277", e: "e277" },
-    { label: "Other Employee related expenses", d: "d278", e: "e278" }
+    { label: "Provident fund and ESI contribution", d: "d273", e: "e273" },
+    { label: "Gratuity and pension", d: "d274", e: "e274" },
+    { label: "Staff training and development", d: "d275", e: "e275" },
+    { label: "Recruitment expenses", d: "d276", e: "e276" },
+    { label: "Employee insurance", d: "d277", e: "e277" },
+    { label: "Refreshments & canteen expenses (office staff)", d: "d278", e: "e278" },
+    { label: "Other Employee related expenses", d: "d279", e: "e279" }
   ],
   "Selling and Distribution Expenses": [
-    { label: "Advertising & publicity", d: "d279", e: "e279" },
-    { label: "Sales promotion expenses", d: "d280", e: "e280" },
-    { label: "Trade show / exhibition expenses", d: "d281", e: "e281" },
-    { label: "Dealer commission", d: "d282", e: "e282" },
-    { label: "Freight inward", d: "d283", e: "e283" },
-    { label: "Freight and forwarding (outward)", d: "d284", e: "e284" },
-    { label: "Packing and delivery expenses", d: "d285", e: "e285" },
-    { label: "Customer discounts / rebates", d: "d286", e: "e286" },
-    { label: "Warranty & after-sales service expenses", d: "d287", e: "e287" },
-    { label: "Bad debts written off", d: "d288", e: "e288" },
-    { label: "Business entertainment expenses", d: "d289", e: "e289" },
-    { label: "Other Selling and Distribution Expenses", d: "d290", e: "e290" }
+    { label: "Advertising & publicity", d: "d280", e: "e280" },
+    { label: "Sales promotion expenses", d: "d281", e: "e281" },
+    { label: "Trade show / exhibition expenses", d: "d282", e: "e282" },
+    { label: "Dealer commission", d: "d283", e: "e283" },
+    { label: "Freight inward", d: "d284", e: "e284" },
+    { label: "Freight and forwarding (outward)", d: "d285", e: "e285" },
+    { label: "Packing and delivery expenses", d: "d286", e: "e286" },
+    { label: "Customer discounts / rebates", d: "d287", e: "e287" },
+    { label: "Warranty & after-sales service expenses", d: "d288", e: "e288" },
+    { label: "Bad debts written off", d: "d289", e: "e289" },
+    { label: "Business entertainment expenses", d: "d290", e: "e290" },
+    { label: "Other Selling and Distribution Expenses", d: "d291", e: "e291" }
   ],
   "General Overheads": [
-    { label: "Insurance (office, employee, general liability)", d: "d291", e: "e291" },
-    { label: "Repairs & maintenance (non-production)", d: "d292", e: "e292" },
-    { label: "Subscription & membership fees", d: "d293", e: "e293" },
-    { label: "Vehicle running expenses (admin vehicles)", d: "d294", e: "e294" },
-    { label: "Fuel & maintenance for delivery vehicles", d: "d295", e: "e295" },
-    { label: "Rent, rates, and taxes (non-factory premises)", d: "d296", e: "e296" },
-    { label: "AMC (Annual Maintenance Contracts)", d: "d297", e: "e297" },
-    { label: "Other General Overhead expenses", d: "d298", e: "e298" }
+    { label: "Insurance (office, employee, general liability)", d: "d292", e: "e292" },
+    { label: "Repairs & maintenance (non-production)", d: "d293", e: "e293" },
+    { label: "Subscription & membership fees", d: "d294", e: "e294" },
+    { label: "Vehicle running expenses (admin vehicles)", d: "d295", e: "e295" },
+    { label: "Fuel & maintenance for delivery vehicles", d: "d296", e: "e296" },
+    { label: "Rent, rates, and taxes (non-factory premises)", d: "d297", e: "e297" },
+    { label: "AMC (Annual Maintenance Contracts)", d: "d298", e: "e298" },
+    { label: "Other General Overhead expenses", d: "d299", e: "e299" }
   ],
   "Miscellaneous Expenses": [
-    { label: "Donation & charity (if not CSR)", d: "d299", e: "e299" },
-    { label: "CSR expenses", d: "d300", e: "e300" },
-    { label: "Loss on sale of fixed assets", d: "d301", e: "e301" },
-    { label: "Provision for doubtful debts", d: "d302", e: "e302" },
-    { label: "Entertainment & hospitality", d: "d303", e: "e303" },
-    { label: "Gifts and samples", d: "d304", e: "e304" },
-    { label: "Internet domain renewal & web hosting", d: "d305", e: "e305" },
-    { label: "Miscellaneous expenses", d: "d306", e: "e306" }
+    { label: "Donation & charity (if not CSR)", d: "d300", e: "e300" },
+    { label: "CSR expenses", d: "d301", e: "e301" },
+    { label: "Loss on sale of fixed assets", d: "d302", e: "e302" },
+    { label: "Provision for doubtful debts", d: "d303", e: "e303" },
+    { label: "Entertainment & hospitality", d: "d304", e: "e304" },
+    { label: "Gifts and samples", d: "d305", e: "e305" },
+    { label: "Internet domain renewal & web hosting", d: "d306", e: "e306" },
+    { label: "Miscellaneous expenses", d: "d307", e: "e307" }
   ]
 };
 

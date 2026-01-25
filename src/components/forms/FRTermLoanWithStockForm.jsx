@@ -30,7 +30,8 @@ const generateFinancialYearOptions = () => {
   return options;
 };
 
-const ASSET_SECTIONS = {
+// Asset categories
+const ASSET_SECTIONS_DEFAULT = {
   'Plant and Machinery': { start: 136, end: 145, loanCell: 'k28' },
   'Service Equipment': { start: 146, end: 155, loanCell: 'k29' },
   'Shed Construction and Civil works': { start: 156, end: 165, loanCell: 'k30' },
@@ -44,6 +45,33 @@ const ASSET_SECTIONS = {
   'Other Assets (Including Amortisable Assets)': { start: 227, end: 236, loanCell: 'k38' },
   'Non Current Assets (Deposits , Advances etc)': { start: 237, end: 246, loanCell: 'k39' }
 };
+
+// Asset categories for tenure > 7 (shifted by +17 rows)
+const ASSET_SECTIONS_TENURE_GT7 = {
+  'Plant and Machinery': { start: 153, end: 162, loanCell: 'k28' },
+  'Service Equipment': { start: 163, end: 172, loanCell: 'k29' },
+  'Shed Construction and Civil works': { start: 173, end: 182, loanCell: 'k30' },
+  'Land': { start: 183, end: 185, loanCell: 'k31' },
+  'Electrical Items & fittings': { start: 186, end: 194, loanCell: 'k32' },
+  'Electronic Items': { start: 195, end: 204, loanCell: 'k33' },
+  'Furniture and Fittings': { start: 205, end: 214, loanCell: 'k34' },
+  'Vehicles': { start: 215, end: 224, loanCell: 'k35' },
+  'Live stock': { start: 225, end: 233, loanCell: 'k36' },
+  'Other Assets': { start: 234, end: 243, loanCell: 'k37' },
+  'Other Assets (Including Amortisable Assets)': { start: 244, end: 253, loanCell: 'k38' },
+  'Non Current Assets (Deposits , Advances etc)': { start: 254, end: 263, loanCell: 'k39' }
+};
+
+// Helper function to get asset sections based on tenure
+const getAssetSections = (tenure) => {
+  if (tenure === undefined || tenure === null || tenure === '' || parseFloat(tenure) <= 7) {
+    return ASSET_SECTIONS_DEFAULT;
+  }
+  return ASSET_SECTIONS_TENURE_GT7;
+};
+
+// Default for initialization
+const ASSET_SECTIONS = ASSET_SECTIONS_DEFAULT;
 
 const FRTermLoanWithStockForm = ({
   onSubmit,
@@ -199,6 +227,7 @@ const FRTermLoanWithStockForm = ({
 
   const [currentStep, setCurrentStep] = useState(0);
   const [activeAssetTab, setActiveAssetTab] = useState(0);
+  const [indirectActiveTab, setIndirectActiveTab] = useState(0);
 
   // Loan percentage state for each asset category (maps to K28-K39)
   const [loanPercentages, setLoanPercentages] = useState(() => {
@@ -378,7 +407,8 @@ const FRTermLoanWithStockForm = ({
 
     // Special validation for Schedule for Assets
     if (sectionKey === 'assets') {
-      const assetCategories = Object.keys(ASSET_SECTIONS);
+      const currentSections = getAssetSections(formData['Term Loan Details']?.['i46']);
+      const assetCategories = Object.keys(currentSections);
 
       // Check if all categories have been visited
       if (visitedAssetCategories.size < assetCategories.length) {
@@ -439,7 +469,7 @@ const FRTermLoanWithStockForm = ({
   }, []);
 
   const getAssetItems = useCallback((sectionName) => {
-    const section = ASSET_SECTIONS[sectionName];
+    const section = getAssetSections(formData['Term Loan Details']?.['i46'])[sectionName];
     if (!section) return [];
     const items = [];
     for (let i = section.start; i <= section.end; i++) {
@@ -462,7 +492,7 @@ const FRTermLoanWithStockForm = ({
   }, [formData]);
 
   const addAssetItem = useCallback((sectionName) => {
-    const section = ASSET_SECTIONS[sectionName];
+    const section = getAssetSections(formData['Term Loan Details']?.['i46'])[sectionName];
     let emptyRow = -1;
     for (let i = section.start; i <= section.end; i++) {
       const desc = formData['Schedule for Assets'][`d${i}`];
@@ -492,7 +522,8 @@ const FRTermLoanWithStockForm = ({
   const updateAssetItem = useCallback((row, field, value) => {
     // Find which category this row belongs to
     let categoryName = null;
-    for (const [cat, config] of Object.entries(ASSET_SECTIONS)) {
+    const currentSections = getAssetSections(formData['Term Loan Details']?.['i46']);
+    for (const [cat, config] of Object.entries(currentSections)) {
       if (row >= config.start && row <= config.end) {
         categoryName = cat;
         break;
@@ -510,7 +541,7 @@ const FRTermLoanWithStockForm = ({
 
       // Track categories with items
       if (categoryName) {
-        const section = ASSET_SECTIONS[categoryName];
+        const section = currentSections[categoryName];
         let hasItems = false;
         for (let i = section.start; i <= section.end; i++) {
           const desc = newData['Schedule for Assets'][`d${i}`] || '';
@@ -539,7 +570,8 @@ const FRTermLoanWithStockForm = ({
   const removeAssetItem = useCallback((row) => {
     // Find which category this row belongs to
     let categoryName = null;
-    for (const [cat, config] of Object.entries(ASSET_SECTIONS)) {
+    const currentSections = getAssetSections(formData['Term Loan Details']?.['i46']);
+    for (const [cat, config] of Object.entries(currentSections)) {
       if (row >= config.start && row <= config.end) {
         categoryName = cat;
         break;
@@ -558,7 +590,7 @@ const FRTermLoanWithStockForm = ({
 
       // Check if category still has items after removal
       if (categoryName) {
-        const section = ASSET_SECTIONS[categoryName];
+        const section = currentSections[categoryName];
         let hasItems = false;
         for (let i = section.start; i <= section.end; i++) {
           const desc = newData['Schedule for Assets'][`d${i}`] || '';
@@ -676,7 +708,8 @@ const FRTermLoanWithStockForm = ({
 
   // Handle asset tab switching with validation
   const handleAssetTabChange = (newTabIndex) => {
-    const assetCategories = Object.keys(ASSET_SECTIONS);
+    const currentSections = getAssetSections(formData['Term Loan Details']?.['i46']);
+    const assetCategories = Object.keys(currentSections);
     const currentCategoryName = assetCategories[activeAssetTab];
     const currentItems = getAssetItems(currentCategoryName);
     const hasItems = currentItems.some(item => item.description.trim() !== '' || (item.amount && item.amount !== 0));
@@ -749,7 +782,8 @@ const FRTermLoanWithStockForm = ({
 
     // Build loan percentages mapping for Excel cells K28-K39
     const loanPercentageCells = {};
-    Object.entries(ASSET_SECTIONS).forEach(([categoryName, config]) => {
+    const currentSections = getAssetSections(formData['Term Loan Details']?.['i46']);
+    Object.entries(currentSections).forEach(([categoryName, config]) => {
       if (config.loanCell) {
         loanPercentageCells[config.loanCell] = loanPercentages[categoryName] || 0;
       }
@@ -1193,10 +1227,11 @@ const FRTermLoanWithStockForm = ({
         );
 
       case 'assets':
-        const assetCategories = Object.keys(ASSET_SECTIONS);
+        const currentSections = getAssetSections(formData['Term Loan Details']?.['i46']);
+        const assetCategories = Object.keys(currentSections);
         const activeCategoryName = assetCategories[activeAssetTab] || assetCategories[0];
         const activeItems = getAssetItems(activeCategoryName);
-        const sectionConfig = ASSET_SECTIONS[activeCategoryName];
+        const sectionConfig = currentSections[activeCategoryName];
         const maxItems = sectionConfig.end - sectionConfig.start + 1;
 
         // Calculate total for the current category
@@ -1377,12 +1412,39 @@ const FRTermLoanWithStockForm = ({
         );
 
       case 'expenses':
+        const expenseCategories = Object.keys(formData['Schedule for Indirect Expenses']);
+        const activeCategory = expenseCategories[indirectActiveTab] || expenseCategories[0];
+        const activeExpenses = formData['Schedule for Indirect Expenses'][activeCategory];
+
         return (
           <div className="space-y-6">
-            {Object.entries(formData['Schedule for Indirect Expenses']).map(([category, expenses]) => (
-              <div key={category} className="border rounded-lg p-4">
-                <h3 className="font-semibold mb-4">{category}</h3>
-                {category === 'Employee Related Expenses' && (
+            <div className="bg-blue-50 p-4 rounded-lg">
+              <h3 className="text-lg font-medium text-blue-800 mb-2">Schedule for Indirect Expenses</h3>
+              <p className="text-sm text-blue-600">
+                Please enter the details for each expense category.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2 pb-3 border-b border-gray-200">
+              {expenseCategories.map((categoryName, idx) => (
+                <button
+                  key={categoryName}
+                  onClick={() => setIndirectActiveTab(idx)}
+                  type="button"
+                  className={`px-3 py-1.5 rounded-lg transition-all duration-300 text-xs font-medium ${indirectActiveTab === idx
+                    ? 'bg-gray-900 text-white'
+                    : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+                    }`}
+                >
+                  {categoryName}
+                </button>
+              ))}
+            </div>
+
+            <div className="bg-white border border-gray-200 rounded-lg p-4">
+              <h4 className="font-semibold text-gray-800 mb-4">{activeCategory}</h4>
+              <div className="space-y-2">
+                {activeCategory === 'Employee Related Expenses' && (
                   (() => {
                     const skilledNum = parseFloat(formData['Expected Employment Generation']?.['i24'] || 0);
                     const skilledCost = parseFloat(formData['Expected Employment Generation']?.['j24'] || 0);
@@ -1396,52 +1458,52 @@ const FRTermLoanWithStockForm = ({
                     const totalSalaries = (skilledNum * skilledCost) + (semiSkilledNum * semiSkilledCost) + (unskilledNum * unskilledCost);
 
                     return (
-                      <div className="mb-4 bg-gray-50 p-3 rounded border border-gray-200">
-                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
-                          <div>
-                            <label className="block text-sm font-semibold text-gray-700">
-                              Salaries and wages (office & admin staff)
-                            </label>
-                            <span className="text-xs text-gray-500">(Auto-calculated from Employment Generation)</span>
-                          </div>
-                          <div className="w-full md:w-1/2">
-                            <input
-                              type="text"
-                              value={totalSalaries}
-                              readOnly
-                              disabled
-                              className="w-full p-2 border border-gray-300 rounded-md bg-gray-100 text-gray-600"
-                            />
-                          </div>
+                      <div className="grid grid-cols-12 gap-4 mb-2 items-center bg-gray-50 p-2 rounded border border-gray-200">
+                        <div className="col-span-7">
+                          <label className="block text-sm font-semibold text-gray-700">
+                            Salaries and wages (office & admin staff)
+                          </label>
+                          <span className="text-xs text-gray-500 block">(Auto-calculated from Employment Generation)</span>
+                        </div>
+                        <div className="col-span-5">
+                          <input
+                            type="text"
+                            value={totalSalaries}
+                            readOnly
+                            disabled
+                            className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg bg-gray-100 text-gray-600 focus:outline-none"
+                          />
                         </div>
                       </div>
                     );
                   })()
                 )}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {Object.entries(expenses).map(([key, value]) => {
-                    if (key.startsWith('d')) return null; // Skip label keys
-                    if (key === 'totalComponents') return null;
+                {Object.entries(activeExpenses).map(([key, value]) => {
+                  if (key.startsWith('d')) return null; // Skip label keys
+                  if (key === 'totalComponents') return null;
 
-                    // Find corresponding label key (e.g., e251 -> d251)
-                    const labelKey = 'd' + key.substring(1);
-                    const label = expenses[labelKey];
+                  // Find corresponding label key (e.g., e251 -> d251)
+                  const labelKey = 'd' + key.substring(1);
+                  const label = activeExpenses[labelKey];
 
-                    return (
-                      <div key={key} className="space-y-2">
-                        <label className="block text-sm font-medium text-gray-700">{label}</label>
+                  return (
+                    <div key={key} className="grid grid-cols-12 gap-3 py-2 border-b border-gray-100 last:border-0">
+                      <div className="col-span-7 flex items-center">
+                        <label className="text-sm text-gray-700">{label}</label>
+                      </div>
+                      <div className="col-span-5">
                         <input
                           type="number"
-                          className="w-full p-2 border border-gray-300 rounded-md"
+                          className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
                           value={value}
-                          onChange={(e) => handleExpenseChange(category, key, e.target.value)}
+                          onChange={(e) => handleExpenseChange(activeCategory, key, e.target.value)}
                         />
                       </div>
-                    );
-                  })}
-                </div>
+                    </div>
+                  );
+                })}
               </div>
-            ))}
+            </div>
           </div>
         );
 

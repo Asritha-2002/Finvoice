@@ -98,7 +98,6 @@ const AuthPage = () => {
         }
       }
 
-      toast.dismiss(vmLoadingToast);
 
       if (!isReady) {
         toast.error('Server is taking too long to start. Please try again in 1 minute.');

@@ -876,6 +876,7 @@ const FRTermLoanCCForm = ({
             type={type}
             value={formData[section]?.[field] || ''}
             onChange={(e) => handleInputChange(section, field, e.target.value)}
+            onWheel={(e) => e.target.type === 'number' && e.target.blur()} 
             className={`w-full p-2 border border-gray-300 rounded-md ${suffix ? 'pr-8' : ''}`}
           />
           {suffix && (
@@ -893,9 +894,10 @@ const FRTermLoanCCForm = ({
       </div>
       <div className="col-span-4">
         <input
-          type="number"
+          type="number" onWheel={(e) => e.target.blur()}
           value={formData['Schedule for Indirect Expenses']?.[item.e] || ''}
           onChange={(e) => handleIndirectExpenseChange(item.e, e.target.value)}
+
           className="w-full p-2 border border-gray-300 rounded-md"
           placeholder="Amount"
         />
@@ -910,7 +912,7 @@ const FRTermLoanCCForm = ({
     { key: 'indirect', title: 'Indirect Expenses Increment', icon: ChartBarIcon },
     { key: 'assets', title: 'Schedule for Assets', icon: BuildingOfficeIcon },
     { key: 'cost', title: 'Cost of Project details', icon: CurrencyDollarIcon },
-    { key: 'expenses', title: 'Schedule for Indirect Expenses', icon: ChartBarIcon }
+    { key: 'expenses', title: 'Schedule for Indirect Expenses (Per Month)', icon: ChartBarIcon }
   ];
 
   // Define required fields for each section
@@ -1125,17 +1127,17 @@ const FRTermLoanCCForm = ({
             <h3 className="text-lg font-medium text-gray-900">Skilled Employees</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {renderInput('Expected Employment Generation', 'i24', 'Number of Skilled Employees', 'number')}
-              {renderInput('Expected Employment Generation', 'j24', 'Total Cost (Skilled)', 'number')}
+              {renderInput('Expected Employment Generation', 'j24', 'Salary per Employee Per Month', 'number')}
             </div>
             <h3 className="text-lg font-medium text-gray-900">Semi Skilled Employees</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {renderInput('Expected Employment Generation', 'i25', 'Number of Semi Skilled Employees', 'number')}
-              {renderInput('Expected Employment Generation', 'j25', 'Total Cost (Semi Skilled)', 'number')}
+              {renderInput('Expected Employment Generation', 'j25', 'Salary per Employee Per Month', 'number')}
             </div>
             <h3 className="text-lg font-medium text-gray-900">Unskilled Employees</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {renderInput('Expected Employment Generation', 'i26', 'Number of Unskilled Employees', 'number')}
-              {renderInput('Expected Employment Generation', 'j26', 'Total Cost (Unskilled)', 'number')}
+              {renderInput('Expected Employment Generation', 'j26', 'Salary per Employee Per Month', 'number')}
             </div>
           </div>
         );
@@ -1290,11 +1292,12 @@ const FRTermLoanCCForm = ({
                         className="col-span-6 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
                       />
                       <input
-                        type="number"
+                        type="number" onWheel={(e) => e.target.blur()}
                         placeholder="Amount"
                         min="0"
                         value={item.amount}
                         onChange={(e) => updateAssetItem(activeCategoryName, row, 'amount', e.target.value)}
+
                         className="col-span-5 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
                       />
                       <button
@@ -1398,7 +1401,7 @@ const FRTermLoanCCForm = ({
         return (
           <div className="space-y-6">
             <div className="bg-blue-50 p-4 rounded-lg">
-              <h3 className="text-lg font-medium text-blue-800 mb-2">Schedule for Indirect Expenses</h3>
+              <h3 className="text-lg font-medium text-blue-800 mb-2">Schedule for Indirect Expenses (Per Month)</h3>
               <p className="text-sm text-blue-600">
                 Please enter the details for each expense category.
               </p>
@@ -1422,7 +1425,7 @@ const FRTermLoanCCForm = ({
             </div>
 
             <div className="bg-white border border-gray-200 rounded-lg p-4">
-              <h4 className="font-semibold text-gray-800 mb-4">{activeExpenseCategory}</h4>
+              <h4 className="font-semibold text-gray-800 mb-4">{activeExpenseCategory} (Rs per Month)</h4>
               <div className="space-y-2">
                 {activeExpenseCategory === 'Employee Related Expenses' && (
                   (() => {

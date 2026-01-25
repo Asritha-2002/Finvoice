@@ -758,7 +758,7 @@ const FRCC5Form = ({
                   className="col-span-6 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
                 />
                 <input
-                  type="number"
+                  type="number" onWheel={(e) => e.target.blur()}
                   placeholder="Amount"
                   min="0"
                   step="0.01"

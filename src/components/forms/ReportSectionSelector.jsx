@@ -23,47 +23,46 @@ const SECTION_CONFIG = [
     ]
   },
   {
-    id: "proprietor_background",
-    title: "2. Proprietor's Background",
-    prompt_ref: "proprietor_background",
+    id: "promoter_details",
+    title: "2. Proprietor's Background & Education",
+    prompt_ref: "promoter_details",
     fields: [
-      { name: "education_background", label: "Education Background", type: "text", required: true },
-      { name: "experience_details", label: "Experience Details", type: "textarea", required: true, placeholder: "Describe past business experience..." },
-      { name: "key_attributes", label: "Key Attributes", type: "textarea", required: true, placeholder: "Key personal and professional attributes..." }
-    ]
-  },
-  {
-    id: "partners_education",
-    title: "3. Education Background of Each Partner",
-    prompt_ref: "partners_education",
-    fields: [
-      { name: "has_partners", label: "Has Partners?", type: "radio", options: ["Yes", "No"], default: "No" },
       {
-        name: "partner_list",
-        label: "Partners List",
+        name: "promoters",
+        label: "Promoter/Partner Details",
         type: "group_list",
-        dependsOn: { field: "has_partners", value: "Yes" },
         subFields: [
-          { name: "partner_name", label: "Partner Name", type: "text" },
-          { name: "education_qualification", label: "Education", type: "text" }
+          { name: "name", label: "Name", type: "text" },
+          { name: "designation", label: "Designation", type: "select", options: ["Proprietor", "Partner", "Director"] },
+          { name: "caste", label: "Caste", type: "text" },
+          { name: "share_ratio", label: "Share %", type: "text" },
+          { name: "pan_number", label: "PAN", type: "text" },
+          { name: "aadhar_number", label: "Aadhar", type: "text" },
+          { name: "address", label: "Res. Address", type: "text" },
+          { name: "age", label: "Age", type: "text" },
+          { name: "education", label: "Qualification", type: "text" },
+          { name: "experience", label: "Experience", type: "textarea" }
         ]
-      }
+      },
+      { name: "key_attributes", label: "Key Attributes (Overall)", type: "textarea", required: true, placeholder: "Key personal and professional attributes..." }
     ]
   },
   {
     id: "product_details",
-    title: "4. Details of Product Manufactured / Finished Product",
+    title: "3. Details of Product Manufactured / Finished Product",
     prompt_ref: "product_details",
     fields: [
       { name: "product_category", label: "Product Category", type: "text", placeholder: "e.g., Construction Materials, Textiles, etc." },
-      { name: "product_list", label: "Key Products List", type: "textarea", placeholder: "List your main products..." },
-      { name: "manufacturing_capacity", label: "Manufacturing Capacity (Annual)", type: "text", placeholder: "e.g., 50,000 units per annum" },
-      { name: "end_use_applications", label: "End Use / Applications", type: "textarea", placeholder: "How are these products used?" }
+      { name: "main_product", label: "Main Product Manufactured", type: "text", placeholder: "Manually enter Main Product Manufactured" },
+      { name: "sub_product", label: "Sub Product Manufactured", type: "text", placeholder: "Manually enter Sub Product Manufactured" },
+      { name: "key_characteristics", label: "Key characteristics of product manufactured / Service", type: "textarea" },
+      { name: "manufacturing_capacity", label: "Manufacturing capacity of the product", type: "text", placeholder: "Ex: 80 tonnes per hour/day/month" },
+      { name: "end_use_applications", label: "End Use / Applications", type: "textarea", placeholder: "How are these products used? (Domestic/Commercial)" }
     ]
   },
   {
     id: "product_characteristics",
-    title: "5. Key Characteristics of Product",
+    title: "4. Key Characteristics of Product",
     prompt_ref: "product_characteristics",
     fields: [
       { name: "industry_type", label: "Industry Type", type: "text", placeholder: "e.g., Manufacturing, Service, etc." },
@@ -72,7 +71,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "manufacturing_capacity",
-    title: "6. Manufacturing Capacity",
+    title: "5. Manufacturing Capacity",
     prompt_ref: "manufacturing_capacity",
     fields: [
       {
@@ -89,7 +88,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "manufacturing_process_flowchart",
-    title: "7. Manufacturing Flowchart",
+    title: "6. Manufacturing Flowchart",
     prompt_ref: "manufacturing_process_flowchart",
     fields: [
       { name: "machinery_list", label: "Major Machinery List", type: "textarea", placeholder: "List major machinery used..." },
@@ -98,11 +97,18 @@ const SECTION_CONFIG = [
   },
   {
     id: "swot_analysis",
-    title: "8. SWOT Analysis",
+    title: "7. SWOT Analysis",
     prompt_ref: "swot_analysis",
     fields: [
       { name: "product_or_service_list", label: "Products/Services for SWOT", type: "textarea" },
-      { name: "district_and_state", label: "District and State", type: "text", required: true },
+      { name: "district_and_state", label: "District and State", type: "text", required: true }
+    ]
+  },
+  {
+    id: "target_market_new",
+    title: "8. Target Market",
+    prompt_ref: "target_market",
+    fields: [
       { name: "target_market", label: "Target Market", type: "text", required: true }
     ]
   },
@@ -111,8 +117,7 @@ const SECTION_CONFIG = [
     title: "9. Competitor Overview",
     prompt_ref: "competitor_overview",
     fields: [
-      { name: "nearby_towns", label: "Nearby Towns/Industrial Areas", type: "textarea", placeholder: "Relevant nearby towns..." },
-      { name: "major_product_categories", label: "Major Product Categories", type: "textarea", placeholder: "Categories for comparison..." }
+      { name: "nearby_towns", label: "Nearby Towns/Industrial Areas", type: "textarea", placeholder: "Relevant nearby towns..." }
     ]
   },
   {
@@ -167,7 +172,9 @@ const SECTION_CONFIG = [
     prompt_ref: "plant_machinery",
     fields: [
       { name: "machinery_supplier", label: "Machinery Supplier Location/Details", type: "text" },
-      { name: "total_machinery_cost", label: "Total Machinery Cost", type: "text" }
+      { name: "total_machinery_cost", label: "Total Machinery Cost", type: "text" },
+      { name: "quotations_taken", label: "Supplier Quotations Taken?", type: "select", options: ["Yes", "No"] },
+      { name: "machinery_origin", label: "Machinery Origin", type: "select", options: ["Indigenous", "Imported", "Both"] }
     ]
   },
   {
@@ -175,17 +182,35 @@ const SECTION_CONFIG = [
     title: "16. Raw Materials",
     prompt_ref: "raw_materials",
     fields: [
-      { name: "primary_raw_materials", label: "Primary Raw Materials", type: "textarea" },
-      { name: "raw_material_sources", label: "Sourcing details", type: "textarea" }
+      {
+        name: "material_items",
+        label: "Raw Material Details",
+        type: "group_list",
+        subFields: [
+          { name: "name", label: "Raw Material Name", type: "text" },
+          { name: "quantity", label: "Quantity Required (Day/Month)", type: "text" },
+          { name: "supplier", label: "Supplier Details (Name, Place)", type: "text" },
+          { name: "description", label: "Description", type: "textarea" }
+        ]
+      }
     ]
   },
+
   {
     id: "production_capacity",
     title: "17. Production Capacity",
     prompt_ref: "production_capacity",
     fields: [
-      { name: "installed_capacity", label: "Installed Capacity", type: "text" },
-      { name: "utilized_capacity", label: "Proposed Capacity Utilization", type: "text" }
+      {
+         name: "products",
+         label: "Product Capacity Details",
+         type: "group_list",
+         subFields: [
+             { name: "product_name", label: "Product Name", type: "text" },
+             { name: "installed_capacity", label: "Installed Capacity", type: "text" },
+             { name: "utilized_capacity", label: "Proposed Utilization", type: "text" }
+         ]
+       }
     ]
   },
   {
@@ -202,7 +227,8 @@ const SECTION_CONFIG = [
     title: "19. Manpower",
     prompt_ref: "manpower",
     fields: [
-      { name: "total_staff_count", label: "Total Number of Staff/Workers", type: "text" },
+      { name: "direct_staff_count", label: "Direct Manpower (Skilled + Semi + Unskilled)", type: "text", readOnly: true },
+      { name: "indirect_staff_count", label: "Indirect/Administrative Staff (Manual Entry)", type: "text" },
       { name: "staff_details_summary", label: "Brief Summary of Manpower", type: "textarea" }
     ]
   },
@@ -211,7 +237,11 @@ const SECTION_CONFIG = [
     title: "20. Justification of Land Requirements",
     prompt_ref: "land_requirements",
     fields: [
-      { name: "land_area_sqm", label: "Total Land Area (in Sq.Mtrs)", type: "text" },
+      { name: "area_factory", label: "Land for Plant & Factory Building (Sq.M/Yards)", type: "text" },
+      { name: "area_admin", label: "Land for Admin Building (Sq.M/Yards)", type: "text" },
+      { name: "area_storage", label: "Land for Storage & Warehousing (Sq.M/Yards)", type: "text" },
+      { name: "area_roads", label: "Land for Internal Roads/Utilities (Sq.M/Yards)", type: "text" },
+      { name: "area_open", label: "Land for Open Areas/Greenery (Sq.M/Yards)", type: "text" },
       { name: "land_ownership_type", label: "Ownership Type", type: "select", options: ["Owned", "Leased", "Rented"] }
     ]
   },
@@ -220,10 +250,16 @@ const SECTION_CONFIG = [
     title: "21. Implementation Timeline",
     prompt_ref: "implementation_timeline",
     fields: [
-      { name: "project_start_date", label: "Expected Start Date", type: "text", placeholder: "DD/MM/YYYY" },
-      { name: "commercial_production_date", label: "Date of Commercial Production", type: "text", placeholder: "DD/MM/YYYY" },
-      { name: "loan_tenure", label: "Loan Tenure (Years)", type: "text" },
-      { name: "moratorium_period", label: "Moratorium Period (Months)", type: "text" }
+      {
+        name: "milestones",
+        label: "Implementation Milestones",
+        type: "group_list",
+        subFields: [
+          { name: "description", label: "Description", type: "text" },
+          { name: "start_date", label: "Start Date", type: "text", placeholder: "DD/MM/YYYY" },
+          { name: "end_date", label: "End Date", type: "text", placeholder: "DD/MM/YYYY" }
+        ]
+      }
     ]
   },
   {
@@ -241,44 +277,119 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
   const [sectionData, setSectionData] = useState({});
   const [expandedSection, setExpandedSection] = useState(null);
 
+  const [hiddenFields, setHiddenFields] = useState({});
+
   const fillTestData = () => {
     const testSelected = {};
-    const testData = { ...sectionData }; // Keep existing mapped data
+    const testData = JSON.parse(JSON.stringify(sectionData)); // Deep clone to avoid mutation
 
     SECTION_CONFIG.forEach(section => {
       testSelected[section.id] = true;
       if (!testData[section.id]) testData[section.id] = {};
 
       section.fields.forEach(field => {
-        // Only fill if it was NOT auto-mapped from S1
-        if (!testData[section.id][field.name]) {
-          if (field.type === 'group_list') {
+        // Only fill if it was NOT auto-mapped from S1 and currently empty
+        const currentValue = testData[section.id][field.name];
+        if (currentValue === undefined || currentValue === '' || currentValue === null || (Array.isArray(currentValue) && currentValue.length === 0)) {
+          if (field.name === 'promoters') {
+            testData[section.id][field.name] = [{
+              name: "John Doe",
+              designation: "Proprietor",
+              caste: "General",
+              share_ratio: "100%",
+              pan_number: "ABCDE1234F",
+              aadhar_number: "123456789012",
+              address: "123 Ind. Estate, Hyderabad",
+              age: "45",
+              education: "Graduate",
+              experience: "15 years in manufacturing"
+            }];
+          } else if (field.name === 'products') {
+            testData[section.id][field.name] = [{
+              product_name: "Fly Ash Bricks",
+              installed_capacity: "20,000 Bricks/Day",
+              utilized_capacity: "70%"
+            }, {
+              product_name: "Concrete Blocks",
+              installed_capacity: "5,000 Blocks/Day",
+              utilized_capacity: "60%"
+            }];
+          } else if (field.name === 'partner_education_list') {
+            testData[section.id][field.name] = [{
+              name: "John Doe",
+              qualification: "Graduate (B.Com)",
+              experience: "15 years of industry experience"
+            }];
+          } else if (field.name === 'material_items') {
+            testData[section.id][field.name] = [{
+              name: "Fly Ash (Class F)",
+              quantity: "50 Tonnes per Day",
+              supplier: "NTPC Simhadri, Visakhapatnam",
+              description: "Sourced via long-term contract, high availability."
+            }, {
+              name: "OPC 53 Grade Cement",
+              quantity: "100 Bags per Day",
+              supplier: "Ultratech Cement Local Dealer",
+              description: "Primary binding material, readily available."
+            }];
+          } else if (field.name === 'milestones') {
             testData[section.id][field.name] = [
-              { [field.subFields[0].name]: "Item 1", [field.subFields[1].name]: "Value 1" },
-              { [field.subFields[0].name]: "Item 2", [field.subFields[1].name]: "Value 2" }
+              { description: "Construction", start_date: "01/04/2025", end_date: "30/06/2025" },
+              { description: "Machinery/Equipment Erection", start_date: "01/07/2025", end_date: "15/08/2025" },
+              { description: "Machinery/Equipment Trail Run", start_date: "16/08/2025", end_date: "31/08/2025" },
+              { description: "Commercial Run start date", start_date: "01/09/2025", end_date: "01/09/2025" }
+            ];
+          } else if (field.type === 'group_list') {
+            testData[section.id][field.name] = [
+              { [field.subFields[0].name]: "Initial Item", [field.subFields[1].name]: "Initial Value" }
             ];
           } else if (field.type === 'checkbox') {
             testData[section.id][field.name] = true;
           } else if (field.type === 'select') {
-            testData[section.id][field.name] = field.options[0];
+               // Prefer "Owned" or "Indigenous" or "Yes" if available
+               const preferred = ["Owned", "Indigenous", "Yes", "Industrial"];
+               const match = field.options.find(o => preferred.includes(o));
+               testData[section.id][field.name] = match || field.options[0];
           } else if (field.type === 'radio') {
             testData[section.id][field.name] = field.options[0];
           } else if (field.type === 'textarea') {
-            testData[section.id][field.name] = `Sample ${field.label} content for testing purpose. This displays a professional narrative description.`;
+             if (field.name === 'key_attributes') testData[section.id][field.name] = "The promoter possesses strong leadership qualities, technical proficiency in production management, and an extensive network within the local construction industry. Recognized for commitment to quality and timely delivery.";
+             else if (field.name === 'key_characteristics') testData[section.id][field.name] = "High strength, eco-friendly, uniform dimensions, and cost-effective compared to traditional clay bricks.";
+             else if (field.name === 'end_use_applications') testData[section.id][field.name] = "Primarily used in the construction of residential apartments, commercial complexes, industrial sheds, and government infrastructure projects (roads/walls).";
+             else if (field.name === 'raw_materials') testData[section.id][field.name] = "Key materials include Eco-friendly Fly Ash (sourced from Thermal Power Plants), Cement (53 Grade OPC/PPC), Quarry Dust/Sand, and specialized hardening chemicals.";
+             else if (field.name === 'machinery_list') testData[section.id][field.name] = "Fully Automatic Hydraulic Brick Making Machine (100 Tons), Heavy Duty Pan Mixer (500kg), Pallet Conveyor System, and Industrial Grade Air Compressor.";
+             else if (field.name === 'processing_steps') testData[section.id][field.name] = "1. Raw Material Batching -> 2. Pan Mixing with Water -> 3. Automated Molding under high pressure -> 4. Stacking on Pallets -> 5. Water Curing (14-21 days) -> 6. Quality Testing and Dispatch.";
+             else if (field.name === 'nearby_towns') testData[section.id][field.name] = "The unit is strategically located near the growing industrial zones of Atchutapuram and Gajuwaka, with easy access to Visakhapatnam city markets.";
+             else if (field.name === 'experience_details') testData[section.id][field.name] = "The proprietor has over 10 years of hands-on experience in the civil construction sector, previously managing several small-scale subcontracting projects.";
+             else if (field.name === 'demand_drivers') testData[section.id][field.name] = "Rising urbanization, government mandates for using eco-friendly bricks in public works, and the boom in local real estate development are key drivers.";
+             else if (field.name === 'staff_details_summary') testData[section.id][field.name] = "The workforce consists of 1 Plant Manager, 2 Skilled Operators, 4 Semi-skilled Helpers, and 8 Unskilled Workers for curing and stacking. Administrative tasks are handled by 2 staff members.";
+             else if (field.name === 'experience') testData[section.id][field.name] = "Extensive experience in production planning and supply chain management.";
+             else testData[section.id][field.name] = `Detailed sample content for ${field.label} providing a professional narrative for the project report.`;
           } else {
-            testData[section.id][field.name] = `Test ${field.label}`;
+             if (field.name.includes('area_')) testData[section.id][field.name] = "500";
+             else if (field.name === 'machinery_supplier') testData[section.id][field.name] = "Reva Engineering Pvt Ltd, Ahmedabad";
+             else if (field.name === 'total_machinery_cost') testData[section.id][field.name] = "28,50,000";
+             else if (field.name === 'power_load_required') testData[section.id][field.name] = "45 HP";
+             else if (field.name === 'manufacturing_capacity') testData[section.id][field.name] = "60,00,000 Bricks per Annum";
+             else if (field.name === 'main_product') testData[section.id][field.name] = "Fly Ash Bricks";
+             else if (field.name === 'sub_product') testData[section.id][field.name] = "Solid Concrete Blocks";
+             else if (field.name === 'inward_transport') testData[section.id][field.name] = "Own Tractor/Trailers and external hired trucks for raw materials.";
+             else if (field.name === 'outward_transport') testData[section.id][field.name] = "Dedicated delivery trucks for customer site supply.";
+             else testData[section.id][field.name] = `Test ${field.label}`;
           }
+
         }
       });
     });
 
-    // Special realistic values
-    if (testData.implementation_timeline) {
-      testData.implementation_timeline.project_start_date = "01/04/2025";
-      testData.implementation_timeline.commercial_production_date = "01/10/2025";
-      testData.implementation_timeline.loan_tenure = "7";
-      testData.implementation_timeline.moratorium_period = "6";
-    }
+    // Specific Land Breakdown overrides if empty
+    const landSec = testData.land_requirements || {};
+    if(!landSec.area_factory) landSec.area_factory = "400";
+    if(!landSec.area_admin) landSec.area_admin = "50";
+    if(!landSec.area_storage) landSec.area_storage = "100";
+    if(!landSec.area_roads) landSec.area_roads = "50";
+    if(!landSec.area_open) landSec.area_open = "100";
+    testData.land_requirements = landSec;
 
     setSelectedSections(testSelected);
     setSectionData(testData);
@@ -298,64 +409,95 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
       const getS1 = (section, cell) => stage1[section]?.[cell] || stage1[section]?.[cell.toLowerCase()] || '';
 
       const autoMapped = {};
+      const newHiddenFields = {};
+
+      const setMapped = (sectionId, fieldName, value) => {
+        if (!value) return;
+        if (!autoMapped[sectionId]) autoMapped[sectionId] = {};
+        autoMapped[sectionId][fieldName] = value;
+        
+        if (!newHiddenFields[sectionId]) newHiddenFields[sectionId] = [];
+        newHiddenFields[sectionId].push(fieldName);
+      };
 
       SECTION_CONFIG.forEach(section => {
-        autoMapped[section.id] = {};
-        
         // Specific pre-filling logic based on section id
         if (section.id === 'firm_constitution') {
-          autoMapped[section.id] = {
-            firm_name: getS1('General Information', 'i17') || stage1.firmName || stage1.firm_name || '',
-            organisation_type: getS1('General Information', 'i7') || stage1.organisationType || '',
-            proprietor_name: getS1('General Information', 'i8') || stage1.proprietorName || '',
-            pan_number: getS1('General Information', 'i11') || stage1.panNo || '',
-            aadhar_number: getS1('General Information', 'i10') || stage1.aadharNo || '',
-            caste: getS1('General Information', 'i21') || stage1.caste || '',
-            residential_address: getS1('General Information', 'i16') || stage1.address || ''
-          };
-        } else if (section.id === 'proprietor_background') {
-          autoMapped[section.id] = {
-            education_background: getS1('General Information', 'i19') || stage1.education || ''
-          };
+          setMapped('firm_constitution', 'firm_name', getS1('General Information', 'i17'));
+          setMapped('firm_constitution', 'organisation_type', getS1('General Information', 'i9'));
+          setMapped('firm_constitution', 'proprietor_name', getS1('General Information', 'i8'));
+          setMapped('firm_constitution', 'pan_number', getS1('General Information', 'i18') || getS1('General Information', 'i11'));
+          setMapped('firm_constitution', 'aadhar_number', getS1('General Information', 'i10'));
+          setMapped('firm_constitution', 'caste', getS1('General Information', 'i21'));
+          const address = getS1('General Information', 'i16');
+          setMapped('firm_constitution', 'residential_address', address);
+        } else if (section.id === 'promoter_details') {
+          // Flatten previous mappings into the list if available
+           const name = getS1('General Information', 'i8') || stage1.proprietorName || '';
+           if (name) {
+              const caste = getS1('General Information', 'i21') || stage1.caste || '';
+              const pan = getS1('General Information', 'i11') || stage1.panNo || '';
+              const aadhar = getS1('General Information', 'i10') || stage1.aadharNo || '';
+              const address = getS1('General Information', 'i16') || stage1.address || '';
+              const edu = getS1('General Information', 'i19') || stage1.education || '';
+              
+              if (!autoMapped[section.id]) autoMapped[section.id] = {};
+              autoMapped[section.id]['promoters'] = [{
+                 name, caste, pan_number: pan, aadhar_number: aadhar, address, education: edu,
+                 designation: "Proprietor", share_ratio: "100%", age: "", experience: ""
+              }];
+              // We do not hide lists usually, but if desired:
+              // setMapped(section.id, 'promoters', 'filled'); 
+           }
+        } else if (section.id === 'partner_education') {
+           const name = getS1('General Information', 'i8') || stage1.proprietorName || '';
+           const edu = getS1('General Information', 'i19') || stage1.education || '';
+           if (name) {
+              if (!autoMapped[section.id]) autoMapped[section.id] = {};
+              autoMapped[section.id]['partner_education_list'] = [{
+                 name, qualification: edu, experience: ""
+              }];
+           }
         } else if (section.id === 'product_details') {
-          autoMapped[section.id] = {
-            product_list: getS1('General Information', 'i15') || stage1.nature_of_business || ''
-          };
-        } else if (section.id === 'swot_analysis' || section.id === 'competitor_overview' || section.id === 'market_trend') {
-          autoMapped[section.id] = {
-            district_and_state: getS1('General Information', 'i16') || '', // Address usually contains city/state
-            product_or_service_list: getS1('General Information', 'i15') || ''
-          };
+          setMapped('product_details', 'main_product', getS1('General Information', 'i15'));
+          setMapped('product_details', 'product_category', getS1('General Information', 'i14'));
+          // Capacity often in i23 or similar if it was mapped, but i15 is general.
+        } else if (section.id === 'product_characteristics') {
+          setMapped('product_characteristics', 'industry_type', getS1('General Information', 'i14'));
+        } else if (section.id === 'production_capacity') {
+           // Previous `installed_capacity` map to product list
+           // Note: The new field is `products` (list).
+           // If we have text from S1, try to put it in first item
+           // But S1 usually doesn't have `installed_capacity` directly unless we query fields.
+           // Leaving blank for manual entry as requested "provision for adding".
+        } else if (section.id === 'swot_analysis' || section.id === 'competitor_overview' || section.id === 'market_trend' || section.id === 'target_market_new') {
+          const address = getS1('General Information', 'i16');
+          const products = getS1('General Information', 'i15');
+          if (section.id === 'target_market_new') {
+             setMapped(section.id, 'target_market', 'Regional construction markets and infrastructure projects.');
+          } else {
+             setMapped(section.id, 'district_and_state', address);
+             setMapped(section.id, 'product_or_service_list', products);
+          }
         } else if (section.id === 'manpower') {
           const skilled = parseInt(getS1('Expected Employment Generation', 'i24')) || 0;
           const semi = parseInt(getS1('Expected Employment Generation', 'i25')) || 0;
           const unskilled = parseInt(getS1('Expected Employment Generation', 'i26')) || 0;
-          autoMapped[section.id] = {
-            total_staff_count: (skilled + semi + unskilled).toString()
-          };
-        } else if (section.id === 'implementation_timeline') {
-          // Means of Finance details: i59 (Start), i60 (Production), i47 (Tenure), i63 (Moratorium)
-          const startDateRaw = getS1('Means of Finance details', 'i59');
-          const reproMonthRaw = getS1('Means of Finance details', 'i60');
-          const tenure = getS1('Means of Finance details', 'i47');
-          const moratorium = getS1('Means of Finance details', 'i63');
-          
-          const formatDate = (raw) => {
-            if (!raw || !raw.includes('-')) return raw || '';
-            const [year, month] = raw.split('-');
-            return `01/${month}/${year}`;
-          };
-
-          autoMapped[section.id] = {
-            project_start_date: formatDate(startDateRaw),
-            commercial_production_date: formatDate(reproMonthRaw),
-            loan_tenure: tenure || '',
-            moratorium_period: moratorium || ''
-          };
+          if (skilled || semi || unskilled) {
+             setMapped('manpower', 'direct_staff_count', (skilled + semi + unskilled).toString());
+          }
         }
       });
 
-      setSectionData(autoMapped);
+      setHiddenFields(newHiddenFields);
+      setSectionData(prev => {
+        const next = JSON.parse(JSON.stringify(prev));
+        Object.keys(autoMapped).forEach(sId => {
+          if (!next[sId]) next[sId] = {};
+          Object.assign(next[sId], autoMapped[sId]);
+        });
+        return next;
+      });
     }
   }, [initialData]);
 
@@ -404,20 +546,50 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
     // Check if this field is already mapped from Stage 1 to avoid redundant inputs
     const mappedFieldsConfig = {
       firm_constitution: ['firm_name', 'organisation_type', 'proprietor_name', 'pan_number', 'aadhar_number', 'caste', 'residential_address'],
-      proprietor_background: ['education_background'],
-      product_details: ['product_list'],
+      promoter_details: ['promoters'],
+      product_details: ['product_category'],
+      product_characteristics: ['industry_type'],
       swot_analysis: ['district_and_state', 'product_or_service_list'],
       competitor_overview: ['district_and_state', 'product_or_service_list'],
       market_trend: ['district_and_state', 'product_or_service_list'],
-      manpower: ['total_staff_count'],
-      implementation_timeline: ['project_start_date', 'commercial_production_date', 'loan_tenure', 'moratorium_period']
+      manpower: ['direct_staff_count']
     };
 
     const isAutoMappedField = mappedFieldsConfig[sectionId]?.includes(field.name);
     const hasValue = !!currentSectionData[field.name];
 
-    // Hide field if it's auto-mapped AND has a value from Stage 1
-    if (isAutoMappedField && hasValue) return null;
+    // Check if this field is hidden (auto-mapped)
+    // Logic update: We use `hiddenFields` state now which is more reliable
+    const isHidden = hiddenFields[sectionId]?.includes(field.name);
+    // REMOVED: if (isHidden) return null; -> Now we default to displaying them as disabled
+
+    if (field.readOnly || isHidden) {
+       // Render as disabled input or text
+       return (
+        <div key={field.name} className="space-y-2">
+            <label className="block text-sm font-medium text-gray-700">{field.label}</label>
+            {field.type === 'textarea' ? (
+                <textarea
+                readOnly
+                rows={3}
+                className="w-full px-3 py-2 text-sm border border-gray-200 bg-gray-100 text-gray-500 rounded-md focus:outline-none cursor-not-allowed resize-none"
+                value={currentSectionData[field.name] || ''}
+                />
+            ) : (
+                <input
+                type="text"
+                readOnly
+                className="w-full px-3 py-2 text-sm border border-gray-200 bg-gray-100 text-gray-500 rounded-md focus:outline-none cursor-not-allowed"
+                value={currentSectionData[field.name] || ''}
+                />
+            )}
+             <p className="text-xs text-blue-600 flex items-center gap-1">
+                <InformationCircleIcon className="w-3 h-3"/>
+                Pre-filled from previous forms
+             </p>
+        </div>
+       )
+    }
 
     if (field.dependsOn) {
       const depValue = currentSectionData[field.dependsOn.field];
@@ -429,26 +601,51 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
       return (
         <div key={field.name} className="space-y-3">
           <label className="block text-sm font-medium text-gray-700">{field.label}</label>
-          <div className="space-y-2">
+          <div className="space-y-4">
             {items.map((item, idx) => (
-              <div key={idx} className="flex gap-3 items-start p-3 bg-gray-50 border border-gray-200 rounded-md">
-                {field.subFields.map(sub => (
-                  <div key={sub.name} className="flex-1">
-                    <input
-                      type="text"
-                      placeholder={sub.label}
-                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-purple-500 focus:border-purple-500"
-                      value={item[sub.name] || ''}
-                      onChange={(e) => handleGroupListChange(sectionId, field.name, idx, sub.name, e.target.value)}
-                    />
-                  </div>
-                ))}
+              <div key={idx} className="relative p-4 bg-gray-50 border border-gray-200 rounded-lg">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mr-8">
+                  {field.subFields.map(sub => (
+                    <div key={sub.name} className="space-y-1">
+                      <label className="block text-xs font-medium text-gray-500 uppercase tracking-wide">
+                        {sub.label}
+                      </label>
+                      {sub.type === 'select' ? (
+                          <select
+                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-purple-500 focus:border-purple-500 bg-white"
+                            value={item[sub.name] || ''}
+                            onChange={(e) => handleGroupListChange(sectionId, field.name, idx, sub.name, e.target.value)}
+                          >
+                             <option value="">Select</option>
+                             {sub.options.map(o => <option key={o} value={o}>{o}</option>)}
+                          </select>
+                      ) : sub.type === 'textarea' ? (
+                        <textarea
+                          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-purple-500 focus:border-purple-500 resize-none"
+                          rows={2}
+                          placeholder={sub.label}
+                          value={item[sub.name] || ''}
+                          onChange={(e) => handleGroupListChange(sectionId, field.name, idx, sub.name, e.target.value)}
+                        />
+                      ) : (
+                        <input
+                          type="text"
+                          placeholder={sub.label}
+                          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-purple-500 focus:border-purple-500"
+                          value={item[sub.name] || ''}
+                          onChange={(e) => handleGroupListChange(sectionId, field.name, idx, sub.name, e.target.value)}
+                        />
+                      )}
+                    </div>
+                  ))}
+                </div>
                 <button
                   type="button"
                   onClick={() => removeGroupItem(sectionId, field.name, idx)}
-                  className="flex-shrink-0 p-2 text-red-600 hover:bg-red-50 rounded-md transition-colors"
+                  className="absolute top-4 right-4 text-red-400 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-full transition-colors"
+                  title="Remove Item"
                 >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                   </svg>
                 </button>
@@ -458,9 +655,12 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
           <button
             type="button"
             onClick={() => addGroupItem(sectionId, field.name)}
-            className="text-sm text-purple-600 hover:text-purple-700 font-medium"
+            className="flex items-center gap-2 text-sm text-purple-600 hover:text-purple-700 font-medium px-2 py-1 rounded hover:bg-purple-50 transition-colors"
           >
-            + Add {field.label}
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+            </svg>
+            Add {field.label}
           </button>
         </div>
       );

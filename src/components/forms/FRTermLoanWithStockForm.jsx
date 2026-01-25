@@ -270,7 +270,7 @@ const FRTermLoanWithStockForm = ({
     { key: 'term', title: 'Term Loan Details', icon: CreditCardIcon },
     { key: 'indirect', title: 'Indirect Expenses Increment', icon: CurrencyDollarIcon },
     { key: 'assets', title: 'Schedule for Assets', icon: BuildingOfficeIcon },
-    { key: 'expenses', title: 'Schedule for Indirect Expenses', icon: CurrencyDollarIcon }
+    { key: 'expenses', title: 'Schedule for Indirect Expenses (Per Month)', icon: CurrencyDollarIcon }
   ];
 
   useEffect(() => {
@@ -383,7 +383,7 @@ const FRTermLoanWithStockForm = ({
   const requiredFields = {
     'General Information': ['i7', 'i8', 'i9', 'i14', 'i15', 'i16', 'i18', 'i20', 'i21', 'i22', 'i23'],
     'Expected Employment Generation': ['i24', 'i25', 'i26'],
-    'Term Loan Details': [ 'h44', 'i45', 'i46', 'i47', 'i48', 'h49', 'i51', 'i52', 'i53'],
+    'Term Loan Details': ['h44', 'i45', 'i46', 'i47', 'i48', 'h49', 'i51', 'i52', 'i53'],
     'Indirect Expenses Increment': ['h64', 'h65', 'h66', 'h67', 'h68', 'i56'],
     'Schedule for Assets': [],
     'Schedule for Indirect Expenses': []
@@ -857,7 +857,7 @@ const FRTermLoanWithStockForm = ({
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">Age</label>
               <input
-                type="number"
+                type="number" onWheel={(e) => e.target.blur()}
                 className="w-full p-2 border border-gray-300 rounded-md"
                 value={formData['General Information']['i12']}
                 onChange={(e) => handleFieldChange('General Information', 'i12', e.target.value)}
@@ -1008,16 +1008,16 @@ const FRTermLoanWithStockForm = ({
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700">Skilled Employees</label>
                 <input
-                  type="number"
+                  type="number" onWheel={(e) => e.target.blur()} 
                   className="w-full p-2 border border-gray-300 rounded-md"
                   value={formData['Expected Employment Generation']['i24']}
                   onChange={(e) => handleFieldChange('Expected Employment Generation', 'i24', e.target.value)}
                 />
               </div>
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700">Total Cost (Skilled)</label>
+                <label className="block text-sm font-medium text-gray-700">Salary per Employee Per Month</label>
                 <input
-                  type="number"
+                  type="number" onWheel={(e) => e.target.blur()} 
                   className="w-full p-2 border border-gray-300 rounded-md"
                   value={formData['Expected Employment Generation']['j24']}
                   onChange={(e) => handleFieldChange('Expected Employment Generation', 'j24', e.target.value)}
@@ -1026,16 +1026,16 @@ const FRTermLoanWithStockForm = ({
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700">Semi Skilled Employees</label>
                 <input
-                  type="number"
+                  type="number" onWheel={(e) => e.target.blur()} 
                   className="w-full p-2 border border-gray-300 rounded-md"
                   value={formData['Expected Employment Generation']['i25']}
                   onChange={(e) => handleFieldChange('Expected Employment Generation', 'i25', e.target.value)}
                 />
               </div>
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700">Total Cost (Semi Skilled)</label>
+                <label className="block text-sm font-medium text-gray-700">Salary per Employee Per Month</label>
                 <input
-                  type="number"
+                  type="number" onWheel={(e) => e.target.blur()} 
                   className="w-full p-2 border border-gray-300 rounded-md"
                   value={formData['Expected Employment Generation']['j25']}
                   onChange={(e) => handleFieldChange('Expected Employment Generation', 'j25', e.target.value)}
@@ -1044,16 +1044,16 @@ const FRTermLoanWithStockForm = ({
               <div className="space-y-2">
                 <label className="block text-sm font-medium text-gray-700">Unskilled Employees</label>
                 <input
-                  type="number"
+                  type="number" onWheel={(e) => e.target.blur()} 
                   className="w-full p-2 border border-gray-300 rounded-md"
                   value={formData['Expected Employment Generation']['i26']}
                   onChange={(e) => handleFieldChange('Expected Employment Generation', 'i26', e.target.value)}
                 />
               </div>
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700">Total Cost (Unskilled)</label>
+                <label className="block text-sm font-medium text-gray-700">Salary per Employee Per Month</label>
                 <input
-                  type="number"
+                  type="number" onWheel={(e) => e.target.blur()} 
                   className="w-full p-2 border border-gray-300 rounded-md"
                   value={formData['Expected Employment Generation']['j26']}
                   onChange={(e) => handleFieldChange('Expected Employment Generation', 'j26', e.target.value)}
@@ -1069,7 +1069,7 @@ const FRTermLoanWithStockForm = ({
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">Interest Rate (%)</label>
               <input
-                type="number"
+                type="number" onWheel={(e) => e.target.blur()}
                 step="0.01"
                 className="w-full p-2 border border-gray-300 rounded-md"
                 value={formData['Term Loan Details']['h44']}
@@ -1092,7 +1092,7 @@ const FRTermLoanWithStockForm = ({
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">Tenure (Years)</label>
               <input
-                type="number"
+                type="number" onWheel={(e) => e.target.blur()}
                 className="w-full p-2 border border-gray-300 rounded-md"
                 value={formData['Term Loan Details']['i46']}
                 onChange={(e) => handleFieldChange('Term Loan Details', 'i46', e.target.value)}
@@ -1113,7 +1113,7 @@ const FRTermLoanWithStockForm = ({
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">Moratorium Period (Months)</label>
               <input
-                type="number"
+                type="number" onWheel={(e) => e.target.blur()}
                 className="w-full p-2 border border-gray-300 rounded-md"
                 value={formData['Term Loan Details']['i48']}
                 onChange={(e) => handleFieldChange('Term Loan Details', 'i48', e.target.value)}
@@ -1122,7 +1122,7 @@ const FRTermLoanWithStockForm = ({
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">Processing Fees Rate (%)</label>
               <input
-                type="number"
+                type="number" onWheel={(e) => e.target.blur()}
                 step="0.01"
                 className="w-full p-2 border border-gray-300 rounded-md"
                 value={formData['Term Loan Details']['h49']}
@@ -1169,7 +1169,7 @@ const FRTermLoanWithStockForm = ({
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">Employee Related Expenses (percentage)</label>
               <input
-                type="number"
+                type="number" onWheel={(e) => e.target.blur()}
                 className="w-full p-2 border border-gray-300 rounded-md"
                 value={formData['Indirect Expenses Increment']['h64']}
                 onChange={(e) => handleFieldChange('Indirect Expenses Increment', 'h64', e.target.value)}
@@ -1178,7 +1178,7 @@ const FRTermLoanWithStockForm = ({
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">Administrative & Office Expenses (percentage)</label>
               <input
-                type="number"
+                type="number" onWheel={(e) => e.target.blur()}
                 className="w-full p-2 border border-gray-300 rounded-md"
                 value={formData['Indirect Expenses Increment']['h65']}
                 onChange={(e) => handleFieldChange('Indirect Expenses Increment', 'h65', e.target.value)}
@@ -1187,7 +1187,7 @@ const FRTermLoanWithStockForm = ({
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">Selling and Distribution Expenses (percentage)</label>
               <input
-                type="number"
+                type="number" onWheel={(e) => e.target.blur()}
                 className="w-full p-2 border border-gray-300 rounded-md"
                 value={formData['Indirect Expenses Increment']['h66']}
                 onChange={(e) => handleFieldChange('Indirect Expenses Increment', 'h66', e.target.value)}
@@ -1196,7 +1196,7 @@ const FRTermLoanWithStockForm = ({
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">General Overheads (percentage)</label>
               <input
-                type="number"
+                type="number" onWheel={(e) => e.target.blur()}
                 className="w-full p-2 border border-gray-300 rounded-md"
                 value={formData['Indirect Expenses Increment']['h67']}
                 onChange={(e) => handleFieldChange('Indirect Expenses Increment', 'h67', e.target.value)}
@@ -1205,7 +1205,7 @@ const FRTermLoanWithStockForm = ({
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">Miscellaneous Expenses (percentage)</label>
               <input
-                type="number"
+                type="number" onWheel={(e) => e.target.blur()}
                 className="w-full p-2 border border-gray-300 rounded-md"
                 value={formData['Indirect Expenses Increment']['h68']}
                 onChange={(e) => handleFieldChange('Indirect Expenses Increment', 'h68', e.target.value)}
@@ -1214,7 +1214,7 @@ const FRTermLoanWithStockForm = ({
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">Average DSCR Ratio Required</label>
               <input
-                type="number"
+                type="number" onWheel={(e) => e.target.blur()}
                 step="0.01"
                 min="1.75"
                 max="5.0"
@@ -1313,7 +1313,7 @@ const FRTermLoanWithStockForm = ({
                       className="col-span-6 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
                     />
                     <input
-                      type="number"
+                      type="number" onWheel={(e) => e.target.blur()}
                       placeholder="Amount"
                       min="0"
                       value={item.amount}
@@ -1442,7 +1442,7 @@ const FRTermLoanWithStockForm = ({
             </div>
 
             <div className="bg-white border border-gray-200 rounded-lg p-4">
-              <h4 className="font-semibold text-gray-800 mb-4">{activeCategory}</h4>
+              <h4 className="font-semibold text-gray-800 mb-4">{activeCategory}(Rs per Month)</h4>
               <div className="space-y-2">
                 {activeCategory === 'Employee Related Expenses' && (
                   (() => {
@@ -1493,7 +1493,7 @@ const FRTermLoanWithStockForm = ({
                       </div>
                       <div className="col-span-5">
                         <input
-                          type="number"
+                          type="number" onWheel={(e) => e.target.blur()}
                           className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
                           value={value}
                           onChange={(e) => handleExpenseChange(activeCategory, key, e.target.value)}

@@ -11,8 +11,9 @@ import toast from 'react-hot-toast';
 const AuthPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { login, register, loading, error, clearError } = useAuth();
+  const { login, register, loading: authLoading, error, clearError } = useAuth();
   const [activeTab, setActiveTab] = useState('login');
+  const [isVmLoading, setIsVmLoading] = useState(false);
   
   const [loginData, setLoginData] = useState({
     email: '',
@@ -48,9 +49,65 @@ const AuthPage = () => {
     clearError();
   };
 
+  /**
+   * Start Azure VM before login
+   */
+  async function startVm() {
+    try {
+      // Use the function key from env or placeholder
+      const functionKey = import.meta.env.VITE_VM_FUNCTION_KEY || "YOUR_FUNCTION_KEY";
+      const res = await fetch(
+        `https://vm-start-fn-afg5f0fpgpakcpe6.centralindia-01.azurewebsites.net/api/StartVm?code=${functionKey}`,
+        { method: "POST" }
+      );
+
+      const data = await res.json();
+      console.log("Start VM Response:", data);
+      return data; // { status: "starting" | "running" }
+    } catch (err) {
+      console.error("Failed to start VM:", err);
+      throw err;
+    }
+  }
+
   const handleLogin = async (e) => {
     e.preventDefault();
+    if (isVmLoading || authLoading) return;
+
     try {
+      setIsVmLoading(true);
+      
+      let isReady = false;
+      let retries = 0;
+      const maxRetries = 10; 
+
+      while (!isReady && retries < maxRetries) {
+        try {
+          const vmResponse = await startVm();
+          
+          if (vmResponse.status === 'running') {
+            isReady = true;
+          } else {
+            await new Promise(resolve => setTimeout(resolve, 10000));
+            retries++;
+          }
+        } catch (vmErr) {
+          console.error('❌ Connection failed, retrying...', vmErr);
+          await new Promise(resolve => setTimeout(resolve, 10000));
+          retries++;
+        }
+      }
+
+      toast.dismiss(vmLoadingToast);
+
+      if (!isReady) {
+        toast.error('Server is taking too long to start. Please try again in 1 minute.');
+        setIsVmLoading(false);
+        return;
+      }
+
+      setIsVmLoading(false);
+      console.log('✅ VM is running. Proceeding to login...');
       console.log('🔐 Attempting login with:', { email: loginData.email });
       const result = await login(loginData);
       console.log('✅ Login result:', result);
@@ -144,7 +201,8 @@ const AuthPage = () => {
                   onClick={() => setActiveTab('login')}
                   className="text-purple-600 font-semibold hover:text-purple-700"
                 >
-                  Log in
+                  Log 
+                  in
                 </button>
               </>
             )}
@@ -232,10 +290,15 @@ const AuthPage = () => {
                 
                 <button
                   type="submit"
-                  disabled={loading}
+                  disabled={authLoading || isVmLoading}
                   className="w-full bg-black text-white py-3 rounded-xl font-semibold hover:bg-gray-800 transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed font-['Manrope']"
                 >
-                  {loading ? 'Logging in...' : 'Log In'}
+                  {authLoading || isVmLoading ? (
+                    <div className="flex items-center justify-center gap-2">
+                      <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                      <span>{isVmLoading ? 'Initializing Server...' : 'Logging in...'}</span>
+                    </div>
+                  ) : 'Log In'}
                 </button>
               </form>
             )}

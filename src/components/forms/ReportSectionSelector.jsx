@@ -43,8 +43,7 @@ const SECTION_CONFIG = [
           { name: "education", label: "Qualification", type: "text" },
           { name: "experience", label: "Experience", type: "textarea" }
         ]
-      },
-      { name: "key_attributes", label: "Key Attributes (Overall)", type: "textarea", required: true, placeholder: "Key personal and professional attributes..." }
+      }
     ]
   },
   {
@@ -53,11 +52,7 @@ const SECTION_CONFIG = [
     prompt_ref: "product_details",
     fields: [
       { name: "product_category", label: "Product Category", type: "text", placeholder: "e.g., Construction Materials, Textiles, etc." },
-      { name: "main_product", label: "Main Product Manufactured", type: "text", placeholder: "Manually enter Main Product Manufactured" },
-      { name: "sub_product", label: "Sub Product Manufactured", type: "text", placeholder: "Manually enter Sub Product Manufactured" },
-      { name: "key_characteristics", label: "Key characteristics of product manufactured / Service", type: "textarea" },
-      { name: "manufacturing_capacity", label: "Manufacturing capacity of the product", type: "text", placeholder: "Ex: 80 tonnes per hour/day/month" },
-      { name: "end_use_applications", label: "End Use / Applications", type: "textarea", placeholder: "How are these products used? (Domestic/Commercial)" }
+      { name: "main_product", label: "Main Product Manufactured", type: "text", placeholder: "Manually enter Main Product Manufactured" }
     ]
   },
   {
@@ -65,8 +60,7 @@ const SECTION_CONFIG = [
     title: "4. Key Characteristics of Product",
     prompt_ref: "product_characteristics",
     fields: [
-      { name: "industry_type", label: "Industry Type", type: "text", placeholder: "e.g., Manufacturing, Service, etc." },
-      { name: "raw_materials", label: "Key Raw Materials Used", type: "textarea" }
+      { name: "industry_type", label: "Industry Type", type: "text", placeholder: "e.g., Manufacturing, Service, etc." }
     ]
   },
   {
@@ -80,8 +74,7 @@ const SECTION_CONFIG = [
         type: "group_list",
         subFields: [
           { name: "product_name", label: "Product Name", type: "text" },
-          { name: "capacity", label: "Capacity", type: "text" },
-          { name: "unit", label: "Unit", type: "text" }
+          { name: "capacity", label: "Capacity (e.g., 20 plates)", type: "text" }
         ]
       }
     ]
@@ -91,7 +84,6 @@ const SECTION_CONFIG = [
     title: "6. Manufacturing Flowchart",
     prompt_ref: "manufacturing_process_flowchart",
     fields: [
-      { name: "machinery_list", label: "Major Machinery List", type: "textarea", placeholder: "List major machinery used..." },
       { name: "processing_steps", label: "Manufacturing Steps", type: "textarea", placeholder: "Briefly describe the process steps..." }
     ]
   },
@@ -109,7 +101,7 @@ const SECTION_CONFIG = [
     title: "8. Target Market",
     prompt_ref: "target_market",
     fields: [
-      { name: "target_market", label: "Target Market", type: "text", required: true }
+      { name: "target_market", label: "Target Market", type: "textarea", required: true, placeholder: "Describe target market manually..." }
     ]
   },
   {
@@ -117,7 +109,6 @@ const SECTION_CONFIG = [
     title: "9. Competitor Overview",
     prompt_ref: "competitor_overview",
     fields: [
-      { name: "nearby_towns", label: "Nearby Towns/Industrial Areas", type: "textarea", placeholder: "Relevant nearby towns..." }
     ]
   },
   {
@@ -125,7 +116,6 @@ const SECTION_CONFIG = [
     title: "10. Market Trend",
     prompt_ref: "market_trend",
     fields: [
-      { name: "demand_drivers", label: "Demand Drivers", type: "textarea", placeholder: "What drives demand? (Optional)" }
     ]
   },
   {
@@ -133,8 +123,28 @@ const SECTION_CONFIG = [
     title: "11. Statutory Approvals",
     prompt_ref: "statutory_approvals",
     fields: [
-      { name: "manufacturing_activity", label: "Nature of Manufacturing Activity", type: "text" },
-      { name: "state", label: "State", type: "text" }
+      {
+        name: "approvals",
+        type: "statutory_list",
+        label: "Licenses, Clearances, Approvals, Consents and NOCs",
+        items: [
+           "GST",
+           "Udyam (UAM/MSME) RC",
+           "Labour License",
+           "Trade License",
+           "Food License (FSSAI)",
+           "Drug License",
+           "Factories running license",
+           "Pollution Approval / NOC",
+           "Fire Approval / NOC (White/Orange/Red category)",
+           "Building / Site permit Approval / NOC",
+           "Power Supply Connection",
+           "Water Supply Connection",
+           "Prohibition and Excise",
+           "Legal Metrology",
+           "Any other (not Included above)"
+        ]
+      }
     ]
   },
   {
@@ -142,25 +152,18 @@ const SECTION_CONFIG = [
     title: "12. Marketing Techniques",
     prompt_ref: "marketing_techniques",
     fields: [
-      { name: "has_previous_experience", label: "Previous Experience?", type: "checkbox" },
+      { name: "has_previous_experience", label: "Previous Experience", type: "checkbox" },
       { name: "experience_details", label: "Experience Details", type: "textarea", dependsOn: { field: "has_previous_experience", value: true } },
-      { name: "has_purchase_orders", label: "Purchase Orders Available?", type: "checkbox" },
+      { name: "has_purchase_orders", label: "Have Purchase orders ", type: "checkbox" },
       { name: "po_details", label: "PO Details", type: "textarea", dependsOn: { field: "has_purchase_orders", value: true } },
-      { name: "has_marketing_team", label: "Has Marketing Team?", type: "checkbox" },
-      { name: "other_marketing_methods", label: "Other Methods", type: "textarea" }
-    ]
-  },
-  {
-    id: "targeted_customers",
-    title: "13. Target Customers",
-    prompt_ref: "targeted_customers",
-    fields: [
-      { name: "target_market_type", label: "Target Market Type", type: "select", options: ["Industrial", "Commercial", "Residential", "Mixed"] }
+      { name: "has_marketing_team", label: "Will market the products through Marketing team", type: "checkbox" },
+      { name: "has_other_methods", label: "Other Methods", type: "checkbox" },
+      { name: "other_marketing_details", label: "Other Marketing Methods Details", type: "textarea", dependsOn: { field: "has_other_methods", value: true } }
     ]
   },
   {
     id: "power_requirements",
-    title: "14. Power Requirements",
+    title: "13. Power Requirements",
     prompt_ref: "power_requirements",
     fields: [
       { name: "power_load_required", label: "Power Load (in HP/kW)", type: "text" }
@@ -168,18 +171,18 @@ const SECTION_CONFIG = [
   },
   {
     id: "plant_machinery",
-    title: "15. Plant and Machinery",
+    title: "14. Plant and Machinery",
     prompt_ref: "plant_machinery",
     fields: [
       { name: "machinery_supplier", label: "Machinery Supplier Location/Details", type: "text" },
       { name: "total_machinery_cost", label: "Total Machinery Cost", type: "text" },
       { name: "quotations_taken", label: "Supplier Quotations Taken?", type: "select", options: ["Yes", "No"] },
-      { name: "machinery_origin", label: "Machinery Origin", type: "select", options: ["Indigenous", "Imported", "Both"] }
+      { name: "machinery_origin", label: "Machinery Origin", type: "select", options: ["india", "imported"] }
     ]
   },
   {
     id: "raw_materials",
-    title: "16. Raw Materials",
+    title: "15. Raw Materials",
     prompt_ref: "raw_materials",
     fields: [
       {
@@ -188,34 +191,16 @@ const SECTION_CONFIG = [
         type: "group_list",
         subFields: [
           { name: "name", label: "Raw Material Name", type: "text" },
-          { name: "quantity", label: "Quantity Required (Day/Month)", type: "text" },
+          { name: "quantity", label: "Quantity Required (Day or Month)", type: "text" },
           { name: "supplier", label: "Supplier Details (Name, Place)", type: "text" },
-          { name: "description", label: "Description", type: "textarea" }
+          { name: "description", label: "Description regarding the Raw Materials , Demand , supply , availability nearer to your unit.", type: "textarea" }
         ]
       }
     ]
   },
-
-  {
-    id: "production_capacity",
-    title: "17. Production Capacity",
-    prompt_ref: "production_capacity",
-    fields: [
-      {
-         name: "products",
-         label: "Product Capacity Details",
-         type: "group_list",
-         subFields: [
-             { name: "product_name", label: "Product Name", type: "text" },
-             { name: "installed_capacity", label: "Installed Capacity", type: "text" },
-             { name: "utilized_capacity", label: "Proposed Utilization", type: "text" }
-         ]
-       }
-    ]
-  },
   {
     id: "transportation",
-    title: "18. Transportation",
+    title: "16. Transportation",
     prompt_ref: "transportation",
     fields: [
       { name: "inward_transport", label: "Inward Transportation (Raw Materials)", type: "text" },
@@ -224,38 +209,50 @@ const SECTION_CONFIG = [
   },
   {
     id: "manpower",
-    title: "19. Manpower",
+    title: "17. Manpower",
     prompt_ref: "manpower",
     fields: [
       { name: "direct_staff_count", label: "Direct Manpower (Skilled + Semi + Unskilled)", type: "text", readOnly: true },
-      { name: "indirect_staff_count", label: "Indirect/Administrative Staff (Manual Entry)", type: "text" },
-      { name: "staff_details_summary", label: "Brief Summary of Manpower", type: "textarea" }
+      { name: "indirect_staff_count", label: "Indirect", type: "text" },
+      {
+        name: "manpower_requirements",
+        label: "Manpower Breakdown",
+        type: "group_list",
+        subFields: [
+          { name: "designation", label: "Designation", type: "text" },
+          { name: "count", label: "No. of Employees", type: "text" }
+        ]
+      }
     ]
   },
   {
     id: "land_requirements",
-    title: "20. Justification of Land Requirements",
+    title: "18. Justification of Land Requirements",
     prompt_ref: "land_requirements",
     fields: [
-      { name: "area_factory", label: "Land for Plant & Factory Building (Sq.M/Yards)", type: "text" },
-      { name: "area_admin", label: "Land for Admin Building (Sq.M/Yards)", type: "text" },
-      { name: "area_storage", label: "Land for Storage & Warehousing (Sq.M/Yards)", type: "text" },
-      { name: "area_roads", label: "Land for Internal Roads/Utilities (Sq.M/Yards)", type: "text" },
-      { name: "area_open", label: "Land for Open Areas/Greenery (Sq.M/Yards)", type: "text" },
-      { name: "land_ownership_type", label: "Ownership Type", type: "select", options: ["Owned", "Leased", "Rented"] }
+      {
+        name: "land_items",
+        label: "Land Usage Details",
+        type: "group_list",
+        subFields: [
+          { name: "details", label: "Land Requirement Details", type: "text" },
+          { name: "area", label: "Area (Square Meters)", type: "text" }
+        ]
+      }
     ]
   },
   {
     id: "implementation_timeline",
-    title: "21. Implementation Timeline",
+    title: "19. Implementation Timeline",
     prompt_ref: "implementation_timeline",
     fields: [
       {
         name: "milestones",
         label: "Implementation Milestones",
         type: "group_list",
+        isFixed: true,
         subFields: [
-          { name: "description", label: "Description", type: "text" },
+          { name: "description", label: "Description", type: "text", readOnly: true },
           { name: "start_date", label: "Start Date", type: "text", placeholder: "DD/MM/YYYY" },
           { name: "end_date", label: "End Date", type: "text", placeholder: "DD/MM/YYYY" }
         ]
@@ -264,7 +261,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "conclusion",
-    title: "Conclusion",
+    title: "20. Conclusion",
     prompt_ref: "conclusion",
     fields: [
       { name: "custom_conclusion", label: "Custom Conclusion (Optional)", type: "textarea" }
@@ -304,16 +301,6 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
               education: "Graduate",
               experience: "15 years in manufacturing"
             }];
-          } else if (field.name === 'products') {
-            testData[section.id][field.name] = [{
-              product_name: "Fly Ash Bricks",
-              installed_capacity: "20,000 Bricks/Day",
-              utilized_capacity: "70%"
-            }, {
-              product_name: "Concrete Blocks",
-              installed_capacity: "5,000 Blocks/Day",
-              utilized_capacity: "60%"
-            }];
           } else if (field.name === 'partner_education_list') {
             testData[section.id][field.name] = [{
               name: "John Doe",
@@ -339,6 +326,14 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
               { description: "Machinery/Equipment Trail Run", start_date: "16/08/2025", end_date: "31/08/2025" },
               { description: "Commercial Run start date", start_date: "01/09/2025", end_date: "01/09/2025" }
             ];
+          } else if (field.name === 'manpower_requirements') {
+            testData[section.id][field.name] = [
+              { designation: "Plant Manager", count: "1" },
+              { designation: "Skilled Operators", count: "2" },
+              { designation: "Semi-Skilled Helpers", count: "4" },
+              { designation: "Unskilled Workers", count: "8" },
+              { designation: "Admin Staff", count: "2" }
+            ];
           } else if (field.type === 'group_list') {
             testData[section.id][field.name] = [
               { [field.subFields[0].name]: "Initial Item", [field.subFields[1].name]: "Initial Value" }
@@ -354,15 +349,10 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
             testData[section.id][field.name] = field.options[0];
           } else if (field.type === 'textarea') {
              if (field.name === 'key_attributes') testData[section.id][field.name] = "The promoter possesses strong leadership qualities, technical proficiency in production management, and an extensive network within the local construction industry. Recognized for commitment to quality and timely delivery.";
-             else if (field.name === 'key_characteristics') testData[section.id][field.name] = "High strength, eco-friendly, uniform dimensions, and cost-effective compared to traditional clay bricks.";
-             else if (field.name === 'end_use_applications') testData[section.id][field.name] = "Primarily used in the construction of residential apartments, commercial complexes, industrial sheds, and government infrastructure projects (roads/walls).";
              else if (field.name === 'raw_materials') testData[section.id][field.name] = "Key materials include Eco-friendly Fly Ash (sourced from Thermal Power Plants), Cement (53 Grade OPC/PPC), Quarry Dust/Sand, and specialized hardening chemicals.";
              else if (field.name === 'machinery_list') testData[section.id][field.name] = "Fully Automatic Hydraulic Brick Making Machine (100 Tons), Heavy Duty Pan Mixer (500kg), Pallet Conveyor System, and Industrial Grade Air Compressor.";
              else if (field.name === 'processing_steps') testData[section.id][field.name] = "1. Raw Material Batching -> 2. Pan Mixing with Water -> 3. Automated Molding under high pressure -> 4. Stacking on Pallets -> 5. Water Curing (14-21 days) -> 6. Quality Testing and Dispatch.";
-             else if (field.name === 'nearby_towns') testData[section.id][field.name] = "The unit is strategically located near the growing industrial zones of Atchutapuram and Gajuwaka, with easy access to Visakhapatnam city markets.";
              else if (field.name === 'experience_details') testData[section.id][field.name] = "The proprietor has over 10 years of hands-on experience in the civil construction sector, previously managing several small-scale subcontracting projects.";
-             else if (field.name === 'demand_drivers') testData[section.id][field.name] = "Rising urbanization, government mandates for using eco-friendly bricks in public works, and the boom in local real estate development are key drivers.";
-             else if (field.name === 'staff_details_summary') testData[section.id][field.name] = "The workforce consists of 1 Plant Manager, 2 Skilled Operators, 4 Semi-skilled Helpers, and 8 Unskilled Workers for curing and stacking. Administrative tasks are handled by 2 staff members.";
              else if (field.name === 'experience') testData[section.id][field.name] = "Extensive experience in production planning and supply chain management.";
              else testData[section.id][field.name] = `Detailed sample content for ${field.label} providing a professional narrative for the project report.`;
           } else {
@@ -382,13 +372,23 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
       });
     });
 
+    // Specific pre-fills for statutory_approvals
+    if (testData.statutory_approvals) {
+       testData.statutory_approvals.approvals = [
+         { name: "GST", checked: true, description: "Applied date: 15/05/2025, Status: Pending" },
+         { name: "Udyam (UAM/MSME) RC", checked: true, description: "RC No: UDYAM-AP-01-0001234" },
+         { name: "Pollution Approval / NOC", checked: true, description: "Applied for CFE on 10/06/2025" }
+       ];
+    }
+
     // Specific Land Breakdown overrides if empty
     const landSec = testData.land_requirements || {};
-    if(!landSec.area_factory) landSec.area_factory = "400";
-    if(!landSec.area_admin) landSec.area_admin = "50";
-    if(!landSec.area_storage) landSec.area_storage = "100";
-    if(!landSec.area_roads) landSec.area_roads = "50";
-    if(!landSec.area_open) landSec.area_open = "100";
+    if (!landSec.land_items || landSec.land_items.length === 0) {
+      landSec.land_items = [
+        { details: "Plant, Administration, Factory, Storage, and Warehousing Buildings", area: "557.42 (6000 SFT)" },
+        { details: "Open Areas and Greenery", area: "As per norms" }
+      ];
+    }
     testData.land_requirements = landSec;
 
     setSelectedSections(testSelected);
@@ -424,7 +424,7 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
         // Specific pre-filling logic based on section id
         if (section.id === 'firm_constitution') {
           setMapped('firm_constitution', 'firm_name', getS1('General Information', 'i17'));
-          setMapped('firm_constitution', 'organisation_type', getS1('General Information', 'i9'));
+          setMapped('firm_constitution', 'organisation_type', getS1('General Information', 'i14'));
           setMapped('firm_constitution', 'proprietor_name', getS1('General Information', 'i8'));
           setMapped('firm_constitution', 'pan_number', getS1('General Information', 'i18') || getS1('General Information', 'i11'));
           setMapped('firm_constitution', 'aadhar_number', getS1('General Information', 'i10'));
@@ -461,24 +461,22 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
         } else if (section.id === 'product_details') {
           setMapped('product_details', 'main_product', getS1('General Information', 'i15'));
           setMapped('product_details', 'product_category', getS1('General Information', 'i14'));
-          // Capacity often in i23 or similar if it was mapped, but i15 is general.
+        } else if (section.id === 'manufacturing_capacity') {
+          const mainProd = getS1('General Information', 'i15');
+          if (mainProd) {
+            if (!autoMapped[section.id]) autoMapped[section.id] = {};
+            autoMapped[section.id]['product_capacity_list'] = [{
+              product_name: mainProd,
+              capacity: ""
+            }];
+          }
         } else if (section.id === 'product_characteristics') {
           setMapped('product_characteristics', 'industry_type', getS1('General Information', 'i14'));
-        } else if (section.id === 'production_capacity') {
-           // Previous `installed_capacity` map to product list
-           // Note: The new field is `products` (list).
-           // If we have text from S1, try to put it in first item
-           // But S1 usually doesn't have `installed_capacity` directly unless we query fields.
-           // Leaving blank for manual entry as requested "provision for adding".
-        } else if (section.id === 'swot_analysis' || section.id === 'competitor_overview' || section.id === 'market_trend' || section.id === 'target_market_new') {
+        } else if (section.id === 'swot_analysis' || section.id === 'competitor_overview' || section.id === 'market_trend') {
           const address = getS1('General Information', 'i16');
           const products = getS1('General Information', 'i15');
-          if (section.id === 'target_market_new') {
-             setMapped(section.id, 'target_market', 'Regional construction markets and infrastructure projects.');
-          } else {
-             setMapped(section.id, 'district_and_state', address);
-             setMapped(section.id, 'product_or_service_list', products);
-          }
+          setMapped(section.id, 'district_and_state', address);
+          setMapped(section.id, 'product_or_service_list', products);
         } else if (section.id === 'manpower') {
           const skilled = parseInt(getS1('Expected Employment Generation', 'i24')) || 0;
           const semi = parseInt(getS1('Expected Employment Generation', 'i25')) || 0;
@@ -492,6 +490,18 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
       setHiddenFields(newHiddenFields);
       setSectionData(prev => {
         const next = JSON.parse(JSON.stringify(prev));
+        
+        // Ensure fixed milestones are initialized if not present
+        if (!next.implementation_timeline) next.implementation_timeline = {};
+        if (!next.implementation_timeline.milestones || next.implementation_timeline.milestones.length === 0) {
+          next.implementation_timeline.milestones = [
+            { description: "Construction", start_date: "", end_date: "" },
+            { description: "Machinery/Equipment Erection", start_date: "", end_date: "" },
+            { description: "Machinery/Equipment Trail Run", start_date: "", end_date: "" },
+            { description: "Commercial Run start date", start_date: "", end_date: "" }
+          ];
+        }
+
         Object.keys(autoMapped).forEach(sId => {
           if (!next[sId]) next[sId] = {};
           Object.assign(next[sId], autoMapped[sId]);
@@ -512,13 +522,31 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
   };
 
   const handleFieldChange = (sectionId, field, value) => {
-    setSectionData(prev => ({
-      ...prev,
-      [sectionId]: {
-        ...(prev[sectionId] || {}),
-        [field]: value
+    setSectionData(prev => {
+      const next = {
+        ...prev,
+        [sectionId]: {
+          ...(prev[sectionId] || {}),
+          [field]: value
+        }
+      };
+
+      // Auto-fill Section 5 (Manufacturing Capacity) when Section 3 (Product Details) Main Product changes
+      if (sectionId === 'product_details' && field === 'main_product' && value) {
+        if (!next.manufacturing_capacity) next.manufacturing_capacity = {};
+        const currentList = next.manufacturing_capacity.product_capacity_list || [];
+
+        // Auto-fill if empty or if there's only one item that might be the previous main product
+        if (currentList.length === 0 || (currentList.length === 1 && (!currentList[0].product_name || currentList[0].product_name === prev.product_details?.main_product))) {
+          next.manufacturing_capacity.product_capacity_list = [{
+            ...(currentList[0] || {}),
+            product_name: value
+          }];
+        }
       }
-    }));
+
+      return next;
+    });
   };
 
   const handleGroupListChange = (sectionId, fieldName, index, subField, value) => {
@@ -591,6 +619,75 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
        )
     }
 
+    if (field.type === 'statutory_list') {
+      const listData = currentSectionData[field.name] || [];
+      return (
+        <div key={field.name} className="space-y-4">
+          <div className="bg-emerald-600 text-white px-4 py-3 rounded-t-md font-semibold text-sm shadow-sm">
+             Licenses, Clearances, Approvals, Consents and NOCs (Pre Establishment and Operation) :
+          </div>
+          <div className="border border-emerald-100 rounded-b-md p-4 space-y-3 bg-white shadow-sm">
+            {field.items.map((itemLabel, idx) => {
+              const itemData = listData.find(d => d.name === itemLabel) || { name: itemLabel, checked: false, description: '' };
+              const isChecked = itemData.checked;
+
+              return (
+                <div key={itemLabel} className="flex flex-col md:flex-row md:items-center gap-4 py-2 border-b border-gray-50 last:border-0">
+                  <div className="flex items-center gap-3 md:w-2/5 min-w-[200px]">
+                    <div className="relative flex items-center">
+                      <input
+                        type="checkbox"
+                        id={`check-${idx}`}
+                        checked={isChecked}
+                        onChange={(e) => {
+                          const newList = [...listData];
+                          const existingIdx = newList.findIndex(d => d.name === itemLabel);
+                          if (existingIdx >= 0) {
+                            newList[existingIdx] = { ...newList[existingIdx], checked: e.target.checked };
+                          } else {
+                            newList.push({ name: itemLabel, checked: e.target.checked, description: '' });
+                          }
+                          handleFieldChange(sectionId, field.name, newList);
+                        }}
+                        className="w-5 h-5 text-emerald-600 border-gray-300 rounded focus:ring-emerald-500 cursor-pointer transition-all"
+                      />
+                    </div>
+                    <label htmlFor={`check-${idx}`} className={`text-sm font-medium transition-colors cursor-pointer ${isChecked ? 'text-emerald-700' : 'text-gray-600 hover:text-gray-900'}`}>
+                      {itemLabel}
+                    </label>
+                  </div>
+
+                  {isChecked && (
+                    <div className="flex-1 animate-in fade-in slide-in-from-left-2 duration-200">
+                      <input
+                        type="text"
+                        placeholder="Ex: Ack/RC No, Applied date, Commencement date, Expiry, Present Status, etc"
+                        value={itemData.description || ''}
+                        onChange={(e) => {
+                          const newList = [...listData];
+                          const existingIdx = newList.findIndex(d => d.name === itemLabel);
+                          if (existingIdx >= 0) {
+                            newList[existingIdx] = { ...newList[existingIdx], description: e.target.value };
+                          } else {
+                            newList.push({ name: itemLabel, checked: true, description: e.target.value });
+                          }
+                          handleFieldChange(sectionId, field.name, newList);
+                        }}
+                        className="w-full px-3 py-2 text-sm border border-emerald-100 bg-emerald-50/30 rounded-md focus:outline-none focus:ring-1 focus:ring-emerald-400 focus:border-emerald-400 placeholder-teal-300"
+                      />
+                    </div>
+                  )}
+                  {!isChecked && <div className="flex-1 hidden md:block text-xs text-gray-400 italic">
+                    (Ex : Ack/RC No, Applied date, Present Status, etc)
+                  </div>}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
     if (field.dependsOn) {
       const depValue = currentSectionData[field.dependsOn.field];
       if (depValue !== field.dependsOn.value) return null;
@@ -631,7 +728,8 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
                         <input
                           type="text"
                           placeholder={sub.label}
-                          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-purple-500 focus:border-purple-500"
+                          readOnly={sub.readOnly}
+                          className={`w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-purple-500 focus:border-purple-500 ${sub.readOnly ? 'bg-gray-100 text-gray-500 cursor-not-allowed' : ''}`}
                           value={item[sub.name] || ''}
                           onChange={(e) => handleGroupListChange(sectionId, field.name, idx, sub.name, e.target.value)}
                         />
@@ -639,29 +737,33 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
                     </div>
                   ))}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => removeGroupItem(sectionId, field.name, idx)}
-                  className="absolute top-4 right-4 text-red-400 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-full transition-colors"
-                  title="Remove Item"
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
+                {!field.isFixed && (
+                  <button
+                    type="button"
+                    onClick={() => removeGroupItem(sectionId, field.name, idx)}
+                    className="absolute top-4 right-4 text-red-400 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-full transition-colors"
+                    title="Remove Item"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                )}
               </div>
             ))}
           </div>
-          <button
-            type="button"
-            onClick={() => addGroupItem(sectionId, field.name)}
-            className="flex items-center gap-2 text-sm text-purple-600 hover:text-purple-700 font-medium px-2 py-1 rounded hover:bg-purple-50 transition-colors"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-            </svg>
-            Add {field.label}
-          </button>
+          {!field.isFixed && (
+            <button
+              type="button"
+              onClick={() => addGroupItem(sectionId, field.name)}
+              className="flex items-center gap-2 text-sm text-purple-600 hover:text-purple-700 font-medium px-2 py-1 rounded hover:bg-purple-50 transition-colors"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              </svg>
+              Add {field.label}
+            </button>
+          )}
         </div>
       );
     }

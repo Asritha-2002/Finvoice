@@ -20,6 +20,7 @@ import {
   clearGeneratedExcel,
   setFormData,
   clearFormData,
+  selectFormData,
 } from '../store/slices/reportSlice';
 import { Button, Card, Loading } from '../components/common';
 import FRCC1Form from '../components/forms/FRCC1Form';
@@ -49,11 +50,19 @@ const GeneratePage = () => {
   const generatedExcel = useSelector(selectGeneratedExcel);
   const loading = useSelector(selectTemplateLoading);
   const reportLoading = useSelector(selectReportLoading);
+  const reduxFormData = useSelector(selectFormData);
   
   const [isProcessing, setIsProcessing] = useState(false);
   const [showSectionSelector, setShowSectionSelector] = useState(false);
   const [tempFormData, setTempFormData] = useState(null);
   const hasMounted = useRef(false);
+
+  // Initialize tempFormData from Redux if it exists on mount
+  useEffect(() => {
+    if (reduxFormData && Object.keys(reduxFormData).length > 0) {
+      setTempFormData(reduxFormData);
+    }
+  }, [reduxFormData]);
 
   useEffect(() => {
     if (templateId) {
@@ -64,7 +73,14 @@ const GeneratePage = () => {
     }
     console.log('🧹 GeneratePage - clearing any existing Excel data for fresh start');
     dispatch(clearGeneratedExcel());
-    dispatch(clearFormData());
+    // Only clear form data if it's a completely different template or No data exists
+    // Actually, usually we clear it when entering from Dashboard for the first time.
+    // However, if the user "comes back" to this page from elsewhere, we might want to keep it.
+    // The user's specific complaint is about losing data when clicking "Back" in the generator itself.
+    // So let's NOT clear form data on every mount if it exists.
+    if (!reduxFormData || Object.keys(reduxFormData).length === 0) {
+        dispatch(clearFormData());
+    }
     hasMounted.current = true;
   }, [templateId, dispatch]);
 
@@ -125,7 +141,9 @@ const GeneratePage = () => {
 
   const handleFormSubmit = (formData) => {
     // Stage 1: Capture Excel Form Data and show Section Selector
+    console.log('📝 [GeneratePage] Stage 1 Form Submit, saving to Redux:', formData);
     setTempFormData(formData);
+    dispatch(setFormData(formData)); // Save to Redux immediately
     setShowSectionSelector(true);
     window.scrollTo(0, 0);
   };
@@ -363,6 +381,7 @@ const GeneratePage = () => {
             templateId={templateId}
             onFormDataChange={handleFormDataChange}
             isProcessing={isProcessing}
+            initialData={tempFormData}
           />
         )}
         {(templateId === 'frcc2' || templateId === 'Format CC2') && (
@@ -371,6 +390,7 @@ const GeneratePage = () => {
             templateId={templateId}
             onFormDataChange={handleFormDataChange}
             isProcessing={isProcessing}
+            initialData={tempFormData}
           />
         )}
         {(templateId === 'frcc3' || templateId === 'Format CC3') && (
@@ -378,8 +398,8 @@ const GeneratePage = () => {
             onSubmit={handleFormSubmit}
             templateId={templateId}
             onFormDataChange={handleFormDataChange}
-            
-isProcessing={isProcessing}
+            isProcessing={isProcessing}
+            initialData={tempFormData}
           />
         )}
         {(templateId === 'frcc4' || templateId === 'Format CC4') && (
@@ -388,6 +408,7 @@ isProcessing={isProcessing}
             templateId={templateId}
             onFormDataChange={handleFormDataChange}
             isProcessing={isProcessing}
+            initialData={tempFormData}
           />
         )}
         {(templateId === 'frcc5' || templateId === 'Format CC5') && (
@@ -396,6 +417,7 @@ isProcessing={isProcessing}
             templateId={templateId}
             onFormDataChange={handleFormDataChange}
             isProcessing={isProcessing}
+            initialData={tempFormData}
           />
         )}
         {(templateId === 'frcc6' || templateId === 'Format CC6') && (
@@ -404,6 +426,7 @@ isProcessing={isProcessing}
             templateId={templateId}
             onFormDataChange={handleFormDataChange}
             isProcessing={isProcessing}
+            initialData={tempFormData}
           />
         )}
         {(templateId === 'TERM_LOAN_SERVICE_WITHOUT_STOCK') && (
@@ -412,6 +435,7 @@ isProcessing={isProcessing}
             templateId={templateId}
             onFormDataChange={handleFormDataChange}
             isProcessing={isProcessing}
+            initialData={tempFormData}
           />
         )}
         {(templateId === 'TERM_LOAN_MANUFACTURING_SERVICE_WITH_STOCK') && (
@@ -420,6 +444,7 @@ isProcessing={isProcessing}
             templateId={templateId}
             onFormDataChange={handleFormDataChange}
             isProcessing={isProcessing}
+            initialData={tempFormData}
           />
         )}
         {(templateId === 'TERM_LOAN_CC') && (
@@ -428,6 +453,7 @@ isProcessing={isProcessing}
             templateId={templateId}
             onFormDataChange={handleFormDataChange}
             isProcessing={isProcessing}
+            initialData={tempFormData}
           />
         )}
         {templateId && 

@@ -39,7 +39,7 @@ const ASSET_SECTIONS_DEFAULT = {
   'Furniture and Fittings': { start: 189, end: 198, loanCell: 'k34' },
   'Vehicles': { start: 199, end: 207, loanCell: 'k35' },
   'Live stock': { start: 208, end: 217, loanCell: 'k36' },
-  'Other Assets': { start: 218, end: 227, loanCell: 'k37' },
+  'Other Assets (Nil Depreciation)': { start: 218, end: 227, loanCell: 'k37' },
   'Other Assets (Including Amortisable Assets)': { start: 228, end: 236, loanCell: 'k38' },
   'Non Current Assets (Deposits , Advances etc)': { start: 237, end: 245, loanCell: 'k39' }
 };
@@ -55,7 +55,7 @@ const ASSET_SECTIONS_TENURE_GT7 = {
   'Furniture and Fittings': { start: 201, end: 210, loanCell: 'k34' },
   'Vehicles': { start: 211, end: 219, loanCell: 'k35' },
   'Live stock': { start: 220, end: 229, loanCell: 'k36' },
-  'Other Assets': { start: 230, end: 239, loanCell: 'k37' },
+  'Other Assets (Nil Depreciation)': { start: 230, end: 239, loanCell: 'k37' },
   'Other Assets (Including Amortisable Assets)': { start: 240, end: 248, loanCell: 'k38' },
   'Non Current Assets (Deposits , Advances etc)': { start: 249, end: 257, loanCell: 'k39' }
 };
@@ -907,11 +907,11 @@ const FRTermLoanCCForm = ({
 
   const sections = [
     { key: 'general', title: 'General Information', icon: BuildingOfficeIcon },
-    { key: 'employment', title: 'Expected Employment Generation', icon: DocumentTextIcon },
     { key: 'term', title: 'Means of Finance details', icon: CurrencyDollarIcon },
+    { key: 'assets', title: 'cost of the project', icon: BuildingOfficeIcon },
+    { key: 'cost', title: 'working capital requirement', icon: CurrencyDollarIcon },
+    { key: 'employment', title: 'Expected Employment Generation', icon: DocumentTextIcon },
     { key: 'indirect', title: 'Indirect Expenses Increment', icon: ChartBarIcon },
-    { key: 'assets', title: 'Schedule for Assets', icon: BuildingOfficeIcon },
-    { key: 'cost', title: 'Cost of Project details', icon: CurrencyDollarIcon },
     { key: 'expenses', title: 'Schedule for Indirect Expenses (Per Month)', icon: ChartBarIcon }
   ];
 

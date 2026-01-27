@@ -32,7 +32,7 @@ const ASSET_SECTIONS_DEFAULT = {
   'Furniture and Fittings': { start: 175, end: 184, loanCell: 'k34' },
   'Vehicles': { start: 185, end: 194, loanCell: 'k35' },
   'Live stock': { start: 195, end: 203, loanCell: 'k36' },
-  'Other Assets': { start: 204, end: 213, loanCell: 'k37' },
+  'Other Assets (Nil Depreciation)': { start: 204, end: 213, loanCell: 'k37' },
   'Other Assets (Including Amortisable Assets)': { start: 214, end: 223, loanCell: 'k38' },
   'Non Current Assets (Deposits , Advances etc)': { start: 224, end: 233, loanCell: 'k39' }
 };
@@ -48,7 +48,7 @@ const ASSET_SECTIONS_TENURE_GT7 = {
   'Furniture and Fittings': { start: 187, end: 196, loanCell: 'k34' },
   'Vehicles': { start: 197, end: 206, loanCell: 'k35' },
   'Live stock': { start: 207, end: 215, loanCell: 'k36' },
-  'Other Assets': { start: 216, end: 225, loanCell: 'k37' },
+  'Other Assets (Nil Depreciation)': { start: 216, end: 225, loanCell: 'k37' },
   'Other Assets(Nil Depreciation)': { start: 226, end: 235, loanCell: 'k38' },
   'Non Current Assets (Deposits , Advances etc)': { start: 236, end: 245, loanCell: 'k39' }
 };
@@ -369,10 +369,10 @@ const FRTermLoanForm = ({
 
   const sections = [
     { key: 'general', title: 'General Information', icon: DocumentTextIcon },
-    { key: 'employment', title: 'Expected Employment Generation', icon: ChartBarIcon },
-    { key: 'term', title: 'Term Loan Details', icon: CreditCardIcon },
-    { key: 'indirect', title: 'Indirect Expenses Increment', icon: CurrencyDollarIcon },
+    { key: 'term', title: 'Means of Finance details', icon: CreditCardIcon },
     { key: 'assets', title: 'Schedule for Assets', icon: BuildingOfficeIcon },
+    { key: 'employment', title: 'Expected Employment Generation', icon: ChartBarIcon },
+    { key: 'indirect', title: 'Indirect Expenses Increment', icon: CurrencyDollarIcon },
     { key: 'expenses', title: 'Schedule for Indirect Expenses (Per Month)', icon: CurrencyDollarIcon }
   ];
 

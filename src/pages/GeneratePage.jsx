@@ -7,6 +7,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useAuth } from '../hooks';
+import finvoisLogo from '../assets/finvois.png';
 import {
   fetchTemplateById,
   selectSelectedTemplate,
@@ -256,9 +257,11 @@ const GeneratePage = () => {
               onClick={handleBackToDashboard}
               className="flex items-center gap-3 hover:opacity-80 transition-opacity"
             >
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #9333ea 0%, #7c3aed 100%)' }}>
-                <DocumentTextIcon className="w-6 h-6 text-white" />
-              </div>
+              <img
+                src={finvoisLogo}
+                alt="Finvois Logo"
+                className="h-10 w-auto"
+              />
               <span style={{ fontFamily: 'Manrope, sans-serif', fontSize: '20px', fontWeight: '700' }} className="text-gray-900">
                 CA Excel
               </span>

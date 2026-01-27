@@ -6,6 +6,7 @@
 import React, { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks';
+import finvoisLogo from '../../assets/finvois.png';
 import {
   HomeIcon,
   DocumentTextIcon,
@@ -54,7 +55,11 @@ const AgentLayout = ({ children, activeTab }) => {
         {/* Logo/Header */}
         <div className="h-16 flex items-center justify-between px-4 border-b border-gray-200">
           {sidebarOpen && (
-            <span className="text-xl font-bold text-green-600">CA Agent</span>
+            <img
+              src={finvoisLogo}
+              alt="Finvois Logo"
+              className="h-8 w-auto"
+            />
           )}
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}

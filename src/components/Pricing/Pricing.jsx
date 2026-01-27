@@ -18,12 +18,12 @@ const Pricing = () => {
                 <FileText className="w-6 h-6 text-white" />
               </div>
               <span className="text-xl font-bold text-gray-900 font-['Manrope']">
-                DPR Platform
+                Finvois
               </span>
             </Link>
-            
-            <Link 
-              to="/" 
+
+            <Link
+              to="/"
               className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors font-['Inter']"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -47,7 +47,7 @@ const Pricing = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
             {plans.map((plan, idx) => (
-              <div 
+              <div
                 key={idx}
                 className={`relative bg-white rounded-2xl border-2 \${
                   plan.popular ? 'border-purple-600 shadow-2xl scale-105' : 'border-gray-200'
@@ -59,7 +59,7 @@ const Pricing = () => {
                   </div>
                 )}
 
-                     {plan.savings && (
+                {plan.savings && (
                   <div className="absolute top-6 right-6 px-3 py-1 bg-green-100 text-green-700 text-xs font-bold rounded-full font-['Manrope']">
                     {plan.savings}
                   </div>
@@ -87,11 +87,10 @@ const Pricing = () => {
                   ))}
                 </ul>
 
-                <button className={`w-full py-4 rounded-lg font-['Manrope'] font-semibold text-lg transition-all duration-300 ${
-                  plan.popular 
-                    ? 'bg-purple-600 hover:bg-purple-700 text-white shadow-lg' 
+                <button className={`w-full py-4 rounded-lg font-['Manrope'] font-semibold text-lg transition-all duration-300 ${plan.popular
+                    ? 'bg-purple-600 hover:bg-purple-700 text-white shadow-lg'
                     : 'bg-gray-100 hover:bg-gray-200 text-gray-900'
-                }`}>
+                  }`}>
                   {plan.cta}
                 </button>
               </div>
@@ -113,4 +112,4 @@ const Pricing = () => {
 
 export default Pricing;
 
-                
+

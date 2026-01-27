@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { useAuth } from '../hooks';
+import finvoisLogo from '../assets/finvois.png';
 import FRCC1Form from '../components/forms/FRCC1Form';
 import toast from 'react-hot-toast';
 import { selectFormData, applyFormData, setFormData, clearGeneratedExcel } from '../store/slices/reportSlice';
@@ -101,12 +102,12 @@ const FRCC1FormPage = () => {
               onClick={handleBackToDashboard}
               className="flex items-center gap-3 hover:opacity-80 transition-opacity"
             >
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #9333ea 0%, #7c3aed 100%)' }}>
-                <DocumentTextIcon className="w-6 h-6 text-white" />
-              </div>
-              <span style={{ fontFamily: 'Manrope, sans-serif', fontSize: '20px', fontWeight: '700' }} className="text-gray-900">
-                CA Excel
-              </span>
+              <img
+                src={finvoisLogo}
+                alt="Finvois Logo"
+                className="h-10 w-auto"
+              />
+  
             </button>
 
             {/* Right side - Actions */}

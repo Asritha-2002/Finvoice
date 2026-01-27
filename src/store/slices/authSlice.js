@@ -115,9 +115,11 @@ const authSlice = createSlice({
       .addCase(register.fulfilled, (state, action) => {
         state.loading = false;
         if (action.payload.success && action.payload.data) {
-          state.user = action.payload.data.user;
-          state.token = action.payload.data.token;
-          state.isAuthenticated = true;
+          // Registration successful - user needs to verify email before authentication
+          // Don't set isAuthenticated=true here - that should only happen after login
+          state.user = null; // Clear any partial user data
+          state.token = null; // Clear any token
+          state.isAuthenticated = false; // Keep user unauthenticated until email verification and login
         }
         state.error = null;
       })

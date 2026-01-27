@@ -16,7 +16,7 @@ const Footer = () => {
                 <FileText className="w-6 h-6 text-white" />
               </div>
               <span className="text-xl font-bold font-['Manrope']">
-                DPR Platform
+                Finvois
               </span>
             </div>
             <p className="text-gray-400 font-['Inter'] mb-6 leading-relaxed">
@@ -47,9 +47,9 @@ const Footer = () => {
 
             <div className="flex gap-4">
               {footer.social.map((social, idx) => (
-                <a 
+                <a
                   key={idx}
-                  href="#" 
+                  href="#"
                   className="w-10 h-10 bg-gray-800 hover:bg-gray-700 rounded-lg flex items-center justify-center text-gray-400 hover:text-white transition-colors"
                 >
                   <span className="text-sm font-bold">{social.charAt(0)}</span>
@@ -66,8 +66,8 @@ const Footer = () => {
               <ul className="space-y-3 font-['Inter']">
                 {section.links.map((link, linkIdx) => (
                   <li key={linkIdx}>
-                    <Link 
-                      to={link.href} 
+                    <Link
+                      to={link.href}
                       className="text-gray-400 hover:text-white transition-colors"
                     >
                       {link.label}
@@ -86,9 +86,9 @@ const Footer = () => {
             </p>
             <div className="flex gap-6 font-['Inter'] text-sm">
               {footer.legal.map((item, idx) => (
-                <Link 
+                <Link
                   key={idx}
-                  to={item.href} 
+                  to={item.href}
                   className="text-gray-400 hover:text-white transition-colors"
                 >
                   {item.label}

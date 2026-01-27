@@ -8,6 +8,7 @@ import React, { useState } from 'react';
 import { NavLink, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../hooks';
 import NotificationBell from '../common/NotificationBell';
+import finvoisLogo from '../../assets/finvois.png';
 import {
   LayoutDashboard,
   Users,
@@ -72,13 +73,12 @@ const AdminLayout = ({ children }) => {
                 {sidebarOpen ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
               </button>
               <Link to="/admin/dashboard" className="flex items-center gap-2 text-gray-900">
-                <div className="w-9 h-9 bg-gradient-to-br from-purple-600 to-blue-600 rounded-lg flex items-center justify-center shadow-md">
-                  <FileText className="w-5 h-5 text-white" />
-                </div>
-                <div>
-                  <h1 className="text-xl font-bold font-['Manrope']">CA Excel</h1>
-                  <span className="text-xs text-purple-600 font-medium">Admin Panel</span>
-                </div>
+                <img
+                  src={finvoisLogo}
+                  alt="Finvois Logo"
+                  className="h-9 w-auto"
+                />
+                
               </Link>
             </div>
 

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { FileText, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import landingData from "../../data/landingData.json";
+import finvoisLogo from "../../assets/finvois.png";
 import Hero from "./components/Hero";
 import Features from "./components/Features";
 import HowItWorks from "./components/HowItWorks";
@@ -58,12 +59,11 @@ const Landing = () => {
         <div className="max-w-7xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <Link to="/" className="flex items-center gap-2">
-              <div className="w-10 h-10 bg-gradient-to-br from-purple-600 to-purple-700 rounded-xl flex items-center justify-center">
-                <FileText className="w-6 h-6 text-white" />
-              </div>
-              <span className="text-xl font-bold text-gray-900 font-['Manrope']">
-                {navigation.logo}
-              </span>
+              <img
+                src={finvoisLogo}
+                alt="Finvois Logo"
+                className="h-10 w-auto"
+              />
             </Link>
 
             <div className="hidden md:flex items-center gap-8 font-['Inter']">

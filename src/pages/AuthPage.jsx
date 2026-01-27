@@ -6,6 +6,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../hooks';
+import finvoisLogo from '../assets/finvois.png';
 import toast from 'react-hot-toast';
 
 const AuthPage = () => {
@@ -14,12 +15,12 @@ const AuthPage = () => {
   const { login, register, loading: authLoading, error, clearError } = useAuth();
   const [activeTab, setActiveTab] = useState('login');
   const [isVmLoading, setIsVmLoading] = useState(false);
-  
+
   const [loginData, setLoginData] = useState({
     email: '',
     password: '',
   });
-  
+
   const [registerData, setRegisterData] = useState({
     name: '',
     email: '',
@@ -76,15 +77,15 @@ const AuthPage = () => {
 
     try {
       setIsVmLoading(true);
-      
+
       let isReady = false;
       let retries = 0;
-      const maxRetries = 10; 
+      const maxRetries = 10;
 
       while (!isReady && retries < maxRetries) {
         try {
           const vmResponse = await startVm();
-          
+
           if (vmResponse.status === 'running') {
             isReady = true;
           } else {
@@ -110,13 +111,13 @@ const AuthPage = () => {
       console.log('🔐 Attempting login with:', { email: loginData.email });
       const result = await login(loginData);
       console.log('✅ Login result:', result);
-      
+
       toast.success('Login successful!');
-      
+
       // Redirect based on user role
       const userRole = result?.data?.user?.role || result?.role;
       console.log('🔄 User role:', userRole);
-      
+
       if (userRole === 'admin') {
         console.log('🔄 Redirecting to admin dashboard...');
         navigate('/admin/dashboard', { replace: true });
@@ -127,7 +128,7 @@ const AuthPage = () => {
         console.log('🔄 Redirecting to user dashboard...');
         navigate('/dashboard', { replace: true });
       }
-      
+
     } catch (err) {
       console.error('❌ Login error:', err);
       const errorMessage = typeof err === 'string' ? err : (err?.message || 'Login failed');
@@ -137,13 +138,13 @@ const AuthPage = () => {
 
   const handleRegister = async (e) => {
     e.preventDefault();
-    
+
     // Validation
     if (registerData.password !== registerData.confirmPassword) {
       toast.error('Passwords do not match');
       return;
     }
-    
+
     if (registerData.password.length < 6) {
       toast.error('Password must be at least 6 characters');
       return;
@@ -151,7 +152,7 @@ const AuthPage = () => {
 
     try {
       await register(registerData);
-      toast.success('Registration successful! Please check your email for verification.');
+      toast.success('Registration successful! Please check your email and verify your account before logging in.');
       setActiveTab('login');
       setRegisterData({
         name: '',
@@ -174,14 +175,14 @@ const AuthPage = () => {
       <header className="fixed top-0 left-0 right-0 z-50 bg-white/20 backdrop-blur-lg border-b border-white/30">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3 hover:cursor-pointer">
-            <div className="w-10 h-10 bg-gradient-to-br from-purple-600 to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
-              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-            </div>
-            <h1 className="text-xl font-bold text-gray-800 font-['Manrope']" >CA Excel</h1>
+            <img
+              src={finvoisLogo}
+              alt="Finvois Logo"
+              className="h-10 w-auto"
+            />
+
           </div>
-          
+
           <div className="text-gray-700 text-sm font-['Inter']">
             {activeTab === 'login' ? (
               <>
@@ -200,7 +201,7 @@ const AuthPage = () => {
                   onClick={() => setActiveTab('login')}
                   className="text-purple-600 font-semibold hover:text-purple-700"
                 >
-                  Log 
+                  Log
                   in
                 </button>
               </>
@@ -218,14 +219,7 @@ const AuthPage = () => {
         {/* Changed max-w-md to max-w-2xl for register form */}
         <div className={`w-full ${activeTab === 'register' ? 'max-w-3xl' : 'max-w-md'} items-center relative z-10 transition-all duration-300`}>
           {/* Mobile Logo */}
-          <div className="lg:hidden text-center mb-6">
-            <div className="inline-block w-16 h-16 bg-gradient-to-br from-purple-600 to-blue-600 rounded-2xl flex items-center justify-center mb-4 shadow-xl">
-              <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-            </div>
-            <h1 className="text-3xl font-bold text-gray-900 font-['Manrope']">CA Excel</h1>
-          </div>
+        
 
           <div className="bg-white rounded-3xl shadow-2xl p-8 backdrop-blur-lg bg-opacity-90">
             <div className="text-center mb-6">
@@ -233,8 +227,8 @@ const AuthPage = () => {
                 {activeTab === 'login' ? 'Log in to your account' : 'Create your account'}
               </h2>
               <p className="text-gray-600 font-['Inter'] mt-2">
-                {activeTab === 'login' 
-                  ? 'Welcome back! Please enter your details.' 
+                {activeTab === 'login'
+                  ? 'Welcome back! Please enter your details.'
                   : 'Get started with your free account today.'}
               </p>
             </div>
@@ -270,7 +264,7 @@ const AuthPage = () => {
                     className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all font-['Inter']"
                   />
                 </div>
-                
+
                 <div className="flex items-center justify-between text-sm">
                   <label className="flex items-center">
                     <input type="checkbox" className="mr-2 rounded" />
@@ -286,7 +280,7 @@ const AuthPage = () => {
                     {typeof error === 'string' ? error : (error.message || 'Login failed')}
                   </div>
                 )}
-                
+
                 <button
                   type="submit"
                   disabled={authLoading || isVmLoading}
@@ -421,13 +415,13 @@ const AuthPage = () => {
                     {typeof error === 'string' ? error : (error.message || 'Registration failed')}
                   </div>
                 )}
-                
+
                 <button
                   type="submit"
-                  disabled={loading}
+                  disabled={authLoading}
                   className="w-full bg-black text-white py-3 rounded-xl font-semibold hover:from-purple-700 hover:to-blue-700 transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed font-['Manrope']"
                 >
-                  {loading ? 'Creating Account...' : 'Create Account'}
+                  {authLoading ? 'Creating Account...' : 'Create Account'}
                 </button>
               </form>
             )}
@@ -440,7 +434,8 @@ const AuthPage = () => {
       </div>
 
       {/* Add animation styles */}
-      <style dangerouslySetInnerHTML={{ __html: `
+      <style dangerouslySetInnerHTML={{
+        __html: `
         @keyframes blob {
           0% {
             transform: translate(0px, 0px) scale(1);

@@ -8,6 +8,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useAuth } from '../hooks';
 import ReactDOM from 'react-dom/client';
+import finvoisLogo from '../assets/finvois.png';
 import {
   fetchReports,
   selectReports,
@@ -377,10 +378,12 @@ const ReportsPage = () => {
           <div className="flex justify-between items-center h-16">
             {/* Logo and Title */}
             <Link to="/dashboard" className="flex items-center gap-2 text-gray-900">
-              <div className="w-9 h-9 bg-gradient-to-br from-purple-600 to-blue-600 rounded-lg flex items-center justify-center shadow-md">
-                <FileText className="w-5 h-5 text-white" />
-              </div>
-              <h1 className="text-xl font-bold font-['Manrope']">CA Excel</h1>
+              <img
+                src={finvoisLogo}
+                alt="Finvois Logo"
+                className="h-9 w-auto"
+              />
+          
             </Link>
 
             {/* User Info and Actions */}

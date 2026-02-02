@@ -20,6 +20,7 @@ import {
   selectReportLoading,
   clearGeneratedExcel,
   setFormData,
+  setRelatedDocuments,
   clearFormData,
   selectFormData,
 } from '../store/slices/reportSlice';
@@ -155,10 +156,15 @@ const GeneratePage = () => {
     
     // Merge original form data with selected sections and prompts data
     // sectionData contains { selected_sections, prompts_data }
+    const { related_documents, ...sectionDataWithoutDocs } = sectionData || {};
     const finalFormData = {
         ...tempFormData,
-        ...sectionData 
+        ...sectionDataWithoutDocs
     };
+
+    if (related_documents) {
+      dispatch(setRelatedDocuments(related_documents));
+    }
 
     // Save final merged data to Redux so it's available in Stage 1
     dispatch(setFormData(finalFormData));

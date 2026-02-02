@@ -274,6 +274,8 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
   const [sectionData, setSectionData] = useState({});
   const [expandedSection, setExpandedSection] = useState(null);
 
+  const [relatedDocuments, setRelatedDocuments] = useState([]);
+
   const [hiddenFields, setHiddenFields] = useState({});
 
   const fillTestData = () => {
@@ -855,8 +857,26 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
   const handleSubmit = () => {
     onSubmit({
       selected_sections: selectedSections,
-      prompts_data: sectionData
+      prompts_data: sectionData,
+      related_documents: relatedDocuments
     });
+  };
+
+  const addRelatedDocument = () => {
+    setRelatedDocuments((prev) => ([
+      ...prev,
+      { title: '', file: null }
+    ]));
+  };
+
+  const updateRelatedDocument = (index, key, value) => {
+    setRelatedDocuments((prev) => prev.map((doc, i) => (
+      i === index ? { ...doc, [key]: value } : doc
+    )));
+  };
+
+  const removeRelatedDocument = (index) => {
+    setRelatedDocuments((prev) => prev.filter((_, i) => i !== index));
   };
 
   return (
@@ -947,6 +967,66 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
                 </div>
               ))}
             </div>
+          </div>
+
+          {/* Related Documents */}
+          <div className="border-t border-gray-200 px-6 py-5 bg-gray-50">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h3 className="text-base font-semibold text-gray-900">Related Documents</h3>
+                <p className="text-xs text-gray-500">Add PDFs to be appended after the final report.</p>
+              </div>
+              <button
+                type="button"
+                onClick={addRelatedDocument}
+                className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-purple-700 bg-purple-50 border border-purple-100 rounded-md hover:bg-purple-100"
+              >
+                <span className="text-sm">+</span>
+                Add Document
+              </button>
+            </div>
+
+            {relatedDocuments.length === 0 ? (
+              <div className="text-sm text-gray-500 italic">No related documents added.</div>
+            ) : (
+              <div className="space-y-3">
+                {relatedDocuments.map((doc, idx) => (
+                  <div key={idx} className="grid grid-cols-12 gap-3 items-center bg-white border border-gray-200 rounded-lg p-3">
+                    <div className="col-span-12 md:col-span-5">
+                      <label className="block text-xs font-medium text-gray-600 mb-1">Document Title</label>
+                      <input
+                        type="text"
+                        value={doc.title}
+                        onChange={(e) => updateRelatedDocument(idx, 'title', e.target.value)}
+                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-purple-500"
+                        placeholder="Enter document title"
+                      />
+                    </div>
+                    <div className="col-span-12 md:col-span-6">
+                      <label className="block text-xs font-medium text-gray-600 mb-1">Upload PDF</label>
+                      <input
+                        type="file"
+                        accept="application/pdf,.pdf"
+                        onChange={(e) => updateRelatedDocument(idx, 'file', e.target.files?.[0] || null)}
+                        className="w-full text-sm"
+                      />
+                      {doc.file && (
+                        <p className="text-xs text-gray-500 mt-1">{doc.file.name}</p>
+                      )}
+                    </div>
+                    <div className="col-span-12 md:col-span-1 flex md:justify-end">
+                      <button
+                        type="button"
+                        onClick={() => removeRelatedDocument(idx)}
+                        className="text-xs text-red-600 hover:text-red-700"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Footer Actions */}

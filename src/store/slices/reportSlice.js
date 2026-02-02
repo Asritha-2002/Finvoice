@@ -12,6 +12,7 @@ const initialState = {
   loading: false,
   error: null,
   formData: null, // Store form data during wizard process
+  relatedDocuments: []
 };
 
 // ============================================================================
@@ -127,6 +128,12 @@ const reportSlice = createSlice({
     },
     setCurrentReport: (state, action) => {
       state.currentReport = action.payload;
+    },
+    setRelatedDocuments: (state, action) => {
+      state.relatedDocuments = action.payload || [];
+    },
+    clearRelatedDocuments: (state) => {
+      state.relatedDocuments = [];
     },
   },
   extraReducers: (builder) => {
@@ -301,6 +308,8 @@ export const {
   clearFormData,
   clearGeneratedExcel,
   setCurrentReport,
+  setRelatedDocuments,
+  clearRelatedDocuments,
 } = reportSlice.actions;
 
 export default reportSlice.reducer;
@@ -312,3 +321,4 @@ export const selectGeneratedExcel = (state) => state.report.generatedExcel;
 export const selectFormData = (state) => state.report.formData;
 export const selectReportLoading = (state) => state.report.loading;
 export const selectReportError = (state) => state.report.error;
+export const selectRelatedDocuments = (state) => state.report.relatedDocuments;

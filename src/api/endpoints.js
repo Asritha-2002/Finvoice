@@ -244,6 +244,20 @@ export const reportAPI = {
     const response = await apiClient.post(`/reports/${reportId}/verify-payment`, paymentData);
     return response.data;
   },
+
+  // Upload related documents (PDFs only)
+  uploadRelatedDocuments: async (reportId, formData) => {
+    const response = await apiClient.post(`/reports/${reportId}/related-documents`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+    return response.data;
+  },
+
+  // List related documents
+  getRelatedDocuments: async (reportId) => {
+    const response = await apiClient.get(`/reports/${reportId}/related-documents`);
+    return response.data;
+  },
 };
 
 // ============================================================================

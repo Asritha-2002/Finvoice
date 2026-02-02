@@ -11,6 +11,7 @@ import { Button, Loading, PaymentModal, AnalysisSheetsModal } from "../component
 import { reportAPI } from "../api/endpoints";
 import { deductAICredits } from "../store/slices/walletSlice";
 import { applyFinalEdits } from "../store/slices/reportSlice";
+import { selectRelatedDocuments, clearRelatedDocuments } from '../store/slices/reportSlice';
 import toast from "react-hot-toast";
 
 const Stage1Page = () => {
@@ -76,6 +77,7 @@ const Stage1Page = () => {
   const htmlContent = generatedExcel?.data?.htmlContent;
   const htmlJsonData = generatedExcel?.data?.htmlJsonData; // JSON data extracted from HTML
   const generatedFileName = generatedExcel?.data?.fileName;
+  const relatedDocuments = useSelector(selectRelatedDocuments);
 
   const parseNumericValue = useCallback((rawValue) => {
     if (rawValue === null || rawValue === undefined) {
@@ -597,6 +599,25 @@ const Stage1Page = () => {
 
   const handlePaymentSuccess = async (paymentData) => {
     console.log('✅ Payment successful:', paymentData);
+    if (relatedDocuments && relatedDocuments.length > 0) {
+      try {
+        const uploadFormData = new FormData();
+        relatedDocuments.forEach((doc) => {
+          if (doc.file) {
+            uploadFormData.append('files', doc.file);
+            uploadFormData.append('titles', doc.title || doc.file.name);
+          }
+        });
+
+        await reportAPI.uploadRelatedDocuments(paymentData.report_id, uploadFormData);
+        dispatch(clearRelatedDocuments());
+      } catch (error) {
+        console.error('Error uploading related documents:', error);
+        toast.error('Failed to upload related documents');
+        return;
+      }
+    }
+
     // Store the paid report_id to link the generation
     await generateReport(paymentData.report_id, analysisData);
   };

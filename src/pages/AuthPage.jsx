@@ -15,6 +15,8 @@ const AuthPage = () => {
   const { login, register, loading: authLoading, error, clearError } = useAuth();
   const [activeTab, setActiveTab] = useState('login');
   const [isVmLoading, setIsVmLoading] = useState(false);
+  const [apiError, setApiError] = useState(null);
+  const [registerErrors, setRegisterErrors] = useState(null);
 
   const [loginData, setLoginData] = useState({
     email: '',
@@ -43,11 +45,14 @@ const AuthPage = () => {
   const handleLoginChange = (e) => {
     setLoginData({ ...loginData, [e.target.name]: e.target.value });
     clearError();
+    setApiError(null);
   };
 
   const handleRegisterChange = (e) => {
     setRegisterData({ ...registerData, [e.target.name]: e.target.value });
     clearError();
+    setApiError(null);
+    setRegisterErrors(null);
   };
 
   /**
@@ -76,6 +81,7 @@ const AuthPage = () => {
     if (isVmLoading || authLoading) return;
 
     try {
+      setApiError(null);
       setIsVmLoading(true);
 
       let isReady = false;
@@ -112,6 +118,14 @@ const AuthPage = () => {
       const result = await login(loginData);
       console.log('✅ Login result:', result);
 
+      // If API returned 200 but indicates failure, show its message
+      if (result && (result.success === false || result.status === 'error')) {
+        const apiMsg = result.message || result?.data?.message || 'Login failed';
+        toast.error(apiMsg);
+        return;
+      }
+
+      setApiError(null);
       toast.success('Login successful!');
 
       // Redirect based on user role
@@ -132,6 +146,8 @@ const AuthPage = () => {
     } catch (err) {
       console.error('❌ Login error:', err);
       const errorMessage = typeof err === 'string' ? err : (err?.message || 'Login failed');
+      // Show API error both as toast and inline
+      setApiError(errorMessage);
       toast.error(errorMessage);
     }
   };
@@ -139,14 +155,44 @@ const AuthPage = () => {
   const handleRegister = async (e) => {
     e.preventDefault();
 
-    // Validation
-    if (registerData.password !== registerData.confirmPassword) {
-      toast.error('Passwords do not match');
+    // Clear previous errors
+    setRegisterErrors(null);
+
+    // Basic client-side validation
+    const email = (registerData.email || '').trim();
+    const phone = (registerData.phone || '').trim();
+    const password = registerData.password || '';
+    const confirmPassword = registerData.confirmPassword || '';
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      const msg = 'Please enter a valid email address.';
+      setRegisterErrors(msg);
+      toast.error(msg);
       return;
     }
 
-    if (registerData.password.length < 6) {
-      toast.error('Password must be at least 6 characters');
+    const phoneRegex = /^\+?\d{7,15}$/; // allows optional + and 7-15 digits
+    if (!phoneRegex.test(phone)) {
+      const msg = 'Please enter a valid phone number (7-15 digits).';
+      setRegisterErrors(msg);
+      toast.error(msg);
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      const msg = 'Passwords do not match.';
+      setRegisterErrors(msg);
+      toast.error(msg);
+      return;
+    }
+
+    // Require minimum 8 characters, at least one letter and one number
+    const pwdRegex = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
+    if (!pwdRegex.test(password)) {
+      const msg = 'Password must be at least 8 characters and include at least one letter and one number.';
+      setRegisterErrors(msg);
+      toast.error(msg);
       return;
     }
 
@@ -275,9 +321,11 @@ const AuthPage = () => {
                   </Link>
                 </div>
 
-                {error && (
+                {(apiError || error) && (
                   <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl font-['Inter'] text-sm">
-                    {typeof error === 'string' ? error : (error.message || 'Login failed')}
+                    {typeof (apiError || error) === 'string'
+                      ? (apiError || error)
+                      : ((apiError || error).message || (apiError || error).error || 'Login failed')}
                   </div>
                 )}
 
@@ -289,7 +337,7 @@ const AuthPage = () => {
                   {authLoading || isVmLoading ? (
                     <div className="flex items-center justify-center gap-2">
                       <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                      <span>{isVmLoading ? 'Initializing Server...' : 'Logging in...'}</span>
+                      <span>Logging in...</span>
                     </div>
                   ) : 'Log In'}
                 </button>
@@ -410,9 +458,11 @@ const AuthPage = () => {
                   </div>
                 </div>
 
-                {error && (
+                {(registerErrors || apiError || error) && (
                   <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl font-['Inter'] text-sm">
-                    {typeof error === 'string' ? error : (error.message || 'Registration failed')}
+                    {typeof (registerErrors || apiError || error) === 'string'
+                      ? (registerErrors || apiError || error)
+                      : ((registerErrors || apiError || error).message || (registerErrors || apiError || error).error || 'Registration failed')}
                   </div>
                 )}
 

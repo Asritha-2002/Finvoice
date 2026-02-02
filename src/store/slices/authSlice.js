@@ -30,6 +30,30 @@ const initialState = {
   error: null,
 };
 
+// Helper to extract a useful error message from various error shapes
+const extractErrorMessage = (err) => {
+  if (!err) return 'An error occurred';
+  if (typeof err === 'string') return err;
+  // If API threw response.data directly, that may contain message or error
+  if (err.message && typeof err.message === 'string') return err.message;
+  if (err.error && typeof err.error === 'string') return err.error;
+  if (err.msg && typeof err.msg === 'string') return err.msg;
+  if (err.message && typeof err.message !== 'string') return JSON.stringify(err.message);
+  if (err.data) {
+    const d = err.data;
+    if (d.message) return d.message;
+    if (d.error) return d.error;
+    return JSON.stringify(d);
+  }
+  if (err.response && err.response.data) {
+    const d = err.response.data;
+    if (d.message) return d.message;
+    if (d.error) return d.error;
+    return JSON.stringify(d);
+  }
+  return 'An error occurred';
+};
+
 // ============================================================================
 // Async Thunks
 // ============================================================================
@@ -41,7 +65,7 @@ export const register = createAsyncThunk(
       const response = await api.auth.register(userData);
       return response;
     } catch (error) {
-      const message = error.response?.data?.message || error.response?.data?.error || error.message || 'Registration failed';
+      const message = extractErrorMessage(error) || 'Registration failed';
       return rejectWithValue(message);
     }
   }
@@ -61,7 +85,7 @@ export const login = createAsyncThunk(
       
       return response;
     } catch (error) {
-      const message = error.response?.data?.message || error.response?.data?.error || error.message || 'Login failed';
+      const message = extractErrorMessage(error) || 'Login failed';
       return rejectWithValue(message);
     }
   }
@@ -74,7 +98,7 @@ export const getProfile = createAsyncThunk(
       const response = await api.auth.getProfile();
       return response;
     } catch (error) {
-      const message = error.response?.data?.message || error.response?.data?.error || error.message || 'Failed to get profile';
+      const message = extractErrorMessage(error) || 'Failed to get profile';
       return rejectWithValue(message);
     }
   }

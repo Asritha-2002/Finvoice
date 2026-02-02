@@ -73,7 +73,7 @@ const EligibilityResult = () => {
               Assessment Details
             </h2>
             <div className="text-gray-700 font-['Inter'] text-lg leading-relaxed whitespace-pre-wrap max-w-4xl mx-auto">
-              {result.completeResponse}
+              <div dangerouslySetInnerHTML={{ __html: result.htmlContent }} />
             </div>
           </div>
 

@@ -269,7 +269,6 @@ const FRTermLoanWithStockForm = ({
     { key: 'term', title: 'Means of Finance details', icon: CreditCardIcon },
     { key: 'assets', title: 'Schedule for Assets', icon: BuildingOfficeIcon },
     { key: 'employment', title: 'Expected Employment Generation', icon: ChartBarIcon },
-    { key: 'indirect', title: 'Indirect Expenses Increment', icon: CurrencyDollarIcon },
     { key: 'expenses', title: 'Schedule for Indirect Expenses (Per Month)', icon: CurrencyDollarIcon }
   ];
 
@@ -424,6 +423,28 @@ const FRTermLoanWithStockForm = ({
       }
 
       return true;
+    }
+
+    if (sectionKey === 'term') {
+      const termValid = required.every(field => {
+        const value = formData[dataKey]?.[field];
+        return value !== undefined && value !== '' && value !== null;
+      });
+      // Validate DSCR from Indirect Expenses Increment
+      const dscr = formData['Indirect Expenses Increment']?.['i56'];
+      const dscrValid = dscr !== undefined && dscr !== '' && dscr !== null;
+
+      return termValid && dscrValid;
+    }
+
+    if (sectionKey === 'expenses') {
+      // Validate Increment percentages
+      const increments = ['h64', 'h65', 'h66', 'h67', 'h68'];
+      const incrementsValid = increments.every(key => {
+        const val = formData['Indirect Expenses Increment']?.[key];
+        return val !== undefined && val !== '' && val !== null;
+      });
+      return incrementsValid;
     }
 
     if (required.length === 0) return true;
@@ -1160,57 +1181,6 @@ const FRTermLoanWithStockForm = ({
                 onChange={(e) => handleFieldChange('Term Loan Details', 'i53', e.target.value)}
               />
             </div>
-          </div>
-        );
-
-      case 'indirect':
-        return (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Employee Related Expenses (percentage)</label>
-              <input
-                type="number" onWheel={(e) => e.target.blur()}
-                className="w-full p-2 border border-gray-300 rounded-md"
-                value={formData['Indirect Expenses Increment']['h64']}
-                onChange={(e) => handleFieldChange('Indirect Expenses Increment', 'h64', e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Administrative & Office Expenses (percentage)</label>
-              <input
-                type="number" onWheel={(e) => e.target.blur()}
-                className="w-full p-2 border border-gray-300 rounded-md"
-                value={formData['Indirect Expenses Increment']['h65']}
-                onChange={(e) => handleFieldChange('Indirect Expenses Increment', 'h65', e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Selling and Distribution Expenses (percentage)</label>
-              <input
-                type="number" onWheel={(e) => e.target.blur()}
-                className="w-full p-2 border border-gray-300 rounded-md"
-                value={formData['Indirect Expenses Increment']['h66']}
-                onChange={(e) => handleFieldChange('Indirect Expenses Increment', 'h66', e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">General Overheads (percentage)</label>
-              <input
-                type="number" onWheel={(e) => e.target.blur()}
-                className="w-full p-2 border border-gray-300 rounded-md"
-                value={formData['Indirect Expenses Increment']['h67']}
-                onChange={(e) => handleFieldChange('Indirect Expenses Increment', 'h67', e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Miscellaneous Expenses (percentage)</label>
-              <input
-                type="number" onWheel={(e) => e.target.blur()}
-                className="w-full p-2 border border-gray-300 rounded-md"
-                value={formData['Indirect Expenses Increment']['h68']}
-                onChange={(e) => handleFieldChange('Indirect Expenses Increment', 'h68', e.target.value)}
-              />
-            </div>
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">Average DSCR Ratio Required</label>
               <input
@@ -1416,12 +1386,22 @@ const FRTermLoanWithStockForm = ({
         const activeCategory = expenseCategories[indirectActiveTab] || expenseCategories[0];
         const activeExpenses = formData['Schedule for Indirect Expenses'][activeCategory];
 
+        // Mapping for increment percentage
+        const incrementMap = {
+          'Administrative & Office Expenses': 'h65',
+          'Employee Related Expenses': 'h64',
+          'Selling and Distribution Expenses': 'h66',
+          'General Overheads': 'h67',
+          'Miscellaneous Expenses': 'h68'
+        };
+        const incrementKey = incrementMap[activeCategory];
+
         return (
           <div className="space-y-6">
             <div className="bg-blue-50 p-4 rounded-lg">
               <h3 className="text-lg font-medium text-blue-800 mb-2">Schedule for Indirect Expenses</h3>
               <p className="text-sm text-blue-600">
-                Please enter the details for each expense category.
+                Please enter the details and increment percentage for each expense category.
               </p>
             </div>
 
@@ -1443,6 +1423,7 @@ const FRTermLoanWithStockForm = ({
 
             <div className="bg-white border border-gray-200 rounded-lg p-4">
               <h4 className="font-semibold text-gray-800 mb-4">{activeCategory}(Rs per Month)</h4>
+              
               <div className="space-y-2">
                 {activeCategory === 'Employee Related Expenses' && (
                   (() => {
@@ -1503,6 +1484,26 @@ const FRTermLoanWithStockForm = ({
                   );
                 })}
               </div>
+
+              {/* Increment Percentage Field */}
+              {incrementKey && (
+                <div className="mt-6 pt-4 border-t border-gray-200">
+                  <div className="p-3 bg-indigo-50 border border-indigo-200 rounded-lg">
+                    <label className="block text-sm font-semibold text-indigo-700 mb-1">
+                      {activeCategory} Increment Percentage
+                    </label>
+                    <div className="relative">
+                      <input
+                        type="number" onWheel={(e) => e.target.blur()}
+                        className="w-full px-3 py-2 text-sm border border-indigo-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        value={formData['Indirect Expenses Increment'][incrementKey]}
+                        onChange={(e) => handleFieldChange('Indirect Expenses Increment', incrementKey, e.target.value)}
+                        placeholder="Enter %"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         );

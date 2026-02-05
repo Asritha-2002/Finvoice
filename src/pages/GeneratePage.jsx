@@ -268,9 +268,7 @@ const GeneratePage = () => {
                 alt="Finvois Logo"
                 className="h-10 w-auto"
               />
-              <span style={{ fontFamily: 'Manrope, sans-serif', fontSize: '20px', fontWeight: '700' }} className="text-gray-900">
-                CA Excel
-              </span>
+
             </button>
 
             {/* Right side - Actions */}

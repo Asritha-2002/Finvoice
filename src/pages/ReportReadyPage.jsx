@@ -95,9 +95,7 @@ const ReportReadyPage = () => {
             </Button>
           </div>
 
-          <p className="text-sm text-gray-500 mt-6">
-            ⏱️ Validation typically takes 24-48 hours
-          </p>
+ 
         </div>
       </Card>
     </div>

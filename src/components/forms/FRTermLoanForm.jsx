@@ -989,7 +989,7 @@ const FRTermLoanForm = ({
         </div>
         <div className="space-y-1.5">
           <label className="block text-xs font-semibold text-gray-800">
-            Name of proprietor / Managing Partner / Managing Director
+            Name of Proprietor/ partner/Director/Member/trustee
           </label>
           <input
             type="text"
@@ -1160,6 +1160,7 @@ const FRTermLoanForm = ({
             <option value="Mudra">PMFME</option>
             <option value="Mudra">PMMSY</option>
             <option value="Mudra">Startup India</option>
+            <option value="NLM scheme">NLM scheme</option>
             <option value="Other MSME">Other MSME</option>
           </select>
         </div>

@@ -15,7 +15,8 @@ const SECTION_CONFIG = [
     fields: [
       { name: "firm_name", label: "Firm Name", type: "text", required: true },
       { name: "organisation_type", label: "Organization Type", type: "select", options: ["Proprietorship", "Partnership", "Private Limited", "LLP", "Other"] },
-      { name: "proprietor_name", label: "Proprietor/Promoter Name", type: "text", required: true },
+      { name: "nature_of_business", label: "Nature of Business", type: "text", placeholder: "Prefilled from previous page" },
+      { name: "proprietor_name", label: "Name of Proprietor/ partner/Director/Member/trustee", type: "text", required: true },
       { name: "pan_number", label: "PAN Number", type: "text" },
       { name: "aadhar_number", label: "Aadhar Number", type: "text" },
       { name: "caste", label: "Caste/Category", type: "text" },
@@ -70,11 +71,11 @@ const SECTION_CONFIG = [
     fields: [
       {
         name: "product_capacity_list",
-        label: "Product Capacities",
+        label: "Production capacity",
         type: "group_list",
         subFields: [
-          { name: "product_name", label: "Product Name", type: "text" },
-          { name: "capacity", label: "Capacity (e.g., 20 plates)", type: "text" }
+          { name: "product_name", label: "product name(Ex:Paper plate)", type: "text" },
+          { name: "capacity", label: "installed capacity", type: "text" }
         ]
       }
     ]
@@ -92,8 +93,7 @@ const SECTION_CONFIG = [
     title: "7. SWOT Analysis",
     prompt_ref: "swot_analysis",
     fields: [
-      { name: "product_or_service_list", label: "Products/Services for SWOT", type: "textarea" },
-      { name: "district_and_state", label: "District and State", type: "text", required: true }
+      { name: "swot_user_description", label: "SWOT Notes (User Input)", type: "textarea", placeholder: "Describe your SWOT understanding or key points..." }
     ]
   },
   {
@@ -109,6 +109,7 @@ const SECTION_CONFIG = [
     title: "9. Competitor Overview",
     prompt_ref: "competitor_overview",
     fields: [
+      { name: "competitor_notes", label: "Business / Competitor Context", type: "textarea", placeholder: "Share your local competitor insights, market positioning, or business context..." }
     ]
   },
   {
@@ -116,6 +117,7 @@ const SECTION_CONFIG = [
     title: "10. Market Trend",
     prompt_ref: "market_trend",
     fields: [
+      { name: "market_trend_notes", label: "Market Trend Notes", type: "textarea", placeholder: "Describe recent demand trends, growth drivers, or changes in the market..." }
     ]
   },
   {
@@ -174,10 +176,18 @@ const SECTION_CONFIG = [
     title: "14. Plant and Machinery",
     prompt_ref: "plant_machinery",
     fields: [
-      { name: "machinery_supplier", label: "Machinery Supplier Location/Details", type: "text" },
-      { name: "total_machinery_cost", label: "Total Machinery Cost", type: "text" },
-      { name: "quotations_taken", label: "Supplier Quotations Taken?", type: "select", options: ["Yes", "No"] },
-      { name: "machinery_origin", label: "Machinery Origin", type: "select", options: ["india", "imported"] }
+      {
+        name: "machinery_items",
+        label: "Machinery Details",
+        type: "group_list",
+        subFields: [
+          { name: "machinery_name", label: "Machinery/Equipment Name", type: "text" },
+          { name: "machinery_supplier", label: "Supplier Location/Details", type: "text" },
+          { name: "total_machinery_cost", label: "Cost", type: "text" },
+          { name: "quotations_taken", label: "Supplier Quotations Taken?", type: "select", options: ["Yes", "No"] },
+          { name: "machinery_origin", label: "Machinery Origin", type: "select", options: ["india", "imported"] }
+        ]
+      }
     ]
   },
   {
@@ -191,7 +201,7 @@ const SECTION_CONFIG = [
         type: "group_list",
         subFields: [
           { name: "name", label: "Raw Material Name", type: "text" },
-          { name: "quantity", label: "Quantity Required (Day or Month)", type: "text" },
+          { name: "quantity", label: "Quantity Required Per day/month/year", type: "text" },
           { name: "supplier", label: "Supplier Details (Name, Place)", type: "text" },
           { name: "description", label: "Description regarding the Raw Materials , Demand , supply , availability nearer to your unit.", type: "textarea" }
         ]
@@ -252,7 +262,7 @@ const SECTION_CONFIG = [
         type: "group_list",
         isFixed: true,
         subFields: [
-          { name: "description", label: "Description", type: "text", readOnly: true },
+          { name: "description", label: "Description", type: "text", readOnly: false },
           { name: "start_date", label: "Start Date", type: "text", placeholder: "DD/MM/YYYY" },
           { name: "end_date", label: "End Date", type: "text", placeholder: "DD/MM/YYYY" }
         ]
@@ -309,6 +319,20 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
               qualification: "Graduate (B.Com)",
               experience: "15 years of industry experience"
             }];
+          } else if (field.name === 'machinery_items') {
+            testData[section.id][field.name] = [{
+              machinery_name: "Hydraulic Brick Making Machine",
+              machinery_supplier: "Reva Engineering Pvt Ltd, Ahmedabad",
+              total_machinery_cost: "12,00,000",
+              quotations_taken: "Yes",
+              machinery_origin: "india"
+            }, {
+              machinery_name: "Heavy Duty Pan Mixer (500kg)",
+              machinery_supplier: "Local Industrial Supplier",
+              total_machinery_cost: "5,50,000",
+              quotations_taken: "Yes",
+              machinery_origin: "india"
+            }];
           } else if (field.name === 'material_items') {
             testData[section.id][field.name] = [{
               name: "Fly Ash (Class F)",
@@ -349,18 +373,22 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
                testData[section.id][field.name] = match || field.options[0];
           } else if (field.type === 'radio') {
             testData[section.id][field.name] = field.options[0];
-          } else if (field.type === 'textarea') {
+           } else if (field.type === 'textarea') {
              if (field.name === 'key_attributes') testData[section.id][field.name] = "The promoter possesses strong leadership qualities, technical proficiency in production management, and an extensive network within the local construction industry. Recognized for commitment to quality and timely delivery.";
              else if (field.name === 'raw_materials') testData[section.id][field.name] = "Key materials include Eco-friendly Fly Ash (sourced from Thermal Power Plants), Cement (53 Grade OPC/PPC), Quarry Dust/Sand, and specialized hardening chemicals.";
              else if (field.name === 'machinery_list') testData[section.id][field.name] = "Fully Automatic Hydraulic Brick Making Machine (100 Tons), Heavy Duty Pan Mixer (500kg), Pallet Conveyor System, and Industrial Grade Air Compressor.";
              else if (field.name === 'processing_steps') testData[section.id][field.name] = "1. Raw Material Batching -> 2. Pan Mixing with Water -> 3. Automated Molding under high pressure -> 4. Stacking on Pallets -> 5. Water Curing (14-21 days) -> 6. Quality Testing and Dispatch.";
              else if (field.name === 'experience_details') testData[section.id][field.name] = "The proprietor has over 10 years of hands-on experience in the civil construction sector, previously managing several small-scale subcontracting projects.";
              else if (field.name === 'experience') testData[section.id][field.name] = "Extensive experience in production planning and supply chain management.";
+             else if (field.name === 'swot_user_description') testData[section.id][field.name] = "Strengths include consistent local demand and quality production; weaknesses include limited initial capacity; opportunities include government infrastructure projects; threats include price fluctuations of cement and fly ash.";
+             else if (field.name === 'competitor_notes') testData[section.id][field.name] = "Local competitors are small and medium units focused on nearby construction projects; differentiation through consistent quality and timely delivery.";
+             else if (field.name === 'market_trend_notes') testData[section.id][field.name] = "Demand is rising due to housing and infrastructure expansion; buyers prefer eco-friendly materials with consistent supply.";
              else testData[section.id][field.name] = `Detailed sample content for ${field.label} providing a professional narrative for the project report.`;
           } else {
              if (field.name.includes('area_')) testData[section.id][field.name] = "500";
              else if (field.name === 'machinery_supplier') testData[section.id][field.name] = "Reva Engineering Pvt Ltd, Ahmedabad";
              else if (field.name === 'total_machinery_cost') testData[section.id][field.name] = "28,50,000";
+             else if (field.name === 'nature_of_business') testData[section.id][field.name] = "Fly Ash Brick Manufacturing";
              else if (field.name === 'power_load_required') testData[section.id][field.name] = "45 HP";
              else if (field.name === 'manufacturing_capacity') testData[section.id][field.name] = "60,00,000 Bricks per Annum";
              else if (field.name === 'main_product') testData[section.id][field.name] = "Fly Ash Bricks";
@@ -400,7 +428,7 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
   useEffect(() => {
     const initialSelected = {};
     SECTION_CONFIG.forEach(section => {
-      initialSelected[section.id] = initialData.selected_sections?.[section.id] !== false;
+      initialSelected[section.id] = initialData.selected_sections?.[section.id] === true;
     });
     setSelectedSections(initialSelected);
 
@@ -427,6 +455,7 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
         if (section.id === 'firm_constitution') {
           setMapped('firm_constitution', 'firm_name', getS1('General Information', 'i17'));
           setMapped('firm_constitution', 'organisation_type', getS1('General Information', 'i14'));
+          setMapped('firm_constitution', 'nature_of_business', getS1('General Information', 'i15') || getS1('General Information', 'i9'));
           setMapped('firm_constitution', 'proprietor_name', getS1('General Information', 'i8'));
           setMapped('firm_constitution', 'pan_number', getS1('General Information', 'i18') || getS1('General Information', 'i11'));
           setMapped('firm_constitution', 'aadhar_number', getS1('General Information', 'i10'));
@@ -575,7 +604,7 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
 
     // Check if this field is already mapped from Stage 1 to avoid redundant inputs
     const mappedFieldsConfig = {
-      firm_constitution: ['firm_name', 'organisation_type', 'proprietor_name', 'pan_number', 'aadhar_number', 'caste', 'residential_address'],
+      firm_constitution: ['firm_name', 'organisation_type', 'nature_of_business', 'proprietor_name', 'pan_number', 'aadhar_number', 'caste', 'residential_address'],
       promoter_details: ['promoters'],
       product_details: ['product_category'],
       product_characteristics: ['industry_type'],

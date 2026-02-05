@@ -1112,9 +1112,9 @@ const FRTermLoanCCForm = ({
         return (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {renderInput('General Information', 'i7', 'Status of Concern', 'text', ['Sole Proprietorship', 'Partnership Firm', 'Private limited Company', 'LLP', 'Society', 'Trust', 'Federation'])}
-            {renderInput('General Information', 'i8', 'Name of proprietor / Managing Partner / Managing Director')}
+            {renderInput('General Information', 'i8', 'Name of Proprietor/ partner/Director/Member/trustee')}
             {renderInput('General Information', 'i9', 'Mobile Number')}
-            {renderInput('General Information', 'i10', 'Adhar number (Optional)')}
+            {renderInput('General Information', 'i10', 'Aadhar number (Optional)')}
             {renderInput('General Information', 'i11', 'PAN (Optional)')}
             {renderInput('General Information', 'i12', 'Age')}
             {renderInput('General Information', 'i13', 'Gender', 'text', ['Male', 'Female', 'Others'])}
@@ -1124,7 +1124,7 @@ const FRTermLoanCCForm = ({
             {renderInput('General Information', 'i17', 'Name of firm/Company (Optional)')}
             {renderInput('General Information', 'i18', 'PAN of firm/Company (Optional)')}
             {renderInput('General Information', 'i19', 'Education Qualification', 'text', ['Below 8th', 'Above 8th', 'SSC 10th','intermediate +2', 'Graduate', 'Post Graduate'])}
-            {renderInput('General Information', 'i20', 'Project covered under which Scheme', 'text', ['AP IDP 4.0', 'Industrial park Land Allotment', 'PMEGP', 'Mudra', 'PMFME','PMMSY','Startup India','Other MSME'])}
+            {renderInput('General Information', 'i20', 'Project covered under which Scheme', 'text', ['AP IDP 4.0', 'Industrial park Land Allotment', 'PMEGP', 'Mudra', 'PMFME','PMMSY','Startup India','Other MSME','NLM scheme'])}
             {renderInput('General Information', 'i21', 'Caste', 'text', ['OC', 'SC', 'ST', 'BC', 'Minority'])}
             {renderInput('General Information', 'i22', 'Unit location', 'text', ['Rural(Panchayat)', 'Urban(Other than Panchayat)'])} 
           </div>

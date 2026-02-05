@@ -236,7 +236,7 @@ const PaymentModal = ({
           key: razorpay_key_id,
           amount: amount * 100, // Convert to paise
           currency: currency,
-          name: 'CA Excel Reports',
+          name: 'Finvois Reports',
           description: reportTitle || `Report - ${templateId}`,
           order_id: razorpay_order_id,
           handler: async function (response) {

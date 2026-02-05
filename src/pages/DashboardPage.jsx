@@ -95,7 +95,7 @@ const DashboardPage = () => {
                 alt="Finvois Logo"
                 className="h-9 w-auto"
               />
-              <h1 className="text-xl font-bold font-['Manrope']">CA Excel</h1>
+          
             </Link>
 
             {/* User Info and Actions */}

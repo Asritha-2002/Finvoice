@@ -39,10 +39,10 @@ const Invoice = ({ report, payment }) => {
 
       {/* Company Info */}
       <div className="mb-8">
-        <h2 className="text-2xl font-bold text-gray-800 mb-4">CA Excel</h2>
+        <h2 className="text-2xl font-bold text-gray-800 mb-4">Finvois</h2>
         <p className="text-gray-600 mb-1">Professional Excel Report Generation Services</p>
-        <p className="text-gray-600 mb-1">Email: support@caexcel.com</p>
-        <p className="text-gray-600">Website: www.caexcel.com</p>
+        <p className="text-gray-600 mb-1">Email: support@finvois.com</p>
+        <p className="text-gray-600">Website: www.finvois.com</p>
       </div>
 
       {/* Invoice Details */}
@@ -148,8 +148,8 @@ const Invoice = ({ report, payment }) => {
 
       {/* Footer */}
       <div className="border-t border-gray-300 pt-6 text-center">
-        <p className="text-gray-600 mb-2">Thank you for using CA Excel services!</p>
-        <p className="text-sm text-gray-500">For any queries, please contact support@caexcel.com</p>
+        <p className="text-gray-600 mb-2">Thank you for using Finvois services!</p>
+        <p className="text-sm text-gray-500">For any queries, please contact support@finvois.com</p>
         <p className="text-xs text-gray-400 mt-4">
           This is a computer-generated invoice. No signature required.
         </p>

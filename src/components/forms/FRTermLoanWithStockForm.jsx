@@ -858,7 +858,7 @@ const FRTermLoanWithStockForm = ({
               />
             </div>
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Adhar Number (Optional)</label>
+              <label className="block text-sm font-medium text-gray-700">Aadhar Number (Optional)</label>
               <input
                 type="text"
                 className="w-full p-2 border border-gray-300 rounded-md"

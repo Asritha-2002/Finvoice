@@ -478,7 +478,7 @@ const AuthPage = () => {
           </div>
 
           <p className="text-center text-gray-600 text-sm mt-6 font-['Inter']">
-            © 2024 CA Excel. All rights reserved.
+            © 2024 Finvois. All rights reserved.
           </p>
         </div>
       </div>

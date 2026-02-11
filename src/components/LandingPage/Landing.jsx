@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import { motion } from "framer-motion";
 import landingData from "../../data/landingData.json";
-import finvoisLogo from "../../assets/finvois.png";
+import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Features from "./components/Features";
 import HowItWorks from "./components/HowItWorks";
@@ -18,129 +18,56 @@ import useAuth from "../../hooks/useAuth";
 
 const Landing = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const { navigation, trustedBy } = landingData;
   const navigate = useNavigate();
   const { logout } = useAuth();
 
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 50);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   // Clear all storage and Redux state when landing page loads
   useEffect(() => {
-    // Clear localStorage
     localStorage.clear();
-
-    // Clear sessionStorage
     sessionStorage.clear();
-
-    // Clear all cookies
     const clearAllCookies = () => {
       const cookies = document.cookie.split(";");
-
       for (let cookie of cookies) {
         const eqPos = cookie.indexOf("=");
         const name = eqPos > -1 ? cookie.substr(0, eqPos).trim() : cookie.trim();
-
-        // Clear cookie by setting expiration to past date
         document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
-        document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=" + window.location.hostname;
-        document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=." + window.location.hostname;
       }
     };
-
     clearAllCookies();
-
-    // Logout user and clear auth state
     logout();
-
   }, [logout]);
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Navigation */}
-      <nav className="fixed top-0 w-full bg-white/80 backdrop-blur-lg border-b border-gray-200 z-50">
-        <div className="max-w-7xl mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <Link to="/" className="flex items-center gap-2">
-              <img
-                src={finvoisLogo}
-                alt="Finvois Logo"
-                className="h-10 w-auto"
-              />
-            </Link>
-
-            <div className="hidden md:flex items-center gap-8 font-['Inter']">
-              {navigation.links.map((link, idx) => (
-                <Link
-                  key={idx}
-                  to={link.href}
-                  className="text-gray-600 hover:text-gray-900 transition-colors text-sm font-medium"
-                >
-                  {link.label}
-                </Link>
-              ))}
-              <button
-                className="text-gray-600 hover:text-gray-900 transition-colors text-sm font-medium"
-                onClick={() => navigate(navigation.loginText.href)}
-              >
-                {navigation.loginText.text}
-              </button>
-              <button
-                className="px-5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium text-sm transition-all duration-300 shadow-sm"
-                onClick={() => navigate(navigation.ctaText.href)}
-              >
-                {navigation.ctaText.text}
-              </button>
-            </div>
-
-            <button
-              className="md:hidden text-gray-900"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            >
-              {mobileMenuOpen ? (
-                <X className="w-6 h-6" />
-              ) : (
-                <Menu className="w-6 h-6" />
-              )}
-            </button>
-          </div>
-
-          {/* Mobile Menu */}
-          {mobileMenuOpen && (
-            <div className="md:hidden mt-4 pb-4 space-y-3 font-['Inter']">
-              {navigation.links.map((link, idx) => (
-                <Link
-                  key={idx}
-                  to={link.href}
-                  className="block text-gray-600 hover:text-gray-900"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  {link.label}
-                </Link>
-              ))}
-              <button className="block text-gray-600 hover:text-gray-900" onClick={() => navigate(navigation.loginText.href)}>
-                {navigation.loginText.text}
-              </button>
-              <button className="w-full px-5 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium text-sm">
-                {navigation.ctaText.text}
-              </button>
-            </div>
-          )}
-        </div>
-      </nav>
+    <div className="min-h-screen bg-gray-50 selection:bg-purple-100 selection:text-purple-900 font-inter">
+      <Navbar />
 
       {/* Hero Section */}
       <Hero />
 
       {/* Trusted By Section */}
-      <section className="py-16 px-6 bg-white border-y border-gray-200">
+      <section className="py-10 px-6 border-y border-gray-100 bg-white/50 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto">
-          <p className="text-center text-sm font-medium text-gray-500 mb-8 font-['Inter']">
-            TRUSTED BY LEADING ORGANIZATIONS
+          <p className="text-center text-xs font-bold tracking-widest text-gray-400 mb-8 uppercase">
+            Trusted by forward-thinking teams
           </p>
-          <div className="flex flex-wrap justify-center items-center gap-12 opacity-50">
+          <div className="flex flex-wrap justify-center items-center gap-x-12 gap-y-8 grayscale opacity-60 hover:opacity-100 hover:grayscale-0 transition-all duration-500">
             {trustedBy.map((brand, idx) => (
               <div
                 key={idx}
-                className="text-2xl font-bold text-gray-400 font-['Manrope']"
+                className="text-xl md:text-2xl font-bold text-gray-500 font-manrope flex items-center gap-2"
               >
+                {/* Fallback logos with text if images aren't available */}
+                <span className="w-2 h-2 rounded-full bg-gray-300"></span>
                 {brand}
               </div>
             ))}
@@ -148,34 +75,15 @@ const Landing = () => {
         </div>
       </section>
 
-      {/* Features */}
       <Features />
-
-      {/* How It Works */}
       <HowItWorks />
-
-      {/* AI Showcase */}
       <AIShowcase />
-
-      {/* Financial Projections */}
       <FinancialProjections />
-
-      {/* Why Choose Us */}
       <WhyChooseUs />
-
-      {/* Report Types */}
       <ReportTypes />
-
-      {/* App Download */}
       <AppDownload />
-
-      {/* Testimonials */}
       <Testimonials />
-
-      {/* CTA */}
       <CTA />
-
-      {/* Footer */}
       <Footer />
     </div>
   );

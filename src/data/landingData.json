@@ -2,14 +2,35 @@
   "navigation": {
     "logo": "DPR Platform",
     "links": [
-      { "label": "Features", "href": "#features" },
-      { "label": "How it works", "href": "#how-it-works" },
-      { "label": "Pricing", "href": "/pricing" },
-      { "label": "Schemes", "href": "/schemes" },
-      { "label": "FAQ", "href": "/faq" }
+      {
+        "label": "Features",
+        "href": "#features"
+      },
+      {
+        "label": "How it works",
+        "href": "#how-it-works"
+      },
+      {
+        "label": "Pricing",
+        "href": "/pricing"
+      },
+      {
+        "label": "Schemes",
+        "href": "/schemes"
+      },
+      {
+        "label": "FAQ",
+        "href": "/faq"
+      }
     ],
-    "loginText": { "text": "Log in", "href": "/auth" },
-    "ctaText": { "text": "Get Started", "href": "/signup" }
+    "loginText": {
+      "text": "Log in",
+      "href": "/auth"
+    },
+    "ctaText": {
+      "text": "Get Started",
+      "href": "/auth"
+    }
   },
   "hero": {
     "badge": "AI-Powered DPR Generation",
@@ -17,7 +38,9 @@
     "titleHighlight": "Minutes",
     "subtitle": "Identify schemes, auto-generate financials & get bank-approved PDFs. No Excel knowledge needed.",
     "primaryCTA": "Get started for free",
-    "secondaryCTA": "Watch demo",
+    "primaryLink": "/auth",
+    "secondaryCTA": "Contact Sales",
+    "secondaryLink": "/contact",
     "benefits": [
       "No credit card required",
       "Free scheme discovery",
@@ -44,7 +67,13 @@
       }
     ]
   },
-  "trustedBy": ["MSME", "Startup India", "SIDBI", "PMEGP", "Mudra"],
+  "trustedBy": [
+    "MSME",
+    "Startup India",
+    "SIDBI",
+    "PMEGP",
+    "Mudra"
+  ],
   "features": {
     "title": "Everything you need to create professional DPRs",
     "subtitle": "Powerful features that help you generate bank-approved reports in minutes",
@@ -144,11 +173,31 @@
     "title": "Financial projections made simple",
     "subtitle": "No Excel knowledge needed. Our system auto-calculates projections with interactive visualizations and detailed breakdowns.",
     "data": [
-      { "year": 1, "revenue": "45,00,000", "profit": "8,50,000" },
-      { "year": 2, "revenue": "67,50,000", "profit": "15,75,000" },
-      { "year": 3, "revenue": "89,00,000", "profit": "24,20,000" },
-      { "year": 4, "revenue": "1,12,00,000", "profit": "34,50,000" },
-      { "year": 5, "revenue": "1,40,00,000", "profit": "47,80,000" }
+      {
+        "year": 1,
+        "revenue": "45,00,000",
+        "profit": "8,50,000"
+      },
+      {
+        "year": 2,
+        "revenue": "67,50,000",
+        "profit": "15,75,000"
+      },
+      {
+        "year": 3,
+        "revenue": "89,00,000",
+        "profit": "24,20,000"
+      },
+      {
+        "year": 4,
+        "revenue": "1,12,00,000",
+        "profit": "34,50,000"
+      },
+      {
+        "year": 5,
+        "revenue": "1,40,00,000",
+        "profit": "47,80,000"
+      }
     ],
     "breakEven": "18 Months",
     "benefits": [
@@ -185,23 +234,28 @@
     "reports": [
       {
         "title": "Mudra Loan DPR",
-        "description": "Bank-ready project reports for Mudra loans up to ₹10 lakhs. Instant download for just ₹100."
+        "description": "Bank-ready project reports for Mudra loans up to ₹10 lakhs. Instant download for just ₹100.",
+        "image": "https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?auto=format&fit=crop&q=80&w=1200"
       },
       {
         "title": "PMEGP Loan Reports",
-        "description": "Complete project reports for PMEGP scheme with detailed financial projections and market analysis."
+        "description": "Complete project reports for PMEGP scheme with detailed financial projections and market analysis.",
+        "image": "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=1200"
       },
       {
         "title": "CGTMSE Reports",
-        "description": "Collateral-free loan project reports meeting CGTMSE guidelines and bank requirements."
+        "description": "Collateral-free loan project reports meeting CGTMSE guidelines and bank requirements.",
+        "image": "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&q=80&w=1200"
       },
       {
         "title": "CMA Reports",
-        "description": "Working capital assessment reports for credit enhancement and overdraft facilities."
+        "description": "Working capital assessment reports for credit enhancement and overdraft facilities.",
+        "image": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=1200"
       },
       {
         "title": "Stand-Up India DPR",
-        "description": "Specialized project reports for women and SC/ST entrepreneurs under Stand-Up India scheme."
+        "description": "Specialized project reports for women and SC/ST entrepreneurs under Stand-Up India scheme.",
+        "image": "https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&q=80&w=1200"
       }
     ]
   },
@@ -238,7 +292,9 @@
     "title": "Ready to create your professional DPR?",
     "subtitle": "Join thousands of entrepreneurs who have successfully generated DPRs with AI",
     "primaryCTA": "Get started for free",
+    "primaryLink": "/auth",
     "secondaryCTA": "Contact Sales",
+    "secondaryLink": "/contact",
     "benefits": [
       "No credit card required",
       "Setup in minutes",
@@ -252,40 +308,90 @@
       "phone": "+91-9876543210",
       "address": "Finvois Solutions LLP, Business Hub, 123 Innovation Street, Bangalore, Karnataka 560001, India"
     },
-    "social": ["Twitter", "LinkedIn", "Facebook", "Instagram"],
+    "social": [
+      "Twitter",
+      "LinkedIn",
+      "Facebook",
+      "Instagram"
+    ],
     "sections": [
       {
         "title": "Product",
         "links": [
-          { "label": "Features", "href": "#features" },
-          { "label": "Pricing", "href": "/pricing" },
-          { "label": "Templates", "href": "#" },
-          { "label": "Schemes", "href": "/schemes" }
+          {
+            "label": "Features",
+            "href": "/#features"
+          },
+          {
+            "label": "Pricing",
+            "href": "/pricing"
+          },
+          {
+            "label": "Templates",
+            "href": "/templates"
+          },
+          {
+            "label": "Schemes",
+            "href": "/schemes"
+          }
         ]
       },
       {
         "title": "Resources",
         "links": [
-          { "label": "Documentation", "href": "#" },
-          { "label": "Blog", "href": "#" },
-          { "label": "Help Center", "href": "#" },
-          { "label": "API", "href": "#" }
+          {
+            "label": "Documentation",
+            "href": "/documentation"
+          },
+          {
+            "label": "Blog",
+            "href": "/blog"
+          },
+          {
+            "label": "Help Center",
+            "href": "/help-center"
+          },
+          {
+            "label": "API",
+            "href": "/api"
+          }
         ]
       },
       {
         "title": "Company",
         "links": [
-          { "label": "About", "href": "#" },
-          { "label": "Careers", "href": "#" },
-          { "label": "Partners", "href": "#" },
-          { "label": "Contact", "href": "#" }
+          {
+            "label": "About",
+            "href": "/about"
+          },
+          {
+            "label": "Careers",
+            "href": "/careers"
+          },
+          {
+            "label": "Partners",
+            "href": "/partners"
+          },
+          {
+            "label": "Contact",
+            "href": "/contact"
+          }
         ]
       }
     ],
     "legal": [
-      { "label": "Privacy Policy", "href": "#" },
-      { "label": "Terms of Service", "href": "#" },
-      { "label": "Cookies", "href": "#" }
+      {
+        "label": "Privacy Policy",
+        "href": "/privacy"
+      },
+      {
+        "label": "Terms of Service",
+        "href": "/terms"
+      },
+      {
+        "label": "Cookies",
+        "href": "/cookies"
+      }
     ],
     "copyright": "© 2025 DPR Platform. All rights reserved. Built by Finvois Solutions Pvt Ltd."
   }

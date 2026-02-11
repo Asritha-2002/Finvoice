@@ -3,9 +3,20 @@ import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useAuth } from '../hooks';
 import { fetchProfile, updateProfile, selectProfile, selectUserLoading, selectUserError } from '../store/slices/userSlice';
-import { Button, Card, Input, Loading } from '../components/common';
+import { Button, Input, Loading } from '../components/common';
 import toast from 'react-hot-toast';
-import { UserIcon, BuildingOfficeIcon, PhoneIcon, MapPinIcon, ArrowUpTrayIcon, ArrowLeftIcon } from '@heroicons/react/24/outline';
+import {
+  User,
+  Building2,
+  Phone,
+  MapPin,
+  Camera,
+  ArrowLeft,
+  Save,
+  Mail,
+  ShieldCheck,
+  CreditCard
+} from 'lucide-react';
 
 const ProfilePage = () => {
   const navigate = useNavigate();
@@ -25,6 +36,7 @@ const ProfilePage = () => {
     company_logo: ''
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [activeTab, setActiveTab] = useState('personal');
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -35,54 +47,34 @@ const ProfilePage = () => {
   }, [dispatch, isAuthenticated, navigate]);
 
   useEffect(() => {
-    // Initialize form data with user data from auth (for immediate display)
-    if (user) {
+    const dataSource = profile || user;
+    if (dataSource) {
       setFormData({
-        name: user.name || '',
-        company_name: user.company_name || '',
-        phone: user.phone || '',
-        address: user.address || '',
-        profile_logo: user.profile_logo || '',
-        company_logo: user.company_logo || ''
-      });
-    }
-    // Update form data when profile is fetched (for latest data)
-    if (profile) {
-      setFormData({
-        name: profile.name || '',
-        company_name: profile.company_name || '',
-        phone: profile.phone || '',
-        address: profile.address || '',
-        profile_logo: profile.profile_logo || '',
-        company_logo: profile.company_logo || ''
+        name: dataSource.name || '',
+        company_name: dataSource.company_name || '',
+        phone: dataSource.phone || '',
+        address: dataSource.address || '',
+        profile_logo: dataSource.profile_logo || '',
+        company_logo: dataSource.company_logo || ''
       });
     }
   }, [user, profile]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
+    setFormData(prev => ({ ...prev, [name]: value }));
   };
 
   const handleFileUpload = (field) => (e) => {
     const file = e.target.files[0];
     if (file) {
-      // Check file size (max 2MB)
-      const maxSize = 2 * 1024 * 1024; // 2MB in bytes
-      if (file.size > maxSize) {
+      if (file.size > 2 * 1024 * 1024) {
         toast.error('File size must be less than 2MB');
         return;
       }
-
       const reader = new FileReader();
       reader.onload = (event) => {
-        setFormData(prev => ({
-          ...prev,
-          [field]: event.target.result
-        }));
+        setFormData(prev => ({ ...prev, [field]: event.target.result }));
       };
       reader.readAsDataURL(file);
     }
@@ -91,203 +83,231 @@ const ProfilePage = () => {
   const handleSubmit = async (e) => {
     if (e) e.preventDefault();
     setIsSubmitting(true);
-
     try {
-      console.log('Updating profile with data:', formData); // Debug log
-      const result = await dispatch(updateProfile(formData)).unwrap();
+      await dispatch(updateProfile(formData)).unwrap();
       toast.success('Profile updated successfully!');
     } catch (error) {
-      console.error('Profile update error:', error); // Debug log
       toast.error(error || 'Failed to update profile');
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleBackToDashboard = () => {
-    navigate('/dashboard');
-  };
-
-  if (loading && !profile) {
-    return <Loading fullScreen text="Loading profile..." />;
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <Card className="max-w-md w-full">
-          <div className="text-center">
-            <h2 className="text-xl font-semibold text-red-600 mb-2">Error Loading Profile</h2>
-            <p className="text-gray-600 mb-4">{error}</p>
-            <Button onClick={() => dispatch(fetchProfile())} className="mr-2">
-              Retry
-            </Button>
-            <Button onClick={handleBackToDashboard} variant="secondary">
-              Back to Dashboard
-            </Button>
-          </div>
-        </Card>
-      </div>
-    );
-  }
+  if (loading && !profile) return <Loading fullScreen text="Loading profile..." />;
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="mb-8">
-          <button
-            onClick={handleBackToDashboard}
-            className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors mb-4"
-          >
-            <ArrowLeftIcon className="w-4 h-4" />
-            <span>Back to Dashboard</span>
-          </button>
-
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Profile Settings</h1>
-          <p className="text-gray-600">Manage your account information and preferences</p>
+    <div className="min-h-screen bg-gray-50/50">
+      {/* Header */}
+      <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            <div className="flex items-center gap-4">
+              <button
+                onClick={() => navigate('/dashboard')}
+                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                aria-label="Back to Dashboard"
+              >
+                <ArrowLeft className="w-5 h-5 text-gray-600" />
+              </button>
+              <h1 className="text-xl font-bold text-gray-900 font-manrope">Profile Settings</h1>
+            </div>
+          </div>
         </div>
+      </div>
 
-        {/* Profile Form */}
-        <Card className="p-6">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Profile Logo Section */}
-            <div className="border-b border-gray-200 pb-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Profile Picture</h3>
-              <div className="flex items-center gap-4">
-                <div className="w-20 h-20 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="flex flex-col lg:flex-row gap-8">
+
+          {/* Left Sidebar - Profile Card */}
+          <div className="w-full lg:w-1/3 space-y-6">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 text-center">
+              <div className="relative w-32 h-32 mx-auto mb-4 group">
+                <div className="w-full h-full rounded-full overflow-hidden border-4 border-gray-50 shadow-inner bg-gray-100">
                   {formData.profile_logo ? (
-                    <img
-                      src={formData.profile_logo}
-                      alt="Profile"
-                      className="w-full h-full object-cover"
-                    />
+                    <img src={formData.profile_logo} alt="Profile" className="w-full h-full object-cover" />
                   ) : (
-                    <UserIcon className="w-8 h-8 text-gray-400" />
+                    <User className="w-full h-full p-6 text-gray-400" />
                   )}
                 </div>
-                <div>
-                  <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
-                    <ArrowUpTrayIcon className="w-4 h-4" />
-                    <span>Upload Photo</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleFileUpload('profile_logo')}
-                      className="hidden"
-                    />
-                  </label>
-                  <p className="text-sm text-gray-500 mt-1">JPG, PNG or GIF. Max size 2MB.</p>
-                </div>
+                <label className="absolute bottom-0 right-0 p-2 bg-blue-600 text-white rounded-full cursor-pointer hover:bg-blue-700 transition-all shadow-lg hover:scale-105">
+                  <Camera className="w-4 h-4" />
+                  <input type="file" className="hidden" accept="image/*" onChange={handleFileUpload('profile_logo')} />
+                </label>
+              </div>
+
+              <h2 className="text-xl font-bold text-gray-900 mb-1">{formData.name || 'User Name'}</h2>
+              <p className="text-gray-500 text-sm mb-4">{user?.email}</p>
+
+              <div className="flex justify-center gap-2">
+                <span className="px-3 py-1 bg-purple-50 text-purple-700 text-xs font-semibold rounded-full border border-purple-100">
+                  Free Plan
+                </span>
+                <span className="px-3 py-1 bg-green-50 text-green-700 text-xs font-semibold rounded-full border border-green-100">
+                  Active
+                </span>
               </div>
             </div>
 
-            {/* Basic Information */}
-            <div className="border-b border-gray-200 pb-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Basic Information</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <Input
-                  label="Full Name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleInputChange}
-                  placeholder="Enter your full name"
-                  required
-                />
-
-                <Input
-                  label="Phone Number"
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handleInputChange}
-                  placeholder="Enter your phone number"
-                  type="tel"
-                />
-              </div>
-            </div>
-
-            {/* Company Information */}
-            <div className="border-b border-gray-200 pb-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Company Information</h3>
-
-              {/* Company Logo */}
-              <div className="mb-6">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Company Logo</label>
-                <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 rounded-lg bg-gray-200 flex items-center justify-center overflow-hidden">
-                    {formData.company_logo ? (
-                      <img
-                        src={formData.company_logo}
-                        alt="Company Logo"
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <BuildingOfficeIcon className="w-6 h-6 text-gray-400" />
-                    )}
-                  </div>
-                  <div>
-                    <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors">
-                      <ArrowUpTrayIcon className="w-4 h-4" />
-                      <span>Upload Logo</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handleFileUpload('company_logo')}
-                        className="hidden"
-                      />
-                    </label>
-                    <p className="text-sm text-gray-500 mt-1">JPG, PNG or GIF. Max size 2MB.</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <Input
-                  label="Company Name"
-                  name="company_name"
-                  value={formData.company_name}
-                  onChange={handleInputChange}
-                  placeholder="Enter your company name"
-                />
-
-                <Input
-                  label="Address"
-                  name="address"
-                  value={formData.address}
-                  onChange={handleInputChange}
-                  placeholder="Enter your company address"
-                />
-              </div>
-            </div>
-
-            {/* Error Display */}
-            {error && (
-              <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                <p className="text-red-600 text-sm">{error}</p>
-              </div>
-            )}
-
-            {/* Submit Button */}
-            <div className="flex justify-end gap-4">
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={handleBackToDashboard}
-                disabled={isSubmitting}
+            {/* Navigation Menu (Desktop) */}
+            <nav className="bg-white rounded-2xl shadow-sm border border-gray-100 p-2 hidden lg:block">
+              <button
+                onClick={() => setActiveTab('personal')}
+                className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl transition-all ${activeTab === 'personal'
+                    ? 'bg-blue-50 text-blue-700'
+                    : 'text-gray-600 hover:bg-gray-50'
+                  }`}
               >
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                variant="primary"
-                loading={isSubmitting}
-                disabled={isSubmitting}
+                <User className="w-4 h-4" />
+                Personal Information
+              </button>
+              <button
+                onClick={() => setActiveTab('company')}
+                className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl transition-all ${activeTab === 'company'
+                    ? 'bg-blue-50 text-blue-700'
+                    : 'text-gray-600 hover:bg-gray-50'
+                  }`}
               >
-                Save Changes
-              </Button>
+                <Building2 className="w-4 h-4" />
+                Company Details
+              </button>
+              <div className="h-px bg-gray-100 my-2" />
+              <button className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-400 cursor-not-allowed">
+                <ShieldCheck className="w-4 h-4" />
+                Security (Coming Soon)
+              </button>
+            </nav>
+          </div>
+
+          {/* Right Content - Forms */}
+          <div className="w-full lg:w-2/3">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8">
+              <form onSubmit={handleSubmit}>
+
+                {/* Personal Info Tab */}
+                {activeTab === 'personal' && (
+                  <div className="space-y-6 animate-fadeIn">
+                    <div className="flex items-center justify-between mb-6">
+                      <h3 className="text-lg font-bold text-gray-900">Personal Information</h3>
+                      <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className="hidden md:flex items-center gap-2 px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-all font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {isSubmitting ? <Loading small white /> : <Save className="w-4 h-4" />}
+                        Save Changes
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <Input
+                        label="Full Name"
+                        name="name"
+                        value={formData.name}
+                        onChange={handleInputChange}
+                        placeholder="e.g. John Doe"
+                        icon={User}
+                        required
+                      />
+                      <Input
+                        label="Phone Number"
+                        name="phone"
+                        value={formData.phone}
+                        onChange={handleInputChange}
+                        placeholder="+91 98765 43210"
+                        icon={Phone}
+                        type="tel"
+                      />
+                      <div className="md:col-span-2">
+                        <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                        <div className="relative">
+                          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <Mail className="h-5 w-5 text-gray-400" />
+                          </div>
+                          <input
+                            type="email"
+                            value={user?.email}
+                            disabled
+                            className="w-full pl-10 px-3 py-2 border border-gray-200 rounded-lg bg-gray-50 text-gray-500 cursor-not-allowed"
+                          />
+                        </div>
+                        <p className="text-xs text-gray-400 mt-1">Email address cannot be changed</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Company Info Tab */}
+                {activeTab === 'company' && (
+                  <div className="space-y-6 animate-fadeIn">
+                    <div className="flex items-center justify-between mb-6">
+                      <h3 className="text-lg font-bold text-gray-900">Company Information</h3>
+                      <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className="hidden md:flex items-center gap-2 px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-all font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {isSubmitting ? <Loading small white /> : <Save className="w-4 h-4" />}
+                        Save Changes
+                      </button>
+                    </div>
+
+                    <div className="flex items-center gap-6 mb-8 p-4 bg-gray-50 rounded-xl border border-gray-100">
+                      <div className="w-16 h-16 bg-white rounded-lg shadow-sm border border-gray-200 flex items-center justify-center overflow-hidden">
+                        {formData.company_logo ? (
+                          <img src={formData.company_logo} alt="Company" className="w-full h-full object-cover" />
+                        ) : (
+                          <Building2 className="w-8 h-8 text-gray-300" />
+                        )}
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-medium text-gray-900 mb-1">Company Logo</h4>
+                        <p className="text-xs text-gray-500 mb-3">Recommended size: 400x400px</p>
+                        <label className="cursor-pointer inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700">
+                          <ArrowLeft className="w-3 h-3 rotate-90" />
+                          Upload New Logo
+                          <input type="file" className="hidden" accept="image/*" onChange={handleFileUpload('company_logo')} />
+                        </label>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-6">
+                      <Input
+                        label="Company Name"
+                        name="company_name"
+                        value={formData.company_name}
+                        onChange={handleInputChange}
+                        placeholder="e.g. Finvois Solutions Pvt Ltd"
+                        icon={Building2}
+                      />
+                      <div className="space-y-1">
+                        <label className="block text-sm font-medium text-gray-700">Business Address</label>
+                        <textarea
+                          name="address"
+                          value={formData.address}
+                          onChange={handleInputChange}
+                          rows="3"
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                          placeholder="Enter full business address"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Mobile FAB Save Button */}
+                <div className="fixed bottom-6 right-6 md:hidden">
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="flex items-center justify-center w-14 h-14 bg-gray-900 text-white rounded-full shadow-xl hover:bg-gray-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isSubmitting ? <Loading small white /> : <Save className="w-6 h-6" />}
+                  </button>
+                </div>
+              </form>
             </div>
-          </form>
-        </Card>
+          </div>
+        </div>
       </div>
     </div>
   );

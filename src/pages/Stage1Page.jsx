@@ -7,7 +7,7 @@ import { useEffect, useState, useMemo, useRef, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { useAuth } from "../hooks";
-import { Button, Loading, PaymentModal, AnalysisSheetsModal } from "../components/common";
+import { Button, Loading, PaymentModal, AnalysisSheetsModal, ReportGenerationModal } from "../components/common";
 import { reportAPI } from "../api/endpoints";
 import { deductAICredits } from "../store/slices/walletSlice";
 import { applyFinalEdits } from "../store/slices/reportSlice";
@@ -625,13 +625,6 @@ const Stage1Page = () => {
   const generateReport = async (paidReportId = null, analysisOptions = null) => {
     try {
       setIsGeneratingFullReport(true);
-      toast.loading(
-        "Generating full AI-enhanced report... This may take 2-3 minutes.",
-        {
-          duration: 600000, // 3 minutes
-          id: "fullReportGeneration",
-        }
-      );
 
       console.log("🚀 Generating full AI report with form data:", formData);
       console.log("🔑 Admin mode:", isAdminMode);
@@ -643,10 +636,8 @@ const Stage1Page = () => {
         analysisOptions: analysisOptions // Pass analysis options to backend
       });
 
-      toast.dismiss("fullReportGeneration");
-
       if (result.success) {
-        toast.success("Report submitted for validation!");
+        toast.success("Report generated successfully!");
 
         // Redirect to report ready page (validation message)
         navigate("/report-ready", {
@@ -669,7 +660,6 @@ const Stage1Page = () => {
         throw new Error("Full report generation failed");
       }
     } catch (error) {
-      toast.dismiss("fullReportGeneration");
       console.error("❌ Error generating full report:", error);
       toast.error(error.message || "Failed to generate full AI report");
     } finally {
@@ -720,7 +710,7 @@ const Stage1Page = () => {
           loading={isGeneratingFullReport}
         >
           <i className="fas fa-magic mr-2"></i>
-          Generate Full AI Report {isAdminMode ? "(Free)" : "(100 Credits)"}
+          Generate DPR Report
         </Button>
         {isAdminMode && (
           <span className="px-2 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full">
@@ -915,6 +905,9 @@ const Stage1Page = () => {
         templateId={templateId}
         onConfirm={handleAnalysisConfirm}
       />
+
+      {/* Report Generation Progress Modal */}
+      <ReportGenerationModal isOpen={isGeneratingFullReport} />
     </div>
   );
 };

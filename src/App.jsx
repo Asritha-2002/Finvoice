@@ -61,6 +61,11 @@ import Pricing from "./components/Pricing/Pricing";
 import SchemeFinder from "./components/schemeFinder/SchemeFinder";
 import EligibilityResult from "./components/schemeFinder/EligibilityResult";
 import FAQ from "./components/FAQ/FQA";
+import TemplatesPage from "./components/LandingPage/pages/TemplatesPage";
+import DocumentationPage from "./components/LandingPage/pages/DocumentationPage";
+import BlogPage from "./components/LandingPage/pages/BlogPage";
+import { AboutPage, CareersPage, PartnersPage, ContactPage, HelpCenterPage, APIPage } from "./components/LandingPage/pages/CompanyPages";
+import { PrivacyPolicyPage, TermsOfServicePage, CookiesPage } from "./components/LandingPage/pages/LegalPages";
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
@@ -107,11 +112,11 @@ const PublicRoute = ({ children }) => {
     "user:",
     user
   );
-  
+
   if (!isAuthenticated) {
     return children;
   }
-  
+
   // Redirect based on user role
   if (user?.role === 'admin') {
     return <Navigate to="/admin/dashboard" replace />;
@@ -481,10 +486,26 @@ function App() {
 
         {/* Default Route */}
         <Route path="/" element={<Landing />} />
-         <Route path="/pricing" element={<Pricing />} />
+        <Route path="/pricing" element={<Pricing />} />
         <Route path="/schemes" element={<SchemeFinder />} />
         <Route path="/eligibility-result" element={<EligibilityResult />} />
         <Route path="/faq" element={<FAQ />} />
+
+        {/* New Landing Pages */}
+        <Route path="/templates" element={<TemplatesPage />} />
+        <Route path="/documentation" element={<DocumentationPage />} />
+        <Route path="/blog" element={<BlogPage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/careers" element={<CareersPage />} />
+        <Route path="/partners" element={<PartnersPage />} />
+        <Route path="/contact" element={<ContactPage />} />
+        <Route path="/help-center" element={<HelpCenterPage />} />
+        <Route path="/api" element={<APIPage />} />
+
+        {/* Legal Pages */}
+        <Route path="/privacy" element={<PrivacyPolicyPage />} />
+        <Route path="/terms" element={<TermsOfServicePage />} />
+        <Route path="/cookies" element={<CookiesPage />} />
 
         {/* 404 Route */}
         <Route

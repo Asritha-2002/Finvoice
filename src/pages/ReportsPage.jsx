@@ -234,33 +234,37 @@ const ReportsPage = () => {
     }
   };
 
-  const handleDownloadExcel = async (report) => {
+  const handleDownloadExcel = async (report, type) => {
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/reports/${report._id}/download-excel-clean`, {
+      const isPdf = type === "pdf";
+      const fetchurl = isPdf ? report.pdf_file_url : report.excel_file_url;
+      const response = await fetch(fetchurl, {
         method: 'GET',
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Authorization': `Bearer ${localStorage.getItem('ca_auth_token')}`,
         },
       });
 
       if (!response.ok) {
-        throw new Error('Failed to download Excel file');
+        throw new Error(`Failed to download ${isPdf ? 'PDF' : 'Excel'} file`);
       }
 
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${report.title || 'report'}-clean.xlsx`;
+      a.download = isPdf
+        ? `${report.title || 'report'}.pdf`
+        : `${report.title || 'report'}-clean.xlsx`;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
 
-      toast.success('Excel file downloaded successfully');
+      toast.success(`${isPdf ? 'PDF' : 'Excel'} file downloaded successfully`);
     } catch (error) {
-      console.error('Error downloading Excel file:', error);
-      toast.error('Failed to download Excel file');
+      console.error(`Error downloading ${type} file:`, error);
+      toast.error(`Failed to download ${type === 'pdf' ? 'PDF' : 'Excel'} file`);
     }
   };
 
@@ -383,7 +387,7 @@ const ReportsPage = () => {
                 alt="Finvois Logo"
                 className="h-9 w-auto"
               />
-          
+
             </Link>
 
             {/* User Info and Actions */}
@@ -439,20 +443,19 @@ const ReportsPage = () => {
               <div className="relative date-filter-container">
                 <button
                   onClick={() => setShowDateFilter(!showDateFilter)}
-                  className={`inline-flex items-center px-4 py-2 border rounded-lg shadow-sm text-sm font-medium transition-colors duration-200 ${
-                    dateFilter.preset !== 'all'
-                      ? 'border-purple-300 bg-purple-50 text-purple-700'
-                      : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
-                  }`}
+                  className={`inline-flex items-center px-4 py-2 border rounded-lg shadow-sm text-sm font-medium transition-colors duration-200 ${dateFilter.preset !== 'all'
+                    ? 'border-purple-300 bg-purple-50 text-purple-700'
+                    : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+                    }`}
                 >
                   <Calendar className="w-4 h-4 mr-2" />
                   {dateFilter.preset === 'all' ? 'All Time' :
-                   dateFilter.preset === 'today' ? 'Today' :
-                   dateFilter.preset === 'yesterday' ? 'Yesterday' :
-                   dateFilter.preset === 'week' ? 'This Week' :
-                   dateFilter.preset === 'month' ? 'This Month' :
-                   dateFilter.preset === 'year' ? 'This Year' :
-                   'Custom Range'}
+                    dateFilter.preset === 'today' ? 'Today' :
+                      dateFilter.preset === 'yesterday' ? 'Yesterday' :
+                        dateFilter.preset === 'week' ? 'This Week' :
+                          dateFilter.preset === 'month' ? 'This Month' :
+                            dateFilter.preset === 'year' ? 'This Year' :
+                              'Custom Range'}
                   {dateFilter.preset !== 'all' && (
                     <X
                       className="w-4 h-4 ml-2 cursor-pointer hover:text-red-500"
@@ -474,49 +477,43 @@ const ReportsPage = () => {
                       <div className="space-y-1">
                         <button
                           onClick={() => handleDateFilterChange('all')}
-                          className={`w-full text-left px-3 py-2 text-sm rounded-md hover:bg-gray-100 ${
-                            dateFilter.preset === 'all' ? 'bg-purple-100 text-purple-700' : 'text-gray-700'
-                          }`}
+                          className={`w-full text-left px-3 py-2 text-sm rounded-md hover:bg-gray-100 ${dateFilter.preset === 'all' ? 'bg-purple-100 text-purple-700' : 'text-gray-700'
+                            }`}
                         >
                           All Time
                         </button>
                         <button
                           onClick={() => handleDateFilterChange('today')}
-                          className={`w-full text-left px-3 py-2 text-sm rounded-md hover:bg-gray-100 ${
-                            dateFilter.preset === 'today' ? 'bg-purple-100 text-purple-700' : 'text-gray-700'
-                          }`}
+                          className={`w-full text-left px-3 py-2 text-sm rounded-md hover:bg-gray-100 ${dateFilter.preset === 'today' ? 'bg-purple-100 text-purple-700' : 'text-gray-700'
+                            }`}
                         >
                           Today
                         </button>
                         <button
                           onClick={() => handleDateFilterChange('yesterday')}
-                          className={`w-full text-left px-3 py-2 text-sm rounded-md hover:bg-gray-100 ${
-                            dateFilter.preset === 'yesterday' ? 'bg-purple-100 text-purple-700' : 'text-gray-700'
-                          }`}
+                          className={`w-full text-left px-3 py-2 text-sm rounded-md hover:bg-gray-100 ${dateFilter.preset === 'yesterday' ? 'bg-purple-100 text-purple-700' : 'text-gray-700'
+                            }`}
                         >
                           Yesterday
                         </button>
                         <button
                           onClick={() => handleDateFilterChange('week')}
-                          className={`w-full text-left px-3 py-2 text-sm rounded-md hover:bg-gray-100 ${
-                            dateFilter.preset === 'week' ? 'bg-purple-100 text-purple-700' : 'text-gray-700'
-                          }`}
+                          className={`w-full text-left px-3 py-2 text-sm rounded-md hover:bg-gray-100 ${dateFilter.preset === 'week' ? 'bg-purple-100 text-purple-700' : 'text-gray-700'
+                            }`}
                         >
                           This Week
                         </button>
                         <button
                           onClick={() => handleDateFilterChange('month')}
-                          className={`w-full text-left px-3 py-2 text-sm rounded-md hover:bg-gray-100 ${
-                            dateFilter.preset === 'month' ? 'bg-purple-100 text-purple-700' : 'text-gray-700'
-                          }`}
+                          className={`w-full text-left px-3 py-2 text-sm rounded-md hover:bg-gray-100 ${dateFilter.preset === 'month' ? 'bg-purple-100 text-purple-700' : 'text-gray-700'
+                            }`}
                         >
                           This Month
                         </button>
                         <button
                           onClick={() => handleDateFilterChange('year')}
-                          className={`w-full text-left px-3 py-2 text-sm rounded-md hover:bg-gray-100 ${
-                            dateFilter.preset === 'year' ? 'bg-purple-100 text-purple-700' : 'text-gray-700'
-                          }`}
+                          className={`w-full text-left px-3 py-2 text-sm rounded-md hover:bg-gray-100 ${dateFilter.preset === 'year' ? 'bg-purple-100 text-purple-700' : 'text-gray-700'
+                            }`}
                         >
                           This Year
                         </button>
@@ -593,112 +590,83 @@ const ReportsPage = () => {
                   {category.reports.map((report) => (
                     <div
                       key={report._id}
-                      className="bg-white p-6 rounded-xl shadow-md border border-gray-100 hover:shadow-lg transition-all duration-200"
+                      className="group bg-white rounded-2xl border border-gray-100 p-6 hover:shadow-xl hover:shadow-gray-200/50 hover:border-purple-100 transition-all duration-300 flex flex-col"
                     >
-                      <div className="flex items-start justify-between mb-4">
-                        <div className="flex items-center space-x-3">
-                          <div className="p-3 rounded-lg bg-green-100">
-                            <FileText className="w-6 h-6 text-green-600" />
+                      {/* Header */}
+                      <div className="flex items-start justify-between mb-6">
+                        <div className="flex items-center gap-4 overflow-hidden">
+                          <div className="w-12 h-12 rounded-2xl bg-purple-50 flex items-center justify-center shrink-0 border border-purple-100 group-hover:scale-105 transition-transform duration-300">
+                            <FileText className="w-6 h-6 text-purple-600" />
                           </div>
-                          <div className="flex-1">
-                            <h3 className="text-lg font-bold text-gray-900 font-['Manrope'] mb-1 max-w-48 truncate" title={report.title || `Report ${report.templateId}`}>
+                          <div className="min-w-0">
+                            <h3 className="text-lg font-bold text-gray-900 font-manrope truncate" title={report.title || `Report ${report.templateId}`}>
                               {report.title || `Report ${report.templateId}`}
                             </h3>
-                            <p className="text-gray-600 text-sm">
-                              Created {formatDateTime(report.createdAt)}
-                            </p>
-                            <p className="text-gray-500 text-xs">
-                              by {report.user_id?.name || 'Unknown User'}
-                            </p>
+                            <div className="flex items-center gap-2 text-sm text-gray-500 mt-1">
+                              <span>{formatDate(report.createdAt)}</span>
+                              <span className="w-1 h-1 rounded-full bg-gray-300"></span>
+                              <span className="truncate max-w-[100px]">{report.user_id?.name || 'User'}</span>
+                            </div>
                           </div>
                         </div>
-                        {getStatusBadge(report.validation_status)}
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-4 mb-4 text-sm">
-                        <div>
-                          <span className="text-gray-500 block">Template</span>
-                          <span className="font-medium text-gray-900 max-w-32 truncate inline-block" title={report.templateId}>
-                            {report.templateId}
-                          </span>
-                        </div>
-                        <div>
-                          <span className="text-gray-500 block">Report Type</span>
-                          <span className="font-medium text-gray-900 max-w-32 truncate inline-block" title={report.report_type}>
-                            {report.report_type}
-                          </span>
-                        </div>
-                        <div>
-                          <span className="text-gray-500 block">Last Updated</span>
-                          <span className="font-medium text-gray-900">
-                            {formatDate(report.updatedAt)}
-                          </span>
-                        </div>
-                        <div>
-                          <span className="text-gray-500 block">Payment</span>
-                          <span className="font-medium text-gray-900">
-                            {report.payment ? `₹${report.payment.amount.toLocaleString('en-IN')}` : 'N/A'}
-                          </span>
+                        <div className="shrink-0">
+                          {getStatusBadge(report.validation_status)}
                         </div>
                       </div>
 
-                      {/* File availability indicators */}
-                      <div className="flex items-center justify-between mb-4 p-3 bg-gray-50 rounded-lg">
-                        <div className="flex items-center space-x-4 text-xs">
-                          <div className="flex items-center space-x-1">
-                            <div className={`w-2 h-2 rounded-full ${report.excel_file_url ? 'bg-green-500' : 'bg-gray-300'}`}></div>
-                            <span className={report.excel_file_url ? 'text-green-700' : 'text-gray-500'}>Excel</span>
-                          </div>
-                          <div className="flex items-center space-x-1">
-                            <div className={`w-2 h-2 rounded-full ${report.pdf_file_url ? 'bg-green-500' : 'bg-gray-300'}`}></div>
-                            <span className={report.pdf_file_url ? 'text-green-700' : 'text-gray-500'}>PDF</span>
-                          </div>
-                          <div className="flex items-center space-x-1">
-                            <div className={`w-2 h-2 rounded-full ${report.json_file_url ? 'bg-green-500' : 'bg-gray-300'}`}></div>
-                            <span className={report.json_file_url ? 'text-green-700' : 'text-gray-500'}>JSON</span>
-                          </div>
+                      {/* Content Grid */}
+                      <div className="grid grid-cols-2 gap-x-4 gap-y-6 mb-8">
+                        <div>
+                          <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-1.5">Template</span>
+                          <span className="font-semibold text-gray-900 text-sm truncate block" title={report.templateId}>{report.templateId}</span>
                         </div>
-                        {report.payment?.status === 'completed' && (
-                          <div className="flex items-center space-x-1 text-xs text-green-600">
-                            <CheckCircle className="w-3 h-3" />
-                            <span>Paid</span>
+                        <div>
+                          <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-1.5">Type</span>
+                          <span className="font-semibold text-gray-900 text-sm truncate block" title={report.report_type}>{report.report_type}</span>
+                        </div>
+                        <div className="col-span-2 pt-4 border-t border-gray-50 flex items-center justify-between">
+                          <div>
+                            <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-1">Payment Status</span>
+                            <span className={`text-sm font-bold ${report.payment?.status === 'completed' ? 'text-emerald-600' : 'text-gray-400'}`}>
+                              {report.payment?.status === 'completed' ? 'Paid' : 'Unpaid'} • {report.payment ? `₹${report.payment.amount.toLocaleString('en-IN')}` : '₹0'}
+                            </span>
                           </div>
-                        )}
-                      </div>
-
-                      <div className="flex items-center justify-between pt-4 border-t border-gray-100">
-                        <div className="flex space-x-2">
                           {report.payment?.status === 'completed' && (
                             <button
-                              onClick={() => handleDownloadInvoice(report)}
-                              className="inline-flex items-center px-3 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-colors duration-200"
+                              onClick={(e) => { e.stopPropagation(); handleDownloadInvoice(report); }}
+                              className="px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors flex items-center gap-1.5"
+                              title="Download Invoice"
                             >
-                              <Receipt className="w-4 h-4 mr-2" />
+                              <Receipt className="w-3.5 h-3.5" />
                               Invoice
                             </button>
                           )}
-                          {report.validation_status === 'approved' && report.pdf_file_url && (
+                        </div>
+                      </div>
+
+                      {/* Footer Actions */}
+                      <div className="mt-auto">
+                        {report.validation_status === 'approved' && (
+                          <div className="flex items-center gap-3">
+                            {report.pdf_file_url && (
+                              <button
+                                onClick={() => handleDownloadExcel(report,"pdf")}
+                                className="flex-1 inline-flex justify-center items-center h-11 border border-gray-200 text-sm font-bold rounded-xl text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-300 transition-all"
+                                title="Download PDF"
+                              >
+                                <FileText className="w-4 h-4 mr-2 text-red-500" />
+                                PDF
+                              </button>
+                            )}
                             <button
-                              onClick={() => downloadFile(report.pdf_file_url, `${report.title || 'report'}.pdf`)}
-                              className="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200"
+                              onClick={() => handleDownloadExcel(report,"excel")}
+                              className="flex-[1.5] inline-flex justify-center items-center h-11 border border-transparent text-sm font-bold rounded-xl text-white bg-gray-900 hover:bg-gray-800 shadow-md shadow-gray-200 transition-all"
                             >
                               <Download className="w-4 h-4 mr-2" />
-                              Download PDF
+                              Excel
                             </button>
-                          )}
-                          {report.validation_status === 'approved' && (
-                            <button
-                              onClick={() => handleDownloadExcel(report)}
-                              className="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors duration-200"
-                            >
-                              <Download className="w-4 h-4 mr-2" />
-                              Download Excel
-                            </button>
-                          )}
-                        </div>
-                        <div className="text-xs text-gray-500">
-                          ID: {report._id.slice(-8)}
-                        </div>
+                          </div>
+                        )}
                       </div>
                     </div>
                   ))}

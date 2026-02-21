@@ -24,8 +24,34 @@ const SECTION_CONFIG = [
     ]
   },
   {
+    id: "location_overview",
+    title: "2. Overview of the Location",
+    prompt_ref: "location_overview",
+    fields: [
+      { name: "location_name", label: "Location / Area Name", type: "text", placeholder: "e.g. KIADB Industrial Area, Tumkur" },
+      { name: "district", label: "District", type: "text", placeholder: "e.g. Tumkur" },
+      { name: "state", label: "State", type: "text", placeholder: "e.g. Karnataka" },
+      { name: "nearest_city", label: "Nearest City / Town", type: "text", placeholder: "e.g. Bangalore (70 km)" }
+    ]
+  },
+  {
+    id: "access_connectivity",
+    title: "3. Access and Connectivity",
+    prompt_ref: "access_connectivity",
+    fields: [
+      { name: "connectivity_road", label: "Road", type: "checkbox" },
+      { name: "connectivity_road_details", label: "Road Connectivity Details", type: "text", placeholder: "e.g. NH-48, State Highway 9", dependsOn: { field: "connectivity_road", value: true } },
+      { name: "connectivity_rail", label: "Rail", type: "checkbox" },
+      { name: "connectivity_rail_details", label: "Rail Connectivity Details", type: "text", placeholder: "e.g. Nearest railway station, distance", dependsOn: { field: "connectivity_rail", value: true } },
+      { name: "connectivity_air", label: "Air", type: "checkbox" },
+      { name: "connectivity_air_details", label: "Air Connectivity Details", type: "text", placeholder: "e.g. Nearest airport, distance", dependsOn: { field: "connectivity_air", value: true } },
+      { name: "connectivity_sea", label: "Sea", type: "checkbox" },
+      { name: "connectivity_sea_details", label: "Sea / Port Connectivity Details", type: "text", placeholder: "e.g. Nearest port, distance", dependsOn: { field: "connectivity_sea", value: true } }
+    ]
+  },
+  {
     id: "promoter_details",
-    title: "2. Proprietor's Background & Education",
+    title: "4. Proprietor's Background & Education",
     prompt_ref: "promoter_details",
     fields: [
       {
@@ -49,7 +75,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "product_details",
-    title: "3. Details of Product Manufactured / Finished Product",
+    title: "5. Details of Product Manufactured / Finished Product",
     prompt_ref: "product_details",
     fields: [
       { name: "product_category", label: "Product Category", type: "text", placeholder: "e.g., Construction Materials, Textiles, etc." },
@@ -58,7 +84,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "product_characteristics",
-    title: "4. Key Characteristics of Product",
+    title: "6. Key Characteristics of Product",
     prompt_ref: "product_characteristics",
     fields: [
       { name: "industry_type", label: "Industry Type", type: "text", placeholder: "e.g., Manufacturing, Service, etc." }
@@ -66,7 +92,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "manufacturing_capacity",
-    title: "5. Manufacturing Capacity",
+    title: "7. Manufacturing Capacity",
     prompt_ref: "manufacturing_capacity",
     fields: [
       {
@@ -82,7 +108,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "manufacturing_process_flowchart",
-    title: "6. Manufacturing Flowchart",
+    title: "8. Manufacturing Flowchart",
     prompt_ref: "manufacturing_process_flowchart",
     fields: [
       { name: "processing_steps", label: "Manufacturing Steps", type: "textarea", placeholder: "Briefly describe the process steps..." }
@@ -90,7 +116,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "swot_analysis",
-    title: "7. SWOT Analysis",
+    title: "9. SWOT Analysis",
     prompt_ref: "swot_analysis",
     fields: [
       { name: "swot_user_description", label: "SWOT Notes (User Input)", type: "textarea", placeholder: "Describe your SWOT understanding or key points..." }
@@ -98,7 +124,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "target_market_new",
-    title: "8. Target Market",
+    title: "10. Target Market",
     prompt_ref: "target_market",
     fields: [
       { name: "target_market", label: "Target Market", type: "textarea", required: true, placeholder: "Describe target market manually..." }
@@ -106,7 +132,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "competitor_overview",
-    title: "9. Competitor Overview",
+    title: "11. Competitor Overview",
     prompt_ref: "competitor_overview",
     fields: [
       { name: "competitor_notes", label: "Business / Competitor Context", type: "textarea", placeholder: "Share your local competitor insights, market positioning, or business context..." }
@@ -114,7 +140,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "market_trend",
-    title: "10. Market Trend",
+    title: "12. Market Trend",
     prompt_ref: "market_trend",
     fields: [
       { name: "market_trend_notes", label: "Market Trend Notes", type: "textarea", placeholder: "Describe recent demand trends, growth drivers, or changes in the market..." }
@@ -122,7 +148,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "statutory_approvals",
-    title: "11. Statutory Approvals",
+    title: "13. Statutory Approvals",
     prompt_ref: "statutory_approvals",
     fields: [
       {
@@ -151,7 +177,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "marketing_techniques",
-    title: "12. Marketing Techniques",
+    title: "14. Marketing Techniques",
     prompt_ref: "marketing_techniques",
     fields: [
       { name: "has_previous_experience", label: "Previous Experience", type: "checkbox" },
@@ -165,7 +191,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "power_requirements",
-    title: "13. Power Requirements",
+    title: "15. Power Requirements",
     prompt_ref: "power_requirements",
     fields: [
       { name: "power_load_required", label: "Power Load (in HP/kW)", type: "text" }
@@ -173,7 +199,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "plant_machinery",
-    title: "14. Plant and Machinery",
+    title: "16. Plant and Machinery",
     prompt_ref: "plant_machinery",
     fields: [
       {
@@ -192,7 +218,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "raw_materials",
-    title: "15. Raw Materials",
+    title: "17. Raw Materials",
     prompt_ref: "raw_materials",
     fields: [
       {
@@ -210,7 +236,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "transportation",
-    title: "16. Transportation",
+    title: "18. Transportation",
     prompt_ref: "transportation",
     fields: [
       { name: "inward_transport", label: "Inward Transportation (Raw Materials)", type: "text" },
@@ -219,7 +245,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "manpower",
-    title: "17. Manpower",
+    title: "19. Manpower",
     prompt_ref: "manpower",
     fields: [
       { name: "direct_staff_count", label: "Direct Manpower (Skilled + Semi + Unskilled)", type: "text", readOnly: true },
@@ -237,7 +263,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "land_requirements",
-    title: "18. Justification of Land Requirements",
+    title: "20. Justification of Land Requirements",
     prompt_ref: "land_requirements",
     fields: [
       {
@@ -253,7 +279,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "implementation_timeline",
-    title: "19. Implementation Timeline",
+    title: "21. Implementation Timeline",
     prompt_ref: "implementation_timeline",
     fields: [
       {
@@ -271,7 +297,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "conclusion",
-    title: "20. Conclusion",
+    title: "22. Conclusion",
     prompt_ref: "conclusion",
     fields: [
       { name: "custom_conclusion", label: "Custom Conclusion (Optional)", type: "textarea" }
@@ -726,6 +752,111 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
 
     if (field.type === 'group_list') {
       const items = currentSectionData[field.name] || [];
+
+      // ── Special renderer for Implementation Timeline milestones ──────────
+      if (sectionId === 'implementation_timeline' && field.name === 'milestones') {
+        const FIXED_DESCRIPTIONS = [
+          "Construction",
+          "Machinery/Equipment Erection",
+          "Machinery/Equipment Trail Run",
+          "Commercial Run start date"
+        ];
+        const isFixedItem = (item) => FIXED_DESCRIPTIONS.includes(item.description);
+
+        const insertMilestone = (beforeIndex) => {
+          const list = [...items];
+          list.splice(beforeIndex, 0, { description: '', start_date: '', end_date: '' });
+          handleFieldChange(sectionId, field.name, list);
+        };
+
+        return (
+          <div key={field.name} className="space-y-3">
+            <label className="block text-sm font-medium text-gray-700">{field.label}</label>
+            <div className="space-y-3">
+              {items.map((item, idx) => {
+                const isFixed = isFixedItem(item);
+                const isCommercialRun = item.description === 'Commercial Run start date';
+                return (
+                  <React.Fragment key={idx}>
+                    {/* "+" insert button before Commercial Run start date (and after any custom items) */}
+                    {isCommercialRun && (
+                      <div className="flex justify-center my-1">
+                        <button
+                          type="button"
+                          onClick={() => insertMilestone(idx)}
+                          className="flex items-center gap-2 text-sm text-purple-600 hover:text-purple-700 font-medium px-4 py-1.5 rounded-full border border-purple-300 hover:bg-purple-50 transition-colors shadow-sm"
+                          title="Add custom stage before Commercial Run"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                          </svg>
+                          Add Stage
+                        </button>
+                      </div>
+                    )}
+                    <div className={`relative p-4 bg-gray-50 border rounded-lg border-purple-200 bg-purple-50/20`}>
+                      <div className={`grid grid-cols-1 gap-4 ${isCommercialRun ? 'md:grid-cols-2' : 'md:grid-cols-3'}`}>
+                        {/* Description */}
+                        <div className="space-y-1">
+                          <label className="block text-xs font-medium text-gray-500 uppercase tracking-wide">Description</label>
+                          <input
+                            type="text"
+                            placeholder="Stage description"
+                            className={`w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-purple-500 focus:border-purple-500`}
+                            value={item.description || ''}
+                            onChange={(e) => handleGroupListChange(sectionId, field.name, idx, 'description', e.target.value)}
+                          />
+                        </div>
+                        {/* Start Date */}
+                        <div className="space-y-1">
+                          <label className="block text-xs font-medium text-gray-500 uppercase tracking-wide">
+                            {isCommercialRun ? 'Date' : 'Start Date'}
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="DD/MM/YYYY"
+                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-purple-500 focus:border-purple-500"
+                            value={item.start_date || ''}
+                            onChange={(e) => handleGroupListChange(sectionId, field.name, idx, 'start_date', e.target.value)}
+                          />
+                        </div>
+                        {/* End Date — hidden for Commercial Run */}
+                        {!isCommercialRun && (
+                          <div className="space-y-1">
+                            <label className="block text-xs font-medium text-gray-500 uppercase tracking-wide">End Date</label>
+                            <input
+                              type="text"
+                              placeholder="DD/MM/YYYY"
+                              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-purple-500 focus:border-purple-500"
+                              value={item.end_date || ''}
+                              onChange={(e) => handleGroupListChange(sectionId, field.name, idx, 'end_date', e.target.value)}
+                            />
+                          </div>
+                        )}
+                      </div>
+                      {/* Remove button only for custom (non-fixed) items */}
+                      {!isFixed && (
+                        <button
+                          type="button"
+                          onClick={() => removeGroupItem(sectionId, field.name, idx)}
+                          className="absolute top-4 right-4 text-red-400 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-full transition-colors"
+                          title="Remove Stage"
+                        >
+                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                          </svg>
+                        </button>
+                      )}
+                    </div>
+                  </React.Fragment>
+                );
+              })}
+            </div>
+          </div>
+        );
+      }
+      // ─────────────────────────────────────────────────────────────────────
+
       return (
         <div key={field.name} className="space-y-3">
           <label className="block text-sm font-medium text-gray-700">{field.label}</label>

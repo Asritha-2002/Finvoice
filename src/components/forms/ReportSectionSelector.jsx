@@ -110,6 +110,7 @@ const SECTION_CONFIG = [
     id: "manufacturing_process_flowchart",
     title: "8. Manufacturing Flowchart",
     prompt_ref: "manufacturing_process_flowchart",
+    note: "If you don't know, leave it empty. Our AI will generate it.",
     fields: [
       { name: "processing_steps", label: "Manufacturing Steps", type: "textarea", placeholder: "Briefly describe the process steps..." }
     ]
@@ -118,6 +119,7 @@ const SECTION_CONFIG = [
     id: "swot_analysis",
     title: "9. SWOT Analysis",
     prompt_ref: "swot_analysis",
+    note: "If you don't know, leave it empty. Our AI will generate it.",
     fields: [
       { name: "swot_user_description", label: "SWOT Notes (User Input)", type: "textarea", placeholder: "Describe your SWOT understanding or key points..." }
     ]
@@ -126,14 +128,16 @@ const SECTION_CONFIG = [
     id: "target_market_new",
     title: "10. Target Market",
     prompt_ref: "target_market",
+    note: "If you don't know, leave it empty. Our AI will generate it.",
     fields: [
-      { name: "target_market", label: "Target Market", type: "textarea", required: true, placeholder: "Describe target market manually..." }
+      { name: "target_market", label: "Target Market", type: "textarea", placeholder: "Describe target market manually..." }
     ]
   },
   {
     id: "competitor_overview",
     title: "11. Competitor Overview",
     prompt_ref: "competitor_overview",
+    note: "If you don't know, leave it empty. Our AI will generate it.",
     fields: [
       { name: "competitor_notes", label: "Business / Competitor Context", type: "textarea", placeholder: "Share your local competitor insights, market positioning, or business context..." }
     ]
@@ -142,6 +146,7 @@ const SECTION_CONFIG = [
     id: "market_trend",
     title: "12. Market Trend",
     prompt_ref: "market_trend",
+    note: "If you don't know, leave it empty. Our AI will generate it.",
     fields: [
       { name: "market_trend_notes", label: "Market Trend Notes", type: "textarea", placeholder: "Describe recent demand trends, growth drivers, or changes in the market..." }
     ]
@@ -198,8 +203,27 @@ const SECTION_CONFIG = [
     ]
   },
   {
+    id: "inventory_stock_details",
+    title: "16. INVENTORY / STOCK DETAILS",
+    prompt_ref: "inventory_stock_details",
+    fields: [
+      {
+        name: "inventory_items",
+        label: "Inventory / Stock Details",
+        type: "group_list",
+        subFields: [
+          { name: "type_of_material", label: "Type of Material", type: "text" },
+          { name: "quantity_to_be_manufactured_per_month", label: "Quantity to be manufactured per month", type: "text" },
+          { name: "quantity_to_be_stored_per_month", label: "Quantity to be Stored per month", type: "text" },
+          { name: "no_of_days_stock", label: "No of Days of Stock", type: "text" },
+          { name: "justification", label: "Justification, if any", type: "text" }
+        ]
+      }
+    ]
+  },
+  {
     id: "plant_machinery",
-    title: "16. Plant and Machinery",
+    title: "17. Plant and Machinery",
     prompt_ref: "plant_machinery",
     fields: [
       {
@@ -218,7 +242,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "raw_materials",
-    title: "17. Raw Materials",
+    title: "18. Raw Materials",
     prompt_ref: "raw_materials",
     fields: [
       {
@@ -236,7 +260,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "transportation",
-    title: "18. Transportation",
+    title: "19. Transportation",
     prompt_ref: "transportation",
     fields: [
       { name: "inward_transport", label: "Inward Transportation (Raw Materials)", type: "text" },
@@ -245,7 +269,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "manpower",
-    title: "19. Manpower",
+    title: "20. Manpower",
     prompt_ref: "manpower",
     fields: [
       { name: "direct_staff_count", label: "Direct Manpower (Skilled + Semi + Unskilled)", type: "text", readOnly: true },
@@ -263,7 +287,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "land_requirements",
-    title: "20. Justification of Land Requirements",
+    title: "21. Justification of Land Requirements",
     prompt_ref: "land_requirements",
     fields: [
       {
@@ -279,7 +303,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "implementation_timeline",
-    title: "21. Implementation Timeline",
+    title: "22. Implementation Timeline",
     prompt_ref: "implementation_timeline",
     fields: [
       {
@@ -297,7 +321,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "conclusion",
-    title: "22. Conclusion",
+    title: "23. Conclusion",
     prompt_ref: "conclusion",
     fields: [
       { name: "custom_conclusion", label: "Custom Conclusion (Optional)", type: "textarea" }
@@ -386,6 +410,23 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
               { designation: "Unskilled Workers", count: "8" },
               { designation: "Admin Staff", count: "2" }
             ];
+          } else if (field.name === 'inventory_items') {
+            testData[section.id][field.name] = [
+              {
+                type_of_material: "Raw material",
+                quantity_to_be_manufactured_per_month: "10-15 Tonnes",
+                quantity_to_be_stored_per_month: "12 Tonnes",
+                no_of_days_stock: "30",
+                justification: "To ensure uninterrupted production cycle"
+              },
+              {
+                type_of_material: "Finished product",
+                quantity_to_be_manufactured_per_month: "5-7 Tonnes",
+                quantity_to_be_stored_per_month: "2 Tonnes",
+                no_of_days_stock: "10",
+                justification: "Based on dispatch schedule and local demand"
+              }
+            ];
           } else if (field.type === 'group_list') {
             testData[section.id][field.name] = [
               { [field.subFields[0].name]: "Initial Item", [field.subFields[1].name]: "Initial Value" }
@@ -464,6 +505,62 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
       const stage1 = initialData.prompts_data;
       const getS1 = (section, cell) => stage1[section]?.[cell] || stage1[section]?.[cell.toLowerCase()] || '';
 
+      const formatLakhAsRupees = (value) => {
+        if (value === undefined || value === null || value === '') return '';
+        const cleaned = String(value).replace(/[₹,\s]/g, '').trim();
+        const numeric = Number(cleaned);
+        if (!Number.isFinite(numeric)) return String(value);
+        const rupees = Math.round(numeric * 100000);
+        return `₹ ${rupees.toLocaleString('en-IN')}`;
+      };
+
+      const extractPlantMachineryFromFixedAssets = () => {
+        const fixedAssets = stage1?.['Fixed Assets Schedule'] || stage1?.fixedAssetsSchedule || {};
+        const plantCategory = fixedAssets?.['Plant and Machinery'] || fixedAssets?.plant_and_machinery;
+        if (!plantCategory || typeof plantCategory !== 'object') return [];
+
+        const normalizedItems = [];
+
+        if (Array.isArray(plantCategory?.items)) {
+          plantCategory.items.forEach((item = {}) => {
+            const machineryName = (item.description || item.machinery_name || '').toString().trim();
+            const rawCost = (item.amount ?? item.total_machinery_cost ?? '').toString().trim();
+            const machineryCost = formatLakhAsRupees(rawCost);
+            if (machineryName || machineryCost) {
+              normalizedItems.push({
+                machinery_name: machineryName,
+                machinery_supplier: item.machinery_supplier || '',
+                total_machinery_cost: machineryCost,
+                quotations_taken: item.quotations_taken || '',
+                machinery_origin: item.machinery_origin || ''
+              });
+            }
+          });
+          return normalizedItems;
+        }
+
+        Object.keys(plantCategory)
+          .sort((a, b) => Number(a) - Number(b))
+          .forEach((rowKey) => {
+            const item = plantCategory[rowKey] || {};
+            const machineryName = (item.description || item.machinery_name || '').toString().trim();
+            const rawCost = (item.amount ?? item.total_machinery_cost ?? '').toString().trim();
+            const machineryCost = formatLakhAsRupees(rawCost);
+            const isActive = item?.isActive === undefined || item?.isActive === true;
+            if (isActive && (machineryName || machineryCost)) {
+              normalizedItems.push({
+                machinery_name: machineryName,
+                machinery_supplier: item.machinery_supplier || '',
+                total_machinery_cost: machineryCost,
+                quotations_taken: item.quotations_taken || '',
+                machinery_origin: item.machinery_origin || ''
+              });
+            }
+          });
+
+        return normalizedItems;
+      };
+
       const autoMapped = {};
       const newHiddenFields = {};
 
@@ -529,6 +626,15 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
           }
         } else if (section.id === 'product_characteristics') {
           setMapped('product_characteristics', 'industry_type', getS1('General Information', 'i14'));
+        } else if (section.id === 'plant_machinery') {
+          const hasExistingMachinery = Array.isArray(stage1?.plant_machinery?.machinery_items) && stage1.plant_machinery.machinery_items.length > 0;
+          if (!hasExistingMachinery) {
+            const prefilledMachinery = extractPlantMachineryFromFixedAssets();
+            if (prefilledMachinery.length > 0) {
+              if (!autoMapped[section.id]) autoMapped[section.id] = {};
+              autoMapped[section.id].machinery_items = prefilledMachinery;
+            }
+          }
         } else if (section.id === 'swot_analysis' || section.id === 'competitor_overview' || section.id === 'market_trend') {
           const address = getS1('General Information', 'i16');
           const products = getS1('General Information', 'i15');
@@ -1112,6 +1218,12 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
                   {selectedSections[section.id] && section.fields.length > 0 && expandedSection === section.id && (
                     <div className="px-4 pb-4 border-t border-gray-100">
                       <div className="pt-4 space-y-4">
+                        {section.note && (
+                          <div className="flex items-center gap-2 p-3 bg-blue-50 text-blue-700 rounded-md text-sm border border-blue-100">
+                            <InformationCircleIcon className="w-4 h-4" />
+                            <span>{section.note}</span>
+                          </div>
+                        )}
                         {(() => {
                           const renderedFields = section.fields.map(field => renderField(field, section.id)).filter(f => f !== null);
                           return renderedFields.length > 0 ? renderedFields : (

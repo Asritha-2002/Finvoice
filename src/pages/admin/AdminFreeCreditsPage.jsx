@@ -3,29 +3,22 @@
  * Configure default free reports for new users and manage per-user free credits.
  */
 import React, { useEffect, useState } from 'react';
-import { Gift, Search, Save, RefreshCw, Settings2, User, Pencil, X } from 'lucide-react';
+import { Gift, Search, Save, RefreshCw, User } from 'lucide-react';
 import { AdminLayout } from '../../components/layouts';
 import api from '../../api/apiClient';
 import toast from 'react-hot-toast';
 
 const AdminFreeCreditsPage = () => {
-  const [defaultFreeReports, setDefaultFreeReports] = useState(0);
-  const [defaultInput, setDefaultInput] = useState('0');
-  const [savingDefault, setSavingDefault] = useState(false);
-  const [loadingConfig, setLoadingConfig] = useState(true);
-
   const [users, setUsers] = useState([]);
   const [filteredUsers, setFilteredUsers] = useState([]);
   const [loadingUsers, setLoadingUsers] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Track inline edit state per user
-  const [editValues, setEditValues] = useState({});
-  const [savingUser, setSavingUser] = useState({});
-  const [editingUser, setEditingUser] = useState(null); // userId currently being edited
+  const [selectedUserIds, setSelectedUserIds] = useState([]);
+  const [bulkCreditsInput, setBulkCreditsInput] = useState('');
+  const [bulkUpdating, setBulkUpdating] = useState(false);
 
   useEffect(() => {
-    fetchConfig();
     fetchUsers();
   }, []);
 
@@ -42,20 +35,6 @@ const AdminFreeCreditsPage = () => {
     }
   }, [searchTerm, users]);
 
-  const fetchConfig = async () => {
-    try {
-      setLoadingConfig(true);
-      const res = await api.get('/system-config/default_free_reports');
-      const val = Number(res.data?.value || 0);
-      setDefaultFreeReports(val);
-      setDefaultInput(String(val));
-    } catch {
-      setDefaultInput('0');
-    } finally {
-      setLoadingConfig(false);
-    }
-  };
-
   const fetchUsers = async () => {
     try {
       setLoadingUsers(true);
@@ -63,9 +42,6 @@ const AdminFreeCreditsPage = () => {
       const list = (res.data?.data || []).filter(u => u.role === 'user' || u.role === 'agent');
       setUsers(list);
       setFilteredUsers(list);
-      const initVals = {};
-      list.forEach(u => { initVals[u._id] = String(u.free_reports_count ?? 0); });
-      setEditValues(initVals);
     } catch {
       toast.error('Failed to load users');
     } finally {
@@ -73,45 +49,61 @@ const AdminFreeCreditsPage = () => {
     }
   };
 
-  const handleSaveDefault = async () => {
-    const val = Number(defaultInput);
-    if (isNaN(val) || val < 0) {
-      toast.error('Please enter a valid non-negative number');
-      return;
-    }
-    try {
-      setSavingDefault(true);
-      await api.put('/system-config/default_free_reports', {
-        value: val,
-        description: 'Default free reports assigned to every new user on signup'
-      });
-      setDefaultFreeReports(val);
-      toast.success('Default free reports updated successfully');
-    } catch {
-      toast.error('Failed to update default free reports');
-    } finally {
-      setSavingDefault(false);
+  const handleToggleUserSelection = (userId) => {
+    setSelectedUserIds(prev =>
+      prev.includes(userId) ? prev.filter(id => id !== userId) : [...prev, userId]
+    );
+  };
+
+  const handleToggleSelectAllVisible = () => {
+    const visibleUserIds = filteredUsers.map(u => u._id);
+    const allVisibleSelected = visibleUserIds.length > 0 && visibleUserIds.every(id => selectedUserIds.includes(id));
+
+    if (allVisibleSelected) {
+      setSelectedUserIds(prev => prev.filter(id => !visibleUserIds.includes(id)));
+    } else {
+      setSelectedUserIds(prev => Array.from(new Set([...prev, ...visibleUserIds])));
     }
   };
 
-  const handleSaveUserCount = async (userId) => {
-    const val = Number(editValues[userId]);
+  const handleBulkUpdate = async () => {
+    const val = Number(bulkCreditsInput);
     if (isNaN(val) || val < 0) {
       toast.error('Enter a valid non-negative number');
       return;
     }
+
+    if (selectedUserIds.length === 0) {
+      toast.error('Select at least one user');
+      return;
+    }
+
     try {
-      setSavingUser(prev => ({ ...prev, [userId]: true }));
-      await api.patch(`/system-config/users/${userId}/free-reports`, { count: val });
-      setUsers(prev => prev.map(u => u._id === userId ? { ...u, free_reports_count: val } : u));
-      setEditingUser(null);
-      toast.success('Free report count updated');
+      setBulkUpdating(true);
+      await Promise.all(
+        selectedUserIds.map(userId =>
+          api.patch(`/system-config/users/${userId}/free-reports`, { count: val })
+        )
+      );
+
+      setUsers(prev => prev.map(u => (
+        selectedUserIds.includes(u._id)
+          ? { ...u, free_reports_count: val }
+          : u
+      )));
+
+      toast.success(`Updated free credits for ${selectedUserIds.length} user(s)`);
+      setSelectedUserIds([]);
+      setBulkCreditsInput('');
     } catch {
-      toast.error('Failed to update user free credits');
+      toast.error('Failed to update selected users');
     } finally {
-      setSavingUser(prev => ({ ...prev, [userId]: false }));
+      setBulkUpdating(false);
     }
   };
+
+  const visibleUserIds = filteredUsers.map(u => u._id);
+  const allVisibleSelected = visibleUserIds.length > 0 && visibleUserIds.every(id => selectedUserIds.includes(id));
 
   return (
     <AdminLayout>
@@ -123,62 +115,42 @@ const AdminFreeCreditsPage = () => {
           </div>
           <div>
             <h1 className="text-2xl font-bold text-gray-800 font-['Manrope']">Free Report Credits</h1>
-            <p className="text-gray-500 text-sm">Configure default free reports for new users and manage per-user credits</p>
+            <p className="text-gray-500 text-sm">Manage per-user free credits</p>
           </div>
-        </div>
-
-        {/* Global Default Setting Card */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <div className="flex items-center gap-2 mb-4">
-            <Settings2 className="w-5 h-5 text-purple-600" />
-            <h2 className="text-lg font-semibold text-gray-800 font-['Manrope']">Global Default</h2>
-          </div>
-          <p className="text-sm text-gray-500 mb-5">
-            Set how many free reports every <strong>new user</strong> automatically receives upon registration.
-            Existing users are not affected.
-          </p>
-
-          {loadingConfig ? (
-            <div className="flex items-center gap-2 text-gray-400 text-sm">
-              <RefreshCw className="w-4 h-4 animate-spin" />
-              Loading...
-            </div>
-          ) : (
-            <div className="flex items-center gap-4">
-              <div className="flex flex-col gap-1">
-                <label className="text-xs font-medium text-gray-600 uppercase tracking-wide">
-                  Free Reports for New Users
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  value={defaultInput}
-                  onChange={e => setDefaultInput(e.target.value)}
-                  className="w-36 px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-center text-lg font-bold text-gray-800"
-                />
-              </div>
-              <button
-                onClick={handleSaveDefault}
-                disabled={savingDefault}
-                className="mt-5 flex items-center gap-2 px-5 py-2.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 font-medium text-sm"
-              >
-                {savingDefault ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                Save Default
-              </button>
-              <div className="mt-5 px-4 py-2.5 bg-purple-50 border border-purple-200 rounded-lg">
-                <p className="text-xs text-purple-600 font-medium">Current: {defaultFreeReports} free reports per new signup</p>
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Per-User Credits Table */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-          <div className="p-5 border-b border-gray-100 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <User className="w-5 h-5 text-purple-600" />
-              <h2 className="text-lg font-semibold text-gray-800 font-['Manrope']">Per-User Credits</h2>
+          <div className="p-5 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
+                <User className="w-5 h-5 text-purple-600" />
+                <h2 className="text-lg font-semibold text-gray-800 font-['Manrope']">Per-User Credits</h2>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <input
+                  type="number"
+                  min="0"
+                  value={bulkCreditsInput}
+                  onChange={(e) => setBulkCreditsInput(e.target.value)}
+                  placeholder="Credits"
+                  className="w-24 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                />
+                <button
+                  onClick={handleBulkUpdate}
+                  disabled={bulkUpdating || selectedUserIds.length === 0 || bulkCreditsInput === ''}
+                  className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 text-sm font-medium"
+                >
+                  {bulkUpdating ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                  Update Selected
+                </button>
+                <span className="text-xs text-gray-500">
+                  {selectedUserIds.length} selected
+                </span>
+              </div>
             </div>
+
             <div className="relative w-64">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
@@ -201,11 +173,19 @@ const AdminFreeCreditsPage = () => {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="bg-gray-50 border-b border-gray-100">
+                    <th className="text-center py-3 px-5 font-semibold text-gray-600">
+                      <input
+                        type="checkbox"
+                        checked={allVisibleSelected}
+                        onChange={handleToggleSelectAllVisible}
+                        className="w-4 h-4 accent-purple-600 cursor-pointer"
+                        aria-label="Select all visible users"
+                      />
+                    </th>
                     <th className="text-left py-3 px-5 font-semibold text-gray-600">Name</th>
                     <th className="text-left py-3 px-5 font-semibold text-gray-600">Email</th>
                     <th className="text-left py-3 px-5 font-semibold text-gray-600">Role</th>
                     <th className="text-center py-3 px-5 font-semibold text-gray-600">Free Credits</th>
-                    <th className="text-center py-3 px-5 font-semibold text-gray-600">Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -218,6 +198,15 @@ const AdminFreeCreditsPage = () => {
                   ) : (
                     filteredUsers.map(u => (
                       <tr key={u._id} className="border-b border-gray-50 hover:bg-gray-50 transition-colors">
+                        <td className="py-3 px-5 text-center">
+                          <input
+                            type="checkbox"
+                            checked={selectedUserIds.includes(u._id)}
+                            onChange={() => handleToggleUserSelection(u._id)}
+                            className="w-4 h-4 accent-purple-600 cursor-pointer"
+                            aria-label={`Select ${u.name || u.email}`}
+                          />
+                        </td>
                         <td className="py-3 px-5 font-medium text-gray-800 truncate max-w-[150px]" title={u.name}>{u.name}</td>
                         <td className="py-3 px-5 text-gray-500 truncate max-w-[200px]" title={u.email}>{u.email}</td>
                         <td className="py-3 px-5">
@@ -229,58 +218,9 @@ const AdminFreeCreditsPage = () => {
                         </td>
                         <td className="py-3 px-5">
                           <div className="flex justify-center">
-                            {editingUser === u._id ? (
-                              <input
-                                type="number"
-                                min="0"
-                                autoFocus
-                                value={editValues[u._id] ?? String(u.free_reports_count ?? 0)}
-                                onChange={e => setEditValues(prev => ({ ...prev, [u._id]: e.target.value }))}
-                                className="w-20 px-3 py-1.5 border-2 border-purple-500 rounded-lg text-center focus:outline-none text-sm font-bold"
-                              />
-                            ) : (
-                              <span className="w-20 text-center inline-block py-1.5 text-sm font-bold text-gray-800">
-                                {u.free_reports_count ?? 0}
-                              </span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="py-3 px-5">
-                          <div className="flex justify-center gap-2">
-                            {editingUser === u._id ? (
-                              <>
-                                <button
-                                  onClick={() => handleSaveUserCount(u._id)}
-                                  disabled={savingUser[u._id]}
-                                  className="flex items-center gap-1.5 px-3 py-1.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 text-xs font-medium"
-                                >
-                                  {savingUser[u._id] ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />}
-                                  Save
-                                </button>
-                                <button
-                                  onClick={() => {
-                                    setEditingUser(null);
-                                    setEditValues(prev => ({ ...prev, [u._id]: String(u.free_reports_count ?? 0) }));
-                                  }}
-                                  disabled={savingUser[u._id]}
-                                  className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors disabled:opacity-50 text-xs font-medium"
-                                >
-                                  <X className="w-3 h-3" />
-                                  Cancel
-                                </button>
-                              </>
-                            ) : (
-                              <button
-                                onClick={() => {
-                                  setEditValues(prev => ({ ...prev, [u._id]: String(u.free_reports_count ?? 0) }));
-                                  setEditingUser(u._id);
-                                }}
-                                className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-purple-100 hover:text-purple-700 transition-colors text-xs font-medium"
-                              >
-                                <Pencil className="w-3 h-3" />
-                                Edit
-                              </button>
-                            )}
+                            <span className="w-20 text-center inline-block py-1.5 text-sm font-bold text-gray-800">
+                              {u.free_reports_count ?? 0}
+                            </span>
                           </div>
                         </td>
                       </tr>

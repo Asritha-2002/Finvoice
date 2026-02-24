@@ -227,14 +227,27 @@ export const reportAPI = {
   },
 
   // Create payment order for report (pay-per-report model)
-  createReportPaymentOrder: async (templateId, reportTitle, stageId = null, amount = null, selectedSheets = null, analysisOptions = null) => {
+  createReportPaymentOrder: async (
+    templateId,
+    reportTitle,
+    stageId = null,
+    amount = null,
+    selectedSheets = null,
+    analysisOptions = null,
+    formData = null,
+    bankName = null,
+    branchName = null
+  ) => {
     const response = await apiClient.post('/reports/create-payment-order', {
       template_id: templateId,
       report_title: reportTitle,
       stage_id: stageId,
       amount: amount,
       selected_sheets: selectedSheets,
-      analysis_options: analysisOptions
+      analysis_options: analysisOptions,
+      formData,
+      bank_name: bankName,
+      branch_name: branchName
     });
     return response.data;
   },

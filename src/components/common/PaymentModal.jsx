@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, CreditCard, CheckCircle2, ShieldCheck, AlertCircle, Gift } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useSelector } from 'react-redux';
 import { reportAPI, pricingAPI } from '../../api/endpoints';
 import apiClient from '../../api/apiClient';
 import toast from 'react-hot-toast';
@@ -21,6 +22,27 @@ const PaymentModal = ({
   const [freeCreditsCount, setFreeCreditsCount] = useState(0);
   const [loadingFreeCredits, setLoadingFreeCredits] = useState(false);
   const isBetaMode = import.meta.env.VITE_BETA_MODE === 'true';
+  const savedFormData = useSelector((state) => state.report.formData);
+
+  const extractBankDetails = () => {
+    if (!savedFormData) {
+      return { bankName: null, branchName: null };
+    }
+
+    const additional = savedFormData?.additionalData || savedFormData?.formData?.additionalData;
+    if (additional) {
+      return {
+        bankName: additional.bank_name || null,
+        branchName: additional.branch_name || null
+      };
+    }
+
+    const general = savedFormData?.['General Information'] || savedFormData?.formData?.['General Information'];
+    return {
+      bankName: general?.bank_name || null,
+      branchName: general?.branch_name || null
+    };
+  };
 
   useEffect(() => {
     if (isOpen && templateId) {
@@ -134,7 +156,18 @@ const PaymentModal = ({
       }
 
       if (isBetaMode) {
-        const orderResponse = await reportAPI.createReportPaymentOrder(templateId, reportTitle || `Report - ${templateId}`, null, 0, selectedSheetsData, analysisOptions);
+        const { bankName, branchName } = extractBankDetails();
+        const orderResponse = await reportAPI.createReportPaymentOrder(
+          templateId,
+          reportTitle || `Report - ${templateId}`,
+          null,
+          0,
+          selectedSheetsData,
+          analysisOptions,
+          savedFormData,
+          bankName,
+          branchName
+        );
         const { report_id } = orderResponse.data;
         const verifyResponse = await reportAPI.verifyReportPayment(report_id, {});
         onPaymentSuccess({ report_id, amount: 0, simulated: true, isBeta: true, order_id: verifyResponse.data.order_id });
@@ -142,7 +175,18 @@ const PaymentModal = ({
         return;
       }
 
-      const orderResponse = await reportAPI.createReportPaymentOrder(templateId, reportTitle || `Report - ${templateId}`, null, finalAmount, selectedSheetsData, analysisOptions);
+      const { bankName, branchName } = extractBankDetails();
+      const orderResponse = await reportAPI.createReportPaymentOrder(
+        templateId,
+        reportTitle || `Report - ${templateId}`,
+        null,
+        finalAmount,
+        selectedSheetsData,
+        analysisOptions,
+        savedFormData,
+        bankName,
+        branchName
+      );
       const { report_id, amount, currency, razorpay_order_id, razorpay_key_id } = orderResponse.data;
 
       if (!razorpay_key_id || !razorpay_order_id) {

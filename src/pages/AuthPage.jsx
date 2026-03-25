@@ -60,17 +60,23 @@ const AuthPage = () => {
    */
   async function startVm() {
     try {
-      const functionKey = import.meta.env.VITE_VM_FUNCTION_KEY ;
+      // Skip calling the Azure Function in development or when explicitly disabled
+      if (import.meta.env.DEV === true || import.meta.env.VITE_SKIP_VM_START === 'true') {
+        console.log('Skipping StartVm call in development or per VITE_SKIP_VM_START');
+        return { status: 'running' };
+      }
+
+      const functionKey = import.meta.env.VITE_VM_FUNCTION_KEY;
       const res = await fetch(
         `https://vm-start-fn-afg5f0fpgpakcpe6.centralindia-01.azurewebsites.net/api/StartVm?code=${functionKey}`,
-        { method: "POST" }
+        { method: 'POST' }
       );
 
       const data = await res.json();
-      console.log("Start VM Response:", data);
+      console.log('Start VM Response:', data);
       return data; // { status: "starting" | "running" }
     } catch (err) {
-      console.error("Failed to start VM:", err);
+      console.error('Failed to start VM:', err);
       throw err;
     }
   }

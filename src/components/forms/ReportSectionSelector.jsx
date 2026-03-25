@@ -330,6 +330,16 @@ const SECTION_CONFIG = [
   }
 ];
 
+// Sections that should be excluded from validation and not block the user
+const SKIP_VALIDATION_SECTIONS = new Set([
+  'manufacturing_process_flowchart', // 8
+  'swot_analysis',                    // 9
+  'target_market_new',                // 10
+  'competitor_overview',              // 11
+  'market_trend',                     // 12
+  'conclusion'                        // 23
+]);
+
 const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
   const [selectedSections, setSelectedSections] = useState({});
   const [sectionData, setSectionData] = useState({});
@@ -743,6 +753,8 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
   };
 
   const getSectionValidationError = (section) => {
+    // Skip validation entirely for configured sections
+    if (SKIP_VALIDATION_SECTIONS.has(section.id)) return null;
     if (!selectedSections[section.id]) return null;
 
     const currentSectionData = sectionData[section.id] || {};
@@ -830,6 +842,8 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
     let firstInvalidSectionId = null;
 
     SECTION_CONFIG.forEach((section) => {
+      // Do not validate these sections
+      if (SKIP_VALIDATION_SECTIONS.has(section.id)) return;
       if (!selectedSections[section.id]) return;
       const error = getSectionValidationError(section);
       if (error) {

@@ -75,7 +75,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "product_details",
-    title: "5. Details of Product Manufactured / Finished Product",
+    title: "5. Details of Product Manufactured or Stock / Finished Product",
     prompt_ref: "product_details",
     fields: [
       { name: "product_category", label: "Product Category", type: "text", placeholder: "e.g., Construction Materials, Textiles, etc." },
@@ -206,7 +206,7 @@ const SECTION_CONFIG = [
   },
   {
     id: "inventory_stock_details",
-    title: "16. INVENTORY / STOCK DETAILS",
+    title: "16. Inventory / Stock Details",
     prompt_ref: "inventory_stock_details",
     fields: [
       {
@@ -673,6 +673,13 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
             { description: "Machinery/Equipment Trail Run", start_date: "", end_date: "" },
             { description: "Commercial Run start date", start_date: "", end_date: "" }
           ];
+        } else {
+          // Ensure "Commercial Run start date" always has end_date mirrored from start_date
+          next.implementation_timeline.milestones = next.implementation_timeline.milestones.map(m =>
+            m.description === 'Commercial Run start date'
+              ? { ...m, end_date: m.end_date || m.start_date }
+              : m
+          );
         }
 
         Object.keys(autoMapped).forEach(sId => {
@@ -871,6 +878,11 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
     const list = [...(sectionData[sectionId]?.[fieldName] || [])];
     if (!list[index]) list[index] = {};
     list[index][subField] = value;
+    // "Commercial Run start date" has no end_date UI — mirror start_date so validation passes
+    if (sectionId === 'implementation_timeline' && fieldName === 'milestones' &&
+        list[index].description === 'Commercial Run start date' && subField === 'start_date') {
+      list[index].end_date = value;
+    }
     handleFieldChange(sectionId, fieldName, list);
   };
 

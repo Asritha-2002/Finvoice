@@ -174,6 +174,7 @@ const FRCC1Form = ({
 
   const [finalJson, setFinalJson] = useState(null);
   const [showResult, setShowResult] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
 
   // Initialize form with initialData if provided
   useEffect(() => {
@@ -230,6 +231,56 @@ const FRCC1Form = ({
     return true;
   }, [currentStep, formData]);
 
+  const validateAllSections = useCallback(() => {
+    const errors = {};
+    sections.forEach(section => {
+      if (section.key === 'fixed') return;
+      const sectionData = formData[section.title] || {};
+      (section.fields || []).forEach(field => {
+        if (!field.required) return;
+        const value = sectionData[field.id];
+        const key = `${section.title}.${field.id}`;
+        if (value === '' || value === null || value === undefined) {
+          errors[key] = 'This field is required';
+          return;
+        }
+        if (field.id === 'i8' && section.key === 'general') {
+          if (!/^\d{10}$/.test(String(value).trim())) {
+            errors[key] = 'Enter a valid 10-digit contact number';
+          }
+          return;
+        }
+        if (field.id === 'h14') {
+          if (Number(value) <= 0) errors[key] = 'Interest rate must be greater than 0';
+          return;
+        }
+        if (field.id === 'h16') {
+          if (Number(value) < 15) errors[key] = 'Working capital must be 15% or more of turnover';
+          return;
+        }
+        if (field.id === 'i29' || field.id === 'i30') {
+          const months = Number(value);
+          if (months < 1 || months > 12) errors[key] = 'Months must be between 1 and 12';
+        }
+      });
+    });
+    const fy = formData["Financial Years"];
+    const fyKeys = ['i18', 'i19', 'i20', 'i21', 'i22'];
+    fyKeys.forEach((id, idx) => {
+      if (idx === 0) return;
+      const prevVal = fy[fyKeys[idx - 1]];
+      const currVal = fy[id];
+      if (prevVal && currVal) {
+        const prevYear = parseInt(prevVal.split('-')[0], 10);
+        const currYear = parseInt(currVal.split('-')[0], 10);
+        if (currYear !== prevYear + 1) {
+          errors[`Financial Years.${id}`] = 'Must be consecutive with previous year';
+        }
+      }
+    });
+    return errors;
+  }, [formData]);
+
   // Update field value
   const updateField = useCallback((sectionTitle, fieldId, value) => {
     setFormData(prev => ({
@@ -239,6 +290,13 @@ const FRCC1Form = ({
         [fieldId]: value
       }
     }));
+    setFieldErrors(prev => {
+      const key = `${sectionTitle}.${fieldId}`;
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
   }, []);
 
   // Fill test data function
@@ -419,6 +477,16 @@ const FRCC1Form = ({
 
   // Handle form submission
   const handleSubmit = useCallback(() => {
+    const errors = validateAllSections();
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      const firstKey = Object.keys(errors)[0];
+      const errTitle = firstKey.split('.').slice(0, -1).join('.');
+      const idx = sections.findIndex(s => s.title === errTitle);
+      if (idx !== -1) setCurrentStep(idx);
+      return;
+    }
+    setFieldErrors({});
     const excelData = convertToExcelData();
 
     const submissionData = {
@@ -445,7 +513,7 @@ const FRCC1Form = ({
       setFinalJson(submissionData);
       setShowResult(true);
     }
-  }, [formData, convertToExcelData, onSubmit, onFormDataChange]);
+  }, [formData, validateAllSections, convertToExcelData, onSubmit, onFormDataChange]);
 
   // Copy JSON to clipboard
   const copyToClipboard = useCallback(() => {
@@ -646,6 +714,7 @@ const FRCC1Form = ({
                 section={currentSection}
                 data={formData[currentSection.title]}
                 onUpdate={updateField}
+                fieldErrors={fieldErrors}
               />
             )}
           </div>
@@ -706,56 +775,61 @@ const FRCC1Form = ({
 };
 
 // Regular fields section component
-const RegularFieldsSection = ({ section, data = {}, onUpdate }) => {
+const RegularFieldsSection = ({ section, data = {}, onUpdate, fieldErrors = {} }) => {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      {section.fields.map(field => (
-        <div key={field.id} className="space-y-1.5">
-          <label style={{ fontFamily: 'Manrope, sans-serif' }} className="block text-xs font-semibold text-gray-800">
-            {field.label} {field.required && <span className="text-red-500">*</span>}
-          </label>
-          {field.type === 'select' ? (
-            <select
-              value={data[field.id] || ''}
-              onChange={(e) => onUpdate(section.title, field.id, e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
-            >
-              <option value="">Select...</option>
-              {field.options.map(opt => (
-                <option key={opt} value={opt}>{opt}</option>
-              ))}
-            </select>
-          ) : field.type === 'textarea' ? (
-            <textarea
-              value={data[field.id] || ''}
-              onChange={(e) => onUpdate(section.title, field.id, e.target.value)}
-              placeholder={field.label}
-              rows={2}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white resize-none"
-            />
-          ) : field.type === 'computed' ? (
-            <div className="px-3 py-2 bg-gray-100 rounded-lg border border-gray-300 text-gray-800 font-semibold text-sm">
-              ₹{data[field.id]?.toLocaleString('en-IN') || 0}
-            </div>
-          ) : (
-            <input
-              type={field.type}
-              value={data[field.id] || ''}
-              onChange={(e) => onUpdate(section.title, field.id, field.type === 'number' ? Number(e.target.value) || 0 : e.target.value)}
-              placeholder={field.label}
-              min={field.min}
-              max={field.max}
-              step={field.step}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
-            />
-          )}
-          {field.note && (
-            <p className="text-xs text-gray-500 mt-1">
-              {field.note}
-            </p>
-          )}
-        </div>
-      ))}
+      {section.fields.map(field => {
+        const err = fieldErrors[`${section.title}.${field.id}`];
+        return (
+          <div key={field.id} className="space-y-1.5">
+            <label style={{ fontFamily: 'Manrope, sans-serif' }} className="block text-xs font-semibold text-gray-800">
+              {field.label} {field.required && <span className="text-red-500">*</span>}
+            </label>
+            {field.type === 'select' ? (
+              <select
+                value={data[field.id] || ''}
+                onChange={(e) => onUpdate(section.title, field.id, e.target.value)}
+                className={`w-full px-3 py-2 text-sm border ${err ? 'border-red-400' : 'border-gray-300'} rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white`}
+              >
+                <option value="">Select...</option>
+                {field.options.map(opt => (
+                  <option key={opt} value={opt}>{opt}</option>
+                ))}
+              </select>
+            ) : field.type === 'textarea' ? (
+              <textarea
+                value={data[field.id] || ''}
+                onChange={(e) => onUpdate(section.title, field.id, e.target.value)}
+                placeholder={field.label}
+                rows={2}
+                className={`w-full px-3 py-2 text-sm border ${err ? 'border-red-400' : 'border-gray-300'} rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white resize-none`}
+              />
+            ) : field.type === 'computed' ? (
+              <div className="px-3 py-2 bg-gray-100 rounded-lg border border-gray-300 text-gray-800 font-semibold text-sm">
+                ₹{data[field.id]?.toLocaleString('en-IN') || 0}
+              </div>
+            ) : (
+              <input
+                type={field.type}
+                value={data[field.id] || ''}
+                onChange={(e) => onUpdate(section.title, field.id, field.type === 'number' ? Number(e.target.value) || 0 : e.target.value)}
+                placeholder={field.label}
+                min={field.min}
+                max={field.max}
+                step={field.step}
+                className={`w-full px-3 py-2 text-sm border ${err ? 'border-red-400' : 'border-gray-300'} rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white`}
+              />
+            )}
+            {err ? (
+              <p className="text-xs text-red-500 mt-1">{err}</p>
+            ) : field.note && (
+              <p className="text-xs text-gray-500 mt-1">
+                {field.note}
+              </p>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 };

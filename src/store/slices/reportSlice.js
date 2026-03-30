@@ -107,6 +107,46 @@ export const applyFinalEdits = createAsyncThunk(
 );
 
 // ============================================================================
+// Draft Async Thunks
+// ============================================================================
+
+export const saveDraft = createAsyncThunk(
+  'report/saveDraft',
+  async ({ templateId, formData, currentStep }, { rejectWithValue }) => {
+    try {
+      const response = await api.draft.saveDraft(templateId, { form_data: formData, currentStep });
+      return response.draft || response.data?.draft || response.data || response;
+    } catch (error) {
+      return rejectWithValue(error.message || 'Failed to save draft');
+    }
+  }
+);
+
+export const fetchDraft = createAsyncThunk(
+  'report/fetchDraft',
+  async (templateId, { rejectWithValue }) => {
+    try {
+      const response = await api.draft.getDraft(templateId);
+      return response.draft || response.data?.draft || response.data || response;
+    } catch (error) {
+      return rejectWithValue(error.message || 'Failed to fetch draft');
+    }
+  }
+);
+
+export const deleteDraft = createAsyncThunk(
+  'report/deleteDraft',
+  async (templateId, { rejectWithValue }) => {
+    try {
+      const response = await api.draft.clearDraft(templateId);
+      return response;
+    } catch (error) {
+      return rejectWithValue(error.message || 'Failed to clear draft');
+    }
+  }
+);
+
+// ============================================================================
 // Slice
 // ============================================================================
 
@@ -298,6 +338,13 @@ const reportSlice = createSlice({
       .addCase(uploadReportJson.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload || 'Failed to upload report JSON';
+      })
+      // Draft logic
+      .addCase(fetchDraft.fulfilled, (state, action) => {
+        // Hydrate form data if a draft is fetched successfully
+        if (action.payload && action.payload.form_data) {
+          state.formData = action.payload.form_data;
+        }
       });
   },
 });

@@ -88,7 +88,7 @@ const Stage1Page = () => {
       return Number.isFinite(rawValue) ? rawValue : "";
     }
     if (typeof rawValue === "string") {
-      const sanitized = rawValue.replace(/[^0-9.\-]/g, "");
+      const sanitized = rawValue.replace(/[^0-9.-]/g, "");
       if (!sanitized) {
         return "";
       }

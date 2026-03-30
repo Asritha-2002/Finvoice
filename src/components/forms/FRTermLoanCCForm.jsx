@@ -14,6 +14,8 @@ import {
   InformationCircleIcon
 } from '@heroicons/react/24/outline';
 
+import SaveDraftButton from '../common/SaveDraftButton';
+
 const generateFinancialYearOptions = () => {
   const options = [];
   const now = new Date();
@@ -252,7 +254,8 @@ const FRTermLoanCCForm = ({
   isEditMode = false,
   reportId = null,
   isProcessing = false,
-  onFormDataChange = null
+  onFormDataChange = null,
+  templateId = null
 }) => {
   // Extract initial tenure from initialData if available (for initial render)
   const initialTenure = initialData?.['Means of Finance details']?.i47 !== undefined
@@ -1586,7 +1589,7 @@ const FRTermLoanCCForm = ({
           </div>
         );
 
-      case 'cost':
+      case 'cost': {
         const wcReq = parseFloat(formData['Cost of Project details']?.['i40'] || 0);
         const wcPercent = parseFloat(formData['Cost of Project details']?.['k40'] || 0);
         const wcLoanAmount = wcReq && wcPercent ? ((wcReq * wcPercent) / 100).toFixed(2) : '';
@@ -1611,8 +1614,9 @@ const FRTermLoanCCForm = ({
             </div>
           </div>
         );
+      }
 
-      case 'assets':
+      case 'assets': {
         const assetCategories = Object.keys(CURRENT_ASSET_SECTIONS);
         const activeCategoryName = assetCategories[assetActiveTab] || assetCategories[0];
         const activeItems = assetItems[activeCategoryName] || {};
@@ -1832,6 +1836,7 @@ const FRTermLoanCCForm = ({
             </div>
           </div>
         );
+      }
 
       case 'prepared_by':
         return (
@@ -1913,7 +1918,7 @@ const FRTermLoanCCForm = ({
           </div>
         );
 
-      case 'expenses':
+      case 'expenses': {
         const expenseCategories = Object.keys(CURRENT_INDIRECT_EXPENSES_DATA);
         const activeExpenseCategory = expenseCategories[indirectActiveTab] || expenseCategories[0];
         const activeExpenseItems = CURRENT_INDIRECT_EXPENSES_DATA[activeExpenseCategory];
@@ -2024,6 +2029,7 @@ const FRTermLoanCCForm = ({
             </div>
           </div>
         );
+      }
 
       default:
         return null;
@@ -2147,39 +2153,46 @@ const FRTermLoanCCForm = ({
             Previous
           </button>
 
-          {currentStep === sections.length - 1 ? (
-            <button
-              type="button"
-              className="px-6 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-all duration-300 font-semibold text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
-              onClick={handleSubmit}
-              disabled={isProcessing}
-            >
-              {isProcessing ? (
-                <>
-                  <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 3 8l3-2.709z"></path>
-                  </svg>
-                  {isEditMode ? 'Updating...' : 'Submitting...'}
-                </>
-              ) : (
-                <>
-                  <CheckCircleIcon className="w-4 h-4" />
-                  {isEditMode ? 'Save & Update' : 'Submit Application'}
-                </>
-              )}
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="px-5 py-2 bg-[#9333EA] text-white rounded-lg hover:bg-gray-800 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-gray-300 font-medium text-sm flex items-center gap-1"
-              onClick={handleNext}
-              disabled={sections[currentStep].key !== 'general' && sections[currentStep].key !== 'term' && !canProceed}
-            >
-              Next
-              <ChevronRightIcon className="w-4 h-4" />
-            </button>
-          )}
+          <div className="flex gap-3">
+            <SaveDraftButton 
+              templateId={templateId} 
+              currentStep={`/stage1?templateId=${templateId}`} 
+              currentFormData={formData} 
+            />
+            {currentStep === sections.length - 1 ? (
+              <button
+                type="button"
+                className="px-6 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-all duration-300 font-semibold text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
+                onClick={handleSubmit}
+                disabled={isProcessing}
+              >
+                {isProcessing ? (
+                  <>
+                    <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 3 8l3-2.709z"></path>
+                    </svg>
+                    {isEditMode ? 'Updating...' : 'Submitting...'}
+                  </>
+                ) : (
+                  <>
+                    <CheckCircleIcon className="w-4 h-4" />
+                    {isEditMode ? 'Save & Update' : 'Submit Application'}
+                  </>
+                )}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="px-5 py-2 bg-[#9333EA] text-white rounded-lg hover:bg-gray-800 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-gray-300 font-medium text-sm flex items-center gap-1"
+                onClick={handleNext}
+                disabled={sections[currentStep].key !== 'general' && sections[currentStep].key !== 'term' && !canProceed}
+              >
+                Next
+                <ChevronRightIcon className="w-4 h-4" />
+              </button>
+            )}
+          </div>
         </div>
 
         {!canProceed && currentStep < sections.length - 1 && (

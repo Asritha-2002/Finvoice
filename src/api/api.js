@@ -554,6 +554,37 @@ export const commissionAPI = {
 };
 
 // ============================================================================
+// DRAFT APIs
+// ============================================================================
+
+export const draftAPI = {
+  saveDraft: async (templateId, draftData) => {
+    try {
+      const response = await apiClient.put(`/drafts/${templateId}`, draftData);
+      return response.data;
+    } catch (error) {
+      throw error.response?.data || error;
+    }
+  },
+  getDraft: async (templateId) => {
+    try {
+      const response = await apiClient.get(`/drafts/${templateId}`);
+      return response.data;
+    } catch (error) {
+      throw error.response?.data || error;
+    }
+  },
+  clearDraft: async (templateId) => {
+    try {
+      const response = await apiClient.delete(`/drafts/${templateId}`);
+      return response.data;
+    } catch (error) {
+      throw error.response?.data || error;
+    }
+  }
+};
+
+// ============================================================================
 // HEALTH CHECK API
 // ============================================================================
 
@@ -581,6 +612,7 @@ const api = {
   template: templateAPI,
   order: orderAPI,
   commission: commissionAPI,
+  draft: draftAPI,
   health: healthAPI,
 };
 

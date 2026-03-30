@@ -24,6 +24,7 @@ import {
   clearFormData,
   clearRelatedDocuments,
   selectFormData,
+  fetchDraft,
 } from '../store/slices/reportSlice';
 import { Button, Card, Loading } from '../components/common';
 import FRCC1Form from '../components/forms/FRCC1Form';
@@ -70,6 +71,7 @@ const GeneratePage = () => {
   const [showSectionSelector, setShowSectionSelector] = useState(false);
   const [tempFormData, setTempFormData] = useState(null);
   const [tempSubmittedData, setTempSubmittedData] = useState(null);
+  const [draftCheckComplete, setDraftCheckComplete] = useState(false);
   const hasMounted = useRef(false);
   const generationRequestedRef = useRef(false);
 
@@ -100,7 +102,44 @@ const GeneratePage = () => {
     dispatch(clearRelatedDocuments());
     generationRequestedRef.current = false;
     hasMounted.current = true;
-  }, [templateId, dispatch]);
+
+    // If we don't have the minimum context to check drafts, don't block rendering.
+    if (!templateId || !user) {
+      setDraftCheckComplete(true);
+      return;
+    }
+
+    setDraftCheckComplete(false);
+
+    // Fetch and check for drafts
+    dispatch(fetchDraft(templateId))
+      .unwrap()
+      .then((res) => {
+        const hasDraftData =
+          res?.form_data && typeof res.form_data === 'object' && Object.keys(res.form_data).length > 0;
+
+        if (!hasDraftData) return;
+
+        const wantToResume = window.confirm(
+          'You have a saved draft for this template. Do you want to load it and resume?'
+        );
+
+        if (wantToResume) {
+          setTempFormData(res.form_data);
+          dispatch(setFormData(res.form_data));
+        } else {
+          // Start fresh: remove any draft hydration that may already have happened in Redux.
+          setTempFormData(null);
+          dispatch(clearFormData());
+        }
+      })
+      .catch((err) => {
+        console.log('No draft found or error', err);
+      })
+      .finally(() => {
+        setDraftCheckComplete(true);
+      });
+  }, [templateId, dispatch, user]);
 
   const handleExcelGenerated = useCallback(async () => {
     try {
@@ -295,6 +334,10 @@ const GeneratePage = () => {
 
   if (loading) {
     return <Loading fullScreen text="Loading template..." />;
+  }
+
+  if (!draftCheckComplete) {
+    return <Loading fullScreen text="Checking saved draft..." />;
   }
 
   return (

@@ -338,13 +338,6 @@ const reportSlice = createSlice({
       .addCase(uploadReportJson.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload || 'Failed to upload report JSON';
-      })
-      // Draft logic
-      .addCase(fetchDraft.fulfilled, (state, action) => {
-        // Hydrate form data if a draft is fetched successfully
-        if (action.payload && action.payload.form_data) {
-          state.formData = action.payload.form_data;
-        }
       });
   },
 });

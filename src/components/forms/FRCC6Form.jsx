@@ -1,11 +1,13 @@
-import React, { useState, useCallback, useEffect } from 'react';
+﻿import React, { useState, useCallback, useEffect } from 'react';
 import {
   DocumentTextIcon,
   CurrencyDollarIcon,
   CalendarIcon,
   ChartBarIcon,
   BuildingOfficeIcon,
+  BuildingLibraryIcon,
   CreditCardIcon,
+  UserIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   CheckCircleIcon,
@@ -15,24 +17,38 @@ import {
 
 const generateFinancialYearOptions = () => {
   const options = [];
-  for (let start = 2024; start <= 2033; start++) {
+  for (let start = 2024; start <= 2036; start++) {
     options.push(`${start}-${(start + 1).toString().slice(-2)}`);
   }
-
   return options;
 };
 
-const fixedAssetsMapping = {
-  "Plant and Machinery": { headerRow: 135, dataStartRow: 135, maxItems: 10 },
-  "Service Equipment": { headerRow: 145, dataStartRow: 145, maxItems: 10 },
-  "Civil works & Shed Construction": { headerRow: 155, dataStartRow: 155, maxItems: 10 },
-  "Land": { headerRow: 165, dataStartRow: 165, maxItems: 3 },
-  "Electrical Items & plumbing items": { headerRow: 168, dataStartRow: 168, maxItems: 10 },
-  "Electronic Items": { headerRow: 178, dataStartRow: 178, maxItems: 10 },
-  "Furniture and Fittings": { headerRow: 188, dataStartRow: 188, maxItems: 10 },
-  "Vehicles": { headerRow: 198, dataStartRow: 198, maxItems: 10 },
-  "Live stock": { headerRow: 208, dataStartRow: 208, maxItems: 9 },
-  "Other Assets": { headerRow: 217, dataStartRow: 217, maxItems: 10 }
+const newAssetMapping = {
+  "Plant and Machinery":                         { dataStartRow: 157, maxItems: 10, loanPct: 'j58' },
+  "Service Equipment":                           { dataStartRow: 167, maxItems: 10, loanPct: 'j59' },
+  "Shed, Construction and Civil Works":          { dataStartRow: 177, maxItems: 10, loanPct: 'j60' },
+  "Land":                                        { dataStartRow: 187, maxItems: 3,  loanPct: 'j61' },
+  "Electrical and Plumbing Items":               { dataStartRow: 190, maxItems: 10, loanPct: 'j62' },
+  "Electronic Items":                            { dataStartRow: 200, maxItems: 10, loanPct: 'j63' },
+  "Furniture and Fittings":                      { dataStartRow: 210, maxItems: 10, loanPct: 'j64' },
+  "Vehicles":                                    { dataStartRow: 220, maxItems: 9,  loanPct: 'j65' },
+  "Live Stock":                                  { dataStartRow: 229, maxItems: 10, loanPct: 'j66' },
+  "Other Assets (Including Amortisable Assets)": { dataStartRow: 239, maxItems: 10, loanPct: 'j67' },
+  "Other Assets (Nil Depreciation)":             { dataStartRow: 249, maxItems: 10, loanPct: 'j68' },
+};
+
+const grossAssetMapping = {
+  "Plant and Machinery":                         { dataStartRow: 265, maxItems: 10 },
+  "Service Equipment":                           { dataStartRow: 275, maxItems: 10 },
+  "Shed, Construction and Civil Works":          { dataStartRow: 285, maxItems: 10 },
+  "Land":                                        { dataStartRow: 295, maxItems: 3  },
+  "Electrical and Plumbing Items":               { dataStartRow: 298, maxItems: 10 },
+  "Electronic Items":                            { dataStartRow: 308, maxItems: 10 },
+  "Furniture and Fittings":                      { dataStartRow: 318, maxItems: 10 },
+  "Vehicles":                                    { dataStartRow: 328, maxItems: 9  },
+  "Live Stock":                                  { dataStartRow: 337, maxItems: 10 },
+  "Other Assets (Including Amortisable Assets)": { dataStartRow: 347, maxItems: 10 },
+  "Other Assets (Nil Depreciation)":             { dataStartRow: 357, maxItems: 10 },
 };
 
 const FRCC6Form = ({
@@ -43,82 +59,181 @@ const FRCC6Form = ({
   isProcessing = false,
   onFormDataChange = null
 }) => {
-  const [formData, setFormData] = useState(initialData || {
+  const buildEmptyState = () => ({
     'General Information': {},
-    'Means of Finance': {},
+    'Means of Finance': { i11: 'Yes', i12: 'No', h17: 'Yes' },
     'Financial Years': {},
-    'Provisional or Audited': {},
-    'New Term Loan Finance Details': {},
-    'Fixed Assets Schedule': {
-      'Plant and Machinery': { items: [], total: 0 },
-      'Service Equipment': { items: [], total: 0 },
-      'Civil works & Shed Construction': { items: [], total: 0 },
-      'Land': { items: [], total: 0 },
-      'Electrical Items & plumbing items': { items: [], total: 0 },
-      'Electronic Items': { items: [], total: 0 },
-      'Furniture and Fittings': { items: [], total: 0 },
-      'Vehicles': { items: [], total: 0 },
-      'Live stock': { items: [], total: 0 },
-      'Other Assets': { items: [], total: 0 },
-    },
+    'Financial Statements': {},
+    'New Asset Schedule': Object.fromEntries(
+      Object.keys(newAssetMapping).map(k => [k, { items: [], total: 0, loanPct: 0 }])
+    ),
+    'Gross Assets Opening Balance': Object.fromEntries(
+      Object.keys(grossAssetMapping).map(k => [k, { items: [], total: 0 }])
+    ),
+    'Term Loan Finance Details': {},
     'Prepared By': {
-      j136: 'PARVEZ AND NARAYANA',
-      j137: 'Chartered Accountants',
-      j138: '9014221011',
-      ...(initialData['Prepared By'] || {})
+      i158: 'PARVEZ AND NARAYANA',
+      i159: 'Chartered Accountants',
+      i160: '',
+      i161: '9014221011',
+      bank_name: '',
+      branch_name: ''
     }
   });
 
+  const [formData, setFormData] = useState(() => {
+    if (initialData && Object.keys(initialData).length > 0) return initialData;
+    return buildEmptyState();
+  });
+
   const [currentStep, setCurrentStep] = useState(0);
-  const [activeAssetTab, setActiveAssetTab] = useState(0);
+  const [activeNewAssetTab, setActiveNewAssetTab] = useState(0);
+  const [activeGrossAssetTab, setActiveGrossAssetTab] = useState(0);
+  const [loanAmounts, setLoanAmounts] = useState(() =>
+    Object.fromEntries(Object.keys(newAssetMapping).map(k => [k, '']))
+  );
 
   const sections = [
-    { key: 'general', title: 'General Information', icon: DocumentTextIcon },
-    { key: 'finance', title: 'Means of Finance', icon: CurrencyDollarIcon },
-    { key: 'years', title: 'Financial Years', icon: CalendarIcon },
-    { key: 'audited', title: 'Provisional or Audited', icon: ChartBarIcon },
-    { key: 'term', title: 'New Term Loan Finance Details', icon: CreditCardIcon },
     {
-      key: 'fixed',
-      title: 'Fixed Assets Schedule',
-      icon: BuildingOfficeIcon,
-      categories: Object.keys(fixedAssetsMapping).map(title => ({
-        title,
-        ...fixedAssetsMapping[title]
-      })),
-
+      key: 'general',
+      title: 'General Information',
+      icon: DocumentTextIcon,
+      fields: [
+        { id: 'i3',          label: 'Name of Firm',                                         type: 'text',     required: true },
+        { id: 'i4',          label: 'Status of Concern',                                    type: 'select',   options: ['Soleproprietorship', 'Partnership', 'LLP', 'Company'], required: true },
+        { id: 'i5',          label: 'Proprietor / Managing Partner / Managing Director',     type: 'text',     required: true },
+        { id: 'bank_name',   label: 'Bank Name / Department Name',                          type: 'text',     required: true },
+        { id: 'branch_name', label: 'Branch Name',                                          type: 'text',     required: true },
+        { id: 'i6',          label: 'Firm Address',                                         type: 'textarea', required: true },
+        { id: 'i7',          label: 'Sector',                                               type: 'select',   options: ['Manufacturing sector', 'Service sector (with stock)', 'Trading sector'], required: true },
+        { id: 'i8',          label: 'Nature of Business',                                   type: 'text',     required: true },
+        { id: 'i9',          label: 'Contact No. of Authorised Person',                     type: 'text',     required: true },
+      ]
     },
-    { key: 'prepared_by', title: 'Prepared By', icon: BuildingOfficeIcon }
+    {
+      key: 'finance',
+      title: 'Means of Finance',
+      icon: CurrencyDollarIcon,
+      fields: [
+        { id: 'i11', label: 'Do you have existing working capital limit?',                        type: 'select', options: ['Yes', 'No'],  required: true, disabled: true },
+        { id: 'i12', label: 'Are you going for Working Capital limit Top-up from present limit?', type: 'select', options: ['Yes', 'No'],  required: true, disabled: true },
+        { id: 'i13', label: 'Working Capital Loan Requirement ',                               type: 'number', min: 0,                  required: true },
+        { id: 'h14', label: 'Working Capital Loan Interest (% per annum)',                        type: 'number', min: 0, max: 100, step: 0.01, required: true },
+        { id: 'h15', label: 'Processing Fees (Including GST) (%)',                                type: 'number', min: 0,          step: 0.01, required: true },
+        { id: 'h16', label: 'Working Capital (% on Turnover)',                                    type: 'number', min: 15, max: 100, step: 0.01, required: true },
+        { id: 'h17', label: 'Are you going for Fresh Term Loan in Present Financial Year?',       type: 'select', options: ['Yes', 'No'],  required: true, disabled: true },
+      ]
+    },
+    {
+      key: 'term',
+      title: 'Term Loan Finance Details',
+      icon: CreditCardIcon,
+      fields: [
+        { id: 'h73', label: 'Term Loan Rate of Interest (% per annum)',                         type: 'number', min: 0, step: 0.01, required: true },
+        { id: 'i74', label: 'Term Loan Tenure (Years)',                                         type: 'number', min: 0,             required: true },
+        { id: 'i75', label: 'Repayment Type',                                                   type: 'select', options: ['Fixed EMI', 'Fixed Principal'], required: true },
+        { id: 'i76', label: 'Moratorium Period, if any (Months)',                               type: 'number', min: 0,             required: true },
+        { id: 'h77', label: 'Processing Fees Rate (Including GST) (%)',                         type: 'number', min: 0, step: 0.01, required: true },
+        { id: 'i78', label: 'Interest period',               type: 'select', options: ['Monthly ','Quarterly','Half yearly'], required: true },
+        { id: 'i79', label: 'From Which Month First EMI (New Term Loan) Will Be Paid',         type: 'month',                      required: true, note: 'Select month and year (displays as Apr-27)' },
+      ]
+    },
+    {
+      key: 'years',
+      title: 'Financial Years',
+      icon: CalendarIcon,
+      fields: [
+        { id: 'i19', label: '1st Financial Year',  type: 'select', options: generateFinancialYearOptions(), required: true },
+        { id: 'i20', label: '2nd Financial Year',  type: 'select', options: generateFinancialYearOptions(), required: true },
+        { id: 'i21', label: '3rd Financial Year',  type: 'select', options: generateFinancialYearOptions(), required: true },
+        { id: 'i22', label: '4th Financial Year',  type: 'select', options: generateFinancialYearOptions(), required: true },
+        { id: 'i23', label: '5th Financial Year',  type: 'select', options: generateFinancialYearOptions(), required: true },
+        { id: 'i24', label: '6th Financial Year',  type: 'select', options: generateFinancialYearOptions(), required: true },
+        { id: 'i25', label: '7th Financial Year',  type: 'select', options: generateFinancialYearOptions(), required: true },
+        { id: 'i26', label: '8th Financial Year',  type: 'select', options: generateFinancialYearOptions(), required: true },
+        { id: 'i27', label: '9th Financial Year',  type: 'select', options: generateFinancialYearOptions(), required: true },
+        { id: 'i28', label: '10th Financial Year', type: 'select', options: generateFinancialYearOptions(), required: true },
+        { id: 'i29', label: '11th Financial Year', type: 'select', options: generateFinancialYearOptions(), required: true },
+        { id: 'i30', label: '12th Financial Year', type: 'select', options: generateFinancialYearOptions(), required: true },
+      ]
+    },
+    {
+      key: 'statements',
+      title: 'Financial Statements',
+      icon: ChartBarIcon,
+      fields: [
+        { id: 'i32', label: 'Turnover ',                                                           type: 'number', min: 0, required: true },
+        { id: 'i33', label: 'Opening Stock ',                                                      type: 'number', min: 0, required: true },
+        { id: 'i34', label: 'Direct Material & Expenses ',                                         type: 'number', min: 0, required: true },
+        { id: 'i35', label: 'Closing Stock ',                                                      type: 'number', min: 0, required: true },
+        { id: 'i36', label: 'Non Operating Income ',                                               type: 'number', min: 0, required: true },
+        { id: 'i37', label: 'Electricity ',                                                        type: 'number', min: 0, required: true },
+        { id: 'i38', label: 'Depreciation ',                                                       type: 'number', min: 0, required: true },
+        { id: 'i39', label: 'Rent ',                                                               type: 'number', min: 0, required: true },
+        { id: 'i40', label: 'Salaries & Wages ',                                                   type: 'number', min: 0, required: true },
+        { id: 'i41', label: 'Processing Fees (Including GST) ',                                    type: 'number', min: 0, required: true },
+        { id: 'i42', label: 'Interest on CC / OD Loan ',                                           type: 'number', min: 0, required: true },
+        { id: 'i43', label: 'Interest on Other Loans ',                                            type: 'number', min: 0, required: true },
+        { id: 'i44', label: 'Net Profit Before Tax ',                                              type: 'number',         required: true },
+        { id: 'i46', label: 'Net Capital (Opening Capital + Net Profit - Drawings) ',              type: 'number', min: 0, required: true },
+        { id: 'i47', label: 'Term Loans (Secured and Unsecured Loans Total) ',                     type: 'number', min: 0, required: true },
+        { id: 'i48', label: 'CC Loan Outstanding ',                                                type: 'number', min: 0, required: true },
+        { id: 'i49', label: 'Other Current Liabilities ',                                          type: 'number', min: 0, required: true },
+        { id: 'i50', label: 'Net Total Fixed Assets ',                                             type: 'number', min: 0, required: true },
+        { id: 'i53', label: 'Investments ',                                                        type: 'number', min: 0, required: true },
+        { id: 'i54', label: 'Debtors ',                                                            type: 'number', min: 0, required: true },
+        { id: 'i55', label: 'Cash and Cash Equivalents ',                                          type: 'number', min: 0, required: true },
+        { id: 'i56', label: 'Other Current Assets if any ',                                        type: 'number', min: 0, required: true },
+      ]
+    },
+    {
+      key: 'new_assets',
+      title: 'New Asset Schedule',
+      icon: BuildingOfficeIcon,
+      categories: Object.keys(newAssetMapping).map(title => ({ title, ...newAssetMapping[title] }))
+    },
+    {
+      key: 'gross_assets',
+      title: 'Gross Assets Opening Balance',
+      icon: BuildingLibraryIcon,
+      categories: Object.keys(grossAssetMapping).map(title => ({ title, ...grossAssetMapping[title] }))
+    },
+    {
+      key: 'prepared_by',
+      title: 'Prepared By',
+      icon: UserIcon,
+      fields: [
+        { id: 'i158',        label: 'Name 1 (Prepared By)',        type: 'text', required: true  },
+        { id: 'i159',        label: 'Name 2 (Prepared By)',        type: 'text', required: false },
+        { id: 'i160',        label: 'Address (Prepared By)',       type: 'text', required: true  },
+        { id: 'i161',        label: 'Mobile Number (Prepared By)', type: 'text', required: true  },
+        { id: 'bank_name',   label: 'Bank Name / Department Name', type: 'text', required: true  },
+        { id: 'branch_name', label: 'Branch Name',                 type: 'text', required: true  },
+      ]
+    },
   ];
 
   useEffect(() => {
-    if (initialData && isEditMode) {
-      console.log('📝 [FRCC6Form] Loading initial data for edit mode:', initialData);
-      setFormData(prevFormData => {
-        const merged = { ...prevFormData };
+    if (initialData && isEditMode && Object.keys(initialData).length > 0) {
+      setFormData(prev => {
+        const merged = { ...prev };
         for (const sectionKey in initialData) {
-          if (initialData.hasOwnProperty(sectionKey)) {
-            if (typeof initialData[sectionKey] === 'object' && initialData[sectionKey] !== null &&
-              typeof merged[sectionKey] === 'object' && merged[sectionKey] !== null &&
-              !Array.isArray(initialData[sectionKey])) {
-              merged[sectionKey] = { ...merged[sectionKey], ...initialData[sectionKey] };
-            } else {
-              merged[sectionKey] = initialData[sectionKey];
-            }
-          }
-        }
-        if (initialData['Fixed Assets Schedule'] && merged['Fixed Assets Schedule']) {
-          merged['Fixed Assets Schedule'] = { ...merged['Fixed Assets Schedule'] };
-          for (const category in initialData['Fixed Assets Schedule']) {
-            if (initialData['Fixed Assets Schedule'].hasOwnProperty(category)) {
-              merged['Fixed Assets Schedule'][category] = {
-                ...merged['Fixed Assets Schedule'][category],
-                ...initialData['Fixed Assets Schedule'][category],
-                items: initialData['Fixed Assets Schedule'][category].items
-                  ? [...initialData['Fixed Assets Schedule'][category].items]
-                  : []
+          if (!Object.prototype.hasOwnProperty.call(initialData, sectionKey)) continue;
+          const incoming = initialData[sectionKey];
+          if (sectionKey === 'New Asset Schedule' || sectionKey === 'Gross Assets Opening Balance') {
+            merged[sectionKey] = { ...(merged[sectionKey] || {}) };
+            for (const cat in incoming) {
+              if (!Object.prototype.hasOwnProperty.call(incoming, cat)) continue;
+              merged[sectionKey][cat] = {
+                ...(merged[sectionKey][cat] || {}),
+                ...incoming[cat],
+                items: Array.isArray(incoming[cat]?.items) ? [...incoming[cat].items] : []
               };
             }
+          } else if (typeof incoming === 'object' && incoming !== null && !Array.isArray(incoming)) {
+            merged[sectionKey] = { ...(merged[sectionKey] || {}), ...incoming };
+          } else {
+            merged[sectionKey] = incoming;
           }
         }
         return merged;
@@ -142,151 +257,171 @@ const FRCC6Form = ({
     }));
   }, []);
 
-  const updateFixedAssetItem = useCallback((categoryName, index, field, value) => {
+  const updateAssetItem = useCallback((sectionTitle, categoryName, index, field, value) => {
     setFormData(prev => {
-      const currentItems = [...(prev['Fixed Assets Schedule'][categoryName]?.items || [])];
+      const currentItems = [...(prev[sectionTitle]?.[categoryName]?.items || [])];
       currentItems[index] = { ...currentItems[index], [field]: value };
       const total = currentItems.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
       return {
         ...prev,
-        'Fixed Assets Schedule': {
-          ...prev['Fixed Assets Schedule'],
-          [categoryName]: { items: currentItems, total }
+        [sectionTitle]: {
+          ...prev[sectionTitle],
+          [categoryName]: { ...prev[sectionTitle]?.[categoryName], items: currentItems, total }
         }
       };
     });
   }, []);
 
-  const addFixedAssetItem = useCallback((categoryName) => {
+  const addAssetItem = useCallback((sectionTitle, categoryName, maxItems) => {
     setFormData(prev => {
-      const currentItems = prev['Fixed Assets Schedule'][categoryName]?.items || [];
+      const currentItems = prev[sectionTitle]?.[categoryName]?.items || [];
+      if (currentItems.length >= maxItems) return prev;
       const newItems = [...currentItems, { description: '', amount: 0 }];
       const total = newItems.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
       return {
         ...prev,
-        'Fixed Assets Schedule': {
-          ...prev['Fixed Assets Schedule'],
-          [categoryName]: { items: newItems, total }
+        [sectionTitle]: {
+          ...prev[sectionTitle],
+          [categoryName]: { ...prev[sectionTitle]?.[categoryName], items: newItems, total }
         }
       };
     });
   }, []);
 
-  const removeFixedAssetItem = useCallback((categoryName, index) => {
+  const removeAssetItem = useCallback((sectionTitle, categoryName, index) => {
     setFormData(prev => {
-      const currentItems = prev['Fixed Assets Schedule'][categoryName]?.items || [];
+      const currentItems = prev[sectionTitle]?.[categoryName]?.items || [];
       const newItems = currentItems.filter((_, i) => i !== index);
       const total = newItems.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
       return {
         ...prev,
-        'Fixed Assets Schedule': {
-          ...prev['Fixed Assets Schedule'],
-          [categoryName]: { items: newItems, total }
+        [sectionTitle]: {
+          ...prev[sectionTitle],
+          [categoryName]: { ...prev[sectionTitle]?.[categoryName], items: newItems, total }
         }
       };
     });
+  }, []);
+
+  const updateAssetLoanPct = useCallback((categoryName, pct, total) => {
+    const computed = total > 0 ? parseFloat((total * pct / 100).toFixed(2)) : '';
+    setFormData(prev => ({
+      ...prev,
+      'New Asset Schedule': {
+        ...prev['New Asset Schedule'],
+        [categoryName]: { ...prev['New Asset Schedule']?.[categoryName], loanPct: pct }
+      }
+    }));
+    setLoanAmounts(prev => ({ ...prev, [categoryName]: computed }));
+  }, []);
+
+  const handleNewAssetLoanAmountChange = useCallback((categoryName, value, total) => {
+    setLoanAmounts(prev => ({ ...prev, [categoryName]: value }));
+    if (total > 0) {
+      const pct = parseFloat(((parseFloat(value) || 0) / total * 100).toFixed(4));
+      setFormData(prev => ({
+        ...prev,
+        'New Asset Schedule': {
+          ...prev['New Asset Schedule'],
+          [categoryName]: { ...prev['New Asset Schedule']?.[categoryName], loanPct: pct }
+        }
+      }));
+    }
   }, []);
 
   const fillTestData = useCallback(() => {
     setFormData({
       'General Information': {
-        'i3': 'Elite Manufacturing Corp',
-        'i4': 'Company',
-        'i5': 'Robert Wilson',
-        'bank_name': 'ICICI Bank',
-        'branch_name': 'Industrial Branch',
-        'i6': 'Tech Park, Silicon Valley - 700001',
-        'i7': 'Manufacturing sector',
-        'i8': 'Manufacturing of Electronics'
+        i3: 'Elite Manufacturing Corp', i4: 'Company', i5: 'Robert Wilson',
+        bank_name: 'ICICI Bank', branch_name: 'Industrial Branch',
+        i6: 'Tech Park, Hyderabad - 500001', i7: 'Manufacturing sector',
+        i8: 'Manufacturing of Electronics', i9: '9876543210'
       },
       'Means of Finance': {
-        'i10': 'Yes',
-        'i11': 'No',
-        'i12': 25000000,
-        'h13': 9.5,
-        'h14': 0.3,
-        'h15': 22,
-        'i16': 'Yes'
+        i11: 'Yes', i12: 'No', i13: 25000000,
+        h14: 9.5, h15: 0.3, h16: 22, h17: 'Yes'
       },
       'Financial Years': {
-        'i18': '2024-25',
-        'i19': '2025-26',
-        'i20': '2026-27',
-        'i21': '2027-28',
-        'i22': '2028-29',
-        'i23': '2029-30',
-        'i24': '2030-31'
+        i19: '2024-25', i20: '2025-26', i21: '2026-27', i22: '2027-28',
+        i23: '2028-29', i24: '2029-30', i25: '2030-31', i26: '2031-32',
+        i27: '2032-33', i28: '2033-34', i29: '2034-35', i30: '2035-36'
       },
-      'Provisional or Audited': {
-        'i26': 50000000, 'i27': 25000000, 'i28': 35000,
-        'i29': 120000, 'i30': 1500000, 'i31': 16000000,
-        'i32': 4000000, 'i33': 10000000, 'i34': 2500000,
-        'i35': 9000000, 'i36': 4500000, 'i37': 3000000,
-        'i38': 9500000, 'i40': 2200000, 'i41': 3800000,
-        'i42': 600000, 'i43': 800000, 'i44': 1.08,
-        'i47': 1500000, 'i48': 2000000, 'i49': 500000,
-        'i50': 300000
+      'Financial Statements': {
+        i32: 50000000, i33: 2500000, i34: 35000000, i35: 1200000,
+        i36: 1500000, i37: 800000, i38: 1200000, i39: 600000,
+        i40: 4000000, i41: 150000, i42: 2250000, i43: 1500000,
+        i44: 9500000, i46: 22000000, i47: 38000000, i48: 6000000,
+        i49: 8000000, i50: 20000000, i53: 1500000, i54: 5000000,
+        i55: 2000000, i56: 500000
       },
-      'New Term Loan Finance Details': {
-        'h66': 9.5,
-        'i67': 5,
-        'i68': 'EMI shared equally over loan Term period',
-        'i69': 3,
-        'h70': 1.0,
-        'i71': 8,
-        'i72': '2025-10-01'
-      },
-      'Fixed Assets Schedule': {
-        'Plant and Machinery': { items: [{ description: 'Production Line', amount: 10000000 }], total: 10000000 },
-        'Service Equipment': { items: [], total: 0 },
-        'Civil works & Shed Construction': { items: [{ description: 'Factory Complex', amount: 15000000 }], total: 15000000 },
-        'Land': { items: [{ description: 'Industrial Land', amount: 5000000 }], total: 5000000 },
-        'Electrical Items & plumbing items': { items: [], total: 0 },
-        'Electronic Items': { items: [], total: 0 },
-        'Furniture and Fittings': { items: [{ description: 'Office Furniture', amount: 300000 }], total: 300000 },
-        'Vehicles': { items: [{ description: 'Truck', amount: 1200000 }], total: 1200000 },
-        'Live stock': { items: [], total: 0 },
-        'Other Assets': { items: [], total: 0 },
+      'New Asset Schedule': Object.fromEntries(
+        Object.keys(newAssetMapping).map(k => [k, { items: [], total: 0, loanPct: 0 }])
+      ),
+      'Gross Assets Opening Balance': Object.fromEntries(
+        Object.keys(grossAssetMapping).map(k => [k, { items: [], total: 0 }])
+      ),
+      'Term Loan Finance Details': {
+        h73: 9.5, i74: 5, i75: 'Fixed Principal',
+        i76: 3, h77: 1.0, i78: 'Monthly', i79: '2027-04'
       },
       'Prepared By': {
-        'j136': 'PARVEZ AND NARAYANA',
-        'j137': 'Chartered Accountants',
-        'j138': '9014221011'
+        i158: 'PARVEZ AND NARAYANA', i159: 'Chartered Accountants',
+        i160: 'Hyderabad', i161: '9014221011',
+        bank_name: 'ICICI Bank', branch_name: 'Industrial Branch'
       }
     });
   }, []);
 
   const convertToExcelData = (data) => {
     const excelData = {};
+    const skipKeys = new Set(['bank_name', 'branch_name']);
+    const assetSections = new Set(['New Asset Schedule', 'Gross Assets Opening Balance']);
 
-    Object.values(data).forEach(section => {
-      if (typeof section === 'object' && section !== null && section !== data['Fixed Assets Schedule']) {
-        for (const key in section) {
-          if (section.hasOwnProperty(key)) {
-            excelData[key] = section[key];
-          }
-        }
-      }
+    // Flat sections â€” copy all cell-ref keys, skip meta keys
+    ['General Information', 'Means of Finance', 'Financial Years',
+     'Financial Statements', 'Term Loan Finance Details'].forEach(sectionTitle => {
+      const section = data[sectionTitle] || {};
+      Object.keys(section).forEach(key => {
+        if (!skipKeys.has(key)) excelData[key] = section[key];
+      });
     });
 
-    Object.keys(fixedAssetsMapping).forEach(categoryTitle => {
-      const mapping = fixedAssetsMapping[categoryTitle];
-      const categoryData = data['Fixed Assets Schedule']?.[categoryTitle];
+    // i79: convert YYYY-MM â†’ 01-MM-YYYY so Excel interprets as a date
+    if (excelData['i79'] && /^\d{4}-\d{2}$/.test(String(excelData['i79']))) {
+      const [year, month] = String(excelData['i79']).split('-');
+      excelData['i79'] = `01-${month}-${year}`;
+    }
 
-      if (categoryData && categoryData.items) {
-        categoryData.items.forEach((item, index) => {
-          if (index < mapping.maxItems) {
-            const row = mapping.dataStartRow + index;
-            excelData[`d${row}`] = item.description || '';
-            excelData[`e${row}`] = item.amount || 0;
-          }
-        });
-      }
+    // Prepared By cell refs
+    const pb = data['Prepared By'] || {};
+    ['i158', 'i159', 'i160', 'i161'].forEach(k => { excelData[k] = pb[k] || ''; });
+
+    // New Asset Schedule: items (D/E cols) + loanPct (j58-j68)
+    Object.keys(newAssetMapping).forEach(categoryTitle => {
+      const mapping = newAssetMapping[categoryTitle];
+      const categoryData = data['New Asset Schedule']?.[categoryTitle];
+      if (!categoryData) return;
+      (categoryData.items || []).forEach((item, index) => {
+        if (index >= mapping.maxItems) return;
+        const row = mapping.dataStartRow + index;
+        excelData[`d${row}`] = item.description || '';
+        excelData[`e${row}`] = parseFloat(item.amount) || 0;
+      });
+      if (mapping.loanPct) excelData[mapping.loanPct] = parseFloat(categoryData.loanPct) || 0;
     });
 
-    excelData['j136'] = data['Prepared By']?.['j136'] || '';
-    excelData['j137'] = data['Prepared By']?.['j137'] || '';
-    excelData['j138'] = data['Prepared By']?.['j138'] || '';
+    // Gross Assets Opening Balance: items (D/E cols) only
+    Object.keys(grossAssetMapping).forEach(categoryTitle => {
+      const mapping = grossAssetMapping[categoryTitle];
+      const categoryData = data['Gross Assets Opening Balance']?.[categoryTitle];
+      if (!categoryData) return;
+      (categoryData.items || []).forEach((item, index) => {
+        if (index >= mapping.maxItems) return;
+        const row = mapping.dataStartRow + index;
+        excelData[`d${row}`] = item.description || '';
+        excelData[`e${row}`] = parseFloat(item.amount) || 0;
+      });
+    });
 
     return excelData;
   };
@@ -294,19 +429,18 @@ const FRCC6Form = ({
   const handleSubmit = useCallback(async () => {
     try {
       const excelData = convertToExcelData(formData);
-
       const payload = {
         formData: {
           excelData,
           formData,
-          bank_name: formData['General Information']['bank_name'],
-          branch_name: formData['General Information']['branch_name'],
+          bank_name: formData['General Information']?.['bank_name'] || '',
+          branch_name: formData['General Information']?.['branch_name'] || '',
           additionalData: {
-            'Fixed Assets Schedule': formData['Fixed Assets Schedule']
+            'New Asset Schedule': formData['New Asset Schedule'],
+            'Gross Assets Opening Balance': formData['Gross Assets Opening Balance']
           }
         }
       };
-
       await onSubmit(payload);
     } catch (error) {
       console.error('Form submission error:', error);
@@ -315,38 +449,47 @@ const FRCC6Form = ({
   }, [formData, onSubmit]);
 
   const validateCurrentSection = useCallback(() => {
-    const currentSectionConfig = sections[currentStep]; // Get the section config
-    const fieldsToValidate = fieldsBySection[currentSectionConfig.key]; // Use fieldsBySection to get fields
-
-    if (!fieldsToValidate) { // If no fields are defined for this section key, it's valid for now
-      return true;
-    }
-
-    const sectionData = formData[currentSectionConfig.title];
-
-    // If sectionData is undefined/null AND there are required fields, then it's invalid
-    if ((sectionData === undefined || sectionData === null) && fieldsToValidate.some(f => f.required)) {
-      return false;
-    }
-
-    for (const field of fieldsToValidate) { // Iterate over the correct fields array
-      if (field.required) {
-        const value = sectionData?.[field.id]; // Use optional chaining to safely access value
-        if (value === '' || value === null || value === undefined) {
-          return false;
-        }
-        if (field.type === 'number' && (value === 0 || value === '')) {
-          return false;
+    const section = sections[currentStep];
+    if (!section) return true;
+    const { key } = section;
+    if (key === 'new_assets') {
+      const scheduleData = formData['New Asset Schedule'] || {};
+      // If no assets added in any category, allow proceeding freely
+      const hasAnyAssets = Object.keys(newAssetMapping).some(
+        cat => (scheduleData[cat]?.total || 0) > 0
+      );
+      if (!hasAnyAssets) return true;
+      // If assets exist, every filled category must have loan % or amount
+      for (const categoryName of Object.keys(newAssetMapping)) {
+        const cat = scheduleData[categoryName];
+        if (cat && cat.total > 0) {
+          const hasPct = parseFloat(cat.loanPct) > 0;
+          const hasAmt = loanAmounts[categoryName] && parseFloat(loanAmounts[categoryName]) > 0;
+          if (!hasPct && !hasAmt) return false;
         }
       }
+      return true;
     }
-
+    if (key === 'gross_assets') return true;
+    const fields = section.fields || [];
+    const sectionData = formData[section.title] || {};
+    for (const field of fields) {
+      if (field.required) {
+        const value = sectionData[field.id];
+        if (value === '' || value === null || value === undefined) return false;
+      }
+    }
     return true;
-  }, [currentStep, formData, sections]);
+  }, [currentStep, formData, loanAmounts]);
 
   const goToNextStep = () => {
     if (!validateCurrentSection()) {
-      alert('Please fill all required fields before proceeding to the next step.');
+      const section = sections[currentStep];
+      if (section?.key === 'new_assets') {
+        alert('Please fill Loan Percentage or Loan Amount for all asset categories that have items entered.');
+      } else {
+        alert('Please fill all required fields before proceeding to the next step.');
+      }
       return;
     }
     if (currentStep < sections.length - 1) {
@@ -365,9 +508,10 @@ const FRCC6Form = ({
         {field.type === 'select' ? (
           <select
             value={value}
-            onChange={(e) => handleFieldChange(sectionTitle, field.id, e.target.value)}
+            onChange={(e) => !field.disabled && handleFieldChange(sectionTitle, field.id, e.target.value)}
+            disabled={!!field.disabled}
             required={field.required}
-            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            className={`w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 ${field.disabled ? 'bg-gray-100 text-gray-600 cursor-not-allowed' : 'bg-white'}`}
           >
             <option value="">Select...</option>
             {field.options.map(option => (
@@ -389,15 +533,24 @@ const FRCC6Form = ({
             disabled
             className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-gray-100 text-gray-600"
           />
+        ) : field.type === 'month' ? (
+          <input
+            type="month"
+            value={value || ''}
+            onChange={(e) => handleFieldChange(sectionTitle, field.id, e.target.value)}
+            required={field.required}
+            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+          />
         ) : (
           <input
             type={field.type}
-            value={field.type === 'date' && !value ? '' : value}
+            value={(field.type === 'date' || field.type === 'number') && !value ? '' : value}
             onChange={(e) => handleFieldChange(sectionTitle, field.id, field.type === 'number' ? parseFloat(e.target.value) || 0 : e.target.value)}
             required={field.required}
             min={field.min}
             max={field.max}
             step={field.step}
+            onWheel={field.type === 'number' ? (e) => e.target.blur() : undefined}
             className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
           />
         )}
@@ -408,13 +561,13 @@ const FRCC6Form = ({
     );
   };
 
-  const renderFixedAssetsSection = (section) => {
+  const renderAssetSection = (section, activeTab, setActiveTab) => {
+    const sectionTitle = section.title;
+    const isNewAsset = sectionTitle === 'New Asset Schedule';
     const categories = section.categories || [];
-    const currentCategory = categories[activeAssetTab];
-
+    const currentCategory = categories[activeTab];
     if (!currentCategory) return null;
-
-    const categoryData = formData['Fixed Assets Schedule'][currentCategory.title] || { items: [], total: 0 };
+    const categoryData = formData[sectionTitle]?.[currentCategory.title] || { items: [], total: 0, loanPct: 0 };
 
     return (
       <div className="space-y-4">
@@ -422,12 +575,13 @@ const FRCC6Form = ({
           {categories.map((cat, idx) => (
             <button
               key={idx}
-              onClick={() => setActiveAssetTab(idx)}
+              onClick={() => setActiveTab(idx)}
               type="button"
-              className={`px-3 py-1.5 rounded-lg transition-all duration-300 text-xs font-medium ${activeAssetTab === idx
-                ? 'bg-gray-900 text-white'
-                : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
-                }`}
+              className={`px-3 py-1.5 rounded-lg transition-all duration-300 text-xs font-medium ${
+                activeTab === idx
+                  ? 'bg-gray-900 text-white'
+                  : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+              }`}
             >
               {cat.title}
             </button>
@@ -441,17 +595,17 @@ const FRCC6Form = ({
             </h3>
             <div className="px-4 py-1.5 bg-gray-900 text-white rounded-lg">
               <span style={{ fontFamily: 'Manrope, sans-serif' }} className="text-sm font-bold">
-                Total: ₹{categoryData.total?.toLocaleString('en-IN') || 0}
+                Total: {categoryData.total?.toLocaleString('en-IN') || 0} Lakhs
               </span>
             </div>
           </div>
 
           <div className="grid grid-cols-12 gap-3 mb-3">
             <div style={{ fontFamily: 'Manrope, sans-serif' }} className="col-span-6 font-semibold text-gray-800 bg-gray-100 p-2 rounded-lg text-xs">
-              Item Description
+              Asset Description
             </div>
             <div style={{ fontFamily: 'Manrope, sans-serif' }} className="col-span-5 font-semibold text-gray-800 bg-gray-100 p-2 rounded-lg text-xs">
-              Amount (₹)
+              Amount 
             </div>
             <div className="col-span-1"></div>
           </div>
@@ -461,23 +615,24 @@ const FRCC6Form = ({
               <div key={idx} className="grid grid-cols-12 gap-3">
                 <input
                   type="text"
-                  placeholder={`Item ${idx + 1} description`}
+                  placeholder={`Asset ${idx + 1} description`}
                   value={item.description || ''}
-                  onChange={(e) => updateFixedAssetItem(currentCategory.title, idx, 'description', e.target.value)}
+                  onChange={(e) => updateAssetItem(sectionTitle, currentCategory.title, idx, 'description', e.target.value)}
                   className="col-span-6 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
                 />
                 <input
-                  type="number" onWheel={(e) => e.target.blur()}
+                  type="number"
+                  onWheel={(e) => e.target.blur()}
                   placeholder="Amount"
                   min="0"
                   step="0.01"
                   value={item.amount || ''}
-                  onChange={(e) => updateFixedAssetItem(currentCategory.title, idx, 'amount', parseFloat(e.target.value) || 0)}
+                  onChange={(e) => updateAssetItem(sectionTitle, currentCategory.title, idx, 'amount', parseFloat(e.target.value) || 0)}
                   className="col-span-5 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
                 />
                 <button
                   type="button"
-                  onClick={() => removeFixedAssetItem(currentCategory.title, idx)}
+                  onClick={() => removeAssetItem(sectionTitle, currentCategory.title, idx)}
                   className="col-span-1 px-2 py-2 border-2 border-red-500 text-red-500 rounded-lg hover:bg-red-500 hover:text-white transition-all duration-300 flex items-center justify-center"
                 >
                   <TrashIcon className="w-4 h-4" />
@@ -488,88 +643,81 @@ const FRCC6Form = ({
 
           <button
             type="button"
-            onClick={() => addFixedAssetItem(currentCategory.title)}
+            onClick={() => addAssetItem(sectionTitle, currentCategory.title, currentCategory.maxItems)}
             disabled={categoryData.items?.length >= currentCategory.maxItems}
-            className={`mt-3 px-4 py-2 text-xs rounded-lg font-medium transition-all duration-300 flex items-center gap-1.5 ${categoryData.items?.length >= currentCategory.maxItems
-              ? 'bg-gray-200 cursor-not-allowed text-gray-500 border border-gray-300'
-              : 'border-2 border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white'
-              }`}
+            className={`mt-3 px-4 py-2 text-xs rounded-lg font-medium transition-all duration-300 flex items-center gap-1.5 ${
+              categoryData.items?.length >= currentCategory.maxItems
+                ? 'bg-gray-200 cursor-not-allowed text-gray-500 border border-gray-300'
+                : 'border-2 border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white'
+            }`}
           >
             <PlusIcon className="w-4 h-4" />
-            Add Item ({categoryData.items?.length || 0}/{currentCategory.maxItems})
+            Add Asset ({categoryData.items?.length || 0}/{currentCategory.maxItems})
           </button>
+
+          {isNewAsset && categoryData.total > 0 && (
+            <div className="mt-6 pt-4 border-t-2 border-purple-200">
+              <div className="bg-purple-50 p-4 rounded-lg">
+                <h5 className="text-sm font-semibold text-purple-800 mb-3 flex items-center gap-2">
+                  <CreditCardIcon className="w-4 h-4" />
+                  Loan Requirement for {currentCategory.title}
+                </h5>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-purple-700 mb-1">Loan Percentage (%)</label>
+                    <div className="relative">
+                      <input
+                        type="number"
+                        onWheel={(e) => e.target.blur()}
+                        min="0"
+                        max="100"
+                        step="0.01"
+                        value={categoryData.loanPct || ''}
+                        onChange={(e) => updateAssetLoanPct(currentCategory.title, parseFloat(e.target.value) || 0, categoryData.total)}
+                        placeholder="Enter loan %"
+                        className="w-full px-3 py-2 text-sm border-2 border-purple-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-white"
+                      />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-purple-500 font-medium">%</span>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-purple-700 mb-1">Loan Amount (₹)</label>
+                    <div className="relative">
+                      <input
+                        type="number"
+                        onWheel={(e) => e.target.blur()}
+                        min="0"
+                        value={loanAmounts[currentCategory.title] || ''}
+                        onChange={(e) => handleNewAssetLoanAmountChange(currentCategory.title, e.target.value, categoryData.total)}
+                        placeholder="Enter loan amount"
+                        className="w-full px-3 py-2 text-sm border-2 border-purple-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-white"
+                      />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-purple-500 font-medium">₹</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-3 p-3 bg-white rounded-lg border border-purple-200">
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-gray-600">Category Total:</span>
+                    <span className="font-semibold text-gray-900">{categoryData.total.toLocaleString('en-IN')} Lakhs</span>
+                  </div>
+                  <div className="flex justify-between items-center text-sm mt-1">
+                    <span className="text-gray-600">Loan Required ({(parseFloat(categoryData.loanPct) || 0).toFixed(1)}%):</span>
+                    <span className="font-bold text-purple-700">
+                      {(
+                        loanAmounts[currentCategory.title] && loanAmounts[currentCategory.title] !== ''
+                          ? parseFloat(loanAmounts[currentCategory.title])
+                          : (categoryData.total * (parseFloat(categoryData.loanPct) || 0) / 100)
+                      ).toLocaleString('en-IN', { maximumFractionDigits: 2 })} Lakhs
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     );
-  };
-
-  const fieldsBySection = {
-    general: [
-      { id: 'i3', label: 'Name of Firm', type: 'text', required: true },
-      { id: 'i4', label: 'Status of Concern', type: 'select', options: ['Soleproprietorship', 'Partnership', 'LLP', 'Company'], required: true },
-      { id: 'i5', label: 'Proprietor / Managing Partner / Managing Director', type: 'text', required: true },
-      { id: 'bank_name', label: 'Bank Name / Department Name', type: 'text', required: true },
-      { id: 'branch_name', label: 'Branch Name', type: 'text', required: true },
-      { id: 'i6', label: 'Firm address', type: 'textarea', required: true },
-      { id: 'i7', label: 'Sector', type: 'select', options: ['Manufacturing sector', 'Service sector (with stock)', 'Trading sector'], required: true },
-      { id: 'i8', label: 'Nature of Business', type: 'text', required: true }
-    ],
-    finance: [
-      { id: 'i10', label: 'Do you have working capital limit at present ?', type: 'select', options: ['Yes', 'No'], required: true },
-      { id: 'i11', label: 'Are you going for Working capital limit Topup from present limit?', type: 'select', options: ['Yes', 'No'], required: true },
-      { id: 'i12', label: 'Working capital Loan requirement', type: 'number', min: 0, required: true },
-      { id: 'h13', label: 'Working capital loan interest', type: 'number', min: 0, max: 100, step: 0.01, required: true },
-      { id: 'h14', label: 'Processing fees (Including GST)(%)', type: 'number', min: 0, step: 0.01, required: true },
-      { id: 'h15', label: 'Working capital (% on Turnover)', type: 'number', min: 15, max: 100, step: 0.01, required: true },
-      { id: 'i16', label: 'Are you going for Fresh Term Loan in the Present Financial Year', type: 'select', options: ['Yes', 'No'], required: true }
-    ],
-    years: [
-      { id: 'i18', label: '1st Financial year', type: 'select', options: generateFinancialYearOptions(), required: true },
-      { id: 'i19', label: '2nd Financial year', type: 'select', options: generateFinancialYearOptions(), required: true },
-      { id: 'i20', label: '3rd Financial year', type: 'select', options: generateFinancialYearOptions(), required: true },
-      { id: 'i21', label: '4th Financial year', type: 'select', options: generateFinancialYearOptions(), required: true },
-      { id: 'i22', label: '5th Financial year', type: 'select', options: generateFinancialYearOptions(), required: true },
-      { id: 'i23', label: '6th Financial year', type: 'select', options: generateFinancialYearOptions(), required: true },
-      { id: 'i24', label: '7th Financial year', type: 'select', options: generateFinancialYearOptions(), required: true }
-    ],
-    audited: [
-      { id: 'i26', label: 'Turnover', type: 'number', min: 0, required: true },
-      { id: 'i27', label: 'Opening Stock', type: 'number', min: 0, required: true },
-      { id: 'i28', label: 'Direct Material & Expenses', type: 'number', min: 0, required: true },
-      { id: 'i29', label: 'Closing Stock', type: 'number', min: 0, required: true },
-      { id: 'i30', label: 'Non Operating Income', type: 'number', min: 0, required: true },
-      { id: 'i31', label: 'Electricity', type: 'number', min: 0, required: true },
-      { id: 'i32', label: 'Depreciation', type: 'number', min: 0, required: true },
-      { id: 'i33', label: 'Rent', type: 'number', min: 0, required: true },
-      { id: 'i34', label: 'Salaries & Wages', type: 'number', min: 0, required: true },
-      { id: 'i35', label: 'Processing fees (Including GST)(%)', type: 'number', min: 0, step: 0.01, required: true },
-      { id: 'i36', label: 'Interest on CC / OD Loan', type: 'number', min: 0, required: true },
-      { id: 'i37', label: 'Interest on Other loans', type: 'number', min: 0, required: true },
-      { id: 'i38', label: 'Net Profit Before Tax', type: 'number', required: true },
-      { id: 'i40', label: 'Net Capital (Opening capital +Net Profit -Drawings)', type: 'number', min: 0, required: true },
-      { id: 'i41', label: 'Term Loans (Secured and Unsecured Loans Total)', type: 'number', min: 0, required: true },
-      { id: 'i42', label: 'CC Loan Outstanding', type: 'number', min: 0, required: true },
-      { id: 'i43', label: 'Other Current Liabilities', type: 'number', min: 0, required: true },
-      { id: 'i44', label: 'Net Total Fixed Assets', type: 'number', min: 0, required: true },
-      { id: 'i47', label: 'Investments', type: 'number', min: 0, required: true },
-      { id: 'i48', label: 'Debtors', type: 'number', min: 0, required: true },
-      { id: 'i49', label: 'Cash and Cash Equivalents', type: 'number', min: 0, required: true },
-      { id: 'i50', label: 'Other Current Assets if any', type: 'number', min: 0, required: true }
-    ],
-    term: [
-      { id: 'h66', label: 'Term Loan Rate of Interest(per annum)', type: 'number', min: 0, step: 0.01, required: true },
-      { id: 'i67', label: 'Term Loan Tenure', type: 'number', min: 0, required: true },
-      { id: 'i68', label: 'EMI or Principal Amount shared Equally over loan Term period', type: 'select', options: ['EMI shared equally over loan Term period', 'Principal amount shared Equally over Loan term period'], required: true },
-      { id: 'i69', label: 'Moratorium period , if any (In months)', type: 'number', min: 0, required: true },
-      { id: 'h70', label: 'Processing fees rate (Including GST)(%)', type: 'number', min: 0, step: 0.01, required: true },
-      { id: 'i71', label: 'No of Months EMI paid in First year of Term Loan', type: 'number', min: 0, required: true },
-      { id: 'i72', label: 'From which month first EMI (New Term Loan) will be paid', type: 'date', required: true }
-    ],
-    prepared_by: [
-      { id: 'j136', label: 'Partner Name 1 (Prepared By)', type: 'text', required: true },
-      { id: 'j137', label: 'Partner Name 2 (Prepared By)', type: 'text', required: true },
-      { id: 'j138', label: 'Mobile Number (Prepared By)', type: 'text', required: true }
-    ]
   };
 
   const currentSection = sections[currentStep];
@@ -619,13 +767,13 @@ const FRCC6Form = ({
         </div>
 
         <div className="mb-4 flex justify-center">
-          {/* <button 
-            className="px-4 py-2 border-2 border-gray-800 text-gray-800 rounded-lg hover:bg-gray-800 hover:text-white transition-all duration-300 text-xs font-medium" 
+          <button
+            className="px-4 py-2 border-2 border-gray-800 text-gray-800 rounded-lg hover:bg-gray-800 hover:text-white transition-all duration-300 text-xs font-medium"
             onClick={fillTestData}
             type="button"
           >
             Fill Test Data
-          </button> */}
+          </button>
         </div>
 
         <div className="mb-6">
@@ -680,11 +828,13 @@ const FRCC6Form = ({
           </div>
 
           <div className="bg-ghostwhite rounded-lg p-4" style={{ backgroundColor: '#F8F8FF' }}>
-            {currentSection.key === 'fixed' ? (
-              renderFixedAssetsSection(currentSection)
+            {currentSection.key === 'new_assets' ? (
+              renderAssetSection(currentSection, activeNewAssetTab, setActiveNewAssetTab)
+            ) : currentSection.key === 'gross_assets' ? (
+              renderAssetSection(currentSection, activeGrossAssetTab, setActiveGrossAssetTab)
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {fieldsBySection[currentSection.key]?.map(field => renderField(field, currentSection.title))}
+                {currentSection.fields?.map(field => renderField(field, currentSection.title))}
               </div>
             )}
           </div>
@@ -738,7 +888,9 @@ const FRCC6Form = ({
 
         {!canProceed && !isLastStep && (
           <div className="mt-3 text-xs text-red-600 text-center">
-            Please fill all required fields to proceed
+            {currentSection.key === 'new_assets'
+              ? 'Please fill Loan Percentage or Loan Amount for all asset categories with items entered'
+              : 'Please fill all required fields to proceed'}
           </div>
         )}
       </div>

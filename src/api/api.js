@@ -558,6 +558,49 @@ export const commissionAPI = {
 // ============================================================================
 
 export const draftAPI = {
+  // V2 Drafts module (CRUD by id)
+  listDrafts: async (params = {}) => {
+    try {
+      const response = await apiClient.get('/drafts', { params });
+      return response.data;
+    } catch (error) {
+      throw error.response?.data || error;
+    }
+  },
+  createDraft: async (payload) => {
+    try {
+      const response = await apiClient.post('/drafts', payload);
+      return response.data;
+    } catch (error) {
+      throw error.response?.data || error;
+    }
+  },
+  updateDraft: async (draftId, payload) => {
+    try {
+      const response = await apiClient.put(`/drafts/by-id/${draftId}`, payload);
+      return response.data;
+    } catch (error) {
+      throw error.response?.data || error;
+    }
+  },
+  getDraftById: async (draftId) => {
+    try {
+      const response = await apiClient.get(`/drafts/by-id/${draftId}`);
+      return response.data;
+    } catch (error) {
+      throw error.response?.data || error;
+    }
+  },
+  deleteDraftById: async (draftId) => {
+    try {
+      const response = await apiClient.delete(`/drafts/by-id/${draftId}`);
+      return response.data;
+    } catch (error) {
+      throw error.response?.data || error;
+    }
+  },
+
+  // Legacy template-based drafts (kept for existing flows)
   saveDraft: async (templateId, draftData) => {
     try {
       const response = await apiClient.put(`/drafts/${templateId}`, draftData);

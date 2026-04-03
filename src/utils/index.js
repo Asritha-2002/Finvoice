@@ -196,3 +196,22 @@ export const getRelativeTime = (date) => {
 
   return 'just now';
 };
+
+/**
+ * Human-readable message from API/axios/unknown errors (for toasts).
+ */
+export const formatApiErrorMessage = (error, fallback = 'Something went wrong. Please try again.') => {
+  if (error == null) return fallback;
+  if (typeof error === 'string') return error.trim() || fallback;
+  if (typeof error === 'object') {
+    const msg = error.message || error.error || error.detail;
+    if (typeof msg === 'string' && msg.trim()) return msg.trim();
+    try {
+      const s = JSON.stringify(error);
+      if (s && s !== '{}') return s.length > 200 ? `${s.slice(0, 200)}…` : s;
+    } catch {
+      /* ignore */
+    }
+  }
+  return fallback;
+};

@@ -115,7 +115,6 @@ const FRCC5Form = ({
         { id: 'branch_name', label: 'Branch Name', type: 'text', required: true, note: 'Enter branch name' },
         { id: 'i6', label: 'Firm Address', type: 'textarea', required: true, note: 'Enter complete business address' },
         { id: 'i7', label: 'Sector', type: 'select', options: ['Manufacturing sector', 'Service sector (with stock)', 'Trading sector'], required: true, note: 'Select your primary business sector' },
-        { id: 'i8', label: 'Nature of Business', type: 'text', required: true, note: 'Describe your business activity' },
         { id: 'i8', label: 'Nature of Business', type: 'text', required: true, note: 'Describe your business activity' }
       ]
     },

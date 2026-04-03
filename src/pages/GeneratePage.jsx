@@ -3,9 +3,9 @@
  * Form submission and Excel generation
  */
 
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch, useSelector, useStore } from 'react-redux';
 import { useAuth } from '../hooks';
 import finvoisLogo from '../assets/finvois.png';
 import {
@@ -15,17 +15,15 @@ import {
 } from '../store/slices/templateSlice';
 import {
   applyFormData,
-  createReport,
   selectGeneratedExcel,
-  selectReportLoading,
   clearGeneratedExcel,
   setFormData,
   setRelatedDocuments,
   clearFormData,
   clearRelatedDocuments,
   selectFormData,
-  fetchDraft,
 } from '../store/slices/reportSlice';
+import { fetchDraftByIdV2, saveDraftV2 } from '../store/slices/draftSlice';
 import { Button, Card, Loading } from '../components/common';
 import FRCC1Form from '../components/forms/FRCC1Form';
 import FRCC2Form from '../components/forms/FRCC2Form';
@@ -38,12 +36,13 @@ import FRTermLoanWithStockForm from '../components/forms/FRTermLoanWithStockForm
 import FRTermLoanCCForm from '../components/forms/FRTermLoanCCForm';
 import ReportSectionSelector from '../components/forms/ReportSectionSelector';
 import { reportAPI } from '../api/endpoints';
-import { downloadFile } from '../utils';
+import { downloadFile, formatApiErrorMessage } from '../utils';
 import toast from 'react-hot-toast';
 import { DocumentTextIcon, ArrowLeftIcon, ChartBarIcon } from '@heroicons/react/24/outline';
 import AIAssistant from '../components/dashboard/AIAssistant';
+import UserSidebarDrawer from '../components/common/UserSidebarDrawer';
 
-// Templates that don't have AI generation — skip report section selection
+// Excel-only templates — skip AI section selector; call apply-form directly
 const NON_AI_TEMPLATES = [
   'frcc1', 'Format CC1',
   'frcc2', 'Format CC2',
@@ -51,20 +50,24 @@ const NON_AI_TEMPLATES = [
   'frcc4', 'Format CC4',
   'frcc5', 'Format CC5',
   'frcc6', 'Format CC6',
+  'TERM_LOAN_SERVICE_WITHOUT_STOCK',
+  'TERM_LOAN_MANUFACTURING_SERVICE_WITH_STOCK',
+  'TERM_LOAN_CC',
 ];
 
 const GeneratePage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const dispatch = useDispatch();
+  const store = useStore();
   const { user, logout } = useAuth();
   console.log('🎯 GeneratePage - user info:', user);
 
   const templateId = searchParams.get('templateId');
+  const draftId = searchParams.get('draftId');
   const template = useSelector(selectSelectedTemplate);
   const generatedExcel = useSelector(selectGeneratedExcel);
   const loading = useSelector(selectTemplateLoading);
-  const reportLoading = useSelector(selectReportLoading);
   const reduxFormData = useSelector(selectFormData);
 
   const [isProcessing, setIsProcessing] = useState(false);
@@ -72,8 +75,10 @@ const GeneratePage = () => {
   const [tempFormData, setTempFormData] = useState(null);
   const [tempSubmittedData, setTempSubmittedData] = useState(null);
   const [draftCheckComplete, setDraftCheckComplete] = useState(false);
+  const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(false);
   const hasMounted = useRef(false);
   const generationRequestedRef = useRef(false);
+  const autoSaveTimerRef = useRef(null);
 
   // Initialize tempFormData from Redux if it exists on mount
   useEffect(() => {
@@ -81,6 +86,34 @@ const GeneratePage = () => {
       setTempFormData(reduxFormData);
     }
   }, [reduxFormData]);
+
+  // Auto-save draft periodically (production-safe throttling)
+  useEffect(() => {
+    if (!templateId || !user) return;
+    if (!reduxFormData || Object.keys(reduxFormData).length === 0) return;
+
+    // Clear any previous timer
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+      autoSaveTimerRef.current = null;
+    }
+
+    // Debounced save to avoid spamming while user is typing
+    autoSaveTimerRef.current = setTimeout(() => {
+      dispatch(saveDraftV2({ formType: templateId, formData: reduxFormData }))
+        .unwrap()
+        .catch(() => {
+          // Silent fail: we don't want to toast on every intermittent network blip
+        });
+    }, 2000);
+
+    return () => {
+      if (autoSaveTimerRef.current) {
+        clearTimeout(autoSaveTimerRef.current);
+        autoSaveTimerRef.current = null;
+      }
+    };
+  }, [templateId, user, reduxFormData, dispatch]);
 
   useEffect(() => {
     if (templateId) {
@@ -103,7 +136,8 @@ const GeneratePage = () => {
     generationRequestedRef.current = false;
     hasMounted.current = true;
 
-    // If we don't have the minimum context to check drafts, don't block rendering.
+    // Resume behavior: only load drafts when user comes from Drafts page with draftId.
+    // Otherwise, always start fresh (no confirm prompt).
     if (!templateId || !user) {
       setDraftCheckComplete(true);
       return;
@@ -111,105 +145,51 @@ const GeneratePage = () => {
 
     setDraftCheckComplete(false);
 
-    // Fetch and check for drafts
-    dispatch(fetchDraft(templateId))
+    if (!draftId) {
+      setTempFormData(null);
+      dispatch(clearFormData());
+      setDraftCheckComplete(true);
+      return;
+    }
+
+    dispatch(fetchDraftByIdV2(draftId))
       .unwrap()
-      .then((res) => {
-        const hasDraftData =
-          res?.form_data && typeof res.form_data === 'object' && Object.keys(res.form_data).length > 0;
-
-        if (!hasDraftData) return;
-
-        const wantToResume = window.confirm(
-          'You have a saved draft for this template. Do you want to load it and resume?'
-        );
-
-        if (wantToResume) {
-          setTempFormData(res.form_data);
-          dispatch(setFormData(res.form_data));
-        } else {
-          // Start fresh: remove any draft hydration that may already have happened in Redux.
-          setTempFormData(null);
-          dispatch(clearFormData());
+      .then((draft) => {
+        const data = draft?.formData;
+        if (data && typeof data === 'object') {
+          setTempFormData(data);
+          dispatch(setFormData(data));
         }
       })
       .catch((err) => {
-        console.log('No draft found or error', err);
+        console.log('Failed to load draft by id', err);
+        toast.error('Failed to load draft. Please try again.');
       })
-      .finally(() => {
-        setDraftCheckComplete(true);
-      });
-  }, [templateId, dispatch, user]);
-
-  const handleExcelGenerated = useCallback(async () => {
-    try {
-      console.log('🎯 [handleExcelGenerated] Starting background report creation process', user);
-
-      if (!user || (!user.id && !user._id)) {
-        console.error('❌ [handleExcelGenerated] User not available for report creation');
-        console.log('🔍 [handleExcelGenerated] User object:', user);
-        return;
-      }
-
-      let bankName, branchName;
-      if (reduxFormData?.formData?.additionalData) {
-        bankName = reduxFormData.formData.additionalData.bank_name;
-        branchName = reduxFormData.formData.additionalData.branch_name;
-      } else if (reduxFormData?.formData?.formData?.["General Information"]) {
-        bankName = reduxFormData.formData.formData["General Information"].bank_name;
-        branchName = reduxFormData.formData.formData["General Information"].branch_name;
-      }
-
-      const reportData = {
-        title: template?.name || 'Generated Report',
-        templateId: templateId,
-        user_id: user.id || user._id,
-        status: 'completed',
-        bank_name: bankName,
-        branch_name: branchName
-      };
-
-      console.log('📝 [handleExcelGenerated] Creating report with data (background):', reportData);
-      const createdReport = await dispatch(createReport(reportData)).unwrap();
-      console.log('✅ [handleExcelGenerated] Report created successfully in background, ID:', createdReport._id);
-
-    } catch (error) {
-      console.error('❌ [handleExcelGenerated] Background report creation error:', error);
-      console.log('❌ [handleExcelGenerated] Error message:', error.message);
-    } finally {
-      setIsProcessing(false);
-    }
-  }, [templateId, template, user, dispatch]);
+      .finally(() => setDraftCheckComplete(true));
+  }, [templateId, draftId, dispatch, user]);
 
   useEffect(() => {
-    if (
-      generationRequestedRef.current &&
-      generatedExcel &&
-      generatedExcel.data &&
-      generatedExcel.data.htmlContent &&
-      hasMounted.current
-    ) {
-      console.log('📢 [GeneratePage.useEffect] generatedExcel updated in Redux');
-      console.log('📢 [GeneratePage.useEffect] generatedExcel object:', {
-        success: generatedExcel?.success,
-        message: generatedExcel?.message,
-        hasData: !!generatedExcel?.data,
-        fileName: generatedExcel?.data?.fileName,
-        htmlContentLength: generatedExcel?.data?.htmlContent?.length
-      });
+    if (!generationRequestedRef.current || !hasMounted.current) return;
+    if (!generatedExcel?.success || !generatedExcel?.data) return;
 
-      console.log('🚀 [GeneratePage.useEffect] Scheduling navigation in 100ms to ensure Redux state is stable');
+    const htmlContent = generatedExcel.data.htmlContent;
+    if (htmlContent) {
       setTimeout(() => {
-        console.log('🚀 [GeneratePage.useEffect] Navigating to Stage1 with Excel data');
         toast.success('Excel generated successfully!');
-        // Pass admin flag to Stage1 if present
         const adminParam = searchParams.get('admin') === 'true' ? '&admin=true' : '';
         navigate(`/stage1?templateId=${templateId}${adminParam}`);
         generationRequestedRef.current = false;
         setIsProcessing(false);
       }, 100);
+      return;
     }
-  }, [generatedExcel, handleExcelGenerated, navigate, templateId, searchParams]);
+
+    toast.error(
+      'Report generated but preview is missing. Ensure Excel templates and the Python engine are installed on the server.'
+    );
+    generationRequestedRef.current = false;
+    setIsProcessing(false);
+  }, [generatedExcel, navigate, templateId, searchParams]);
 
   // Check if admin mode (no credits required)
   const isAdminMode = searchParams.get('admin') === 'true' && (user?.role === 'admin' || user?.role === 'super_admin');
@@ -218,12 +198,15 @@ const GeneratePage = () => {
     // Stage 1: Capture Excel Form Data
     console.log('📝 [GeneratePage] Stage 1 Form Submit, saving to Redux:', formData);
     const { rawFormData: rawFromSubmit, ...submittedFormData } = formData || {};
-    const hasRawFromSubmit = rawFromSubmit && Object.keys(rawFromSubmit).length > 0;
-    const hasReduxRawFormData = reduxFormData && Object.keys(reduxFormData).length > 0;
+    const hasRawFromSubmit =
+      rawFromSubmit && typeof rawFromSubmit === 'object' && Object.keys(rawFromSubmit).length > 0;
+    const latestRedux = store.getState().report.formData;
+    const hasLatestRedux =
+      latestRedux && typeof latestRedux === 'object' && Object.keys(latestRedux).length > 0;
     const rawFormData = hasRawFromSubmit
       ? rawFromSubmit
-      : hasReduxRawFormData
-        ? reduxFormData
+      : hasLatestRedux
+        ? latestRedux
         : submittedFormData;
 
     // Keep raw form values for "Back to Form" and section prefill
@@ -238,10 +221,11 @@ const GeneratePage = () => {
       console.log('⚡ [GeneratePage] Non-AI template detected, skipping ReportSectionSelector');
       setIsProcessing(true);
       generationRequestedRef.current = true;
-      dispatch(applyFormData({ templateId, formData: submittedFormData })).unwrap()
+      dispatch(applyFormData({ templateId, formData: submittedFormData }))
+        .unwrap()
         .catch((error) => {
           generationRequestedRef.current = false;
-          toast.error(error || 'Failed to generate Excel');
+          toast.error(formatApiErrorMessage(error, 'Failed to submit data for Excel generation.'));
           setIsProcessing(false);
         });
     } else {
@@ -276,7 +260,7 @@ const GeneratePage = () => {
       await dispatch(applyFormData({ templateId, formData: finalFormData })).unwrap();
     } catch (error) {
       generationRequestedRef.current = false;
-      toast.error(error || 'Failed to generate Excel');
+      toast.error(formatApiErrorMessage(error, 'Failed to submit data for Excel generation.'));
       setIsProcessing(false);
     }
   };
@@ -311,6 +295,13 @@ const GeneratePage = () => {
     logout();
     navigate('/auth');
   };
+
+  const myReportsPath =
+    user?.role === 'admin' || user?.role === 'super_admin'
+      ? '/admin/reports'
+      : user?.role === 'agent'
+        ? '/agent/reports'
+        : '/reports';
 
   if (!templateId) {
     return (
@@ -404,17 +395,28 @@ const GeneratePage = () => {
                 </span>
               </div>
 
-              {/* Logout Button */}
+              {/* Sidebar Toggle */}
               <button
-                onClick={handleLogout}
-                className="flex items-center gap-1 text-sm font-medium text-red-600 hover:text-red-700 transition-colors px-3"
+                onClick={() => setIsRightSidebarOpen((v) => !v)}
+                className="flex items-center justify-center w-10 h-10 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 transition-colors"
+                aria-label={isRightSidebarOpen ? 'Close menu' : 'Open menu'}
+                type="button"
               >
-                <span>Logout</span>
+                <span className="text-gray-700 text-lg leading-none">≡</span>
               </button>
             </div>
           </div>
         </div>
       </header>
+
+      <UserSidebarDrawer
+        isOpen={isRightSidebarOpen}
+        onClose={() => setIsRightSidebarOpen(false)}
+        userName={user?.name}
+        myReportsPath={myReportsPath}
+        onLogout={handleLogout}
+        onGenerateReport={handleBackToDashboard}
+      />
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-6 py-6">

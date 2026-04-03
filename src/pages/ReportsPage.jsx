@@ -9,6 +9,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useAuth } from '../hooks';
 import ReactDOM from 'react-dom/client';
 import finvoisLogo from '../assets/finvois.png';
+import UserSidebarDrawer from '../components/common/UserSidebarDrawer';
 import {
   fetchReports,
   selectReports,
@@ -30,6 +31,7 @@ import {
   FileStack, // For reports icon
   User, // For user avatar
   LogOut, // For logout
+  Menu, // For sidebar toggle
   Download, // For download button
   ArrowLeft, // For back button
   FolderOpen, // For empty state
@@ -49,6 +51,14 @@ const ReportsPage = () => {
   const { user, logout } = useAuth();
   const reports = useSelector(selectReports);
   const loading = useSelector(selectReportLoading);
+  const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(false);
+
+  const myReportsPath =
+    user?.role === 'admin' || user?.role === 'super_admin'
+      ? '/admin/reports'
+      : user?.role === 'agent'
+        ? '/agent/reports'
+        : '/reports';
 
   // Date filter state
   const [dateFilter, setDateFilter] = useState({
@@ -394,6 +404,7 @@ const ReportsPage = () => {
 
                 {/* User Info and Actions */}
                 <div className="flex items-center space-x-4">
+                  
                   <Link
                     to="/dashboard"
                     className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-colors duration-200"
@@ -408,19 +419,31 @@ const ReportsPage = () => {
                     </div>
                     <span className="font-medium hidden sm:block">{user?.name || 'Guest'}</span>
                   </div>
-
                   <button
-                    onClick={handleLogout}
-                    className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-red-600 bg-red-50 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors duration-200"
+                    onClick={() => setIsRightSidebarOpen((v) => !v)}
+                    className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-colors duration-200"
+                    aria-label={isRightSidebarOpen ? 'Close menu' : 'Open menu'}
+                    type="button"
                   >
-                    <LogOut className="w-4 h-4 mr-2" />
-                    Logout
+                    <Menu className="w-5 h-5 text-gray-700" />
                   </button>
+
                 </div>
               </div>
             </div>
           </header>
         </>
+      )}
+
+      {user?.role !== 'agent' && (
+        <UserSidebarDrawer
+          isOpen={isRightSidebarOpen}
+          onClose={() => setIsRightSidebarOpen(false)}
+          userName={user?.name}
+          myReportsPath={myReportsPath}
+          onLogout={handleLogout}
+          onGenerateReport={() => navigate('/dashboard')}
+        />
       )}
 
       {/* Main Content */}

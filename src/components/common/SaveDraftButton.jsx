@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { saveDraft } from '../../store/slices/reportSlice';
+import { saveDraftV2 } from '../../store/slices/draftSlice';
 import toast from 'react-hot-toast';
 
 const SaveDraftButton = ({ templateId, currentStep, currentFormData }) => {
@@ -10,11 +10,17 @@ const SaveDraftButton = ({ templateId, currentStep, currentFormData }) => {
   const handleSaveDraft = async () => {
     try {
       setIsSaving(true);
-      await dispatch(saveDraft({
-        templateId,
-        currentStep,
-        formData: currentFormData
+      if (!templateId) {
+        throw new Error('Missing templateId');
+      }
+
+      // V2 Drafts module uses: { formType, formData } via POST /drafts
+      await dispatch(saveDraftV2({
+        formType: templateId,
+        formData: currentFormData || {}
       })).unwrap();
+
+      // Keep UX message the same
       toast.success('Draft saved successfully!');
     } catch (err) {
       toast.error(err || 'Failed to save draft. Please check your network.');

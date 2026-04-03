@@ -28,7 +28,14 @@ export const applyFormData = createAsyncThunk(
       // This preserves the success, message, and data structure
       return response;
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to apply form data');
+      const thrown = error?.response?.data ?? error;
+      const msg =
+        (typeof thrown === 'object' && thrown !== null && (thrown.message || thrown.error)) ||
+        (typeof thrown === 'string' ? thrown : null) ||
+        (typeof error === 'string' ? error : null) ||
+        error?.message ||
+        'Failed to apply form data';
+      return rejectWithValue(msg);
     }
   }
 );

@@ -637,21 +637,23 @@ const FRCC1Form = ({
 
       <div className="bg-white rounded-xl shadow-soft p-6 max-w-7xl mx-auto">
         {/* Header */}
-        <div className="mb-6">
-          <h1 style={{ fontFamily: 'Manrope, sans-serif' }} className="text-2xl font-bold text-gray-900 mb-1">
-            Financial Data Collection
-          </h1>
-          <p className="text-gray-600 text-sm">Complete each section to generate your financial report</p>
-        </div>
+        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <h1 style={{ fontFamily: 'Manrope, sans-serif' }} className="text-2xl font-bold text-gray-900 mb-1">
+              Financial Data Collection
+            </h1>
+            <p className="text-gray-600 text-sm">Complete each section to generate your financial report</p>
+          </div>
 
-        {/* Test Data Button */}
-        <div className="mb-4 flex justify-center">
-          <button
-            className="px-4 py-2 border-2 border-gray-800 text-gray-800 rounded-lg hover:bg-gray-800 hover:text-white transition-all duration-300 text-xs font-medium"
-            onClick={fillTestData}
-          >
-            Fill Test Data
-          </button>
+          <div className="flex sm:justify-end">
+            <button
+              className="px-4 py-2 border-2 border-gray-800 text-gray-800 rounded-lg hover:bg-gray-800 hover:text-white transition-all duration-300 text-xs font-medium"
+              onClick={fillTestData}
+              type="button"
+            >
+              Fill Test Data
+            </button>
+          </div>
         </div>
 
         {/* Progress Bar */}

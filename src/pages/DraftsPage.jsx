@@ -4,9 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Button, Card, Loading } from '../components/common';
 import { useAuth } from '../hooks';
-import finvoisLogo from '../assets/finvois.png';
-import UserSidebarDrawer from '../components/common/UserSidebarDrawer';
-import { Menu, FileStack, User as UserIcon, Trash2, Pencil, CheckCircle2, Clock3 } from 'lucide-react';
+import ClientLayout from '../components/layouts/ClientLayout';
+import { FileStack, Trash2, Pencil, CheckCircle2, Clock3 } from 'lucide-react';
 import {
   deleteDraftV2,
   fetchDrafts,
@@ -20,13 +19,12 @@ import PaymentModal from '../components/common/PaymentModal';
 const DraftsPage = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const drafts = useSelector(selectDrafts);
   const loading = useSelector(selectDraftsLoading);
 
   const [formTypeFilter, setFormTypeFilter] = useState('');
   const [paymentDraft, setPaymentDraft] = useState(null);
-  const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
   const KNOWN_FORM_TYPES = useMemo(() => ([
@@ -99,19 +97,6 @@ const DraftsPage = () => {
     return firmName.length > 1 && address.length > 5 && contact.length >= 8;
   };
 
-  const myReportsPath =
-    user?.role === 'admin' || user?.role === 'super_admin'
-      ? '/admin/reports'
-      : user?.role === 'agent'
-        ? '/agent/reports'
-        : '/reports';
-
-  const handleLogout = () => {
-    logout();
-    navigate('/auth');
-    toast.success('Logged out successfully');
-  };
-
   useEffect(() => {
     dispatch(fetchDrafts({ status: 'draft' }));
   }, [dispatch]);
@@ -165,64 +150,20 @@ const DraftsPage = () => {
     }
   };
 
-  if (loading) return <Loading fullScreen text="Loading drafts..." />;
+  if (loading) {
+    return (
+      <ClientLayout>
+        <div className="flex justify-center py-24">
+          <Loading text="Loading drafts..." />
+        </div>
+      </ClientLayout>
+    );
+  }
 
   
   return (
-    <div className="min-h-screen bg-gray-50 font-['Inter']">
-      {/* Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <button
-              onClick={() => navigate('/dashboard')}
-              className="flex items-center gap-2 text-gray-900 hover:opacity-80 transition-opacity"
-              type="button"
-            >
-              <img src={finvoisLogo} alt="Finvois Logo" className="h-9 w-auto" />
-            </button>
-
-            <div className="flex items-center gap-3">
-              
-
-              <button
-                onClick={() => navigate(myReportsPath)}
-                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-colors duration-200"
-                type="button"
-              >
-                <FileStack className="w-4 h-4 mr-2" />
-                My Reports
-              </button>
-
-              <div className="hidden sm:flex items-center gap-2 text-gray-700">
-                <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 font-semibold">
-                  {user?.name?.[0]?.toUpperCase() || <UserIcon className="w-4 h-4" />}
-                </div>
-                <span className="font-medium">{user?.name || 'Guest'}</span>
-              </div>
-              <button
-                onClick={() => setIsRightSidebarOpen((v) => !v)}
-                className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-colors duration-200"
-                aria-label={isRightSidebarOpen ? 'Close menu' : 'Open menu'}
-                type="button"
-              >
-                <Menu className="w-5 h-5 text-gray-700" />
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <UserSidebarDrawer
-        isOpen={isRightSidebarOpen}
-        onClose={() => setIsRightSidebarOpen(false)}
-        userName={user?.name}
-        myReportsPath={myReportsPath}
-        onLogout={handleLogout}
-        onGenerateReport={() => navigate('/dashboard')}
-      />
-
-      <div className="p-6">
+    <ClientLayout>
+      <div className="py-2 sm:py-4">
         <div className="max-w-6xl mx-auto">
           <div className="flex items-center justify-between mb-6">
             <div>
@@ -348,7 +289,6 @@ const DraftsPage = () => {
         </div>
       </div>
 
-      {/* Delete confirmation modal */}
       {deleteTarget && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
           <button
@@ -387,7 +327,7 @@ const DraftsPage = () => {
           </div>
         </div>
       )}
-    </div>
+    </ClientLayout>
   );
 };
 

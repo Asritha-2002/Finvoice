@@ -1,41 +1,33 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useAuth } from '../hooks';
 import { fetchTemplates, selectTemplates, selectTemplateLoading } from '../store/slices/templateSlice';
 import { fetchReports, selectReports, clearGeneratedExcel, clearFormData } from '../store/slices/reportSlice';
-import { Loading } from '../components/common'; // Assuming Loading is a generic full-screen loader
-import finvoisLogo from '../assets/finvois.png';
+import { Loading } from '../components/common';
 import toast from 'react-hot-toast';
 
 // Lucide-react icons for modern UI
 import {
-  FileText, // For logo and template cards
-  LayoutDashboard, // For dashboard title
-  FileStack, // For My Reports button
-  User, // For user avatar/name
-  LogOut, // For logout button
-  Search, // For search input
-  ListFilter, // For category filter
-  LineChart, // For Reports Generated stats
-  FolderOpen, // For no templates found
-  ChevronDown, // For dropdown arrow
-  ShieldCheckIcon, // For admin button
-  Menu, // For right sidebar toggle
+  FileText,
+  Search,
+  LineChart,
+  FolderOpen,
+  ChevronDown,
 } from 'lucide-react';
 import AIAssistant from '../components/dashboard/AIAssistant';
+import ClientLayout from '../components/layouts/ClientLayout';
 
 const DashboardPage = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const templates = useSelector(selectTemplates);
   const reports = useSelector(selectReports);
   const loading = useSelector(selectTemplateLoading);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
-  const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(false);
 
   useEffect(() => {
     // Clear any previously generated Excel data and form data when returning to dashboard
@@ -53,34 +45,9 @@ const DashboardPage = () => {
     });
   }, [dispatch]);
 
-  const handleLogout = () => {
-    logout();
-    navigate('/auth');
-    toast.success('Logged out successfully');
-  };
-
   const handleTemplateSelect = (templateId) => {
     // Payment is now handled during final report generation
     navigate(`/generate?templateId=${templateId}`);
-  };
-
-  const myReportsPath =
-    user?.role === 'admin' || user?.role === 'super_admin'
-      ? '/admin/reports'
-      : user?.role === 'agent'
-        ? '/agent/reports'
-        : '/reports';
-
-  const handleSidebarNav = (to) => {
-    setIsRightSidebarOpen(false);
-    navigate(to);
-  };
-
-  const handleCreateNewDraft = () => {
-    dispatch(clearGeneratedExcel());
-    dispatch(clearFormData());
-    setIsRightSidebarOpen(false);
-    toast.success('Select a template to start a new draft.');
   };
 
   const filteredTemplates = (Array.isArray(templates) ? templates : []).filter((template) => {
@@ -94,7 +61,13 @@ const DashboardPage = () => {
   console.log('📄 Dashboard - templates:', templates, 'type:', typeof templates, 'isArray:', Array.isArray(templates));
 
   if (loading) {
-    return <Loading fullScreen text="Loading dashboard..." />;
+    return (
+      <ClientLayout>
+        <div className="flex justify-center py-24">
+          <Loading text="Loading dashboard..." />
+        </div>
+      </ClientLayout>
+    );
   }
 
   // Extract unique categories for the filter dropdown
@@ -105,166 +78,8 @@ const DashboardPage = () => {
   ].filter(Boolean); // Filter out undefined/null values
 
   return (
-    <div className="min-h-screen bg-gray-50 font-['Inter']">
-      {/* Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            {/* Logo and Title */}
-            <Link to="/dashboard" className="flex items-center gap-2 text-gray-900">
-              <img
-                src={finvoisLogo}
-                alt="Finvois Logo"
-                className="h-9 w-auto"
-              />
-
-            </Link>
-
-            {/* User Info and Actions */}
-            <div className="flex items-center space-x-4">
-              <Link
-                to={myReportsPath}
-                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-colors duration-200"
-              >
-                <FileStack className="w-4 h-4 mr-2" />
-                My Reports
-              </Link>
-
-              {/* Credits system removed - now using pay-per-report model */}
-
-              <div className="flex items-center space-x-2 text-gray-700">
-                <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 font-semibold">
-                  {user?.name?.[0]?.toUpperCase() || <User className="w-4 h-4" />}
-                </div>
-                <span className="font-medium hidden sm:block">{user?.name || 'Guest'}</span>
-              </div>
-
-              {/* Profile Link */}
-              {/* <button
-                onClick={() => navigate('/profile')}
-                className="inline-flex items-center px-3 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-colors duration-200"
-              >
-                <User className="w-4 h-4 mr-2" />
-                <span className="hidden sm:block">Profile</span>
-              </button> */}
-
-              {/* Admin Link (only for super admin) */}
-              {user?.role === 'super_admin' && (
-                <button
-                  onClick={() => navigate('/admin')}
-                  className="inline-flex items-center px-3 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-colors duration-200"
-                >
-                  <ShieldCheckIcon className="w-4 h-4 mr-2" />
-                  <span className="hidden sm:block">Admin</span>
-                </button>
-              )}
-
-              {/* Right Sidebar Toggle */}
-              <button
-                onClick={() => setIsRightSidebarOpen((v) => !v)}
-                className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-colors duration-200"
-                aria-label={isRightSidebarOpen ? 'Close menu' : 'Open menu'}
-                type="button"
-              >
-                <Menu className="w-5 h-5 text-gray-700" />
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* Right Sidebar Drawer */}
-      {isRightSidebarOpen && (
-        <div className="fixed inset-0 z-[60]">
-          {/* Backdrop */}
-          <button
-            type="button"
-            className="absolute inset-0 bg-black/30"
-            onClick={() => setIsRightSidebarOpen(false)}
-            aria-label="Close sidebar backdrop"
-          />
-
-          {/* Drawer */}
-          <aside className="absolute right-0 top-0 h-full w-[320px] bg-white shadow-2xl border-l border-gray-200 flex flex-col">
-            <div className="h-16 px-5 flex items-center justify-between border-b border-gray-200">
-              <div className="flex items-center gap-2">
-                <div className="w-9 h-9 rounded-lg bg-purple-50 flex items-center justify-center">
-                  <User className="w-5 h-5 text-purple-700" />
-                </div>
-                <div>
-                  <div className="text-sm font-semibold text-gray-900">Menu</div>
-                  <div className="text-xs text-gray-500 truncate max-w-[200px]">
-                    {user?.name || 'User'}
-                  </div>
-                </div>
-              </div>
-
-              {/* Close (same hamburger button behavior requested, but this is an extra close affordance) */}
-              <button
-                type="button"
-                onClick={() => setIsRightSidebarOpen(false)}
-                className="w-9 h-9 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors flex items-center justify-center"
-                aria-label="Close sidebar"
-              >
-                <Menu className="w-5 h-5 text-gray-700" />
-              </button>
-            </div>
-
-            <nav className="p-4 space-y-2 flex-1 overflow-auto">
-              <button
-                type="button"
-                onClick={() => handleSidebarNav('/profile')}
-                className="w-full text-left px-4 py-3 rounded-xl hover:bg-gray-50 border border-gray-200 bg-white transition-colors flex items-center gap-3"
-              >
-                <User className="w-5 h-5 text-gray-700" />
-                <span className="text-sm font-medium text-gray-900">My Profile</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleSidebarNav('/drafts')}
-                className="w-full text-left px-4 py-3 rounded-xl hover:bg-gray-50 border border-gray-200 bg-white transition-colors flex items-center gap-3"
-              >
-                <FileText className="w-5 h-5 text-gray-700" />
-                <span className="text-sm font-medium text-gray-900">Drafts</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleCreateNewDraft}
-                className="w-full text-left px-4 py-3 rounded-xl hover:bg-gray-50 border border-gray-200 bg-white transition-colors flex items-center gap-3"
-              >
-                <LayoutDashboard className="w-5 h-5 text-gray-700" />
-                <span className="text-sm font-medium text-gray-900">Generate Report</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleSidebarNav(myReportsPath)}
-                className="w-full text-left px-4 py-3 rounded-xl hover:bg-gray-50 border border-gray-200 bg-white transition-colors flex items-center gap-3"
-              >
-                <FileStack className="w-5 h-5 text-gray-700" />
-                <span className="text-sm font-medium text-gray-900">My Reports</span>
-              </button>
-            </nav>
-
-            {/* Bottom actions */}
-            <div className="p-4 border-t border-gray-200">
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-red-600 bg-red-50 hover:bg-red-100 border border-red-100 transition-colors font-medium"
-              >
-                <LogOut className="w-5 h-5" />
-                <span>Logout</span>
-              </button>
-            </div>
-          </aside>
-        </div>
-      )}
-
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <ClientLayout>
+      <div className="py-2 sm:py-4">
         {(user?.role === 'user' || user?.role === 'agent') && (
           <div className="mb-12">
             <AIAssistant onSelectTemplate={handleTemplateSelect} />
@@ -388,8 +203,8 @@ const DashboardPage = () => {
             </div>
           </>
         )}
-      </main>
-    </div>
+      </div>
+    </ClientLayout>
   );
 };
 

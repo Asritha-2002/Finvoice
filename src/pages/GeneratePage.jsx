@@ -7,7 +7,6 @@ import { useEffect, useState, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useDispatch, useSelector, useStore } from 'react-redux';
 import { useAuth } from '../hooks';
-import finvoisLogo from '../assets/finvois.png';
 import {
   fetchTemplateById,
   selectSelectedTemplate,
@@ -39,9 +38,9 @@ import ReportSectionSelector from '../components/forms/ReportSectionSelector';
 import { reportAPI } from '../api/endpoints';
 import { downloadFile, formatApiErrorMessage } from '../utils';
 import toast from 'react-hot-toast';
-import { DocumentTextIcon, ArrowLeftIcon, ChartBarIcon } from '@heroicons/react/24/outline';
+import { DocumentTextIcon, ArrowLeftIcon } from '@heroicons/react/24/outline';
 import AIAssistant from '../components/dashboard/AIAssistant';
-import UserSidebarDrawer from '../components/common/UserSidebarDrawer';
+import ClientLayout from '../components/layouts/ClientLayout';
 
 // Excel-only templates — skip AI section selector; call apply-form directly
 const NON_AI_TEMPLATES = [
@@ -59,7 +58,7 @@ const GeneratePage = () => {
   const [searchParams] = useSearchParams();
   const dispatch = useDispatch();
   const store = useStore();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   console.log('🎯 GeneratePage - user info:', user);
 
   const templateId = searchParams.get('templateId');
@@ -74,7 +73,6 @@ const GeneratePage = () => {
   const [tempFormData, setTempFormData] = useState(null);
   const [tempSubmittedData, setTempSubmittedData] = useState(null);
   const [draftCheckComplete, setDraftCheckComplete] = useState(false);
-  const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(false);
   const hasMounted = useRef(false);
   const generationRequestedRef = useRef(false);
   const autoSaveTimerRef = useRef(null);
@@ -280,58 +278,50 @@ const GeneratePage = () => {
     }
   };
 
-  const handleMyReports = () => {
-    if (user?.role === 'admin' || user?.role === 'super_admin') {
-      navigate('/admin/reports');
-    } else if (user?.role === 'agent') {
-      navigate('/agent/reports');
-    } else {
-      navigate('/reports');
-    }
-  };
-
-  const handleLogout = () => {
-    logout();
-    navigate('/auth');
-  };
-
-  const myReportsPath =
-    user?.role === 'admin' || user?.role === 'super_admin'
-      ? '/admin/reports'
-      : user?.role === 'agent'
-        ? '/agent/reports'
-        : '/reports';
-
   if (!templateId) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: '#F8F8FF' }}>
-        <Card className="text-center max-w-md">
-          <div className="text-4xl text-red-400 mb-4">⚠️</div>
-          <h3 className="text-xl font-semibold text-gray-800 mb-2">
-            Template Not Found
-          </h3>
-          <p className="text-gray-600 mb-4">
-            Please select a template from the dashboard first.
-          </p>
-          <Button onClick={() => user?.role === 'agent' ? navigate('/agent/dashboard') : navigate('/dashboard')} variant="primary">
-            <ArrowLeftIcon className="w-4 h-4 inline mr-2" />
-            Back to Dashboard
-          </Button>
-        </Card>
-      </div>
+      <ClientLayout>
+        <div className="flex items-center justify-center min-h-[50vh]">
+          <Card className="text-center max-w-md">
+            <div className="text-4xl text-red-400 mb-4">⚠️</div>
+            <h3 className="text-xl font-semibold text-gray-800 mb-2">
+              Template Not Found
+            </h3>
+            <p className="text-gray-600 mb-4">
+              Please select a template from the dashboard first.
+            </p>
+            <Button onClick={() => user?.role === 'agent' ? navigate('/agent/dashboard') : navigate('/dashboard')} variant="primary">
+              <ArrowLeftIcon className="w-4 h-4 inline mr-2" />
+              Back to Dashboard
+            </Button>
+          </Card>
+        </div>
+      </ClientLayout>
     );
   }
 
   if (loading) {
-    return <Loading fullScreen text="Loading template..." />;
+    return (
+      <ClientLayout>
+        <div className="flex justify-center py-24">
+          <Loading text="Loading template..." />
+        </div>
+      </ClientLayout>
+    );
   }
 
   if (!draftCheckComplete) {
-    return <Loading fullScreen text="Checking saved draft..." />;
+    return (
+      <ClientLayout>
+        <div className="flex justify-center py-24">
+          <Loading text="Checking saved draft..." />
+        </div>
+      </ClientLayout>
+    );
   }
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: '#F8F8FF' }}>
+    <ClientLayout shellStyle={{ backgroundColor: '#F8F8FF' }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
         
@@ -344,7 +334,6 @@ const GeneratePage = () => {
         }
       `}</style>
 
-      {/* Processing Overlay */}
       {isProcessing && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <Card className="text-center max-w-sm">
@@ -354,71 +343,7 @@ const GeneratePage = () => {
         </div>
       )}
 
-      {/* Header - Matching Screenshot */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-40" style={{ boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1)' }}>
-        <div className="max-w-full px-6">
-          <div className="flex justify-between items-center h-16">
-            {/* Left side - Logo */}
-            <button
-              onClick={handleBackToDashboard}
-              className="flex items-center gap-3 hover:opacity-80 transition-opacity"
-            >
-              <img
-                src={finvoisLogo}
-                alt="Finvois Logo"
-                className="h-10 w-auto"
-              />
-
-            </button>
-
-            {/* Right side - Actions */}
-            <div className="flex items-center gap-3">
-              {/* My Reports Button */}
-              <button
-                onClick={handleMyReports}
-                className="flex items-center gap-2 px-5 py-2.5 bg-[#9333EA] text-white rounded-lg transition-all duration-200 text-sm font-medium"
-              >
-                <ChartBarIcon className="w-4 h-4" />
-                <span>My Reports</span>
-              </button>
-
-              {/* User Profile */}
-              <div className="flex items-center gap-2 px-3 py-2 bg-gray-50 rounded-lg border border-gray-200">
-                <div className="w-7 h-7 bg-gray-900 rounded-lg flex items-center justify-center">
-                  <span className="text-white text-xs font-bold">
-                    {user?.name?.charAt(0) || 'R'}
-                  </span>
-                </div>
-                <span className="text-sm font-medium text-gray-900">
-                  {user?.name || 'Ramesh'}
-                </span>
-              </div>
-
-              {/* Sidebar Toggle */}
-              <button
-                onClick={() => setIsRightSidebarOpen((v) => !v)}
-                className="flex items-center justify-center w-10 h-10 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 transition-colors"
-                aria-label={isRightSidebarOpen ? 'Close menu' : 'Open menu'}
-                type="button"
-              >
-                <span className="text-gray-700 text-lg leading-none">≡</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <UserSidebarDrawer
-        isOpen={isRightSidebarOpen}
-        onClose={() => setIsRightSidebarOpen(false)}
-        userName={user?.name}
-        myReportsPath={myReportsPath}
-        onLogout={handleLogout}
-        onGenerateReport={handleBackToDashboard}
-      />
-
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-6 py-6">
+      <div className="px-0 sm:px-2 py-4">
         {/* Back Button */}
         <button
           onClick={() => showSectionSelector ? setShowSectionSelector(false) : handleBackToDashboard()}
@@ -624,8 +549,8 @@ const GeneratePage = () => {
             )}
           </>
         )}
-      </main>
-    </div>
+      </div>
+    </ClientLayout>
   );
 };
 

@@ -4,7 +4,7 @@
  */
 
 import { useEffect, useState, useRef } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useDispatch, useSelector, useStore } from 'react-redux';
 import { useAuth } from '../hooks';
 import {
@@ -38,9 +38,76 @@ import ReportSectionSelector from '../components/forms/ReportSectionSelector';
 import { reportAPI } from '../api/endpoints';
 import { downloadFile, formatApiErrorMessage } from '../utils';
 import toast from 'react-hot-toast';
-import { DocumentTextIcon, ArrowLeftIcon } from '@heroicons/react/24/outline';
-import AIAssistant from '../components/dashboard/AIAssistant';
-import ClientLayout from '../components/layouts/ClientLayout';
+import { ArrowLeftIcon, ChartBarIcon } from '@heroicons/react/24/outline';
+import { ShieldCheck } from 'lucide-react';
+import NotificationBell from '../components/common/NotificationBell';
+import finvoisLogo from '../assets/finvois.png';
+
+/** Full-width shell for /generate — top bar only, no client sidebar */
+function GenerateStandaloneLayout({ children, withFonts = false }) {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+
+  const dashboardPath = user?.role === 'agent' ? '/agent/dashboard' : '/dashboard';
+
+  const handleMyReports = () => {
+    if (user?.role === 'admin' || user?.role === 'super_admin') {
+      navigate('/admin/reports');
+    } else if (user?.role === 'agent') {
+      navigate('/agent/reports');
+    } else {
+      navigate('/reports');
+    }
+  };
+
+  return (
+    <div className="min-h-screen w-full font-['Inter']" style={{ backgroundColor: '#F8F8FF' }}>
+      {withFonts && (
+        <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+        h1, h2, h3, h4, h5, h6 { font-family: 'Manrope', sans-serif; }
+        body, input, select, textarea, button { font-family: 'Inter', sans-serif; }
+      `}</style>
+      )}
+      <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+        <div className="px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center min-w-0 gap-3 sm:gap-4">
+              <Link to={dashboardPath} className="flex items-center gap-2 text-gray-900 min-w-0">
+                <img src={finvoisLogo} alt="Finvois" className="h-9 w-auto flex-shrink-0" />
+              </Link>
+              <button
+                type="button"
+                onClick={handleMyReports}
+                className="hidden sm:inline-flex items-center px-3 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50"
+              >
+                <ChartBarIcon className="w-4 h-4 mr-2" />
+                My Reports
+              </button>
+            </div>
+            <div className="flex items-center space-x-2 sm:space-x-4 flex-shrink-0">
+              <NotificationBell />
+              {user?.role === 'super_admin' && (
+                <button
+                  type="button"
+                  onClick={() => navigate('/admin/dashboard')}
+                  className="hidden sm:inline-flex items-center px-3 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50"
+                >
+                  <ShieldCheck className="w-4 h-4 mr-2" />
+                  Admin
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1 overflow-x-hidden min-w-0 p-6">
+        <div className="max-w-7xl mx-auto">{children}</div>
+      </main>
+    </div>
+  );
+}
 
 // Excel-only templates — skip AI section selector; call apply-form directly
 const NON_AI_TEMPLATES = [
@@ -280,7 +347,7 @@ const GeneratePage = () => {
 
   if (!templateId) {
     return (
-      <ClientLayout>
+      <GenerateStandaloneLayout>
         <div className="flex items-center justify-center min-h-[50vh]">
           <Card className="text-center max-w-md">
             <div className="text-4xl text-red-400 mb-4">⚠️</div>
@@ -296,44 +363,32 @@ const GeneratePage = () => {
             </Button>
           </Card>
         </div>
-      </ClientLayout>
+      </GenerateStandaloneLayout>
     );
   }
 
   if (loading) {
     return (
-      <ClientLayout>
+      <GenerateStandaloneLayout>
         <div className="flex justify-center py-24">
           <Loading text="Loading template..." />
         </div>
-      </ClientLayout>
+      </GenerateStandaloneLayout>
     );
   }
 
   if (!draftCheckComplete) {
     return (
-      <ClientLayout>
+      <GenerateStandaloneLayout>
         <div className="flex justify-center py-24">
           <Loading text="Checking saved draft..." />
         </div>
-      </ClientLayout>
+      </GenerateStandaloneLayout>
     );
   }
 
   return (
-    <ClientLayout shellStyle={{ backgroundColor: '#F8F8FF' }}>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
-        
-        h1, h2, h3, h4, h5, h6 {
-          font-family: 'Manrope', sans-serif;
-        }
-        
-        body, input, select, textarea, button {
-          font-family: 'Inter', sans-serif;
-        }
-      `}</style>
-
+    <GenerateStandaloneLayout withFonts>
       {isProcessing && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <Card className="text-center max-w-sm">
@@ -550,7 +605,7 @@ const GeneratePage = () => {
           </>
         )}
       </div>
-    </ClientLayout>
+    </GenerateStandaloneLayout>
   );
 };
 

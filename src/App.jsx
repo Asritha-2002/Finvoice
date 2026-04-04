@@ -9,6 +9,7 @@ import { useAuth } from "./hooks";
 import {
   AuthPage,
   DashboardPage,
+  DraftsPage,
   GeneratePage,
   ReportsPage,
   Stage1Page,
@@ -186,6 +187,14 @@ function App() {
           element={
             <ProtectedRoute>
               <DashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/drafts"
+          element={
+            <ProtectedRoute>
+              <DraftsPage />
             </ProtectedRoute>
           }
         />

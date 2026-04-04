@@ -11,13 +11,13 @@ import {
   Phone,
   MapPin,
   Camera,
-  ArrowLeft,
   Save,
   Mail,
   ShieldCheck,
   CreditCard,
   Briefcase
 } from 'lucide-react';
+import ClientLayout from '../components/layouts/ClientLayout';
 
 const ProfilePage = () => {
   const navigate = useNavigate();
@@ -108,29 +108,20 @@ const ProfilePage = () => {
     }
   };
 
-  if (loading && !profile) return <Loading fullScreen text="Loading profile..." />;
+  if (loading && !profile) {
+    return (
+      <ClientLayout>
+        <div className="flex justify-center py-24">
+          <Loading text="Loading profile..." />
+        </div>
+      </ClientLayout>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-gray-50/50">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center gap-4">
-              <button
-                onClick={() => navigate('/dashboard')}
-                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-                aria-label="Back to Dashboard"
-              >
-                <ArrowLeft className="w-5 h-5 text-gray-600" />
-              </button>
-              <h1 className="text-xl font-bold text-gray-900 font-manrope">Profile Settings</h1>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <ClientLayout>
+      <div className="py-4 sm:py-6">
+        <h1 className="text-xl font-bold text-gray-900 font-manrope mb-6">Profile settings</h1>
         <div className="flex flex-col lg:flex-row gap-8">
 
           {/* Left Sidebar - Profile Card */}
@@ -401,7 +392,7 @@ const ProfilePage = () => {
           </div>
         </div>
       </div>
-    </div>
+    </ClientLayout>
   );
 };
 

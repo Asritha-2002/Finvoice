@@ -14,6 +14,7 @@ import { applyFinalEdits } from "../store/slices/reportSlice";
 import { selectRelatedDocuments, clearRelatedDocuments } from '../store/slices/reportSlice';
 import { resolveReportTitle } from "../utils/reportTitle";
 import toast from "react-hot-toast";
+import ClientLayout from "../components/layouts/ClientLayout";
 
 const Stage1Page = () => {
   const navigate = useNavigate();
@@ -88,7 +89,7 @@ const Stage1Page = () => {
       return Number.isFinite(rawValue) ? rawValue : "";
     }
     if (typeof rawValue === "string") {
-      const sanitized = rawValue.replace(/[^0-9.\-]/g, "");
+      const sanitized = rawValue.replace(/[^0-9.-]/g, "");
       if (!sanitized) {
         return "";
       }
@@ -773,9 +774,10 @@ const Stage1Page = () => {
   };
 
   return (
-    <div className="h-screen flex flex-col">
+    <ClientLayout wideContent>
+      <div className="flex-1 flex flex-col min-h-0">
       {/* Header */}
-      <header className="flex items-center gap-3 px-4 py-3 border-b border-gray-200 bg-white">
+      <header className="flex items-center gap-3 px-4 py-3 border-b border-gray-200 bg-white flex-shrink-0">
         <Button
           onClick={() => {
             if (isAdminMode) {
@@ -827,7 +829,7 @@ const Stage1Page = () => {
       </header>
 
       {/* Content Area - Clean display without PDF indicators */}
-      <div className="flex-1 relative flex">
+      <div className="flex-1 relative flex min-h-0">
         <div className="flex-1 relative">
           {isLoading && (
             <div className="absolute inset-0 bg-white bg-opacity-90 flex items-center justify-center z-50">
@@ -1013,7 +1015,8 @@ const Stage1Page = () => {
 
       {/* Report Generation Progress Modal */}
       <ReportGenerationModal isOpen={isGeneratingFullReport} />
-    </div>
+      </div>
+    </ClientLayout>
   );
 };
 

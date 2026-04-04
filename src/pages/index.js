@@ -5,6 +5,7 @@
 
 export { default as AuthPage } from './AuthPage';
 export { default as DashboardPage } from './DashboardPage';
+export { default as DraftsPage } from './DraftsPage';
 export { default as GeneratePage } from './GeneratePage';
 export { default as ReportsPage } from './ReportsPage';
 export { default as Stage1Page } from './Stage1Page';

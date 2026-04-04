@@ -14,6 +14,8 @@ import {
   InformationCircleIcon
 } from '@heroicons/react/24/outline';
 
+import SaveDraftButton from '../common/SaveDraftButton';
+
 const generateFinancialYearOptions = () => {
   const options = [];
   const now = new Date();
@@ -80,7 +82,8 @@ const FRTermLoanWithStockForm = ({
   isEditMode = false,
   reportId = null,
   isProcessing = false,
-  onFormDataChange = null
+  onFormDataChange = null,
+  templateId = null
 }) => {
   const defaultFormData = {
     'General Information': {
@@ -217,7 +220,7 @@ const FRTermLoanWithStockForm = ({
     if (initialData && Object.keys(initialData).length > 0) {
       const merged = { ...defaultFormData };
       for (const key in initialData) {
-        if (initialData.hasOwnProperty(key)) {
+        if (Object.hasOwn(initialData, key)) {
           if (typeof initialData[key] === 'object' && initialData[key] !== null && typeof merged[key] === 'object' && merged[key] !== null) {
             merged[key] = { ...merged[key], ...initialData[key] };
           } else {
@@ -1651,7 +1654,7 @@ const FRTermLoanWithStockForm = ({
           </div>
         );
 
-      case 'assets':
+      case 'assets': {
         const currentSections = getAssetSections(formData['Term Loan Details']?.['i46']);
         const assetCategories = Object.keys(currentSections);
         const activeCategoryName = assetCategories[activeAssetTab] || assetCategories[0];
@@ -1832,8 +1835,9 @@ const FRTermLoanWithStockForm = ({
             </div>
           </div>
         );
+      }
 
-      case 'expenses':
+      case 'expenses': {
         const expenseCategories = Object.keys(formData['Schedule for Indirect Expenses']);
         const activeCategory = expenseCategories[indirectActiveTab] || expenseCategories[0];
         const activeExpenses = formData['Schedule for Indirect Expenses'][activeCategory];
@@ -1978,6 +1982,7 @@ const FRTermLoanWithStockForm = ({
             </div>
           </div>
         );
+      }
 
       case 'prepared_by': return renderPreparedBy();
       default: return null;
@@ -2025,7 +2030,7 @@ const FRTermLoanWithStockForm = ({
           <p className="text-gray-600 text-sm">Manufacturing & Service Sector (With Stock)</p>
         </div>
 
-        <div className="mb-4 flex justify-center">
+        <div className="mb-4 flex justify-end">
           <button
             className="px-4 py-2 border-2 border-gray-800 text-gray-800 rounded-lg hover:bg-gray-800 hover:text-white transition-all duration-300 text-xs font-medium"
             onClick={fillTestData}
@@ -2102,39 +2107,46 @@ const FRTermLoanWithStockForm = ({
             Previous
           </button>
 
-          {currentStep === sections.length - 1 ? (
-            <button
-              type="button"
-              className="px-6 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-all duration-300 font-semibold text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
-              onClick={handleSubmit}
-              disabled={isProcessing}
-            >
-              {isProcessing ? (
-                <>
-                  <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 3 8l3-2.709z"></path>
-                  </svg>
-                  {isEditMode ? 'Updating...' : 'Submitting...'}
-                </>
-              ) : (
-                <>
-                  <CheckCircleIcon className="w-4 h-4" />
-                  {isEditMode ? 'Save & Update' : 'Submit Application'}
-                </>
-              )}
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="px-5 py-2 bg-[#9333EA] text-white rounded-lg hover:bg-gray-800 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-gray-300 font-medium text-sm flex items-center gap-1"
-              onClick={handleNext}
-              disabled={sections[currentStep].key !== 'general' && sections[currentStep].key !== 'term' && !canProceed}
-            >
-              Next
-              <ChevronRightIcon className="w-4 h-4" />
-            </button>
-          )}
+          <div className="flex gap-3">
+            <SaveDraftButton 
+              templateId={templateId} 
+              currentStep={`/stage1?templateId=${templateId}`} 
+              currentFormData={formData} 
+            />
+            {currentStep === sections.length - 1 ? (
+              <button
+                type="button"
+                className="px-6 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-all duration-300 font-semibold text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
+                onClick={handleSubmit}
+                disabled={isProcessing}
+              >
+                {isProcessing ? (
+                  <>
+                    <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 3 8l3-2.709z"></path>
+                    </svg>
+                    {isEditMode ? 'Updating...' : 'Submitting...'}
+                  </>
+                ) : (
+                  <>
+                    <CheckCircleIcon className="w-4 h-4" />
+                    {isEditMode ? 'Save & Update' : 'Submit Application'}
+                  </>
+                )}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="px-5 py-2 bg-[#9333EA] text-white rounded-lg hover:bg-gray-800 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:bg-gray-300 font-medium text-sm flex items-center gap-1"
+                onClick={handleNext}
+                disabled={sections[currentStep].key !== 'general' && sections[currentStep].key !== 'term' && !canProceed}
+              >
+                Next
+                <ChevronRightIcon className="w-4 h-4" />
+              </button>
+            )}
+          </div>
         </div>
 
         {!canProceed && currentStep < sections.length - 1 && (

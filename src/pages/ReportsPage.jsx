@@ -4,11 +4,11 @@
  */
 
 import { useEffect, useState, useMemo } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { useAuth } from '../hooks';
 import ReactDOM from 'react-dom/client';
-import finvoisLogo from '../assets/finvois.png';
+import ClientLayout from '../components/layouts/ClientLayout';
 import {
   fetchReports,
   selectReports,
@@ -26,12 +26,9 @@ import html2canvas from 'html2canvas';
 
 // Lucide-react icons for modern UI
 import {
-  FileText, // For logo
-  FileStack, // For reports icon
-  User, // For user avatar
-  LogOut, // For logout
-  Download, // For download button
-  ArrowLeft, // For back button
+  FileText,
+  FileStack,
+  Download,
   FolderOpen, // For empty state
   CheckCircle, // For approved status
   Clock, // For pending status
@@ -46,10 +43,9 @@ import {
 const ReportsPage = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const reports = useSelector(selectReports);
   const loading = useSelector(selectReportLoading);
-
   // Date filter state
   const [dateFilter, setDateFilter] = useState({
     startDate: null,
@@ -163,12 +159,6 @@ const ReportsPage = () => {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [showDateFilter]);
-
-  const handleLogout = () => {
-    logout();
-    navigate('/auth');
-    toast.success('Logged out successfully');
-  };
 
   const handleDownloadInvoice = async (report) => {
     try {
@@ -371,60 +361,20 @@ const ReportsPage = () => {
   }, [filteredReports]);
 
   if (loading) {
-    return <Loading fullScreen text="Loading reports..." />;
+    if (user?.role === 'agent') {
+      return <Loading fullScreen text="Loading reports..." />;
+    }
+    return (
+      <ClientLayout>
+        <div className="flex justify-center py-24">
+          <Loading text="Loading reports..." />
+        </div>
+      </ClientLayout>
+    );
   }
 
-  return (
-    <div className="min-h-screen bg-gray-50 font-['Inter']">
-      {user?.role !== 'agent' && (
-        <>
-          {/* Header */}
-          <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="flex justify-between items-center h-16">
-                {/* Logo and Title */}
-                <Link to="/dashboard" className="flex items-center gap-2 text-gray-900">
-                  <img
-                    src={finvoisLogo}
-                    alt="Finvois Logo"
-                    className="h-9 w-auto"
-                  />
-
-                </Link>
-
-                {/* User Info and Actions */}
-                <div className="flex items-center space-x-4">
-                  <Link
-                    to="/dashboard"
-                    className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-colors duration-200"
-                  >
-                    <ArrowLeft className="w-4 h-4 mr-2" />
-                    Dashboard
-                  </Link>
-
-                  <div className="flex items-center space-x-2 text-gray-700">
-                    <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 font-semibold">
-                      {user?.name?.[0]?.toUpperCase() || <User className="w-4 h-4" />}
-                    </div>
-                    <span className="font-medium hidden sm:block">{user?.name || 'Guest'}</span>
-                  </div>
-
-                  <button
-                    onClick={handleLogout}
-                    className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-red-600 bg-red-50 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors duration-200"
-                  >
-                    <LogOut className="w-4 h-4 mr-2" />
-                    Logout
-                  </button>
-                </div>
-              </div>
-            </div>
-          </header>
-        </>
-      )}
-
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+  const reportsBody = (
+    <main className={user?.role === 'agent' ? 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10' : 'py-2 sm:py-4'}>
         {/* Page Header */}
         <div className="bg-gradient-to-r from-purple-50 to-blue-50 p-6 rounded-xl shadow-sm mb-8">
           <div className="flex items-center justify-between">
@@ -682,9 +632,17 @@ const ReportsPage = () => {
           </div>
         )}
       </main>
-
-    </div>
   );
+
+  if (user?.role === 'agent') {
+    return (
+      <div className="min-h-screen bg-gray-50 font-['Inter']">
+        {reportsBody}
+      </div>
+    );
+  }
+
+  return <ClientLayout>{reportsBody}</ClientLayout>;
 };
 
 export default ReportsPage;

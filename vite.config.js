@@ -9,6 +9,9 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:3000',
         changeOrigin: true,
+        // Excel + PDF + AI can exceed default proxy/socket timeouts
+        timeout: 300000,
+        proxyTimeout: 300000,
       },
     },
   },

@@ -22,9 +22,9 @@ const AdminPaymentsPage = () => {
   const [selectedPeriod, setSelectedPeriod] = useState('all');
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Check if user is admin/super_admin
+  // Check if user is super_admin/company_admin
   useEffect(() => {
-    if (user && !['admin', 'super_admin'].includes(user.role)) {
+    if (user && !['super_admin', 'company_admin'].includes(user.role)) {
       toast.error('Access denied. Admin privileges required.');
       navigate('/dashboard');
       return;
@@ -59,7 +59,7 @@ const AdminPaymentsPage = () => {
   };
 
   useEffect(() => {
-    if (user?.role && ['admin', 'super_admin'].includes(user.role)) {
+    if (user?.role && ['super_admin', 'company_admin'].includes(user.role)) {
       fetchPayments();
     }
   }, [user]);

@@ -41,44 +41,71 @@ const ClientLayout = ({ children, shellClassName = '', shellStyle, wideContent =
     toast.success('Logged out successfully');
   };
 
-  const { dashboardPath, profilePath, myReportsPath, generatePath, roleBadge } = useMemo(() => {
-    const isAgent = user?.role === 'agent';
-    const dash = isAgent ? '/agent/dashboard' : '/dashboard';
-    const prof = isAgent ? '/agent/profile' : '/profile';
-    const reports =
-      user?.role === 'admin' || user?.role === 'super_admin'
+  const { dashboardPath, profilePath, myReportsPath, generatePath, roleBadge, isAdminRole } = useMemo(() => {
+    const role = user?.role;
+    const isAgent = role === 'agent';
+    // Treat both 'admin' and 'super_admin' as super admin-level users. The
+    // backend User schema exposes both values and several legacy records
+    // still carry role === 'admin'.
+    const isSuperAdmin = role === 'admin' || role === 'super_admin';
+    const isCompanyAdmin = role === 'company_admin';
+    const isAdmin = isSuperAdmin || isCompanyAdmin;
+
+    const dash = isAdmin
+      ? '/admin/dashboard'
+      : isAgent
+        ? '/agent/dashboard'
+        : '/dashboard';
+    const prof = isAdmin
+      ? '/admin/profile'
+      : isAgent
+        ? '/agent/profile'
+        : '/profile';
+    const reports = isCompanyAdmin
+      ? '/company/reports'
+      : isSuperAdmin
         ? '/admin/reports'
         : isAgent
           ? '/agent/reports'
           : '/reports';
-    const gen = isAgent ? '/agent/generate' : '/dashboard';
+    const gen = isAdmin
+      ? '/admin/generate'
+      : isAgent
+        ? '/agent/generate'
+        : '/dashboard';
+
     let badge = 'User';
-    if (user?.role === 'super_admin') badge = 'Super Admin';
-    else if (user?.role === 'admin') badge = 'Admin';
+    if (isSuperAdmin) badge = 'Super Admin';
+    else if (isCompanyAdmin) badge = 'Company Admin';
     else if (isAgent) badge = 'Agent';
+
     return {
       dashboardPath: dash,
       profilePath: prof,
       myReportsPath: reports,
       generatePath: gen,
       roleBadge: badge,
+      isAdminRole: isAdmin,
     };
   }, [user?.role]);
 
   const navItems = useMemo(() => {
     const items = [
-      { to: dashboardPath, icon: LayoutDashboard, label: 'Dashboard' },
+      { to: dashboardPath, icon: LayoutDashboard, label: isAdminRole ? 'Admin Dashboard' : 'Dashboard' },
     ];
     if (generatePath !== dashboardPath) {
       items.push({ to: generatePath, icon: Zap, label: 'Generate report' });
     }
+    // Drafts are a user-only concept — admins shouldn't see it.
+    if (!isAdminRole) {
+      items.push({ to: '/drafts', icon: FileText, label: 'Drafts' });
+    }
     items.push(
-      { to: '/drafts', icon: FileText, label: 'Drafts' },
-      { to: myReportsPath, icon: FileStack, label: 'My reports' },
+      { to: myReportsPath, icon: FileStack, label: isAdminRole ? 'Report Validation' : 'My reports' },
       { to: profilePath, icon: User, label: 'Profile' }
     );
     return items;
-  }, [dashboardPath, generatePath, myReportsPath, profilePath]);
+  }, [dashboardPath, generatePath, myReportsPath, profilePath, isAdminRole]);
 
   const shell = `min-h-screen bg-gray-50 font-['Inter'] ${shellClassName}`.trim();
 
@@ -114,7 +141,7 @@ const ClientLayout = ({ children, shellClassName = '', shellStyle, wideContent =
 
             <div className="flex items-center space-x-2 sm:space-x-4 flex-shrink-0">
               <NotificationBell />
-              {user?.role === 'super_admin' && (
+              {isAdminRole && (
                 <button
                   type="button"
                   onClick={() => navigate('/admin/dashboard')}

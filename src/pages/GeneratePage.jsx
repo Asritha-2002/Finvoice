@@ -51,7 +51,9 @@ function GenerateStandaloneLayout({ children, withFonts = false }) {
   const dashboardPath = user?.role === 'agent' ? '/agent/dashboard' : '/dashboard';
 
   const handleMyReports = () => {
-    if (user?.role === 'admin' || user?.role === 'super_admin') {
+    if (user?.role === 'company_admin') {
+      navigate('/company/reports');
+    } else if (user?.role === 'super_admin' || user?.role === 'admin') {
       navigate('/admin/reports');
     } else if (user?.role === 'agent') {
       navigate('/agent/reports');
@@ -155,6 +157,15 @@ const GeneratePage = () => {
   useEffect(() => {
     if (!templateId || !user) return;
     if (!reduxFormData || Object.keys(reduxFormData).length === 0) return;
+    // Drafts are a client-only concept. Admins running in admin mode (or with
+    // an admin-level role) shouldn't auto-save drafts at all — it was the main
+    // source of the repeated POST /drafts 404s.
+    const isAdminLike =
+      searchParams.get('admin') === 'true' ||
+      user?.role === 'admin' ||
+      user?.role === 'super_admin' ||
+      user?.role === 'company_admin';
+    if (isAdminLike) return;
 
     // Clear any previous timer
     if (autoSaveTimerRef.current) {
@@ -177,7 +188,7 @@ const GeneratePage = () => {
         autoSaveTimerRef.current = null;
       }
     };
-  }, [templateId, user, reduxFormData, dispatch]);
+  }, [templateId, user, reduxFormData, dispatch, searchParams]);
 
   useEffect(() => {
     if (templateId) {
@@ -256,7 +267,7 @@ const GeneratePage = () => {
   }, [generatedExcel, navigate, templateId, searchParams]);
 
   // Check if admin mode (no credits required)
-  const isAdminMode = searchParams.get('admin') === 'true' && (user?.role === 'admin' || user?.role === 'super_admin');
+  const isAdminMode = searchParams.get('admin') === 'true' && (user?.role === 'super_admin' || user?.role === 'company_admin');
 
   const handleFormSubmit = (formData) => {
     // Stage 1: Capture Excel Form Data

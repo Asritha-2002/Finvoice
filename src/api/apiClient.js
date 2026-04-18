@@ -5,14 +5,20 @@ import axios from 'axios';
  * Handles all HTTP requests to the backend
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
-const API_TIMEOUT = import.meta.env.VITE_API_TIMEOUT || 30000;
+// Default `/api` matches Vite proxy (vite.config.js) — same as api.js. Override with VITE_API_BASE_URL for direct backend URL.
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '');
+const API_TIMEOUT = parseInt(import.meta.env.VITE_API_TIMEOUT || '30000', 10);
+/** Excel/COM + PDF + optional AI can run for minutes; override with VITE_REPORT_API_TIMEOUT (ms) */
+export const REPORT_HEAVY_TIMEOUT = parseInt(
+  import.meta.env.VITE_REPORT_API_TIMEOUT || '300000',
+  10
+);
 const TOKEN_KEY = import.meta.env.VITE_TOKEN_STORAGE_KEY || 'ca_auth_token';
 
 // Create axios instance
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
-  timeout: parseInt(API_TIMEOUT),
+  timeout: API_TIMEOUT,
   headers: {
     'Content-Type': 'application/json',
   },

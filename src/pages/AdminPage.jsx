@@ -215,7 +215,7 @@ const AdminPage = () => {
             >
               <option value="">All Roles</option>
               <option value="super_admin">Super Admin</option>
-              <option value="admin">Admin</option>
+              <option value="company_admin">Company Admin</option>
               <option value="agent">Agent</option>
               <option value="user">User</option>
             </select>
@@ -261,7 +261,7 @@ const AdminPage = () => {
                           >
                             <option value="user">User</option>
                             <option value="agent">Agent</option>
-                            <option value="admin">Admin</option>
+                            <option value="company_admin">Company Admin</option>
                             <option value="super_admin">Super Admin</option>
                           </select>
                         </td>

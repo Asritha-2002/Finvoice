@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { REPORT_HEAVY_TIMEOUT } from './apiClient';
 
 /**
  * Centralized API Service
@@ -7,13 +8,13 @@ import axios from 'axios';
 
 // Configuration
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, ''); // Remove trailing slash
-const API_TIMEOUT = import.meta.env.VITE_API_TIMEOUT || 30000;
+const API_TIMEOUT = parseInt(import.meta.env.VITE_API_TIMEOUT || '30000', 10);
 const TOKEN_KEY = import.meta.env.VITE_TOKEN_STORAGE_KEY || 'ca_auth_token';
 
 // Create axios instance
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
-  timeout: parseInt(API_TIMEOUT),
+  timeout: API_TIMEOUT,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -93,7 +94,7 @@ export const authAPI = {
   // Register new user
   register: async (userData) => {
     try {
-      const response = await apiClient.post('/users', userData);
+      const response = await apiClient.post('/users/register', userData);
       if (response.data.success && response.data.data.token) {
         setAuthToken(response.data.data.token);
       }
@@ -323,7 +324,9 @@ export const reportAPI = {
   // Create new report
   createReport: async (reportData) => {
     try {
-      const response = await apiClient.post('/reports', reportData);
+      const response = await apiClient.post('/reports', reportData, {
+        timeout: REPORT_HEAVY_TIMEOUT,
+      });
       return response.data;
     } catch (error) {
       throw error.response?.data || error;
@@ -333,9 +336,11 @@ export const reportAPI = {
   // Apply form data to template
   applyFormData: async (templateId, formData) => {
     try {
-      const response = await apiClient.post(`/reports/templates/${templateId}/apply-form`, {
-        formData
-      });
+      const response = await apiClient.post(
+        `/reports/templates/${templateId}/apply-form`,
+        { formData },
+        { timeout: REPORT_HEAVY_TIMEOUT }
+      );
       return response.data;
     } catch (error) {
       throw error.response?.data || error;
@@ -345,10 +350,11 @@ export const reportAPI = {
   // Apply final edits (sheet updates) and recalculate
   applyFinalEdits: async (templateId, updates, recalculate = true) => {
     try {
-      const response = await apiClient.post(`/reports/templates/${templateId}/apply-final`, {
-        updates,
-        recalculate,
-      });
+      const response = await apiClient.post(
+        `/reports/templates/${templateId}/apply-final`,
+        { updates, recalculate },
+        { timeout: REPORT_HEAVY_TIMEOUT }
+      );
       return response.data;
     } catch (error) {
       throw error.response?.data || error;

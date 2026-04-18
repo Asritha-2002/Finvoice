@@ -86,7 +86,7 @@ const DashboardPage = () => {
           </div>
         )}
 
-        {(user?.role === 'admin' || user?.role === 'super_admin') && (
+        {(user?.role === 'super_admin' || user?.role === 'company_admin') && (
           <>
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-bold text-gray-900 font-['Manrope']">

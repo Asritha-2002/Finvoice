@@ -228,10 +228,11 @@ const ReportsPage = () => {
     try {
       const isPdf = type === "pdf";
       const fetchurl = isPdf ? report.pdf_file_url : report.excel_file_url;
+      const tokenKey = import.meta.env.VITE_TOKEN_STORAGE_KEY || 'ca_auth_token';
       const response = await fetch(fetchurl, {
         method: 'GET',
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('ca_auth_token')}`,
+          Authorization: `Bearer ${localStorage.getItem(tokenKey)}`,
         },
       });
 

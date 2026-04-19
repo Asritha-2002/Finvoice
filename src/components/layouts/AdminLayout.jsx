@@ -56,13 +56,13 @@ const AdminLayout = ({ children }) => {
       items.push({ to: '/admin/users', icon: Users, label: 'User Management' });
     }
 
-    // Company admins: list "Company Users" before "Company Reports" so franchise workflows are grouped.
+    // Company admins: group company-scoped tools (profile/logos, users, reports).
     if (role === 'company_admin' && user?.companyId) {
       items.push({ type: 'section', key: 'company-nav-section', label: 'Your company' });
       items.push({
         to: `/admin/companies/${user.companyId}`,
         icon: Building2,
-        label: 'Company Users'
+        label: 'Company Profile'
       });
     }
 

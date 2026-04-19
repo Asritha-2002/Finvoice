@@ -1,26 +1,42 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AdminLayout } from '../../components/layouts';
 import { companyAPI } from '../../api/endpoints';
 import toast from 'react-hot-toast';
-import defaultLogo1 from '../../assets/Andhra_Logo.webp';
+import {
+  Building2,
+  Plus,
+  Search,
+  Trash2,
+  Eye,
+  ImageOff,
+  ShieldCheck,
+  ShieldAlert,
+  RefreshCw
+} from 'lucide-react';
 
-const Logo2Thumb = ({ url }) => {
+const LogoThumb = ({ url, label }) => {
   const [broken, setBroken] = useState(false);
   if (!url || broken) {
     return (
-      <span className="flex h-10 w-[72px] items-center justify-center rounded border border-dashed border-gray-200 bg-gray-50 text-[10px] text-gray-400">
-        None
-      </span>
+      <div className="flex flex-col items-center gap-1">
+        <span className="flex h-12 w-16 items-center justify-center rounded-md border border-dashed border-gray-200 bg-gray-50 text-gray-300">
+          <ImageOff size={16} />
+        </span>
+        <span className="text-[10px] uppercase text-gray-400">{label}</span>
+      </div>
     );
   }
   return (
-    <img
-      src={url}
-      alt="Company logo"
-      className="h-10 w-auto max-w-[72px] object-contain rounded border border-gray-200 bg-gray-50"
-      onError={() => setBroken(true)}
-    />
+    <div className="flex flex-col items-center gap-1">
+      <img
+        src={url}
+        alt={label}
+        className="h-12 w-16 object-contain rounded-md border border-gray-200 bg-white p-1"
+        onError={() => setBroken(true)}
+      />
+      <span className="text-[10px] uppercase text-gray-400">{label}</span>
+    </div>
   );
 };
 
@@ -31,6 +47,8 @@ const AdminCompaniesPage = () => {
   const [loading, setLoading] = useState(true);
   const [successMessage, setSuccessMessage] = useState('');
   const [deletingId, setDeletingId] = useState(null);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
 
   const fetchCompanies = async () => {
     try {
@@ -75,122 +93,243 @@ const AdminCompaniesPage = () => {
     }
   };
 
+  const filteredCompanies = useMemo(() => {
+    let list = [...companies];
+    if (statusFilter !== 'all') {
+      const wantActive = statusFilter === 'active';
+      list = list.filter((c) => (c.isActive !== false) === wantActive);
+    }
+    const term = search.trim().toLowerCase();
+    if (term) {
+      list = list.filter((c) =>
+        [c.companyName, c.contactPersonName, c.contactEmail]
+          .filter(Boolean)
+          .some((v) => String(v).toLowerCase().includes(term))
+      );
+    }
+    return list;
+  }, [companies, search, statusFilter]);
+
+  const stats = useMemo(() => {
+    const total = companies.length;
+    const active = companies.filter((c) => c.isActive !== false).length;
+    return { total, active, inactive: total - active };
+  }, [companies]);
+
   return (
     <AdminLayout>
-      <div className="mb-6 flex flex-col md:flex-row md:items-center md:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-800">Company Management</h1>
-          <p className="text-gray-500 mt-1">Manage all companies</p>
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+              <Building2 size={24} className="text-purple-600" /> Company Management
+            </h1>
+            <p className="text-sm text-gray-500 mt-1">
+              Create, edit, and manage companies and their branding logos.
+            </p>
+          </div>
+          <button
+            onClick={() => navigate('/admin/companies/create')}
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg bg-purple-600 text-white hover:bg-purple-700 transition-colors"
+          >
+            <Plus size={16} /> Create Company
+          </button>
         </div>
-        <button
-          onClick={() => navigate('/admin/company/create')}
-          className="mt-4 md:mt-0 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-        >
-          Create Company
-        </button>
-      </div>
 
-      <div className="bg-white rounded-lg shadow-md overflow-hidden">
+        {/* Stats */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="rounded-2xl border border-gray-100 bg-white p-4 flex items-center gap-3 shadow-sm">
+            <div className="h-10 w-10 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
+              <Building2 size={18} />
+            </div>
+            <div>
+              <p className="text-[11px] uppercase tracking-wider text-gray-500 font-medium">
+                Total Companies
+              </p>
+              <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+            </div>
+          </div>
+          <div className="rounded-2xl border border-gray-100 bg-white p-4 flex items-center gap-3 shadow-sm">
+            <div className="h-10 w-10 rounded-lg bg-green-50 text-green-600 flex items-center justify-center">
+              <ShieldCheck size={18} />
+            </div>
+            <div>
+              <p className="text-[11px] uppercase tracking-wider text-gray-500 font-medium">Active</p>
+              <p className="text-2xl font-bold text-green-700">{stats.active}</p>
+            </div>
+          </div>
+          <div className="rounded-2xl border border-gray-100 bg-white p-4 flex items-center gap-3 shadow-sm">
+            <div className="h-10 w-10 rounded-lg bg-red-50 text-red-600 flex items-center justify-center">
+              <ShieldAlert size={18} />
+            </div>
+            <div>
+              <p className="text-[11px] uppercase tracking-wider text-gray-500 font-medium">Inactive</p>
+              <p className="text-2xl font-bold text-red-700">{stats.inactive}</p>
+            </div>
+          </div>
+        </div>
+
         {successMessage && (
-          <div className="mx-6 mt-6 rounded-lg bg-green-50 text-green-700 px-4 py-3 text-sm">
+          <div className="rounded-xl border border-green-200 bg-green-50 text-green-700 px-4 py-3 text-sm">
             {successMessage}
           </div>
         )}
 
-        {loading ? (
-          <div className="flex items-center justify-center h-52">
-            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600" />
+        {/* Toolbar */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div className="relative flex-1 max-w-md">
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search by name, contact, or email…"
+              className="w-full pl-9 pr-3 py-2.5 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            />
           </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Company Name
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Logos
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Contact Person
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Contact Email
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Created At
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Status
-                  </th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {companies.map((company) => (
-                  <tr key={company._id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 text-sm text-gray-900">{company.companyName || '-'}</td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="flex flex-col items-center gap-0.5">
-                          <span className="text-[10px] uppercase text-gray-400">Logo 1</span>
-                          <img
-                            src={defaultLogo1}
-                            alt="Default AP logo"
-                            className="h-10 w-auto max-w-[72px] object-contain rounded border border-gray-100 bg-white"
-                          />
-                        </div>
-                        <div className="flex flex-col items-center gap-0.5">
-                          <span className="text-[10px] uppercase text-gray-400">Logo 2</span>
-                          <Logo2Thumb
-                            key={`${company._id}-${company.companyLogoUrl || ''}`}
-                            url={company.companyLogoDisplayUrl || company.companyLogoUrl}
-                          />
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 text-sm text-gray-700">{company.contactPersonName || '-'}</td>
-                    <td className="px-6 py-4 text-sm text-gray-700">{company.contactEmail || '-'}</td>
-                    <td className="px-6 py-4 text-sm text-gray-500">
-                      {company.createdAt ? new Date(company.createdAt).toLocaleString() : '-'}
-                    </td>
-                    <td className="px-6 py-4 text-sm">
-                      <span className={`inline-flex px-2 py-1 rounded-full text-xs font-medium ${company.isActive !== false ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                        {company.isActive !== false ? 'Active' : 'Inactive'}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <div className="flex flex-wrap justify-end gap-2">
-                        <button
-                          type="button"
-                          onClick={() => navigate(`/admin/companies/${company._id}`)}
-                          className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
-                        >
-                          View Details
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteCompany(company)}
-                          disabled={deletingId === company._id}
-                          className="px-3 py-1.5 text-sm bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors disabled:opacity-60"
-                        >
-                          {deletingId === company._id ? 'Deleting…' : 'Delete'}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="flex items-center gap-2">
+            {['all', 'active', 'inactive'].map((value) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setStatusFilter(value)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-colors ${
+                  statusFilter === value
+                    ? 'bg-purple-100 text-purple-700 border border-purple-200'
+                    : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
+                }`}
+              >
+                {value}
+              </button>
+            ))}
+          </div>
+        </div>
 
-            {!companies.length && (
-              <div className="text-center py-12 text-gray-500">No companies found.</div>
-            )}
-          </div>
-        )}
+        {/* Table */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+          {loading ? (
+            <div className="flex items-center justify-center h-52 gap-2 text-gray-500">
+              <RefreshCw size={16} className="animate-spin" /> Loading companies…
+            </div>
+          ) : filteredCompanies.length === 0 ? (
+            <div className="text-center py-16 px-6 text-gray-500">
+              <Building2 size={36} className="mx-auto text-gray-300 mb-2" />
+              {companies.length === 0 ? (
+                <>
+                  <p className="font-medium text-gray-700">No companies yet</p>
+                  <p className="text-sm mt-1">Create your first company to get started.</p>
+                </>
+              ) : (
+                <p className="text-sm">No companies match your filters.</p>
+              )}
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-gray-200">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                      Company
+                    </th>
+                    <th className="px-6 py-3 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                      Logos
+                    </th>
+                    <th className="px-6 py-3 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                      Contact
+                    </th>
+                    <th className="px-6 py-3 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                      Created
+                    </th>
+                    <th className="px-6 py-3 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                      Status
+                    </th>
+                    <th className="px-6 py-3 text-right text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white divide-y divide-gray-100">
+                  {filteredCompanies.map((company) => (
+                    <tr key={company._id} className="hover:bg-gray-50">
+                      <td className="px-6 py-4">
+                        <div className="font-semibold text-gray-900 text-sm">
+                          {company.companyName || '—'}
+                        </div>
+                        <div className="text-xs text-gray-500 truncate max-w-[200px]">
+                          {company.uuid}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-3">
+                          <LogoThumb
+                            key={`${company._id}-ap-${company.apLogoUrl || ''}`}
+                            url={company.apLogoDisplayUrl || company.apLogoUrl}
+                            label="Logo 1"
+                          />
+                          <LogoThumb
+                            key={`${company._id}-cl-${company.companyLogoUrl || ''}`}
+                            url={company.companyLogoDisplayUrl || company.companyLogoUrl}
+                            label="Logo 2"
+                          />
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 text-sm">
+                        <div className="text-gray-900">{company.contactPersonName || '—'}</div>
+                        <div className="text-xs text-gray-500">{company.contactEmail || '—'}</div>
+                      </td>
+                      <td className="px-6 py-4 text-sm text-gray-500">
+                        {company.createdAt
+                          ? new Date(company.createdAt).toLocaleDateString(undefined, {
+                              year: 'numeric',
+                              month: 'short',
+                              day: 'numeric'
+                            })
+                          : '—'}
+                      </td>
+                      <td className="px-6 py-4 text-sm">
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold ${
+                            company.isActive !== false
+                              ? 'bg-green-100 text-green-700'
+                              : 'bg-red-100 text-red-700'
+                          }`}
+                        >
+                          {company.isActive !== false ? (
+                            <ShieldCheck size={12} />
+                          ) : (
+                            <ShieldAlert size={12} />
+                          )}
+                          {company.isActive !== false ? 'Active' : 'Inactive'}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-right">
+                        <div className="flex flex-wrap justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => navigate(`/admin/companies/${company._id}`)}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg bg-purple-600 text-white hover:bg-purple-700"
+                          >
+                            <Eye size={12} /> View
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteCompany(company)}
+                            disabled={deletingId === company._id}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg border border-red-200 text-red-700 hover:bg-red-50 disabled:opacity-50"
+                          >
+                            <Trash2 size={12} />
+                            {deletingId === company._id ? 'Deleting…' : 'Delete'}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
       </div>
     </AdminLayout>
   );

@@ -16,8 +16,7 @@ const AgentGeneratePage = () => {
     }, [dispatch]);
 
     const handleTemplateSelect = (templateId) => {
-        // Navigate to the generic generation page with the selected template
-        navigate(`/generate?templateId=${templateId}`);
+        navigate(`/generate?templateId=${encodeURIComponent(templateId)}&newDraft=1`);
     };
 
     return (

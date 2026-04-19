@@ -46,8 +46,8 @@ const DashboardPage = () => {
   }, [dispatch]);
 
   const handleTemplateSelect = (templateId) => {
-    // Payment is now handled during final report generation
-    navigate(`/generate?templateId=${templateId}`);
+    // newDraft=1 ensures the next save creates a NEW row (not an update of another draft of the same template)
+    navigate(`/generate?templateId=${encodeURIComponent(templateId)}&newDraft=1`);
   };
 
   const filteredTemplates = (Array.isArray(templates) ? templates : []).filter((template) => {

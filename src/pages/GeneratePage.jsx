@@ -132,6 +132,9 @@ const GeneratePage = () => {
 
   const templateId = searchParams.get('templateId');
   const draftId = searchParams.get('draftId');
+  /** From dashboard "start this template" — always INSERT first save, never update an old draft */
+  const forceNewDraft =
+    searchParams.get('newDraft') === '1' || searchParams.get('newDraft') === 'true';
   const template = useSelector(selectSelectedTemplate);
   const generatedExcel = useSelector(selectGeneratedExcel);
   const loading = useSelector(selectTemplateLoading);
@@ -175,8 +178,27 @@ const GeneratePage = () => {
 
     // Debounced save to avoid spamming while user is typing
     autoSaveTimerRef.current = setTimeout(() => {
-      dispatch(saveDraftV2({ formType: templateId, formData: reduxFormData }))
+      // Only URL draftId counts for updates — avoids stale ref overwriting another draft.
+      // forceNewDraft: first save must CREATE (e.g. user picked template from dashboard again).
+      const idForSave = forceNewDraft ? undefined : draftId || undefined;
+      dispatch(
+        saveDraftV2({
+          formType: templateId,
+          formData: reduxFormData,
+          draftId: idForSave,
+        })
+      )
         .unwrap()
+        .then((payload) => {
+          const saved = payload?.data ?? payload;
+          if (!saved?._id) return;
+          if (forceNewDraft || !draftId) {
+            navigate(
+              `/generate?templateId=${encodeURIComponent(templateId)}&draftId=${saved._id}`,
+              { replace: true }
+            );
+          }
+        })
         .catch(() => {
           // Silent fail: we don't want to toast on every intermittent network blip
         });
@@ -188,7 +210,7 @@ const GeneratePage = () => {
         autoSaveTimerRef.current = null;
       }
     };
-  }, [templateId, user, reduxFormData, dispatch, searchParams]);
+  }, [templateId, user, reduxFormData, dispatch, searchParams, draftId, forceNewDraft, navigate]);
 
   useEffect(() => {
     if (templateId) {

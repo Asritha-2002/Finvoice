@@ -33,8 +33,15 @@ export const fetchDraftByIdV2 = createAsyncThunk(
 
 export const saveDraftV2 = createAsyncThunk(
   'drafts/saveDraftV2',
-  async ({ formType, formData }, { rejectWithValue }) => {
+  async ({ formType, formData, draftId }, { rejectWithValue }) => {
     try {
+      if (draftId) {
+        const response = await api.draft.updateDraft(draftId, {
+          formType,
+          formData,
+        });
+        return response.data || response;
+      }
       const response = await api.draft.createDraft({ formType, formData });
       return response.data || response;
     } catch (error) {

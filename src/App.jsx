@@ -34,6 +34,7 @@ import {
   AdminPromotionalEmailsPage,
   AdminCompaniesPage,
   AdminCreateCompanyPage,
+  AdminCompanyCreatePage,
 } from "./pages/admin";
 import {
   AgentDashboardPage,
@@ -516,7 +517,7 @@ function App() {
           path="/admin/company/create"
           element={
             <AdminOnlyRoute>
-              <AdminCreateCompanyPage />
+              <AdminCompanyCreatePage />
             </AdminOnlyRoute>
           }
         />
@@ -525,6 +526,23 @@ function App() {
           element={
             <AdminOnlyRoute>
               <AdminCompaniesPage />
+            </AdminOnlyRoute>
+          }
+        />
+        {/* Static paths must be declared before :companyId or "create"/"new" are captured as ids */}
+        <Route
+          path="/admin/companies/create"
+          element={
+            <AdminOnlyRoute>
+              <AdminCompanyCreatePage />
+            </AdminOnlyRoute>
+          }
+        />
+        <Route
+          path="/admin/companies/new"
+          element={
+            <AdminOnlyRoute>
+              <AdminCompanyCreatePage />
             </AdminOnlyRoute>
           }
         />

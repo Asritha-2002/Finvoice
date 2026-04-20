@@ -36,7 +36,7 @@ const UserSidebarDrawer = ({
 
   const roleBadge = (() => {
     if (user?.role === 'super_admin') return 'Super Admin';
-    if (user?.role === 'admin') return 'Admin';
+    if (user?.role === 'company_admin') return 'Company Admin';
     if (user?.role === 'agent') return 'Agent';
     return 'User';
   })();

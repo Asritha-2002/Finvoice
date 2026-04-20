@@ -51,7 +51,9 @@ function GenerateStandaloneLayout({ children, withFonts = false }) {
   const dashboardPath = user?.role === 'agent' ? '/agent/dashboard' : '/dashboard';
 
   const handleMyReports = () => {
-    if (user?.role === 'admin' || user?.role === 'super_admin') {
+    if (user?.role === 'company_admin') {
+      navigate('/company/reports');
+    } else if (user?.role === 'super_admin' || user?.role === 'admin') {
       navigate('/admin/reports');
     } else if (user?.role === 'agent') {
       navigate('/agent/reports');
@@ -130,6 +132,9 @@ const GeneratePage = () => {
 
   const templateId = searchParams.get('templateId');
   const draftId = searchParams.get('draftId');
+  /** From dashboard "start this template" — always INSERT first save, never update an old draft */
+  const forceNewDraft =
+    searchParams.get('newDraft') === '1' || searchParams.get('newDraft') === 'true';
   const template = useSelector(selectSelectedTemplate);
   const generatedExcel = useSelector(selectGeneratedExcel);
   const loading = useSelector(selectTemplateLoading);
@@ -155,6 +160,15 @@ const GeneratePage = () => {
   useEffect(() => {
     if (!templateId || !user) return;
     if (!reduxFormData || Object.keys(reduxFormData).length === 0) return;
+    // Drafts are a client-only concept. Admins running in admin mode (or with
+    // an admin-level role) shouldn't auto-save drafts at all — it was the main
+    // source of the repeated POST /drafts 404s.
+    const isAdminLike =
+      searchParams.get('admin') === 'true' ||
+      user?.role === 'admin' ||
+      user?.role === 'super_admin' ||
+      user?.role === 'company_admin';
+    if (isAdminLike) return;
 
     // Clear any previous timer
     if (autoSaveTimerRef.current) {
@@ -164,8 +178,27 @@ const GeneratePage = () => {
 
     // Debounced save to avoid spamming while user is typing
     autoSaveTimerRef.current = setTimeout(() => {
-      dispatch(saveDraftV2({ formType: templateId, formData: reduxFormData }))
+      // Only URL draftId counts for updates — avoids stale ref overwriting another draft.
+      // forceNewDraft: first save must CREATE (e.g. user picked template from dashboard again).
+      const idForSave = forceNewDraft ? undefined : draftId || undefined;
+      dispatch(
+        saveDraftV2({
+          formType: templateId,
+          formData: reduxFormData,
+          draftId: idForSave,
+        })
+      )
         .unwrap()
+        .then((payload) => {
+          const saved = payload?.data ?? payload;
+          if (!saved?._id) return;
+          if (forceNewDraft || !draftId) {
+            navigate(
+              `/generate?templateId=${encodeURIComponent(templateId)}&draftId=${saved._id}`,
+              { replace: true }
+            );
+          }
+        })
         .catch(() => {
           // Silent fail: we don't want to toast on every intermittent network blip
         });
@@ -177,7 +210,7 @@ const GeneratePage = () => {
         autoSaveTimerRef.current = null;
       }
     };
-  }, [templateId, user, reduxFormData, dispatch]);
+  }, [templateId, user, reduxFormData, dispatch, searchParams, draftId, forceNewDraft, navigate]);
 
   useEffect(() => {
     if (templateId) {
@@ -256,7 +289,7 @@ const GeneratePage = () => {
   }, [generatedExcel, navigate, templateId, searchParams]);
 
   // Check if admin mode (no credits required)
-  const isAdminMode = searchParams.get('admin') === 'true' && (user?.role === 'admin' || user?.role === 'super_admin');
+  const isAdminMode = searchParams.get('admin') === 'true' && (user?.role === 'super_admin' || user?.role === 'company_admin');
 
   const handleFormSubmit = (formData) => {
     // Stage 1: Capture Excel Form Data

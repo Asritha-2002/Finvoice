@@ -97,7 +97,9 @@ const Stage2Page = () => {
       ).unwrap();
       
       toast.success('Report finalized successfully!');
-      if (user?.role === 'admin' || user?.role === 'super_admin') {
+      if (user?.role === 'company_admin') {
+        navigate('/company/reports');
+      } else if (user?.role === 'super_admin' || user?.role === 'admin') {
         navigate('/admin/reports');
       } else if (user?.role === 'agent') {
         navigate('/agent/reports');

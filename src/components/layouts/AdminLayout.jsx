@@ -4,7 +4,7 @@
  * Matching main dashboard UI theme
  */
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { NavLink, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../hooks';
 import NotificationBell from '../common/NotificationBell';
@@ -27,7 +27,8 @@ import {
   Zap,
   CreditCard,
   Gift,
-  Mail
+  Mail,
+  Building2
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -43,18 +44,51 @@ const AdminLayout = ({ children }) => {
     toast.success('Logged out successfully');
   };
 
-  const navItems = [
-    { to: '/admin/dashboard', icon: LayoutDashboard, label: 'Admin Dashboard' },
-    { to: '/admin/generate', icon: Zap, label: 'Generate Reports' },
-    { to: '/admin/users', icon: Users, label: 'User Management' },
-    { to: '/admin/reports', icon: FileText, label: 'Report Validation' },
-    { to: '/admin/templates', icon: FileStack, label: 'Template Config' },
-    { to: '/admin/withdrawals', icon: Wallet, label: 'Withdrawals' },
-    { to: '/admin/payments', icon: CreditCard, label: 'Transactions' },
-    { to: '/admin/free-credits', icon: Gift, label: 'Free Credits' },
-    { to: '/admin/promotional-emails', icon: Mail, label: 'Promo Emails' },
-    { to: '/admin/profile', icon: User, label: 'Profile' },
-  ];
+  const role = String(user?.role || '').toLowerCase();
+
+  const navItems = useMemo(() => {
+    const items = [
+      { to: '/admin/dashboard', icon: LayoutDashboard, label: 'Admin Dashboard' },
+      { to: '/admin/generate', icon: Zap, label: 'Generate Reports' }
+    ];
+
+    if (role !== 'company_admin') {
+      items.push({ to: '/admin/users', icon: Users, label: 'User Management' });
+    }
+
+    // Company admins: group company-scoped tools (profile/logos, users, reports).
+    if (role === 'company_admin' && user?.companyId) {
+      items.push({ type: 'section', key: 'company-nav-section', label: 'Your company' });
+      items.push({
+        to: `/admin/companies/${user.companyId}`,
+        icon: Building2,
+        label: 'Company Profile'
+      });
+    }
+
+    items.push({
+      to: role === 'company_admin' ? '/company/reports' : '/admin/reports',
+      icon: FileText,
+      label: role === 'company_admin' ? 'Company Reports' : 'Report Validation'
+    });
+
+    if (role !== 'company_admin') {
+      items.push(
+        { to: '/admin/templates', icon: FileStack, label: 'Template Config' },
+        { to: '/admin/withdrawals', icon: Wallet, label: 'Withdrawals' },
+        { to: '/admin/payments', icon: CreditCard, label: 'Transactions' },
+        { to: '/admin/free-credits', icon: Gift, label: 'Free Credits' },
+        { to: '/admin/promotional-emails', icon: Mail, label: 'Promo Emails' }
+      );
+    }
+
+    if (role === 'admin') {
+      items.push({ to: '/admin/companies', icon: Building2, label: 'Company Management' });
+    }
+
+    items.push({ to: '/admin/profile', icon: User, label: 'Profile' });
+    return items;
+  }, [role, user?.companyId]);
 
   return (
     <div className="min-h-screen bg-gray-50 font-['Inter']">
@@ -119,7 +153,7 @@ const AdminLayout = ({ children }) => {
             {sidebarOpen && (
               <div className="flex items-center gap-2 mt-2">
                 <span className="px-2 py-0.5 bg-purple-100 text-purple-700 text-xs font-medium rounded-full">
-                  {user?.role === 'super_admin' ? 'Super Admin' : 'Admin'}
+                  {user?.role === 'admin' ? 'Super Admin' : 'Company Admin'}
                 </span>
               </div>
             )}
@@ -127,23 +161,33 @@ const AdminLayout = ({ children }) => {
 
           <nav className="flex-1 py-4 overflow-y-auto">
             <ul className="space-y-1 px-3">
-              {navItems.map((item) => (
-                <li key={item.to}>
-                  <NavLink
-                    to={item.to}
-                    className={({ isActive }) =>
-                      `flex items-center px-3 py-2.5 rounded-lg transition-colors ${
-                        isActive
-                          ? 'bg-purple-50 text-purple-700 font-medium'
-                          : 'text-gray-700 hover:bg-gray-100'
-                      }`
-                    }
-                  >
-                    <item.icon size={20} className="flex-shrink-0" />
-                    {sidebarOpen && <span className="ml-3">{item.label}</span>}
-                  </NavLink>
-                </li>
-              ))}
+              {navItems.map((item) =>
+                item.type === 'section' ? (
+                  !sidebarOpen ? null : (
+                  <li key={item.key} className="pt-3 pb-1">
+                    <span className="px-3 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+                      {item.label}
+                    </span>
+                  </li>
+                  )
+                ) : (
+                  <li key={item.to}>
+                    <NavLink
+                      to={item.to}
+                      className={({ isActive }) =>
+                        `flex items-center px-3 py-2.5 rounded-lg transition-colors ${
+                          isActive
+                            ? 'bg-purple-50 text-purple-700 font-medium'
+                            : 'text-gray-700 hover:bg-gray-100'
+                        }`
+                      }
+                    >
+                      <item.icon size={20} className="flex-shrink-0" />
+                      {sidebarOpen && <span className="ml-3">{item.label}</span>}
+                    </NavLink>
+                  </li>
+                )
+              )}
             </ul>
           </nav>
 
@@ -179,31 +223,39 @@ const AdminLayout = ({ children }) => {
                 </div>
                 <div className="flex items-center gap-2 mt-2">
                   <span className="px-2 py-0.5 bg-purple-100 text-purple-700 text-xs font-medium rounded-full">
-                    {user?.role === 'super_admin' ? 'Super Admin' : 'Admin'}
+                    {user?.role === 'admin' ? 'Super Admin' : 'Company Admin'}
                   </span>
                 </div>
               </div>
 
               <nav className="py-4">
                 <ul className="space-y-1 px-3">
-                  {navItems.map((item) => (
-                    <li key={item.to}>
-                      <NavLink
-                        to={item.to}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className={({ isActive }) =>
-                          `flex items-center px-3 py-2.5 rounded-lg transition-colors ${
-                            isActive
-                              ? 'bg-purple-50 text-purple-700 font-medium'
-                              : 'text-gray-700 hover:bg-gray-100'
-                          }`
-                        }
-                      >
-                        <item.icon size={20} />
-                        <span className="ml-3">{item.label}</span>
-                      </NavLink>
-                    </li>
-                  ))}
+                  {navItems.map((item) =>
+                    item.type === 'section' ? (
+                      <li key={item.key} className="pt-3 pb-1">
+                        <span className="px-3 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+                          {item.label}
+                        </span>
+                      </li>
+                    ) : (
+                      <li key={item.to}>
+                        <NavLink
+                          to={item.to}
+                          onClick={() => setMobileMenuOpen(false)}
+                          className={({ isActive }) =>
+                            `flex items-center px-3 py-2.5 rounded-lg transition-colors ${
+                              isActive
+                                ? 'bg-purple-50 text-purple-700 font-medium'
+                                : 'text-gray-700 hover:bg-gray-100'
+                            }`
+                          }
+                        >
+                          <item.icon size={20} />
+                          <span className="ml-3">{item.label}</span>
+                        </NavLink>
+                      </li>
+                    )
+                  )}
                 </ul>
               </nav>
 

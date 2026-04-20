@@ -27,10 +27,14 @@ import {
   AdminWithdrawalsPage,
   AdminTemplateConfigPage,
   AdminReportsPage,
+  CompanyReportsPage,
   AdminProfilePage,
   AdminGenerateReportPage,
   AdminFreeCreditsPage,
   AdminPromotionalEmailsPage,
+  AdminCompaniesPage,
+  AdminCreateCompanyPage,
+  AdminCompanyCreatePage,
 } from "./pages/admin";
 import {
   AgentDashboardPage,
@@ -87,10 +91,53 @@ const ProtectedRoute = ({ children }) => {
 // Admin Protected Route Component
 const AdminRoute = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
+  const normalizedRole = String(user?.role || '').toLowerCase();
   if (!isAuthenticated) {
     return <Navigate to="/auth" replace />;
   }
-  if (user?.role !== 'admin' && user?.role !== 'super_admin') {
+  if (!['admin', 'company_admin'].includes(normalizedRole)) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return children;
+};
+
+const AdminOnlyRoute = ({ children }) => {
+  const { isAuthenticated, user } = useAuth();
+  const normalizedRole = String(user?.role || '').toLowerCase();
+  if (!isAuthenticated) {
+    return <Navigate to="/auth" replace />;
+  }
+  if (normalizedRole !== 'admin') {
+    return <Navigate to="/admin/dashboard" replace />;
+  }
+  return children;
+};
+
+// Super-admin only access to report validation (approve/reject/etc.).
+// Company admins don't get this — they are sent to /company/reports instead.
+const SuperAdminRoute = ({ children }) => {
+  const { isAuthenticated, user } = useAuth();
+  const normalizedRole = String(user?.role || '').toLowerCase();
+  if (!isAuthenticated) {
+    return <Navigate to="/auth" replace />;
+  }
+  if (normalizedRole === 'company_admin') {
+    return <Navigate to="/company/reports" replace />;
+  }
+  if (!['admin', 'super_admin'].includes(normalizedRole)) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return children;
+};
+
+// Company admin (or super admin) can view the company-scoped reports page.
+const CompanyAdminRoute = ({ children }) => {
+  const { isAuthenticated, user } = useAuth();
+  const normalizedRole = String(user?.role || '').toLowerCase();
+  if (!isAuthenticated) {
+    return <Navigate to="/auth" replace />;
+  }
+  if (!['admin', 'super_admin', 'company_admin'].includes(normalizedRole)) {
     return <Navigate to="/dashboard" replace />;
   }
   return children;
@@ -123,7 +170,7 @@ const PublicRoute = ({ children }) => {
   }
 
   // Redirect based on user role
-  if (user?.role === 'admin' || user?.role === 'super_admin') {
+  if (['admin', 'company_admin'].includes(String(user?.role || '').toLowerCase())) {
     return <Navigate to="/admin/dashboard" replace />;
   } else if (user?.role === 'agent') {
     return <Navigate to="/agent/dashboard" replace />;
@@ -413,9 +460,17 @@ function App() {
         <Route
           path="/admin/reports"
           element={
-            <AdminRoute>
+            <SuperAdminRoute>
               <AdminReportsPage />
-            </AdminRoute>
+            </SuperAdminRoute>
+          }
+        />
+        <Route
+          path="/company/reports"
+          element={
+            <CompanyAdminRoute>
+              <CompanyReportsPage />
+            </CompanyAdminRoute>
           }
         />
         <Route
@@ -455,6 +510,47 @@ function App() {
           element={
             <AdminRoute>
               <AdminPromotionalEmailsPage />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/company/create"
+          element={
+            <AdminOnlyRoute>
+              <AdminCompanyCreatePage />
+            </AdminOnlyRoute>
+          }
+        />
+        <Route
+          path="/admin/companies"
+          element={
+            <AdminOnlyRoute>
+              <AdminCompaniesPage />
+            </AdminOnlyRoute>
+          }
+        />
+        {/* Static paths must be declared before :companyId or "create"/"new" are captured as ids */}
+        <Route
+          path="/admin/companies/create"
+          element={
+            <AdminOnlyRoute>
+              <AdminCompanyCreatePage />
+            </AdminOnlyRoute>
+          }
+        />
+        <Route
+          path="/admin/companies/new"
+          element={
+            <AdminOnlyRoute>
+              <AdminCompanyCreatePage />
+            </AdminOnlyRoute>
+          }
+        />
+        <Route
+          path="/admin/companies/:companyId"
+          element={
+            <AdminRoute>
+              <AdminCreateCompanyPage />
             </AdminRoute>
           }
         />

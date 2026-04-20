@@ -1,11 +1,17 @@
 import React, { useState } from 'react';
 import { useDispatch } from 'react-redux';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { saveDraftV2 } from '../../store/slices/draftSlice';
 import toast from 'react-hot-toast';
 
 const SaveDraftButton = ({ templateId, currentStep, currentFormData }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [isSaving, setIsSaving] = useState(false);
+  const draftIdFromUrl = searchParams.get('draftId');
+  const forceNewDraft =
+    searchParams.get('newDraft') === '1' || searchParams.get('newDraft') === 'true';
 
   const handleSaveDraft = async () => {
     try {
@@ -14,13 +20,21 @@ const SaveDraftButton = ({ templateId, currentStep, currentFormData }) => {
         throw new Error('Missing templateId');
       }
 
-      // V2 Drafts module uses: { formType, formData } via POST /drafts
-      await dispatch(saveDraftV2({
+      // newDraft: must create a new server row, not update an older draft of the same template
+      const result = await dispatch(saveDraftV2({
         formType: templateId,
-        formData: currentFormData || {}
+        formData: currentFormData || {},
+        draftId: forceNewDraft ? undefined : draftIdFromUrl || undefined,
       })).unwrap();
 
-      // Keep UX message the same
+      const saved = result?.data ?? result;
+      if (saved?._id && (forceNewDraft || !draftIdFromUrl)) {
+        navigate(
+          `/generate?templateId=${encodeURIComponent(templateId)}&draftId=${saved._id}`,
+          { replace: true }
+        );
+      }
+
       toast.success('Draft saved successfully!');
     } catch (err) {
       toast.error(err || 'Failed to save draft. Please check your network.');

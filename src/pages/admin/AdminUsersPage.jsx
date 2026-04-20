@@ -126,8 +126,10 @@ const AdminUsersPage = () => {
 
   const getRoleBadgeColor = (role) => {
     switch (role) {
-      case 'admin':
+      case 'super_admin':
         return 'bg-red-100 text-red-800';
+      case 'company_admin':
+        return 'bg-orange-100 text-orange-800';
       case 'agent':
         return 'bg-purple-100 text-purple-800';
       default:
@@ -163,7 +165,7 @@ const AdminUsersPage = () => {
       <div className="mb-6 flex flex-col md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-800">User Management</h1>
-          <p className="text-gray-500 mt-1">Manage all users, agents, and admins</p>
+          <p className="text-gray-500 mt-1">Manage all users, agents, and company admins</p>
         </div>
         <button className="mt-4 md:mt-0 flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
           <UserPlus size={18} className="mr-2" />
@@ -195,7 +197,8 @@ const AdminUsersPage = () => {
               className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none"
             >
               <option value="all">All Roles</option>
-              <option value="admin">Admin</option>
+              <option value="super_admin">Super Admin</option>
+              <option value="company_admin">Company Admin</option>
               <option value="agent">Agent</option>
               <option value="user">User</option>
             </select>

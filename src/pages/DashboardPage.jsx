@@ -46,8 +46,8 @@ const DashboardPage = () => {
   }, [dispatch]);
 
   const handleTemplateSelect = (templateId) => {
-    // Payment is now handled during final report generation
-    navigate(`/generate?templateId=${templateId}`);
+    // newDraft=1 ensures the next save creates a NEW row (not an update of another draft of the same template)
+    navigate(`/generate?templateId=${encodeURIComponent(templateId)}&newDraft=1`);
   };
 
   const filteredTemplates = (Array.isArray(templates) ? templates : []).filter((template) => {
@@ -86,7 +86,7 @@ const DashboardPage = () => {
           </div>
         )}
 
-        {(user?.role === 'admin' || user?.role === 'super_admin') && (
+        {(user?.role === 'super_admin' || user?.role === 'company_admin') && (
           <>
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-bold text-gray-900 font-['Manrope']">

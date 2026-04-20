@@ -10,10 +10,13 @@
         "label": "How it works",
         "href": "#how-it-works"
       },
-    
       {
         "label": "Schemes",
         "href": "/schemes"
+      },
+      {
+        "label": "Services",
+        "href": "/services"
       },
       {
         "label": "FAQ",

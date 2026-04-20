@@ -16,3 +16,6 @@ export { default as AdminPromotionalEmailsPage } from './AdminPromotionalEmailsP
 export { default as AdminCreateCompanyPage } from './AdminCreateCompanyPage';
 export { default as AdminCompanyCreatePage } from './AdminCompanyCreatePage';
 export { default as AdminCompaniesPage } from './AdminCompaniesPage';
+export { default as AdminServicesPage } from './AdminServicesPage';
+export { default as AdminServiceCreatePage } from './AdminServiceCreatePage';
+export { default as AdminServiceEditPage } from './AdminServiceEditPage';

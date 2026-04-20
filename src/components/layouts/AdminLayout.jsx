@@ -28,7 +28,8 @@ import {
   CreditCard,
   Gift,
   Mail,
-  Building2
+Building2,
+  Briefcase
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -44,12 +45,13 @@ const AdminLayout = ({ children }) => {
     toast.success('Logged out successfully');
   };
 
-  const role = String(user?.role || '').toLowerCase();
+const role = String(user?.role || '').toLowerCase();
 
   const navItems = useMemo(() => {
     const items = [
       { to: '/admin/dashboard', icon: LayoutDashboard, label: 'Admin Dashboard' },
-      { to: '/admin/generate', icon: Zap, label: 'Generate Reports' }
+      { to: '/admin/generate', icon: Zap, label: 'Generate Reports' },
+      { to: '/admin/services', icon: Briefcase, label: 'Services' }
     ];
 
     if (role !== 'company_admin') {

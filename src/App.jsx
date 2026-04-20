@@ -35,6 +35,9 @@ import {
   AdminCompaniesPage,
   AdminCreateCompanyPage,
   AdminCompanyCreatePage,
+  AdminServicesPage,
+  AdminServiceCreatePage,
+  AdminServiceEditPage,
 } from "./pages/admin";
 import {
   AgentDashboardPage,
@@ -61,6 +64,13 @@ import ReportReadyPage from "./pages/ReportReadyPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import OTPVerificationPage from "./pages/OTPVerificationPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
+// Lead pages
+import LeadLoginPage from "./pages/lead/LeadLoginPage";
+import LeadResetPasswordPage from "./pages/lead/LeadResetPasswordPage";
+import LeadDashboardPage from "./pages/lead/LeadDashboardPage";
+import ServicesPage from "./pages/ServicesPage";
+import ServiceDetailPage from "./pages/ServiceDetailPage";
+import ServiceLayout from "./components/layouts/ServiceLayout";
 // BuyCreditsPage removed - using pay-per-report model
 import PaymentSuccessPage from "./pages/PaymentSuccessPage";
 import PaymentFailurePage from "./pages/PaymentFailurePage";
@@ -514,6 +524,30 @@ function App() {
           }
         />
         <Route
+          path="/admin/services"
+          element={
+            <AdminRoute>
+              <AdminServicesPage />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/services/create"
+          element={
+            <AdminRoute>
+              <AdminServiceCreatePage />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/services/:id"
+          element={
+            <AdminRoute>
+              <AdminServiceEditPage />
+            </AdminRoute>
+          }
+        />
+        <Route
           path="/admin/company/create"
           element={
             <AdminOnlyRoute>
@@ -649,6 +683,13 @@ function App() {
         <Route path="/privacy" element={<PrivacyPolicyPage />} />
         <Route path="/terms" element={<TermsOfServicePage />} />
         <Route path="/cookies" element={<CookiesPage />} />
+
+        {/* Lead & Service Management Routes */}
+        <Route path="/services" element={<ServiceLayout><ServicesPage /></ServiceLayout>} />
+        <Route path="/services/:id" element={<ServiceLayout><ServiceDetailPage /></ServiceLayout>} />
+        <Route path="/lead/login" element={<LeadLoginPage />} />
+        <Route path="/lead/reset-password" element={<LeadResetPasswordPage />} />
+        <Route path="/lead/dashboard" element={<LeadDashboardPage />} />
 
         {/* 404 Route */}
         <Route

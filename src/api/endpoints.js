@@ -553,6 +553,16 @@ export const companyAPI = {
     const response = await apiClient.patch(`/company/${normalizedCompanyId}/assign-admin`, { companyAdminId });
     return response.data;
   },
+  addCompanyAdmins: async (companyId, userIds) => {
+    const normalizedCompanyId = companyAPI.normalizeCompanyId(companyId);
+    const response = await apiClient.post(`/company/${normalizedCompanyId}/company-admins/add`, { userIds });
+    return response.data;
+  },
+  removeCompanyAdmin: async (companyId, userId) => {
+    const normalizedCompanyId = companyAPI.normalizeCompanyId(companyId);
+    const response = await apiClient.delete(`/company/${normalizedCompanyId}/company-admins/${userId}`);
+    return response.data;
+  },
   getCompanyAnalytics: async (companyId) => {
     const normalizedCompanyId = companyAPI.normalizeCompanyId(companyId);
     const response = await apiClient.get(`/company/${normalizedCompanyId}/analytics`);

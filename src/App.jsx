@@ -46,6 +46,7 @@ import {
   AgentGeneratePage,
 } from "./pages/agent";
 import { AgentLayout } from "./components/layouts";
+import CompanyAdminDashboardPage from "./pages/company/CompanyAdminDashboardPage";
 import FRCC2FormPage from "./pages/FRCC2FormPage";
 import FRCC3FormPage from "./pages/FRCC3FormPage";
 import FRCC4FormPage from "./pages/FRCC4FormPage";
@@ -143,6 +144,21 @@ const CompanyAdminRoute = ({ children }) => {
   return children;
 };
 
+const AdminGenerateRoute = ({ children }) => {
+  const { isAuthenticated, user } = useAuth();
+  const normalizedRole = String(user?.role || '').toLowerCase();
+  if (!isAuthenticated) {
+    return <Navigate to="/auth" replace />;
+  }
+  if (normalizedRole === 'company_admin') {
+    return <Navigate to="/company/dashboard" replace />;
+  }
+  if (!['admin', 'super_admin'].includes(normalizedRole)) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return children;
+};
+
 // Agent Protected Route Component
 const AgentRoute = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
@@ -170,7 +186,11 @@ const PublicRoute = ({ children }) => {
   }
 
   // Redirect based on user role
-  if (['admin', 'super_admin', 'company_admin'].includes(String(user?.role || '').toLowerCase())) {
+  const normalizedRole = String(user?.role || '').toLowerCase();
+  if (normalizedRole === 'company_admin') {
+    return <Navigate to="/company/generate" replace />;
+  }
+  if (['admin', 'super_admin'].includes(normalizedRole)) {
     return <Navigate to="/admin/dashboard" replace />;
   } else if (user?.role === 'agent') {
     return <Navigate to="/agent/dashboard" replace />;
@@ -235,6 +255,22 @@ function App() {
             <ProtectedRoute>
               <DashboardPage />
             </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/company/dashboard"
+          element={
+            <CompanyAdminRoute>
+              <CompanyAdminDashboardPage />
+            </CompanyAdminRoute>
+          }
+        />
+        <Route
+          path="/company/generate"
+          element={
+            <CompanyAdminRoute>
+              <DashboardPage />
+            </CompanyAdminRoute>
           }
         />
         <Route
@@ -474,6 +510,14 @@ function App() {
           }
         />
         <Route
+          path="/company/my-reports"
+          element={
+            <CompanyAdminRoute>
+              <ReportsPage />
+            </CompanyAdminRoute>
+          }
+        />
+        <Route
           path="/admin/withdrawals"
           element={
             <AdminRoute>
@@ -492,9 +536,9 @@ function App() {
         <Route
           path="/admin/generate"
           element={
-            <AdminRoute>
+            <AdminGenerateRoute>
               <AdminGenerateReportPage />
-            </AdminRoute>
+            </AdminGenerateRoute>
           }
         />
         <Route

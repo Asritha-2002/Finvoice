@@ -48,12 +48,20 @@ const AdminLayout = ({ children }) => {
 
   const navItems = useMemo(() => {
     const items = [
-      { to: '/admin/dashboard', icon: LayoutDashboard, label: 'Admin Dashboard' },
-      { to: '/admin/generate', icon: Zap, label: 'Generate Reports' }
+      { to: role === 'company_admin' ? '/company/dashboard' : '/admin/dashboard', icon: LayoutDashboard, label: role === 'company_admin' ? 'Company Dashboard' : 'Admin Dashboard' },
+      { to: role === 'company_admin' ? '/company/generate' : '/admin/generate', icon: Zap, label: 'Generate Reports' }
     ];
 
     if (role !== 'company_admin') {
       items.push({ to: '/admin/users', icon: Users, label: 'User Management' });
+    }
+
+    if (role === 'company_admin') {
+      items.push({
+        to: '/company/my-reports',
+        icon: FileStack,
+        label: 'My Reports'
+      });
     }
 
     // Company admins: group company-scoped tools (profile/logos, users, reports).
@@ -110,7 +118,7 @@ const AdminLayout = ({ children }) => {
               >
                 {sidebarOpen ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
               </button>
-              <Link to="/admin/dashboard" className="flex items-center gap-2 text-gray-900">
+              <Link to={role === 'company_admin' ? '/company/dashboard' : '/admin/dashboard'} className="flex items-center gap-2 text-gray-900">
                 <img
                   src={finvoisLogo}
                   alt="Finvois Logo"

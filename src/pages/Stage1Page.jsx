@@ -15,6 +15,7 @@ import { selectRelatedDocuments, clearRelatedDocuments } from '../store/slices/r
 import { resolveReportTitle } from "../utils/reportTitle";
 import toast from "react-hot-toast";
 import ClientLayout from "../components/layouts/ClientLayout";
+import AdminLayout from "../components/layouts/AdminLayout";
 
 const Stage1Page = () => {
   const navigate = useNavigate();
@@ -24,6 +25,10 @@ const Stage1Page = () => {
   const [searchParams] = useSearchParams();
   const dispatch = useDispatch();
   const { user } = useAuth();
+  const normalizedRole = String(user?.role || "").toLowerCase();
+  const isCompanyAdmin = normalizedRole === "company_admin";
+  const LayoutComponent = isCompanyAdmin ? AdminLayout : ClientLayout;
+  const layoutProps = isCompanyAdmin ? {} : { wideContent: true };
   const reportId = searchParams.get("reportId");
   const templateId = searchParams.get("templateId");
   const isAdminMode = searchParams.get("admin") === "true";
@@ -774,7 +779,7 @@ const Stage1Page = () => {
   };
 
   return (
-    <ClientLayout wideContent>
+    <LayoutComponent {...layoutProps}>
       <div className="flex-1 flex flex-col min-h-0">
       {/* Header */}
       <header className="flex items-center gap-3 px-4 py-3 border-b border-gray-200 bg-white flex-shrink-0">
@@ -1016,7 +1021,7 @@ const Stage1Page = () => {
       {/* Report Generation Progress Modal */}
       <ReportGenerationModal isOpen={isGeneratingFullReport} />
       </div>
-    </ClientLayout>
+    </LayoutComponent>
   );
 };
 

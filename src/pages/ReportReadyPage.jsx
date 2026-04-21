@@ -13,13 +13,14 @@ const ReportReadyPage = () => {
   const { report_id } = location.state || {};
 
   const getDashboardRoute = () => {
-    if (user?.role === 'super_admin' || user?.role === 'company_admin') return '/admin/generate';
+    if (user?.role === 'company_admin') return '/company/generate';
+    if (user?.role === 'super_admin' || user?.role === 'admin') return '/admin/generate';
     if (user?.role === 'agent') return '/agent/dashboard';
     return '/dashboard';
   };
 
   const getReportsRoute = () => {
-    if (user?.role === 'company_admin') return '/company/reports';
+    if (user?.role === 'company_admin') return '/company/my-reports';
     if (user?.role === 'super_admin' || user?.role === 'admin') return '/admin/reports';
     if (user?.role === 'agent') return '/agent/reports';
     return '/reports';

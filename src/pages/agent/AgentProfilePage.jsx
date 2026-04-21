@@ -245,7 +245,7 @@ const AgentProfilePage = () => {
             <p className="text-gray-500">{user?.email}</p>
             <div className="flex items-center space-x-2 mt-2">
               <span className="px-2 py-1 bg-purple-100 text-purple-700 text-xs font-medium rounded-full">
-                Agent
+                Channel partner
               </span>
               <span className="px-2 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full">
                 {user?.status?.charAt(0).toUpperCase() + user?.status?.slice(1) || 'Active'}

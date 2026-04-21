@@ -11,6 +11,7 @@ import {
   PlusIcon,
   TrashIcon
 } from '@heroicons/react/24/outline';
+import SaveDraftButton from '../common/SaveDraftButton';
 
 // Fixed Assets Mapping - Matches Excel Template CC5 Exactly
 const fixedAssetsMapping = {

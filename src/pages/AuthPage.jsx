@@ -180,7 +180,9 @@ const AuthPage = () => {
 
       toast.success('Login successful!');
 
-      if (['admin', 'super_admin', 'company_admin'].includes(userRole)) {
+      if (userRole === 'company_admin') {
+        navigate('/company/dashboard', { replace: true });
+      } else if (['admin', 'super_admin'].includes(userRole)) {
         navigate('/admin/dashboard', { replace: true });
       } else if (userRole === 'agent') {
         navigate('/agent/dashboard', { replace: true });

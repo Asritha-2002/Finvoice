@@ -49,10 +49,11 @@ function GenerateStandaloneLayout({ children, withFonts = false }) {
   const { user } = useAuth();
 
   const dashboardPath = user?.role === 'agent' ? '/agent/dashboard' : '/dashboard';
+  const resolvedDashboardPath = user?.role === 'company_admin' ? '/company/generate' : dashboardPath;
 
   const handleMyReports = () => {
     if (user?.role === 'company_admin') {
-      navigate('/company/reports');
+      navigate('/company/my-reports');
     } else if (user?.role === 'super_admin' || user?.role === 'admin') {
       navigate('/admin/reports');
     } else if (user?.role === 'agent') {
@@ -75,7 +76,7 @@ function GenerateStandaloneLayout({ children, withFonts = false }) {
         <div className="px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center min-w-0 gap-3 sm:gap-4">
-              <Link to={dashboardPath} className="flex items-center gap-2 text-gray-900 min-w-0">
+              <Link to={resolvedDashboardPath} className="flex items-center gap-2 text-gray-900 min-w-0">
                 <img src={finvoisLogo} alt="Finvois" className="h-9 w-auto flex-shrink-0" />
               </Link>
               <button
@@ -166,8 +167,7 @@ const GeneratePage = () => {
     const isAdminLike =
       searchParams.get('admin') === 'true' ||
       user?.role === 'admin' ||
-      user?.role === 'super_admin' ||
-      user?.role === 'company_admin';
+      user?.role === 'super_admin';
     if (isAdminLike) return;
 
     // Clear any previous timer
@@ -289,7 +289,7 @@ const GeneratePage = () => {
   }, [generatedExcel, navigate, templateId, searchParams]);
 
   // Check if admin mode (no credits required)
-  const isAdminMode = searchParams.get('admin') === 'true' && (user?.role === 'super_admin' || user?.role === 'company_admin');
+  const isAdminMode = searchParams.get('admin') === 'true' && (user?.role === 'super_admin' || user?.role === 'admin');
 
   const handleFormSubmit = (formData) => {
     // Stage 1: Capture Excel Form Data
@@ -373,6 +373,8 @@ const GeneratePage = () => {
       navigate('/admin/generate');
     } else if (user?.role === 'agent') {
       navigate('/agent/dashboard');
+    } else if (user?.role === 'company_admin') {
+      navigate('/company/generate');
     } else {
       navigate('/dashboard');
     }
@@ -390,7 +392,7 @@ const GeneratePage = () => {
             <p className="text-gray-600 mb-4">
               Please select a template from the dashboard first.
             </p>
-            <Button onClick={() => user?.role === 'agent' ? navigate('/agent/dashboard') : navigate('/dashboard')} variant="primary">
+            <Button onClick={() => user?.role === 'agent' ? navigate('/agent/dashboard') : user?.role === 'company_admin' ? navigate('/company/generate') : navigate('/dashboard')} variant="primary">
               <ArrowLeftIcon className="w-4 h-4 inline mr-2" />
               Back to Dashboard
             </Button>

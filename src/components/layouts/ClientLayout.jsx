@@ -42,7 +42,7 @@ const ClientLayout = ({ children, shellClassName = '', shellStyle, wideContent =
   };
 
   const { dashboardPath, profilePath, myReportsPath, generatePath, roleBadge, isAdminRole } = useMemo(() => {
-    const role = user?.role;
+    const role = String(user?.role || '').toLowerCase();
     const isAgent = role === 'agent';
     // Treat both 'admin' and 'super_admin' as super admin-level users. The
     // backend User schema exposes both values and several legacy records
@@ -69,7 +69,9 @@ const ClientLayout = ({ children, shellClassName = '', shellStyle, wideContent =
           ? '/agent/reports'
           : '/reports';
     const gen = isAdmin
-      ? '/admin/generate'
+      ? isCompanyAdmin
+        ? '/company/generate'
+        : '/admin/generate'
       : isAgent
         ? '/agent/generate'
         : '/dashboard';
@@ -77,7 +79,7 @@ const ClientLayout = ({ children, shellClassName = '', shellStyle, wideContent =
     let badge = 'User';
     if (isSuperAdmin) badge = 'Super Admin';
     else if (isCompanyAdmin) badge = 'Company Admin';
-    else if (isAgent) badge = 'Agent';
+    else if (isAgent) badge = 'Channel partner';
 
     return {
       dashboardPath: dash,

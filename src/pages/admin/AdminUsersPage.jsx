@@ -3,6 +3,7 @@ import { Search, Filter, MoreVertical, Edit2, Trash2, Eye, UserPlus } from 'luci
 import { AdminLayout } from '../../components/layouts';
 import api from '../../api/apiClient';
 import toast from 'react-hot-toast';
+import { formatRoleForDisplay } from '../../utils/roleDisplay';
 
 const AdminUsersPage = () => {
   const [users, setUsers] = useState([]);
@@ -77,7 +78,7 @@ const AdminUsersPage = () => {
   const handleRoleChange = async (userId, newRole) => {
     try {
       await api.patch(`/users/${userId}`, { role: newRole });
-      toast.success(`User role updated to ${newRole}`);
+      toast.success(`User role updated to ${formatRoleForDisplay(newRole)}`);
       fetchUsers();
     } catch (error) {
       toast.error('Failed to update user role');
@@ -165,7 +166,7 @@ const AdminUsersPage = () => {
       <div className="mb-6 flex flex-col md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-800">User Management</h1>
-          <p className="text-gray-500 mt-1">Manage all users, agents, and company admins</p>
+          <p className="text-gray-500 mt-1">Manage all users, channel partners, and company admins</p>
         </div>
         <button className="mt-4 md:mt-0 flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
           <UserPlus size={18} className="mr-2" />
@@ -199,7 +200,7 @@ const AdminUsersPage = () => {
               <option value="all">All Roles</option>
               <option value="super_admin">Super Admin</option>
               <option value="company_admin">Company Admin</option>
-              <option value="agent">Agent</option>
+              <option value="agent">Channel partner</option>
               <option value="user">User</option>
             </select>
           </div>
@@ -273,7 +274,7 @@ const AdminUsersPage = () => {
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span className={`px-2 py-1 text-xs font-medium rounded-full ${getRoleBadgeColor(user.role)}`}>
-                      {user.role?.toUpperCase() || 'USER'}
+                      {formatRoleForDisplay(user.role).toUpperCase()}
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
@@ -317,7 +318,7 @@ const AdminUsersPage = () => {
                             className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                           >
                             <Edit2 size={16} className="mr-2" /> 
-                            {user.role === 'agent' ? 'Demote to User' : 'Promote to Agent'}
+                            {user.role === 'agent' ? 'Demote to User' : 'Promote to channel partner'}
                           </button>
                           <button
                             onClick={() => handleStatusChange(user._id, user.status === 'active' ? 'suspended' : 'active')}
@@ -378,7 +379,7 @@ const AdminUsersPage = () => {
                 <div className="grid grid-cols-2 gap-4 pt-4 border-t border-gray-200">
                   <div>
                     <p className="text-sm text-gray-500">Role</p>
-                    <p className="font-medium">{selectedUser.role?.toUpperCase()}</p>
+                    <p className="font-medium">{formatRoleForDisplay(selectedUser.role).toUpperCase()}</p>
                   </div>
                   <div>
                     <p className="text-sm text-gray-500">Status</p>

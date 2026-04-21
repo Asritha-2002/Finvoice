@@ -216,7 +216,7 @@ const AdminPage = () => {
               <option value="">All Roles</option>
               <option value="super_admin">Super Admin</option>
               <option value="company_admin">Company Admin</option>
-              <option value="agent">Agent</option>
+              <option value="agent">Channel partner</option>
               <option value="user">User</option>
             </select>
             <Button onClick={handleSearch} variant="primary">
@@ -260,7 +260,7 @@ const AdminPage = () => {
                             disabled={user._id === user._id} // Can't change own role
                           >
                             <option value="user">User</option>
-                            <option value="agent">Agent</option>
+                            <option value="agent">Channel partner</option>
                             <option value="company_admin">Company Admin</option>
                             <option value="super_admin">Super Admin</option>
                           </select>

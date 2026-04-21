@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import AIAssistant from '../components/dashboard/AIAssistant';
 import ClientLayout from '../components/layouts/ClientLayout';
+import { AdminLayout } from '../components/layouts';
 
 const DashboardPage = () => {
   const navigate = useNavigate();
@@ -25,6 +26,7 @@ const DashboardPage = () => {
   const templates = useSelector(selectTemplates);
   const reports = useSelector(selectReports);
   const loading = useSelector(selectTemplateLoading);
+  const isCompanyAdmin = user?.role === 'company_admin';
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
@@ -59,14 +61,15 @@ const DashboardPage = () => {
 
   // Debug logging
   console.log('📄 Dashboard - templates:', templates, 'type:', typeof templates, 'isArray:', Array.isArray(templates));
+  const LayoutWrapper = isCompanyAdmin ? AdminLayout : ClientLayout;
 
   if (loading) {
     return (
-      <ClientLayout>
+      <LayoutWrapper>
         <div className="flex justify-center py-24">
           <Loading text="Loading dashboard..." />
         </div>
-      </ClientLayout>
+      </LayoutWrapper>
     );
   }
 
@@ -78,15 +81,15 @@ const DashboardPage = () => {
   ].filter(Boolean); // Filter out undefined/null values
 
   return (
-    <ClientLayout>
+    <LayoutWrapper>
       <div className="py-2 sm:py-4">
-        {(user?.role === 'user' || user?.role === 'agent') && (
+        {(user?.role === 'user' || user?.role === 'agent' || user?.role === 'company_admin') && (
           <div className="mb-12">
             <AIAssistant onSelectTemplate={handleTemplateSelect} />
           </div>
         )}
 
-        {(user?.role === 'super_admin' || user?.role === 'company_admin') && (
+        {user?.role === 'super_admin' && (
           <>
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-bold text-gray-900 font-['Manrope']">
@@ -204,7 +207,7 @@ const DashboardPage = () => {
           </>
         )}
       </div>
-    </ClientLayout>
+    </LayoutWrapper>
   );
 };
 

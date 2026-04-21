@@ -9,6 +9,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useAuth } from '../hooks';
 import ReactDOM from 'react-dom/client';
 import ClientLayout from '../components/layouts/ClientLayout';
+import { AdminLayout } from '../components/layouts';
 import {
   fetchReports,
   selectReports,
@@ -510,7 +511,16 @@ const ReportsPage = () => {
             <p className="text-gray-600 mb-6">
               Generate your first report from the dashboard
             </p>
-            <Button onClick={() => user?.role === 'agent' ? navigate('/agent/dashboard') : navigate('/dashboard')} variant="primary">
+            <Button
+              onClick={() =>
+                user?.role === 'agent'
+                  ? navigate('/agent/dashboard')
+                  : user?.role === 'company_admin'
+                  ? navigate('/company/generate')
+                  : navigate('/dashboard')
+              }
+              variant="primary"
+            >
               <FileText className="w-4 h-4 mr-2" />
               Generate Report
             </Button>
@@ -641,6 +651,10 @@ const ReportsPage = () => {
         {reportsBody}
       </div>
     );
+  }
+
+  if (user?.role === 'company_admin') {
+    return <AdminLayout>{reportsBody}</AdminLayout>;
   }
 
   return <ClientLayout>{reportsBody}</ClientLayout>;

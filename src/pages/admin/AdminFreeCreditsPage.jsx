@@ -5,6 +5,7 @@
 import React, { useEffect, useState } from 'react';
 import { Gift, Search, Save, RefreshCw, User } from 'lucide-react';
 import { AdminLayout } from '../../components/layouts';
+import { formatRoleForDisplay } from '../../utils/roleDisplay';
 import api from '../../api/apiClient';
 import toast from 'react-hot-toast';
 
@@ -213,7 +214,7 @@ const AdminFreeCreditsPage = () => {
                           <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                             u.role === 'agent' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'
                           }`}>
-                            {u.role}
+                            {formatRoleForDisplay(u.role)}
                           </span>
                         </td>
                         <td className="py-3 px-5">

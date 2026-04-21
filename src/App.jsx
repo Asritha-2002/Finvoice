@@ -95,7 +95,7 @@ const AdminRoute = ({ children }) => {
   if (!isAuthenticated) {
     return <Navigate to="/auth" replace />;
   }
-  if (!['admin', 'company_admin'].includes(normalizedRole)) {
+  if (!['admin', 'super_admin', 'company_admin'].includes(normalizedRole)) {
     return <Navigate to="/dashboard" replace />;
   }
   return children;
@@ -107,7 +107,7 @@ const AdminOnlyRoute = ({ children }) => {
   if (!isAuthenticated) {
     return <Navigate to="/auth" replace />;
   }
-  if (normalizedRole !== 'admin') {
+  if (!['admin', 'super_admin'].includes(normalizedRole)) {
     return <Navigate to="/admin/dashboard" replace />;
   }
   return children;
@@ -170,7 +170,7 @@ const PublicRoute = ({ children }) => {
   }
 
   // Redirect based on user role
-  if (['admin', 'company_admin'].includes(String(user?.role || '').toLowerCase())) {
+  if (['admin', 'super_admin', 'company_admin'].includes(String(user?.role || '').toLowerCase())) {
     return <Navigate to="/admin/dashboard" replace />;
   } else if (user?.role === 'agent') {
     return <Navigate to="/agent/dashboard" replace />;

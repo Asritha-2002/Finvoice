@@ -82,7 +82,7 @@ const AdminLayout = ({ children }) => {
       );
     }
 
-    if (role === 'admin') {
+    if (['admin', 'super_admin'].includes(role)) {
       items.push({ to: '/admin/companies', icon: Building2, label: 'Company Management' });
     }
 
@@ -153,7 +153,7 @@ const AdminLayout = ({ children }) => {
             {sidebarOpen && (
               <div className="flex items-center gap-2 mt-2">
                 <span className="px-2 py-0.5 bg-purple-100 text-purple-700 text-xs font-medium rounded-full">
-                  {user?.role === 'admin' ? 'Super Admin' : 'Company Admin'}
+                  {['admin', 'super_admin'].includes(String(user?.role || '').toLowerCase()) ? 'Super Admin' : 'Company Admin'}
                 </span>
               </div>
             )}
@@ -223,7 +223,7 @@ const AdminLayout = ({ children }) => {
                 </div>
                 <div className="flex items-center gap-2 mt-2">
                   <span className="px-2 py-0.5 bg-purple-100 text-purple-700 text-xs font-medium rounded-full">
-                    {user?.role === 'admin' ? 'Super Admin' : 'Company Admin'}
+                    {['admin', 'super_admin'].includes(String(user?.role || '').toLowerCase()) ? 'Super Admin' : 'Company Admin'}
                   </span>
                 </div>
               </div>

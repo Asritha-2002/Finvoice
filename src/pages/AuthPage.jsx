@@ -162,7 +162,7 @@ const AuthPage = () => {
 
       setApiError(null);
 
-      const userRole = result?.data?.user?.role || result?.role;
+      const userRole = String(result?.data?.user?.role || result?.role || '').toLowerCase();
       const emailVerified = result?.data?.user?.email_verified;
       const isActive = result?.data?.user?.is_active;
 
@@ -180,7 +180,7 @@ const AuthPage = () => {
 
       toast.success('Login successful!');
 
-      if (userRole === 'admin' || userRole === 'company_admin') {
+      if (['admin', 'super_admin', 'company_admin'].includes(userRole)) {
         navigate('/admin/dashboard', { replace: true });
       } else if (userRole === 'agent') {
         navigate('/agent/dashboard', { replace: true });

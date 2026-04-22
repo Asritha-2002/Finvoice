@@ -15,7 +15,7 @@ import {
 } from '../../store/slices/reportSlice';
 import { Button, Loading } from '../../components/common';
 import { reportAPI } from '../../api/endpoints';
-import { formatDate, formatDateTime, downloadFile } from '../../utils';
+import { formatDate, formatDateTime, downloadUserReportFile } from '../../utils';
 import toast from 'react-hot-toast';
 import Invoice from '../../components/Invoice';
 
@@ -79,17 +79,31 @@ const AgentReportsPage = () => {
 
   const handleDownload = async (report, type) => {
     try {
-      const url = report[`${type}_file_url`];
-      if (!url) {
-        toast.error(`${type.toUpperCase()} file not available`);
+      if (!report?._id) {
+        toast.error('Report is missing; cannot download');
         return;
       }
-
-      await downloadFile(url, `${report.title}_${type}.pdf`);
-      toast.success(`${type.toUpperCase()} downloaded successfully`);
+      if (type === 'pdf') {
+        if (!report.pdf_file_url) {
+          toast.error('PDF is not available for this report');
+          return;
+        }
+        await downloadUserReportFile(report, 'pdf');
+      } else {
+        if (!report.excel_file_url) {
+          toast.error('Excel is not available for this report');
+          return;
+        }
+        await downloadUserReportFile(report, 'excel');
+      }
+      toast.success(`${type === 'pdf' ? 'PDF' : 'Excel'} downloaded successfully`);
     } catch (error) {
       console.error('Download error:', error);
-      toast.error(`Failed to download ${type.toUpperCase()}`);
+      const message =
+        typeof error?.message === 'string' && error.message
+          ? error.message
+          : `Failed to download ${type === 'pdf' ? 'PDF' : 'Excel'}`;
+      toast.error(message);
     }
   };
 

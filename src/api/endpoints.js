@@ -509,9 +509,7 @@ export const agentAPI = {
 export const companyAPI = {
   normalizeCompanyId: (companyId) => String(companyId || '').trim(),
   createCompany: async (companyData) => {
-    const isFormData = typeof FormData !== 'undefined' && companyData instanceof FormData;
-    const config = isFormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined;
-    const response = await apiClient.post('/company/create', companyData, config);
+    const response = await apiClient.post('/company/create', companyData);
     return response.data;
   },
   getAllCompanies: async () => {
@@ -600,9 +598,7 @@ export const companyAPI = {
     return response.data;
   },
   uploadLogo: async (formData) => {
-    const response = await apiClient.post('/company/upload-logo', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
-    });
+    const response = await apiClient.post('/company/upload-logo', formData);
     return response.data;
   },
 };

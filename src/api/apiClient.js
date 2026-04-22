@@ -32,6 +32,18 @@ apiClient.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+
+    // FormData: drop default `application/json` and any bare `multipart/form-data` so the
+    // client sets the correct multipart Content-Type with boundary (required for multer).
+    if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
+      if (config.headers) {
+        if (typeof config.headers.delete === 'function') {
+          config.headers.delete('Content-Type');
+        } else {
+          delete config.headers['Content-Type'];
+        }
+      }
+    }
     
     // Log API calls in development
     if (import.meta.env.VITE_ENABLE_DEBUG === 'true') {
@@ -50,10 +62,32 @@ apiClient.interceptors.response.use(
   (response) => {
     return response;
   },
-  (error) => {
+  async (error) => {
     // Handle specific error cases
     if (error.response) {
       const { status, data } = error.response;
+      const isBlobErr = typeof Blob !== 'undefined' && data instanceof Blob;
+      let message =
+        !isBlobErr && data && (data.error || data.message)
+          ? data.error || data.message
+          : null;
+
+      // Blob error bodies (responseType: 'blob') — parse JSON to show real error (e.g. 404 "PDF not found")
+      if (!message && isBlobErr && typeof data.text === 'function') {
+        try {
+          const text = await data.text();
+          if (text) {
+            const parsed = JSON.parse(text);
+            if (parsed?.error) message = parsed.error;
+            else if (parsed?.message) message = parsed.message;
+          }
+        } catch (_) {
+          /* not JSON or empty */
+        }
+      }
+      if (!message) {
+        message = 'An error occurred';
+      }
 
       // Token expired or invalid
       if (status === 401) {
@@ -67,7 +101,7 @@ apiClient.interceptors.response.use(
       }
 
       // Return error message from backend
-      return Promise.reject(data?.error || data?.message || 'An error occurred');
+      return Promise.reject(message);
     } else if (error.request) {
       // Network error
       return Promise.reject('Network error. Please check your connection.');

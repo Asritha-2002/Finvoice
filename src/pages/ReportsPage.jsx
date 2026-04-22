@@ -17,7 +17,7 @@ import {
 } from '../store/slices/reportSlice';
 import { Button, Loading } from '../components/common';
 import { reportAPI } from '../api/endpoints';
-import { formatDate, formatDateTime, downloadFile } from '../utils';
+import { formatDate, formatDateTime, downloadUserReportFile } from '../utils';
 import toast from 'react-hot-toast';
 import Invoice from '../components/Invoice';
 
@@ -227,36 +227,16 @@ const ReportsPage = () => {
 
   const handleDownloadExcel = async (report, type) => {
     try {
-      const isPdf = type === "pdf";
-      const fetchurl = isPdf ? report.pdf_file_url : report.excel_file_url;
-      const tokenKey = import.meta.env.VITE_TOKEN_STORAGE_KEY || 'ca_auth_token';
-      const response = await fetch(fetchurl, {
-        method: 'GET',
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem(tokenKey)}`,
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error(`Failed to download ${isPdf ? 'PDF' : 'Excel'} file`);
-      }
-
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = isPdf
-        ? `${report.title || 'report'}.pdf`
-        : `${report.title || 'report'}-clean.xlsx`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
-
-      toast.success(`${isPdf ? 'PDF' : 'Excel'} file downloaded successfully`);
+      const kind = type === 'pdf' ? 'pdf' : 'excel';
+      await downloadUserReportFile(report, kind);
+      toast.success(`${kind === 'pdf' ? 'PDF' : 'Excel'} file downloaded successfully`);
     } catch (error) {
       console.error(`Error downloading ${type} file:`, error);
-      toast.error(`Failed to download ${type === 'pdf' ? 'PDF' : 'Excel'} file`);
+      const message =
+        typeof error?.message === 'string' && error.message
+          ? error.message
+          : `Failed to download ${type === 'pdf' ? 'PDF' : 'Excel'} file`;
+      toast.error(message);
     }
   };
 

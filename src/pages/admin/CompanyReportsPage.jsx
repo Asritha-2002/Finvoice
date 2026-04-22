@@ -164,7 +164,9 @@ const CompanyReportsPage = () => {
       toast.success('PDF downloaded successfully');
     } catch (error) {
       console.error('PDF download failed:', error);
-      toast.error('Failed to download PDF');
+      toast.error(
+        typeof error === 'string' ? error : error?.message || 'Failed to download PDF'
+      );
     }
   };
 

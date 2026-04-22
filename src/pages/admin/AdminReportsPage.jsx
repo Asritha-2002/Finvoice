@@ -1013,7 +1013,9 @@ const AdminReportsPage = () => {
                       URL.revokeObjectURL(url);
                       toast.success('PDF downloaded successfully');
                     } catch (error) {
-                      toast.error('Failed to download PDF');
+                      toast.error(
+                        typeof error === 'string' ? error : error?.message || 'Failed to download PDF'
+                      );
                     }
                   }}
                   className="flex items-center px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"

@@ -22,7 +22,7 @@ import {
   clearRelatedDocuments,
   selectFormData,
 } from '../store/slices/reportSlice';
-import { fetchDraftByIdV2, saveDraftV2 } from '../store/slices/draftSlice';
+import { fetchDraftByIdV2 } from '../store/slices/draftSlice';
 import { Button, Card, Loading } from '../components/common';
 import FRCC1Form from '../components/forms/FRCC1Form';
 import FRCC2Form from '../components/forms/FRCC2Form';
@@ -132,6 +132,8 @@ const GeneratePage = () => {
   console.log('🎯 GeneratePage - user info:', user);
 
   const templateId = searchParams.get('templateId');
+  // Resume-from-draft: Drafts page navigates here with ?draftId=... so we can
+  // hydrate the form from the saved snapshot. When absent we start fresh.
   const draftId = searchParams.get('draftId');
   /** From dashboard "start this template" — always INSERT first save, never update an old draft */
   const forceNewDraft =
@@ -148,7 +150,6 @@ const GeneratePage = () => {
   const [draftCheckComplete, setDraftCheckComplete] = useState(false);
   const hasMounted = useRef(false);
   const generationRequestedRef = useRef(false);
-  const autoSaveTimerRef = useRef(null);
 
   // Initialize tempFormData from Redux if it exists on mount
   useEffect(() => {
@@ -157,60 +158,10 @@ const GeneratePage = () => {
     }
   }, [reduxFormData]);
 
-  // Auto-save draft periodically (production-safe throttling)
-  useEffect(() => {
-    if (!templateId || !user) return;
-    if (!reduxFormData || Object.keys(reduxFormData).length === 0) return;
-    // Drafts are a client-only concept. Admins running in admin mode (or with
-    // an admin-level role) shouldn't auto-save drafts at all — it was the main
-    // source of the repeated POST /drafts 404s.
-    const isAdminLike =
-      searchParams.get('admin') === 'true' ||
-      user?.role === 'admin' ||
-      user?.role === 'super_admin';
-    if (isAdminLike) return;
-
-    // Clear any previous timer
-    if (autoSaveTimerRef.current) {
-      clearTimeout(autoSaveTimerRef.current);
-      autoSaveTimerRef.current = null;
-    }
-
-    // Debounced save to avoid spamming while user is typing
-    autoSaveTimerRef.current = setTimeout(() => {
-      // Only URL draftId counts for updates — avoids stale ref overwriting another draft.
-      // forceNewDraft: first save must CREATE (e.g. user picked template from dashboard again).
-      const idForSave = forceNewDraft ? undefined : draftId || undefined;
-      dispatch(
-        saveDraftV2({
-          formType: templateId,
-          formData: reduxFormData,
-          draftId: idForSave,
-        })
-      )
-        .unwrap()
-        .then((payload) => {
-          const saved = payload?.data ?? payload;
-          if (!saved?._id) return;
-          if (forceNewDraft || !draftId) {
-            navigate(
-              `/generate?templateId=${encodeURIComponent(templateId)}&draftId=${saved._id}`,
-              { replace: true }
-            );
-          }
-        })
-        .catch(() => {
-          // Silent fail: we don't want to toast on every intermittent network blip
-        });
-    }, 2000);
-
-    return () => {
-      if (autoSaveTimerRef.current) {
-        clearTimeout(autoSaveTimerRef.current);
-        autoSaveTimerRef.current = null;
-      }
-    };
-  }, [templateId, user, reduxFormData, dispatch, searchParams, draftId, forceNewDraft, navigate]);
+  // Draft saving is EXPLICIT only (see SaveDraftButton). We intentionally do
+  // NOT auto-save here: the previous debounced auto-save raced with the
+  // "Generate" button and could rewrite the URL mid-pipeline. Explicit saves
+  // never mutate the URL, so the generation flow is unaffected.
 
   useEffect(() => {
     if (templateId) {

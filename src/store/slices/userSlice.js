@@ -27,7 +27,7 @@ export const fetchProfile = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const response = await api.user.getProfile();
-      return response.data;
+      return response;
     } catch (error) {
       return rejectWithValue(error.response?.data?.error || 'Failed to fetch profile');
     }
@@ -42,15 +42,15 @@ export const updateProfile = createAsyncThunk(
       const response = await api.user.updateProfile(profileData);
       
       // If update was successful, also update the auth state to keep it in sync
-      if (response.data && response.data.data) {
+      if (response && response.data) {
         // Use a dynamic import to avoid circular dependency
         const authActions = await import('./authSlice');
         if (authActions && authActions.updateUser) {
-          dispatch(authActions.updateUser(response.data.data));
+          dispatch(authActions.updateUser(response.data));
         }
       }
       
-      return response.data;
+      return response;
     } catch (error) {
       return rejectWithValue(error.response?.data?.error || 'Failed to update profile');
     }

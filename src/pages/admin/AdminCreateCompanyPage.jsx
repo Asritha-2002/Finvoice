@@ -1030,7 +1030,7 @@ const AdminCreateCompanyPage = () => {
                                     </span>
                                   </span>
                                   <span className="text-[11px] uppercase text-gray-500">
-                                  {formatRoleForDisplay(candidate.role || 'user').toUpperCase()}
+                                  {formatRoleForDisplay(candidate.role || 'user', candidate).toUpperCase()}
                                 </span>
                                 </label>
                               ))
@@ -1219,7 +1219,7 @@ const AdminCreateCompanyPage = () => {
                                   </span>
                                 </span>
                                 <span className="text-[11px] uppercase text-gray-500">
-                                  {formatRoleForDisplay(candidate.role || 'user').toUpperCase()}
+                                  {formatRoleForDisplay(candidate.role || 'user', candidate).toUpperCase()}
                                 </span>
                               </label>
                             ))
@@ -1266,6 +1266,9 @@ const AdminCreateCompanyPage = () => {
                         <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
                           Status
                         </th>
+                        <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                          Company
+                        </th>
                         <th className="px-4 py-2.5 text-right text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
                           Actions
                         </th>
@@ -1301,7 +1304,7 @@ const AdminCreateCompanyPage = () => {
                                     : 'bg-gray-100 text-gray-700'
                                 }`}
                               >
-                                {formatRoleForDisplay(memberUser.role || 'user')}
+                                {formatRoleForDisplay(memberUser.role || 'user', memberUser)}
                               </span>
                             </td>
                             <td className="px-4 py-3 text-sm">
@@ -1314,6 +1317,9 @@ const AdminCreateCompanyPage = () => {
                               >
                                 {memberUser.is_active === false ? 'Inactive' : 'Active'}
                               </span>
+                            </td>
+                            <td className="px-4 py-3 text-sm text-gray-600">
+                              {memberUser.company_name || companyDetails?.companyName || '—'}
                             </td>
                             <td className="px-4 py-3">
                               <div className="flex justify-end flex-wrap gap-2">

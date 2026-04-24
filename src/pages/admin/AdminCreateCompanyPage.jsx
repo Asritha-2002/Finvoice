@@ -152,7 +152,7 @@ const AdminCreateCompanyPage = () => {
   const { companyId } = useParams();
   const isDetailsPage = Boolean(companyId);
   const normalizedRole = String(user?.role || '').toLowerCase();
-  const isPlatformAdmin = ['admin', 'super_admin'].includes(normalizedRole);
+  const isPlatformAdmin = normalizedRole === 'admin';
   const isCompanyAdmin = normalizedRole === 'company_admin';
   /** Company admins may add/remove fellow company admins for their org (API-scoped to their company). */
   const canManageCompanyAdmins = isPlatformAdmin || isCompanyAdmin;

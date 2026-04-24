@@ -1,6 +1,6 @@
 /**
  * Admin Layout Component
- * Provides sidebar navigation for admin/super_admin users
+ * Provides sidebar navigation for admin/company_admin users
  * Matching main dashboard UI theme
  */
 
@@ -90,7 +90,7 @@ const AdminLayout = ({ children }) => {
       );
     }
 
-    if (['admin', 'super_admin'].includes(role)) {
+    if (role === 'admin') {
       items.push({ to: '/admin/companies', icon: Building2, label: 'Company Management' });
     }
 
@@ -161,7 +161,7 @@ const AdminLayout = ({ children }) => {
             {sidebarOpen && (
               <div className="flex items-center gap-2 mt-2">
                 <span className="px-2 py-0.5 bg-purple-100 text-purple-700 text-xs font-medium rounded-full">
-                  {['admin', 'super_admin'].includes(String(user?.role || '').toLowerCase()) ? 'Super Admin' : 'Company Admin'}
+                  {String(user?.role || '').toLowerCase() === 'admin' ? 'Super Admin' : 'Company Admin'}
                 </span>
               </div>
             )}
@@ -231,7 +231,7 @@ const AdminLayout = ({ children }) => {
                 </div>
                 <div className="flex items-center gap-2 mt-2">
                   <span className="px-2 py-0.5 bg-purple-100 text-purple-700 text-xs font-medium rounded-full">
-                    {['admin', 'super_admin'].includes(String(user?.role || '').toLowerCase()) ? 'Super Admin' : 'Company Admin'}
+                    {String(user?.role || '').toLowerCase() === 'admin' ? 'Super Admin' : 'Company Admin'}
                   </span>
                 </div>
               </div>

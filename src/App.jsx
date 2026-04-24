@@ -96,7 +96,7 @@ const AdminRoute = ({ children }) => {
   if (!isAuthenticated) {
     return <Navigate to="/auth" replace />;
   }
-  if (!['admin', 'super_admin', 'company_admin'].includes(normalizedRole)) {
+  if (!['admin', 'company_admin'].includes(normalizedRole)) {
     return <Navigate to="/dashboard" replace />;
   }
   return children;
@@ -108,13 +108,13 @@ const AdminOnlyRoute = ({ children }) => {
   if (!isAuthenticated) {
     return <Navigate to="/auth" replace />;
   }
-  if (!['admin', 'super_admin'].includes(normalizedRole)) {
+  if (normalizedRole !== 'admin') {
     return <Navigate to="/admin/dashboard" replace />;
   }
   return children;
 };
 
-// Super-admin only access to report validation (approve/reject/etc.).
+// Admin-only access to report validation (approve/reject/etc.).
 // Company admins don't get this — they are sent to /company/reports instead.
 const SuperAdminRoute = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
@@ -125,20 +125,20 @@ const SuperAdminRoute = ({ children }) => {
   if (normalizedRole === 'company_admin') {
     return <Navigate to="/company/reports" replace />;
   }
-  if (!['admin', 'super_admin'].includes(normalizedRole)) {
+  if (normalizedRole !== 'admin') {
     return <Navigate to="/dashboard" replace />;
   }
   return children;
 };
 
-// Company admin (or super admin) can view the company-scoped reports page.
+// Company admin (or platform admin) can view the company-scoped reports page.
 const CompanyAdminRoute = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
   const normalizedRole = String(user?.role || '').toLowerCase();
   if (!isAuthenticated) {
     return <Navigate to="/auth" replace />;
   }
-  if (!['admin', 'super_admin', 'company_admin'].includes(normalizedRole)) {
+  if (!['admin', 'company_admin'].includes(normalizedRole)) {
     return <Navigate to="/dashboard" replace />;
   }
   return children;
@@ -153,7 +153,7 @@ const AdminGenerateRoute = ({ children }) => {
   if (normalizedRole === 'company_admin') {
     return <Navigate to="/company/dashboard" replace />;
   }
-  if (!['admin', 'super_admin'].includes(normalizedRole)) {
+  if (normalizedRole !== 'admin') {
     return <Navigate to="/dashboard" replace />;
   }
   return children;
@@ -190,7 +190,7 @@ const PublicRoute = ({ children }) => {
   if (normalizedRole === 'company_admin') {
     return <Navigate to="/company/generate" replace />;
   }
-  if (['admin', 'super_admin'].includes(normalizedRole)) {
+  if (normalizedRole === 'admin') {
     return <Navigate to="/admin/dashboard" replace />;
   } else if (user?.role === 'agent') {
     return <Navigate to="/agent/dashboard" replace />;

@@ -54,7 +54,7 @@ function GenerateStandaloneLayout({ children, withFonts = false }) {
   const handleMyReports = () => {
     if (user?.role === 'company_admin') {
       navigate('/company/my-reports');
-    } else if (user?.role === 'super_admin' || user?.role === 'admin') {
+    } else if (user?.role === 'admin') {
       navigate('/admin/reports');
     } else if (user?.role === 'agent') {
       navigate('/agent/reports');
@@ -90,7 +90,7 @@ function GenerateStandaloneLayout({ children, withFonts = false }) {
             </div>
             <div className="flex items-center space-x-2 sm:space-x-4 flex-shrink-0">
               <NotificationBell />
-              {user?.role === 'super_admin' && (
+              {user?.role === 'admin' && (
                 <button
                   type="button"
                   onClick={() => navigate('/admin/dashboard')}
@@ -240,7 +240,7 @@ const GeneratePage = () => {
   }, [generatedExcel, navigate, templateId, searchParams]);
 
   // Check if admin mode (no credits required)
-  const isAdminMode = searchParams.get('admin') === 'true' && (user?.role === 'super_admin' || user?.role === 'admin');
+  const isAdminMode = searchParams.get('admin') === 'true' && user?.role === 'admin';
 
   const handleFormSubmit = (formData) => {
     // Stage 1: Capture Excel Form Data

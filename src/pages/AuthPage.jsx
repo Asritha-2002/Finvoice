@@ -182,7 +182,7 @@ const AuthPage = () => {
 
       if (userRole === 'company_admin') {
         navigate('/company/dashboard', { replace: true });
-      } else if (['admin', 'super_admin'].includes(userRole)) {
+      } else if (userRole === 'admin') {
         navigate('/admin/dashboard', { replace: true });
       } else if (userRole === 'agent') {
         navigate('/agent/dashboard', { replace: true });

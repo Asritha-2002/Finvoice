@@ -44,10 +44,9 @@ const ClientLayout = ({ children, shellClassName = '', shellStyle, wideContent =
   const { dashboardPath, profilePath, myReportsPath, generatePath, roleBadge, isAdminRole } = useMemo(() => {
     const role = String(user?.role || '').toLowerCase();
     const isAgent = role === 'agent';
-    // Treat both 'admin' and 'super_admin' as super admin-level users. The
-    // backend User schema exposes both values and several legacy records
-    // still carry role === 'admin'.
-    const isSuperAdmin = role === 'admin' || role === 'super_admin';
+    // The legacy `super_admin` role is normalized to `admin` by the API; we
+    // keep the name `isSuperAdmin` purely as a local alias for clarity.
+    const isSuperAdmin = role === 'admin';
     const isCompanyAdmin = role === 'company_admin';
     const isAdmin = isSuperAdmin || isCompanyAdmin;
 

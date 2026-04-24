@@ -35,7 +35,7 @@ const UserSidebarDrawer = ({
     user?.role === 'agent' ? '/agent/dashboard' : '/dashboard';
 
   const roleBadge = (() => {
-    if (user?.role === 'super_admin') return 'Super Admin';
+    if (user?.role === 'admin') return 'Super Admin';
     if (user?.role === 'company_admin') return 'Company Admin';
     if (user?.role === 'agent') return 'Channel partner';
     return 'User';
@@ -115,7 +115,7 @@ const UserSidebarDrawer = ({
               </li>
             )}
 
-            {user?.role === 'super_admin' && (
+            {user?.role === 'admin' && (
               <li>
                 <NavLink
                   to="/admin/dashboard"

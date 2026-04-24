@@ -45,17 +45,17 @@ const AdminPage = () => {
   const [selectedUser, setSelectedUser] = useState(null);
   const [newCredits, setNewCredits] = useState({ report_credits: 0, enquiry_credits: 0 });
 
-  // Check if user is super admin
+  // Check if user is admin
   useEffect(() => {
-    if (user && user.role !== 'super_admin') {
-      toast.error('Access denied. Super admin privileges required.');
+    if (user && user.role !== 'admin') {
+      toast.error('Access denied. Admin privileges required.');
       navigate('/dashboard');
       return;
     }
   }, [user, navigate]);
 
   useEffect(() => {
-    if (user?.role === 'super_admin') {
+    if (user?.role === 'admin') {
       dispatch(fetchAllUsers({ page: 1, limit: 10 }));
     }
   }, [dispatch, user]);
@@ -142,7 +142,7 @@ const AdminPage = () => {
     navigate('/dashboard');
   };
 
-  if (!user || user.role !== 'super_admin') {
+  if (!user || user.role !== 'admin') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <Card className="text-center max-w-md">
@@ -214,7 +214,7 @@ const AdminPage = () => {
               className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             >
               <option value="">All Roles</option>
-              <option value="super_admin">Super Admin</option>
+              <option value="admin">Super Admin</option>
               <option value="company_admin">Company Admin</option>
               <option value="agent">Channel partner</option>
               <option value="user">User</option>
@@ -262,7 +262,7 @@ const AdminPage = () => {
                             <option value="user">User</option>
                             <option value="agent">Channel partner</option>
                             <option value="company_admin">Company Admin</option>
-                            <option value="super_admin">Super Admin</option>
+                            <option value="admin">Super Admin</option>
                           </select>
                         </td>
                         <td className="py-3 px-4 text-sm text-gray-600">

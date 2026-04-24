@@ -6,6 +6,7 @@
 export { default as WizardPlugin } from './wizardPlugin';
 export * from './templateMetadata';
 export * from './formDataMapper';
+import { getApiBaseUrl } from './env';
 
 /**
  * Format currency
@@ -90,7 +91,7 @@ const TOKEN_KEY = import.meta.env.VITE_TOKEN_STORAGE_KEY || 'ca_auth_token';
 export const getUserReportDownloadPath = (reportId, kind) => {
   const id = String(reportId || '').trim();
   if (!id) return null;
-  const base = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '');
+  const base = getApiBaseUrl();
   return kind === 'pdf'
     ? `${base}/reports/${id}/download-pdf`
     : `${base}/reports/${id}/download-excel`;

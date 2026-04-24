@@ -31,6 +31,7 @@ import {
   Building2
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { normalizeUserRole } from '../../utils/normalizeUserRole';
 
 const AdminLayout = ({ children }) => {
   const navigate = useNavigate();
@@ -44,7 +45,7 @@ const AdminLayout = ({ children }) => {
     toast.success('Logged out successfully');
   };
 
-  const role = String(user?.role || '').toLowerCase();
+  const role = normalizeUserRole(user?.role);
 
   const navItems = useMemo(() => {
     const items = [
@@ -161,7 +162,7 @@ const AdminLayout = ({ children }) => {
             {sidebarOpen && (
               <div className="flex items-center gap-2 mt-2">
                 <span className="px-2 py-0.5 bg-purple-100 text-purple-700 text-xs font-medium rounded-full">
-                  {String(user?.role || '').toLowerCase() === 'admin' ? 'Super Admin' : 'Company Admin'}
+                  {normalizeUserRole(user?.role) === 'admin' ? 'Super Admin' : 'Company Admin'}
                 </span>
               </div>
             )}
@@ -231,7 +232,7 @@ const AdminLayout = ({ children }) => {
                 </div>
                 <div className="flex items-center gap-2 mt-2">
                   <span className="px-2 py-0.5 bg-purple-100 text-purple-700 text-xs font-medium rounded-full">
-                    {String(user?.role || '').toLowerCase() === 'admin' ? 'Super Admin' : 'Company Admin'}
+                    {normalizeUserRole(user?.role) === 'admin' ? 'Super Admin' : 'Company Admin'}
                   </span>
                 </div>
               </div>

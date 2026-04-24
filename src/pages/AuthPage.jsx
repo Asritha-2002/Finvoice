@@ -8,6 +8,8 @@ import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../hooks';
 import finvoisLogo from '../assets/finvois.png';
 import toast from 'react-hot-toast';
+import { normalizeUserRole } from '../utils/normalizeUserRole';
+import { getVmStartUrl } from '../utils/env';
 
 const AuthPage = () => {
   const navigate = useNavigate();
@@ -102,7 +104,7 @@ const AuthPage = () => {
 
       const functionKey = import.meta.env.VITE_VM_FUNCTION_KEY;
       const res = await fetch(
-        `https://vm-start-fn-afg5f0fpgpakcpe6.centralindia-01.azurewebsites.net/api/StartVm?code=${functionKey}`,
+        `${getVmStartUrl()}?code=${functionKey}`,
         { method: 'POST' }
       );
 
@@ -162,7 +164,7 @@ const AuthPage = () => {
 
       setApiError(null);
 
-      const userRole = String(result?.data?.user?.role || result?.role || '').toLowerCase();
+      const userRole = normalizeUserRole(result?.data?.user?.role || result?.role);
       const emailVerified = result?.data?.user?.email_verified;
       const isActive = result?.data?.user?.is_active;
 

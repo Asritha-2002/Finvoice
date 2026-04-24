@@ -18,6 +18,7 @@ import {
 import AIAssistant from '../components/dashboard/AIAssistant';
 import ClientLayout from '../components/layouts/ClientLayout';
 import { AdminLayout } from '../components/layouts';
+import { normalizeUserRole } from '../utils/normalizeUserRole';
 
 const DashboardPage = () => {
   const navigate = useNavigate();
@@ -26,7 +27,8 @@ const DashboardPage = () => {
   const templates = useSelector(selectTemplates);
   const reports = useSelector(selectReports);
   const loading = useSelector(selectTemplateLoading);
-  const isCompanyAdmin = user?.role === 'company_admin';
+  const normalizedRole = normalizeUserRole(user?.role);
+  const isCompanyAdmin = normalizedRole === 'company_admin';
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
@@ -83,13 +85,13 @@ const DashboardPage = () => {
   return (
     <LayoutWrapper>
       <div className="py-2 sm:py-4">
-        {(user?.role === 'user' || user?.role === 'agent' || user?.role === 'company_admin') && (
+        {(['user', 'agent', 'company_admin'].includes(normalizedRole)) && (
           <div className="mb-12">
             <AIAssistant onSelectTemplate={handleTemplateSelect} />
           </div>
         )}
 
-        {user?.role === 'admin' && (
+        {normalizedRole === 'admin' && (
           <>
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-bold text-gray-900 font-['Manrope']">

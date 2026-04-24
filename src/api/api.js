@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { REPORT_HEAVY_TIMEOUT } from './apiClient';
+import { getApiBaseUrl } from '../utils/env';
 
 /**
  * Centralized API Service
@@ -7,7 +8,7 @@ import { REPORT_HEAVY_TIMEOUT } from './apiClient';
  */
 
 // Configuration
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, ''); // Remove trailing slash
+const API_BASE_URL = getApiBaseUrl();
 const API_TIMEOUT = parseInt(import.meta.env.VITE_API_TIMEOUT || '30000', 10);
 const TOKEN_KEY = import.meta.env.VITE_TOKEN_STORAGE_KEY || 'ca_auth_token';
 
@@ -169,10 +170,10 @@ export const userAPI = {
     }
   },
 
-  // Create super admin
-  createSuperAdmin: async (adminData) => {
+  // Create admin
+  createAdmin: async (adminData) => {
     try {
-      const response = await apiClient.post('/users/create-super-admin', adminData);
+      const response = await apiClient.post('/users/create-admin', adminData);
       return response.data;
     } catch (error) {
       throw error.response?.data || error;

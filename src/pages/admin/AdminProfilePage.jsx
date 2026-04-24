@@ -20,6 +20,7 @@ import { AdminLayout } from '../../components/layouts';
 import { useAuth } from '../../hooks';
 import api from '../../api/apiClient';
 import toast from 'react-hot-toast';
+import { normalizeUserRole } from '../../utils/normalizeUserRole';
 
 const AdminProfilePage = () => {
   const { user, refreshUser, updateUser } = useAuth();
@@ -105,7 +106,7 @@ const AdminProfilePage = () => {
                 <p className="text-purple-100">{user?.email}</p>
                 <div className="flex items-center gap-2 mt-2">
                   <span className="px-3 py-1 bg-white/20 backdrop-blur rounded-full text-sm font-medium">
-                    {user?.role === 'admin' ? 'Super Admin' : 'Company Admin'}
+                    {normalizeUserRole(user?.role) === 'admin' ? 'Super Admin' : 'Company Admin'}
                   </span>
                   <span className="px-3 py-1 bg-green-400/30 backdrop-blur rounded-full text-sm font-medium flex items-center gap-1">
                     <CheckCircle size={14} />
@@ -207,7 +208,7 @@ const AdminProfilePage = () => {
                 <div className="relative">
                   <input
                     type="text"
-                    value={user?.role === 'admin' ? 'Super Admin' : 'Company Admin'}
+                    value={normalizeUserRole(user?.role) === 'admin' ? 'Super Admin' : 'Company Admin'}
                     disabled
                     className="w-full px-4 py-3 border border-gray-200 rounded-xl bg-gray-50 text-gray-500 capitalize"
                   />

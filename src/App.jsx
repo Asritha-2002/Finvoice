@@ -76,6 +76,7 @@ import DocumentationPage from "./components/LandingPage/pages/DocumentationPage"
 import BlogPage from "./components/LandingPage/pages/BlogPage";
 import { AboutPage, CareersPage, PartnersPage, ContactPage, HelpCenterPage, APIPage } from "./components/LandingPage/pages/CompanyPages";
 import { PrivacyPolicyPage, TermsOfServicePage, CookiesPage } from "./components/LandingPage/pages/LegalPages";
+import { normalizeUserRole } from "./utils/normalizeUserRole";
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
@@ -92,7 +93,7 @@ const ProtectedRoute = ({ children }) => {
 // Admin Protected Route Component
 const AdminRoute = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
-  const normalizedRole = String(user?.role || '').toLowerCase();
+  const normalizedRole = normalizeUserRole(user?.role);
   if (!isAuthenticated) {
     return <Navigate to="/auth" replace />;
   }
@@ -104,7 +105,7 @@ const AdminRoute = ({ children }) => {
 
 const AdminOnlyRoute = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
-  const normalizedRole = String(user?.role || '').toLowerCase();
+  const normalizedRole = normalizeUserRole(user?.role);
   if (!isAuthenticated) {
     return <Navigate to="/auth" replace />;
   }
@@ -118,7 +119,7 @@ const AdminOnlyRoute = ({ children }) => {
 // Company admins don't get this — they are sent to /company/reports instead.
 const SuperAdminRoute = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
-  const normalizedRole = String(user?.role || '').toLowerCase();
+  const normalizedRole = normalizeUserRole(user?.role);
   if (!isAuthenticated) {
     return <Navigate to="/auth" replace />;
   }
@@ -134,7 +135,7 @@ const SuperAdminRoute = ({ children }) => {
 // Company admin (or platform admin) can view the company-scoped reports page.
 const CompanyAdminRoute = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
-  const normalizedRole = String(user?.role || '').toLowerCase();
+  const normalizedRole = normalizeUserRole(user?.role);
   if (!isAuthenticated) {
     return <Navigate to="/auth" replace />;
   }
@@ -146,7 +147,7 @@ const CompanyAdminRoute = ({ children }) => {
 
 const AdminGenerateRoute = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
-  const normalizedRole = String(user?.role || '').toLowerCase();
+  const normalizedRole = normalizeUserRole(user?.role);
   if (!isAuthenticated) {
     return <Navigate to="/auth" replace />;
   }
@@ -165,7 +166,7 @@ const AgentRoute = ({ children }) => {
   if (!isAuthenticated) {
     return <Navigate to="/auth" replace />;
   }
-  if (user?.role !== 'agent') {
+  if (normalizeUserRole(user?.role) !== 'agent') {
     return <Navigate to="/dashboard" replace />;
   }
   return children;
@@ -186,13 +187,13 @@ const PublicRoute = ({ children }) => {
   }
 
   // Redirect based on user role
-  const normalizedRole = String(user?.role || '').toLowerCase();
+  const normalizedRole = normalizeUserRole(user?.role);
   if (normalizedRole === 'company_admin') {
     return <Navigate to="/company/generate" replace />;
   }
   if (normalizedRole === 'admin') {
     return <Navigate to="/admin/dashboard" replace />;
-  } else if (user?.role === 'agent') {
+  } else if (normalizeUserRole(user?.role) === 'agent') {
     return <Navigate to="/agent/dashboard" replace />;
   }
   return <Navigate to="/dashboard" replace />;
@@ -472,25 +473,25 @@ function App() {
         <Route
           path="/admin/users"
           element={
-            <AdminRoute>
+            <AdminOnlyRoute>
               <AdminUsersPage />
-            </AdminRoute>
+            </AdminOnlyRoute>
           }
         />
         <Route
           path="/admin/pricing"
           element={
-            <AdminRoute>
+            <AdminOnlyRoute>
               <AdminPricingPage />
-            </AdminRoute>
+            </AdminOnlyRoute>
           }
         />
         <Route
           path="/admin/templates"
           element={
-            <AdminRoute>
+            <AdminOnlyRoute>
               <AdminTemplateConfigPage />
-            </AdminRoute>
+            </AdminOnlyRoute>
           }
         />
         <Route
@@ -520,9 +521,9 @@ function App() {
         <Route
           path="/admin/withdrawals"
           element={
-            <AdminRoute>
+            <AdminOnlyRoute>
               <AdminWithdrawalsPage />
-            </AdminRoute>
+            </AdminOnlyRoute>
           }
         />
         <Route
@@ -544,17 +545,17 @@ function App() {
         <Route
           path="/admin/free-credits"
           element={
-            <AdminRoute>
+            <AdminOnlyRoute>
               <AdminFreeCreditsPage />
-            </AdminRoute>
+            </AdminOnlyRoute>
           }
         />
         <Route
           path="/admin/promotional-emails"
           element={
-            <AdminRoute>
+            <AdminOnlyRoute>
               <AdminPromotionalEmailsPage />
-            </AdminRoute>
+            </AdminOnlyRoute>
           }
         />
         <Route

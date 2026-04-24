@@ -7,7 +7,7 @@ import {
   updateUserRole,
   updateUserCredits,
   deleteUser,
-  createSuperAdmin,
+  createAdmin,
   selectUsers,
   selectUserPagination,
   selectUserLoading,
@@ -27,6 +27,7 @@ import {
   ChevronRightIcon,
   CurrencyRupeeIcon
 } from '@heroicons/react/24/outline';
+import { normalizeUserRole } from '../utils/normalizeUserRole';
 
 const AdminPage = () => {
   const navigate = useNavigate();
@@ -47,7 +48,7 @@ const AdminPage = () => {
 
   // Check if user is admin
   useEffect(() => {
-    if (user && user.role !== 'admin') {
+    if (user && normalizeUserRole(user.role) !== 'admin') {
       toast.error('Access denied. Admin privileges required.');
       navigate('/dashboard');
       return;
@@ -55,7 +56,7 @@ const AdminPage = () => {
   }, [user, navigate]);
 
   useEffect(() => {
-    if (user?.role === 'admin') {
+    if (normalizeUserRole(user?.role) === 'admin') {
       dispatch(fetchAllUsers({ page: 1, limit: 10 }));
     }
   }, [dispatch, user]);
@@ -128,13 +129,13 @@ const AdminPage = () => {
     }
   };
 
-  const handleCreateSuperAdmin = async (adminData) => {
+  const handleCreateAdmin = async (adminData) => {
     try {
-      await dispatch(createSuperAdmin(adminData)).unwrap();
-      toast.success('Super admin created successfully');
+      await dispatch(createAdmin(adminData)).unwrap();
+      toast.success('Admin created successfully');
       setShowCreateAdminModal(false);
     } catch (error) {
-      toast.error(error || 'Failed to create super admin');
+      toast.error(error || 'Failed to create admin');
     }
   };
 
@@ -142,7 +143,7 @@ const AdminPage = () => {
     navigate('/dashboard');
   };
 
-  if (!user || user.role !== 'admin') {
+  if (!user || normalizeUserRole(user.role) !== 'admin') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <Card className="text-center max-w-md">
@@ -190,7 +191,7 @@ const AdminPage = () => {
                 className="flex items-center gap-2"
               >
                 <PlusIcon className="w-4 h-4" />
-                Create Super Admin
+                Create Admin
               </Button>
             </div>
           </div>
@@ -339,11 +340,11 @@ const AdminPage = () => {
           )}
         </Card>
 
-        {/* Create Super Admin Modal */}
-        <CreateSuperAdminModal
+        {/* Create Admin Modal */}
+        <CreateAdminModal
           isOpen={showCreateAdminModal}
           onClose={() => setShowCreateAdminModal(false)}
-          onSubmit={handleCreateSuperAdmin}
+          onSubmit={handleCreateAdmin}
         />
 
         {/* Edit Credits Modal */}
@@ -360,8 +361,8 @@ const AdminPage = () => {
   );
 };
 
-// Create Super Admin Modal Component
-const CreateSuperAdminModal = ({ isOpen, onClose, onSubmit }) => {
+// Create Admin Modal Component
+const CreateAdminModal = ({ isOpen, onClose, onSubmit }) => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -397,7 +398,7 @@ const CreateSuperAdminModal = ({ isOpen, onClose, onSubmit }) => {
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Create Super Admin">
+    <Modal isOpen={isOpen} onClose={onClose} title="Create Admin">
       <form onSubmit={handleSubmit} className="space-y-4">
         <Input
           label="Full Name"
@@ -440,7 +441,7 @@ const CreateSuperAdminModal = ({ isOpen, onClose, onSubmit }) => {
             Cancel
           </Button>
           <Button type="submit" variant="primary" loading={isSubmitting}>
-            Create Super Admin
+            Create Admin
           </Button>
         </div>
       </form>

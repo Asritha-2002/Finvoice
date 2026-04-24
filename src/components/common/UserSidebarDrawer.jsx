@@ -11,6 +11,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useAuth } from '../../hooks';
+import { normalizeUserRole } from '../../utils/normalizeUserRole';
 
 /**
  * Client right drawer — visual pattern aligned with AdminLayout sidebar
@@ -31,13 +32,14 @@ const UserSidebarDrawer = ({
   const displayName = userNameProp || user?.name || 'User';
   const displayEmail = user?.email || '';
 
+  const role = normalizeUserRole(user?.role);
   const dashboardHomePath =
-    user?.role === 'agent' ? '/agent/dashboard' : '/dashboard';
+    role === 'agent' ? '/agent/dashboard' : '/dashboard';
 
   const roleBadge = (() => {
-    if (user?.role === 'admin') return 'Super Admin';
-    if (user?.role === 'company_admin') return 'Company Admin';
-    if (user?.role === 'agent') return 'Channel partner';
+    if (role === 'admin') return 'Super Admin';
+    if (role === 'company_admin') return 'Company Admin';
+    if (role === 'agent') return 'Channel partner';
     return 'User';
   })();
 
@@ -115,7 +117,7 @@ const UserSidebarDrawer = ({
               </li>
             )}
 
-            {user?.role === 'admin' && (
+            {role === 'admin' && (
               <li>
                 <NavLink
                   to="/admin/dashboard"
@@ -131,7 +133,7 @@ const UserSidebarDrawer = ({
             {!onProfile && (
               <li>
                 <NavLink
-                  to={user?.role === 'agent' ? '/agent/profile' : '/profile'}
+                  to={role === 'agent' ? '/agent/profile' : '/profile'}
                   onClick={onClose}
                   className={linkClass}
                 >

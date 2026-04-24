@@ -4,6 +4,7 @@ import { AdminLayout } from '../../components/layouts';
 import { companyAPI } from '../../api/endpoints';
 import { useAuth } from '../../hooks';
 import toast from 'react-hot-toast';
+import { normalizeUserRole } from '../../utils/normalizeUserRole';
 import { formatRoleForDisplay } from '../../utils/roleDisplay';
 import {
   ArrowLeft,
@@ -151,7 +152,7 @@ const AdminCreateCompanyPage = () => {
   const { user } = useAuth();
   const { companyId } = useParams();
   const isDetailsPage = Boolean(companyId);
-  const normalizedRole = String(user?.role || '').toLowerCase();
+  const normalizedRole = normalizeUserRole(user?.role);
   const isPlatformAdmin = normalizedRole === 'admin';
   const isCompanyAdmin = normalizedRole === 'company_admin';
   /** Company admins may add/remove fellow company admins for their org (API-scoped to their company). */
@@ -181,7 +182,6 @@ const AdminCreateCompanyPage = () => {
   const [addingCompanyAdmins, setAddingCompanyAdmins] = useState(false);
   const [removingAdminId, setRemovingAdminId] = useState('');
   const adminCandidatesDropdownRef = useRef(null);
-  const [statusUpdating, setStatusUpdating] = useState(false);
   const [deletingCompany, setDeletingCompany] = useState(false);
   const [companyUsers, setCompanyUsers] = useState([]);
   const [usersLoading, setUsersLoading] = useState(false);
@@ -301,22 +301,6 @@ const AdminCreateCompanyPage = () => {
       toast.error(error || 'Failed to update company');
     } finally {
       setIsUpdating(false);
-    }
-  };
-
-  const handleStatusToggle = async () => {
-    if (!companyDetails?._id) return;
-    const nextStatus = !companyDetails?.isActive;
-    try {
-      setStatusUpdating(true);
-      await companyAPI.updateCompanyStatus(companyDetails._id, nextStatus);
-      toast.success(`Company ${nextStatus ? 'activated' : 'deactivated'} successfully`);
-      await fetchCompanyDetails();
-      await fetchCompanyAnalytics();
-    } catch (error) {
-      toast.error(error || 'Failed to update company status');
-    } finally {
-      setStatusUpdating(false);
     }
   };
 
@@ -722,22 +706,9 @@ const AdminCreateCompanyPage = () => {
                   <ExternalLink size={14} /> Company Reports
                 </Link>
               )}
-              <button
-                type="button"
-                onClick={handleStatusToggle}
-                disabled={statusUpdating}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg text-white disabled:opacity-50 ${
-                  companyDetails?.isActive
-                    ? 'bg-red-600 hover:bg-red-700'
-                    : 'bg-green-600 hover:bg-green-700'
-                }`}
-              >
-                {statusUpdating
-                  ? 'Updating…'
-                  : companyDetails?.isActive
-                  ? 'Deactivate'
-                  : 'Activate'}
-              </button>
+              {/* Deactivate / Activate button has been removed. The backend no longer
+                  supports PATCH /company/:id/status — companies are either active or
+                  deleted (admin-only) via DELETE /company/:id. */}
               {canDeleteCompany && (
                 <button
                   type="button"

@@ -10,6 +10,8 @@ import { uploadReportJson } from '../store/slices/reportSlice';
 import { Button, Loading } from '../components/common';
 import toast from 'react-hot-toast';
 import { useAuth } from '../hooks';
+import { normalizeUserRole } from '../utils/normalizeUserRole';
+import { getApiBaseUrl } from '../utils/env';
 
 const Stage2Page = () => {
   const navigate = useNavigate();
@@ -35,9 +37,7 @@ const Stage2Page = () => {
     try {
       setIsLoading(true);
       
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/reports/${reportId}/json-data`
-      );
+      const response = await fetch(`${getApiBaseUrl()}/reports/${reportId}/json-data`);
       
       if (!response.ok) throw new Error('Failed to load Excel data');
       
@@ -97,11 +97,11 @@ const Stage2Page = () => {
       ).unwrap();
       
       toast.success('Report finalized successfully!');
-      if (user?.role === 'company_admin') {
+      if (normalizeUserRole(user?.role) === 'company_admin') {
         navigate('/company/reports');
-      } else if (user?.role === 'admin') {
+      } else if (normalizeUserRole(user?.role) === 'admin') {
         navigate('/admin/reports');
-      } else if (user?.role === 'agent') {
+      } else if (normalizeUserRole(user?.role) === 'agent') {
         navigate('/agent/reports');
       } else {
         navigate('/reports');

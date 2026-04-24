@@ -8,6 +8,7 @@ import { Bell, Check, Trash2, X, CheckCircle, XCircle, AlertCircle, Mail } from 
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks';
 import api from '../../api/apiClient';
+import { normalizeUserRole } from '../../utils/normalizeUserRole';
 
 const NotificationBell = () => {
   const navigate = useNavigate();
@@ -78,11 +79,11 @@ const NotificationBell = () => {
     
     // Navigate based on notification type
     if (notification.data?.report_id) {
-      if (user?.role === 'company_admin') {
+      if (normalizeUserRole(user?.role) === 'company_admin') {
         navigate('/company/reports');
-      } else if (user?.role === 'admin') {
+      } else if (normalizeUserRole(user?.role) === 'admin') {
         navigate('/admin/reports');
-      } else if (user?.role === 'agent') {
+      } else if (normalizeUserRole(user?.role) === 'agent') {
         navigate('/agent/reports');
       } else {
         navigate('/reports');

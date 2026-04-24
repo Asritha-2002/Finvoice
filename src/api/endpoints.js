@@ -351,9 +351,9 @@ export const userAPI = {
     return response.data;
   },
 
-  // Create super admin
-  createSuperAdmin: async (adminData) => {
-    const response = await apiClient.post('/users/create-super-admin', adminData);
+  // Create admin
+  createAdmin: async (adminData) => {
+    const response = await apiClient.post('/users/create-admin', adminData);
     return response.data;
   },
 
@@ -388,9 +388,9 @@ export const userAPI = {
 // ============================================================================
 
 export const adminAPI = {
-  // Create super admin
-  createSuperAdmin: async (adminData) => {
-    const response = await apiClient.post('/users/create-super-admin', adminData);
+  // Create admin
+  createAdmin: async (adminData) => {
+    const response = await apiClient.post('/users/create-admin', adminData);
     return response.data;
   },
 
@@ -531,11 +531,7 @@ export const companyAPI = {
     const response = await apiClient.patch(`/company/${normalizedCompanyId}`, companyData);
     return response.data;
   },
-  updateCompanyStatus: async (companyId, isActive) => {
-    const normalizedCompanyId = companyAPI.normalizeCompanyId(companyId);
-    const response = await apiClient.patch(`/company/${normalizedCompanyId}/status`, { isActive });
-    return response.data;
-  },
+  // NOTE: updateCompanyStatus was removed. Backend PATCH /company/:id/status now returns 410.
   getCompanyAdminCandidates: async (companyId) => {
     const normalizedCompanyId = companyAPI.normalizeCompanyId(companyId);
     const response = await apiClient.get(`/company/${normalizedCompanyId}/admin-candidates`);

@@ -42,21 +42,23 @@ import { ArrowLeftIcon, ChartBarIcon } from '@heroicons/react/24/outline';
 import { ShieldCheck } from 'lucide-react';
 import NotificationBell from '../components/common/NotificationBell';
 import finvoisLogo from '../assets/finvois.png';
+import { normalizeUserRole } from '../utils/normalizeUserRole';
 
 /** Full-width shell for /generate — top bar only, no client sidebar */
 function GenerateStandaloneLayout({ children, withFonts = false }) {
   const navigate = useNavigate();
   const { user } = useAuth();
 
-  const dashboardPath = user?.role === 'agent' ? '/agent/dashboard' : '/dashboard';
-  const resolvedDashboardPath = user?.role === 'company_admin' ? '/company/generate' : dashboardPath;
+  const normalizedRole = normalizeUserRole(user?.role);
+  const dashboardPath = normalizedRole === 'agent' ? '/agent/dashboard' : '/dashboard';
+  const resolvedDashboardPath = normalizedRole === 'company_admin' ? '/company/generate' : dashboardPath;
 
   const handleMyReports = () => {
-    if (user?.role === 'company_admin') {
+    if (normalizedRole === 'company_admin') {
       navigate('/company/my-reports');
-    } else if (user?.role === 'admin') {
+    } else if (normalizedRole === 'admin') {
       navigate('/admin/reports');
-    } else if (user?.role === 'agent') {
+    } else if (normalizedRole === 'agent') {
       navigate('/agent/reports');
     } else {
       navigate('/reports');
@@ -90,7 +92,7 @@ function GenerateStandaloneLayout({ children, withFonts = false }) {
             </div>
             <div className="flex items-center space-x-2 sm:space-x-4 flex-shrink-0">
               <NotificationBell />
-              {user?.role === 'admin' && (
+              {normalizedRole === 'admin' && (
                 <button
                   type="button"
                   onClick={() => navigate('/admin/dashboard')}
@@ -240,7 +242,7 @@ const GeneratePage = () => {
   }, [generatedExcel, navigate, templateId, searchParams]);
 
   // Check if admin mode (no credits required)
-  const isAdminMode = searchParams.get('admin') === 'true' && user?.role === 'admin';
+  const isAdminMode = searchParams.get('admin') === 'true' && normalizeUserRole(user?.role) === 'admin';
 
   const handleFormSubmit = (formData) => {
     // Stage 1: Capture Excel Form Data
@@ -322,9 +324,9 @@ const GeneratePage = () => {
     // Navigate back to appropriate dashboard based on user role
     if (isAdminMode) {
       navigate('/admin/generate');
-    } else if (user?.role === 'agent') {
+    } else if (normalizeUserRole(user?.role) === 'agent') {
       navigate('/agent/dashboard');
-    } else if (user?.role === 'company_admin') {
+    } else if (normalizeUserRole(user?.role) === 'company_admin') {
       navigate('/company/generate');
     } else {
       navigate('/dashboard');
@@ -343,7 +345,7 @@ const GeneratePage = () => {
             <p className="text-gray-600 mb-4">
               Please select a template from the dashboard first.
             </p>
-            <Button onClick={() => user?.role === 'agent' ? navigate('/agent/dashboard') : user?.role === 'company_admin' ? navigate('/company/generate') : navigate('/dashboard')} variant="primary">
+            <Button onClick={() => normalizeUserRole(user?.role) === 'agent' ? navigate('/agent/dashboard') : normalizeUserRole(user?.role) === 'company_admin' ? navigate('/company/generate') : navigate('/dashboard')} variant="primary">
               <ArrowLeftIcon className="w-4 h-4 inline mr-2" />
               Back to Dashboard
             </Button>
@@ -581,7 +583,7 @@ const GeneratePage = () => {
                   <p className="text-gray-600 mb-4">
                     Please select a template from the dashboard first.
                   </p>
-                  <Button onClick={() => user?.role === 'agent' ? navigate('/agent/generate') : navigate('/dashboard')} variant="primary">
+                  <Button onClick={() => normalizeUserRole(user?.role) === 'agent' ? navigate('/agent/generate') : navigate('/dashboard')} variant="primary">
                     <ArrowLeftIcon className="w-4 h-4 inline mr-2" />
                     Back to Dashboard
                   </Button>

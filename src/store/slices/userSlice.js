@@ -57,14 +57,14 @@ export const updateProfile = createAsyncThunk(
   }
 );
 
-export const createSuperAdmin = createAsyncThunk(
-  'user/createSuperAdmin',
+export const createAdmin = createAsyncThunk(
+  'user/createAdmin',
   async (adminData, { rejectWithValue }) => {
     try {
-      const response = await api.user.createSuperAdmin(adminData);
+      const response = await api.user.createAdmin(adminData);
       return response.data;
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || 'Failed to create super admin');
+      return rejectWithValue(error.response?.data?.message || 'Failed to create admin');
     }
   }
 );
@@ -166,15 +166,15 @@ const userSlice = createSlice({
       })
 
       // Create Super Admin
-      .addCase(createSuperAdmin.pending, (state) => {
+      .addCase(createAdmin.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
-      .addCase(createSuperAdmin.fulfilled, (state, action) => {
+      .addCase(createAdmin.fulfilled, (state, action) => {
         state.loading = false;
         state.users.unshift(action.payload.data);
       })
-      .addCase(createSuperAdmin.rejected, (state, action) => {
+      .addCase(createAdmin.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       })

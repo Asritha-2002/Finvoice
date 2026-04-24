@@ -5,6 +5,7 @@ import { Button } from '../components/common';
 import { Download, CheckCircle, ArrowRight, Home, FileCheck, Mail, Sparkles } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { useAuth } from '../hooks';
+import { normalizeUserRole } from '../utils/normalizeUserRole';
 
 const ReportReadyPage = () => {
   const location = useLocation();
@@ -13,16 +14,16 @@ const ReportReadyPage = () => {
   const { report_id } = location.state || {};
 
   const getDashboardRoute = () => {
-    if (user?.role === 'company_admin') return '/company/generate';
-    if (user?.role === 'admin') return '/admin/generate';
-    if (user?.role === 'agent') return '/agent/dashboard';
+    if (normalizeUserRole(user?.role) === 'company_admin') return '/company/generate';
+    if (normalizeUserRole(user?.role) === 'admin') return '/admin/generate';
+    if (normalizeUserRole(user?.role) === 'agent') return '/agent/dashboard';
     return '/dashboard';
   };
 
   const getReportsRoute = () => {
-    if (user?.role === 'company_admin') return '/company/my-reports';
-    if (user?.role === 'admin') return '/admin/reports';
-    if (user?.role === 'agent') return '/agent/reports';
+    if (normalizeUserRole(user?.role) === 'company_admin') return '/company/my-reports';
+    if (normalizeUserRole(user?.role) === 'admin') return '/admin/reports';
+    if (normalizeUserRole(user?.role) === 'agent') return '/agent/reports';
     return '/reports';
   };
 

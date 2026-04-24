@@ -21,6 +21,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { normalizeUserRole } from '../../utils/normalizeUserRole';
 
 const linkClass = ({ isActive }) =>
   `flex items-center px-3 py-2.5 rounded-lg transition-colors ${
@@ -42,7 +43,7 @@ const ClientLayout = ({ children, shellClassName = '', shellStyle, wideContent =
   };
 
   const { dashboardPath, profilePath, myReportsPath, generatePath, roleBadge, isAdminRole } = useMemo(() => {
-    const role = String(user?.role || '').toLowerCase();
+    const role = normalizeUserRole(user?.role);
     const isAgent = role === 'agent';
     // The legacy `super_admin` role is normalized to `admin` by the API; we
     // keep the name `isSuperAdmin` purely as a local alias for clarity.

@@ -109,8 +109,11 @@ const AdminOnlyRoute = ({ children }) => {
   if (!isAuthenticated) {
     return <Navigate to="/auth" replace />;
   }
+  if (normalizedRole === 'company_admin') {
+    return <Navigate to="/company/dashboard" replace />;
+  }
   if (normalizedRole !== 'admin') {
-    return <Navigate to="/admin/dashboard" replace />;
+    return <Navigate to="/dashboard" replace />;
   }
   return children;
 };
@@ -594,9 +597,18 @@ function App() {
         <Route
           path="/admin/companies/:companyId"
           element={
-            <AdminRoute>
+            <AdminOnlyRoute>
               <AdminCreateCompanyPage />
-            </AdminRoute>
+            </AdminOnlyRoute>
+          }
+        />
+        {/* Company admin manages their own company here — no :companyId in URL */}
+        <Route
+          path="/company/profile"
+          element={
+            <CompanyAdminRoute>
+              <AdminCreateCompanyPage />
+            </CompanyAdminRoute>
           }
         />
 

@@ -150,11 +150,14 @@ const LogoSlot = ({
 const AdminCreateCompanyPage = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { companyId } = useParams();
-  const isDetailsPage = Boolean(companyId);
+  const { companyId: urlCompanyId } = useParams();
   const normalizedRole = normalizeUserRole(user?.role);
   const isPlatformAdmin = normalizedRole === 'admin';
   const isCompanyAdmin = normalizedRole === 'company_admin';
+  // Company admin lands here via /company/profile (no URL param) — use their own companyId.
+  // Platform admin lands via /admin/companies/:companyId — use the URL param.
+  const companyId = urlCompanyId || (isCompanyAdmin && user?.companyId ? String(user.companyId) : undefined);
+  const isDetailsPage = Boolean(companyId);
   /** Company admins may add/remove fellow company admins for their org (API-scoped to their company). */
   const canManageCompanyAdmins = isPlatformAdmin || isCompanyAdmin;
   const canDeleteCompany = isPlatformAdmin;

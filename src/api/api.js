@@ -456,11 +456,7 @@ export const templateAPI = {
   // Upload template
   uploadTemplate: async (formData) => {
     try {
-      const response = await apiClient.post('/templates/upload', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
+      const response = await apiClient.post('/templates/upload', formData);
       return response.data;
     } catch (error) {
       throw error.response?.data || error;

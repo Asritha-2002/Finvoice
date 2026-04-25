@@ -8,12 +8,28 @@ const readEnv = (key) => {
   return value.trim();
 };
 
+const hostFallbackApiBaseMap = {
+  'finvois.com': 'https://api.finvois.com/api',
+  'www.finvois.com': 'https://api.finvois.com/api',
+};
+
 // Default `/api` matches the Vite dev proxy (see vite.config.js) and the prior
 // `(VITE_API_BASE_URL || '/api')` behavior. Override with VITE_API_BASE_URL at
 // build time to target a direct backend URL (e.g. https://api.example.com/api).
 export const getApiBaseUrl = () => {
-  const value = readEnv('VITE_API_BASE_URL');
-  return (value || '/api').replace(/\/$/, '');
+  const configured = readEnv('VITE_API_BASE_URL');
+  if (configured) return configured.replace(/\/$/, '');
+
+  // In local dev, keep using Vite proxy.
+  const host = window.location.hostname;
+  if (host === 'localhost' || host === '127.0.0.1') {
+    return '/api';
+  }
+
+  // In deployed builds, prefer known host-specific API URL, then same-origin /api.
+  const mapped = hostFallbackApiBaseMap[host];
+  if (mapped) return mapped.replace(/\/$/, '');
+  return `${window.location.origin}/api`.replace(/\/$/, '');
 };
 
 // Only used on a button click (AuthPage -> StartVM). Returning '' when unset lets

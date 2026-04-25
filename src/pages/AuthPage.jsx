@@ -102,9 +102,16 @@ const AuthPage = () => {
         return { status: 'running' };
       }
 
+      const vmStartUrl = getVmStartUrl();
       const functionKey = import.meta.env.VITE_VM_FUNCTION_KEY;
+      // In deployed environments, missing VM config should not block login.
+      if (!vmStartUrl || !functionKey) {
+        console.warn('Skipping StartVm call because VM configuration is missing');
+        return { status: 'running' };
+      }
+
       const res = await fetch(
-        `${getVmStartUrl()}?code=${functionKey}`,
+        `${vmStartUrl}?code=${functionKey}`,
         { method: 'POST' }
       );
 

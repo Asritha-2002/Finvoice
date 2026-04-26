@@ -527,9 +527,9 @@ export const companyAPI = {
     const response = await apiClient.get(`/company/${normalizedCompanyId}`);
     return response.data;
   },
-  deleteCompany: async (companyId) => {
+  toggleCompanyStatus: async (companyId) => {
     const normalizedCompanyId = companyAPI.normalizeCompanyId(companyId);
-    const response = await apiClient.delete(`/company/${normalizedCompanyId}`);
+    const response = await apiClient.patch(`/company/${normalizedCompanyId}/status`);
     return response.data;
   },
   updateCompany: async (companyId, companyData) => {

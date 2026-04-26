@@ -41,10 +41,16 @@ export const authAPI = {
 
   // Reset password
   resetPassword: async (resetToken, newPassword) => {
-    const response = await apiClient.post('/users/reset-password', { 
-      resetToken, 
-      newPassword 
+    const response = await apiClient.post('/users/reset-password', {
+      resetToken,
+      newPassword
     });
+    return response.data;
+  },
+
+  // Force change password (first-login flow)
+  changePassword: async (newPassword) => {
+    const response = await apiClient.post('/users/change-password', { newPassword });
     return response.data;
   },
 };

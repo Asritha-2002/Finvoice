@@ -56,6 +56,7 @@ import FRCC7FormPage from "./pages/FRCC7FormPage";
 import FRTermLoanFormPage from "./pages/FRTermLoanFormPage";
 import FRTermLoanWithStockFormPage from "./pages/FRTermLoanWithStockFormPage";
 import EmailVerificationPage from "./pages/EmailVerificationPage";
+import ForceChangePasswordPage from "./pages/ForceChangePasswordPage";
 import FRTermLoanCCFormPage from "./pages/FRTermLoanCCFormPage";
 import APITestPage from "./pages/APITestPage";
 import ReportReadyPage from "./pages/ReportReadyPage";
@@ -87,7 +88,10 @@ const ProtectedRoute = ({ children }) => {
     "user:",
     user
   );
-  return isAuthenticated ? children : <Navigate to="/auth" replace />;
+  if (!isAuthenticated) return <Navigate to="/auth" replace />;
+  // Force password change before accessing any other page
+  if (user?.must_change_password) return <Navigate to="/change-password" replace />;
+  return children;
 };
 
 // Admin Protected Route Component
@@ -251,6 +255,9 @@ function App() {
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/verify-otp" element={<OTPVerificationPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
+
+        {/* Force password change on first login — accessible while authenticated */}
+        <Route path="/change-password" element={<ForceChangePasswordPage />} />
 
         {/* Protected Routes */}
         <Route

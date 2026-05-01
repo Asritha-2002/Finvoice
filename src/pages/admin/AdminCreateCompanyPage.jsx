@@ -17,7 +17,6 @@ import {
   Image as ImageIcon,
   ShieldCheck,
   ShieldAlert,
-  Trash2,
   Pencil,
   X,
   CheckCircle2,
@@ -200,11 +199,14 @@ const LogoSlot = ({
 const AdminCreateCompanyPage = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { companyId } = useParams();
-  const isDetailsPage = Boolean(companyId);
+  const { companyId: urlCompanyId } = useParams();
   const normalizedRole = normalizeUserRole(user?.role);
   const isPlatformAdmin = normalizedRole === 'admin';
   const isCompanyAdmin = normalizedRole === 'company_admin';
+  // Company admin lands here via /company/profile (no URL param) — use their own companyId.
+  // Platform admin lands via /admin/companies/:companyId — use the URL param.
+  const companyId = urlCompanyId || (isCompanyAdmin && user?.companyId ? String(user.companyId) : undefined);
+  const isDetailsPage = Boolean(companyId);
   /** Company admins may add/remove fellow company admins for their org (API-scoped to their company). */
   const canManageCompanyAdmins = isPlatformAdmin || isCompanyAdmin;
 
@@ -916,12 +918,16 @@ const AdminCreateCompanyPage = () => {
               {canDeleteCompany && (
                 <button
                   type="button"
-                  onClick={handleDeleteCompany}
+                  onClick={handleToggleCompanyStatus}
                   disabled={deletingCompany}
-                  className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-red-200 text-red-700 hover:bg-red-50 inline-flex items-center gap-1.5 disabled:opacity-50"
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg border inline-flex items-center gap-1.5 disabled:opacity-50 ${
+                    companyDetails?.isActive !== false
+                      ? 'border-orange-200 text-orange-700 hover:bg-orange-50'
+                      : 'border-green-200 text-green-700 hover:bg-green-50'
+                  }`}
                 >
-                  <Trash2 size={14} />
-                  {deletingCompany ? 'Deleting…' : 'Delete'}
+                  {companyDetails?.isActive !== false ? <ShieldAlert size={14} /> : <ShieldCheck size={14} />}
+                  {deletingCompany ? '…' : companyDetails?.isActive !== false ? 'Deactivate' : 'Activate'}
                 </button>
               )}
               */}
@@ -1355,7 +1361,6 @@ const AdminCreateCompanyPage = () => {
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white"
                     >
                       <option value="user">User</option>
-                      <option value="agent">Channel partner</option>
                     </select>
                   </div>
                   <div className="flex items-end">
@@ -1546,15 +1551,6 @@ const AdminCreateCompanyPage = () => {
                                 >
                                   {memberUser.is_active === false ? 'Activate' : 'Deactivate'}
                                 </button>
-                                {memberUser.role !== 'company_admin' && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleToggleAgentRole(memberUser)}
-                                    className="px-2.5 py-1 text-xs font-medium rounded-md border border-purple-200 text-purple-700 hover:bg-purple-50"
-                                  >
-                                    {memberUser.role === 'agent' ? 'Demote' : 'Promote to channel partner'}
-                                  </button>
-                                )}
                                 <button
                                   type="button"
                                   onClick={() => handleRemoveUserFromCompany(memberUser)}

@@ -41,10 +41,16 @@ export const authAPI = {
 
   // Reset password
   resetPassword: async (resetToken, newPassword) => {
-    const response = await apiClient.post('/users/reset-password', { 
-      resetToken, 
-      newPassword 
+    const response = await apiClient.post('/users/reset-password', {
+      resetToken,
+      newPassword
     });
+    return response.data;
+  },
+
+  // Force change password (first-login flow)
+  changePassword: async (newPassword) => {
+    const response = await apiClient.post('/users/change-password', { newPassword });
     return response.data;
   },
 };
@@ -521,9 +527,9 @@ export const companyAPI = {
     const response = await apiClient.get(`/company/${normalizedCompanyId}`);
     return response.data;
   },
-  deleteCompany: async (companyId) => {
+  toggleCompanyStatus: async (companyId) => {
     const normalizedCompanyId = companyAPI.normalizeCompanyId(companyId);
-    const response = await apiClient.delete(`/company/${normalizedCompanyId}`);
+    const response = await apiClient.patch(`/company/${normalizedCompanyId}/status`);
     return response.data;
   },
   updateCompany: async (companyId, companyData) => {

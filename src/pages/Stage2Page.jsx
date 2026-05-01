@@ -37,7 +37,10 @@ const Stage2Page = () => {
     try {
       setIsLoading(true);
       
-      const response = await fetch(`${getApiBaseUrl()}/reports/${reportId}/json-data`);
+      const token = localStorage.getItem(import.meta.env.VITE_TOKEN_STORAGE_KEY || 'ca_auth_token');
+      const response = await fetch(`${getApiBaseUrl()}/reports/${reportId}/json-data`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      });
       
       if (!response.ok) throw new Error('Failed to load Excel data');
       

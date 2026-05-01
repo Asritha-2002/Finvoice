@@ -68,10 +68,10 @@ const AdminLayout = ({ children, hideSidebar = false }) => {
     }
 
     // Company admins: group company-scoped tools (profile/logos, users, reports).
-    if (role === 'company_admin' && user?.companyId) {
+    if (role === 'company_admin') {
       items.push({ type: 'section', key: 'company-nav-section', label: 'Your company' });
       items.push({
-        to: `/admin/companies/${user.companyId}`,
+        to: '/company/profile',
         icon: Building2,
         label: 'Company Profile'
       });

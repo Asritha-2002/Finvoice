@@ -27,7 +27,6 @@ import {
   AdminWithdrawalsPage,
   AdminTemplateConfigPage,
   AdminReportsPage,
-  CompanyReportsPage,
   AdminProfilePage,
   AdminGenerateReportPage,
   AdminFreeCreditsPage,
@@ -47,6 +46,14 @@ import {
 } from "./pages/agent";
 import { AgentLayout } from "./components/layouts";
 import CompanyAdminDashboardPage from "./pages/company/CompanyAdminDashboardPage";
+import CompanyManageCreditsPage from "./pages/company/CompanyManageCreditsPage";
+import CompanyAdminProfilePage from "./pages/company/CompanyAdminProfilePage";
+import CompanyAdminReportsPage from "./pages/company/CompanyAdminReportsPage";
+import CompanyAdminGeneratePage from "./pages/company/CompanyAdminGeneratePage";
+import CompanyUserDashboardPage from "./pages/company/user/CompanyUserDashboardPage";
+import CompanyUserProfilePage from "./pages/company/user/CompanyUserProfilePage";
+import CompanyUserGeneratePage from "./pages/company/user/CompanyUserGeneratePage";
+import CompanyUserReportsPage from "./pages/company/user/CompanyUserReportsPage";
 import FRCC2FormPage from "./pages/FRCC2FormPage";
 import FRCC3FormPage from "./pages/FRCC3FormPage";
 import FRCC4FormPage from "./pages/FRCC4FormPage";
@@ -77,6 +84,7 @@ import BlogPage from "./components/LandingPage/pages/BlogPage";
 import { AboutPage, CareersPage, PartnersPage, ContactPage, HelpCenterPage, APIPage } from "./components/LandingPage/pages/CompanyPages";
 import { PrivacyPolicyPage, TermsOfServicePage, CookiesPage } from "./components/LandingPage/pages/LegalPages";
 import { normalizeUserRole } from "./utils/normalizeUserRole";
+import { dashboardHomePath } from "./utils/routePaths";
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
@@ -90,15 +98,15 @@ const ProtectedRoute = ({ children }) => {
   return isAuthenticated ? children : <Navigate to="/auth" replace />;
 };
 
-// Admin Protected Route Component
+// Platform super-admin routes only
 const AdminRoute = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
   const normalizedRole = normalizeUserRole(user?.role);
   if (!isAuthenticated) {
     return <Navigate to="/auth" replace />;
   }
-  if (!['admin', 'company_admin'].includes(normalizedRole)) {
-    return <Navigate to="/dashboard" replace />;
+  if (normalizedRole !== 'admin') {
+    return <Navigate to={dashboardHomePath(user?.role)} replace />;
   }
   return children;
 };
@@ -110,7 +118,7 @@ const AdminOnlyRoute = ({ children }) => {
     return <Navigate to="/auth" replace />;
   }
   if (normalizedRole !== 'admin') {
-    return <Navigate to="/admin/dashboard" replace />;
+    return <Navigate to={dashboardHomePath(user?.role)} replace />;
   }
   return children;
 };
@@ -127,20 +135,75 @@ const SuperAdminRoute = ({ children }) => {
     return <Navigate to="/company/reports" replace />;
   }
   if (normalizedRole !== 'admin') {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={dashboardHomePath(user?.role)} replace />;
   }
   return children;
 };
 
-// Company admin (or platform admin) can view the company-scoped reports page.
+// company_admin role only (platform admin redirected to admin dashboard).
 const CompanyAdminRoute = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
   const normalizedRole = normalizeUserRole(user?.role);
   if (!isAuthenticated) {
     return <Navigate to="/auth" replace />;
   }
+  if (normalizedRole !== 'company_admin') {
+    if (normalizedRole === 'admin') {
+      return <Navigate to="/admin/dashboard" replace />;
+    }
+    return <Navigate to={dashboardHomePath(user?.role)} replace />;
+  }
+  return children;
+};
+
+// Authenticated Finvois retail user routes only (distinct from company org users).
+const RetailUserRoute = ({ children }) => {
+  const { isAuthenticated, user } = useAuth();
+  const r = normalizeUserRole(user?.role);
+  if (!isAuthenticated) {
+    return <Navigate to="/auth" replace />;
+  }
+  if (r !== 'user') {
+    return <Navigate to={dashboardHomePath(user?.role)} replace />;
+  }
+  return children;
+};
+
+// Shared Excel wizard at `/generate` — used by retail users, company admins (AI → wizard), and org users who land here.
+const GenerateWizardRoute = ({ children }) => {
+  const { isAuthenticated, user } = useAuth();
+  const r = normalizeUserRole(user?.role);
+  if (!isAuthenticated) {
+    return <Navigate to="/auth" replace />;
+  }
+  if (!['user', 'company_user', 'company_admin', 'admin', 'agent'].includes(r)) {
+    return <Navigate to={dashboardHomePath(user?.role)} replace />;
+  }
+  return children;
+};
+
+// company_user role only (distinct from standalone retail users).
+const CompanyUserRoute = ({ children }) => {
+  const { isAuthenticated, user } = useAuth();
+  const r = normalizeUserRole(user?.role);
+  if (!isAuthenticated) {
+    return <Navigate to="/auth" replace />;
+  }
+  if (r !== 'company_user') {
+    return <Navigate to={dashboardHomePath(user?.role)} replace />;
+  }
+  return children;
+};
+
+// Platform admin or company admin (shared org-level routes under /company/…, etc.)
+const AdminOrCompanyAdminRoute = ({ children }) => {
+  const { isAuthenticated, user } = useAuth();
+  const normalizedRole = normalizeUserRole(user?.role);
+  if (!isAuthenticated) {
+    return <Navigate to="/auth" replace />;
+  }
   if (!['admin', 'company_admin'].includes(normalizedRole)) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={dashboardHomePath(user?.role)} replace />;
   }
   return children;
 };
@@ -152,10 +215,10 @@ const AdminGenerateRoute = ({ children }) => {
     return <Navigate to="/auth" replace />;
   }
   if (normalizedRole === 'company_admin') {
-    return <Navigate to="/company/dashboard" replace />;
+    return <Navigate to="/company/generate" replace />;
   }
   if (normalizedRole !== 'admin') {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={dashboardHomePath(user?.role)} replace />;
   }
   return children;
 };
@@ -167,7 +230,7 @@ const AgentRoute = ({ children }) => {
     return <Navigate to="/auth" replace />;
   }
   if (normalizeUserRole(user?.role) !== 'agent') {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={dashboardHomePath(user?.role)} replace />;
   }
   return children;
 };
@@ -188,6 +251,9 @@ const PublicRoute = ({ children }) => {
 
   // Redirect based on user role
   const normalizedRole = normalizeUserRole(user?.role);
+  if (normalizedRole === 'company_user') {
+    return <Navigate to="/company/user/dashboard" replace />;
+  }
   if (normalizedRole === 'company_admin') {
     return <Navigate to="/company/generate" replace />;
   }
@@ -253,25 +319,25 @@ function App() {
         <Route
           path="/dashboard"
           element={
-            <ProtectedRoute>
+            <RetailUserRoute>
               <DashboardPage />
-            </ProtectedRoute>
+            </RetailUserRoute>
           }
         />
         <Route
           path="/company/dashboard"
           element={
-            <CompanyAdminRoute>
+            <AdminOrCompanyAdminRoute>
               <CompanyAdminDashboardPage />
-            </CompanyAdminRoute>
+            </AdminOrCompanyAdminRoute>
           }
         />
         <Route
           path="/company/generate"
           element={
-            <CompanyAdminRoute>
-              <DashboardPage />
-            </CompanyAdminRoute>
+            <AdminOrCompanyAdminRoute>
+              <CompanyAdminGeneratePage />
+            </AdminOrCompanyAdminRoute>
           }
         />
         <Route
@@ -285,17 +351,17 @@ function App() {
         <Route
           path="/generate"
           element={
-            <ProtectedRoute>
+            <GenerateWizardRoute>
               <GeneratePage />
-            </ProtectedRoute>
+            </GenerateWizardRoute>
           }
         />
         <Route
           path="/reports"
           element={
-            <ProtectedRoute>
+            <RetailUserRoute>
               <ReportsPage />
-            </ProtectedRoute>
+            </RetailUserRoute>
           }
         />
         {/* Buy Credits removed - using pay-per-report model now */}
@@ -327,9 +393,41 @@ function App() {
         <Route
           path="/profile"
           element={
-            <ProtectedRoute>
+            <RetailUserRoute>
               <ProfilePage />
-            </ProtectedRoute>
+            </RetailUserRoute>
+          }
+        />
+        <Route
+          path="/company/user/dashboard"
+          element={
+            <CompanyUserRoute>
+              <CompanyUserDashboardPage />
+            </CompanyUserRoute>
+          }
+        />
+        <Route
+          path="/company/user/profile"
+          element={
+            <CompanyUserRoute>
+              <CompanyUserProfilePage />
+            </CompanyUserRoute>
+          }
+        />
+        <Route
+          path="/company/user/generate"
+          element={
+            <CompanyUserRoute>
+              <CompanyUserGeneratePage />
+            </CompanyUserRoute>
+          }
+        />
+        <Route
+          path="/company/user/reports"
+          element={
+            <CompanyUserRoute>
+              <CompanyUserReportsPage />
+            </CompanyUserRoute>
           }
         />
         <Route
@@ -505,16 +603,32 @@ function App() {
         <Route
           path="/company/reports"
           element={
-            <CompanyAdminRoute>
-              <CompanyReportsPage />
-            </CompanyAdminRoute>
+            <AdminOrCompanyAdminRoute>
+              <CompanyAdminReportsPage />
+            </AdminOrCompanyAdminRoute>
           }
         />
         <Route
           path="/company/my-reports"
           element={
-            <CompanyAdminRoute>
+            <AdminOrCompanyAdminRoute>
               <ReportsPage />
+            </AdminOrCompanyAdminRoute>
+          }
+        />
+        <Route
+          path="/company/credits"
+          element={
+            <AdminOrCompanyAdminRoute>
+              <CompanyManageCreditsPage />
+            </AdminOrCompanyAdminRoute>
+          }
+        />
+        <Route
+          path="/company/profile"
+          element={
+            <CompanyAdminRoute>
+              <CompanyAdminProfilePage />
             </CompanyAdminRoute>
           }
         />
@@ -594,9 +708,9 @@ function App() {
         <Route
           path="/admin/companies/:companyId"
           element={
-            <AdminRoute>
+            <AdminOrCompanyAdminRoute>
               <AdminCreateCompanyPage />
-            </AdminRoute>
+            </AdminOrCompanyAdminRoute>
           }
         />
 

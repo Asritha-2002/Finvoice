@@ -31,6 +31,14 @@ const Stage1Page = () => {
   const layoutProps = isCompanyAdmin ? {} : { wideContent: true };
   const reportId = searchParams.get("reportId");
   const templateId = searchParams.get("templateId");
+  const templateIdUpper = (templateId || "").toUpperCase();
+  const HIDE_SIDEBAR_TEMPLATES = new Set([
+    "TERM_LOAN_CC",
+    "TERM_LOAN_MANUFACTURING_SERVICE_WITH_STOCK",
+    "TERM_LOAN_MANUFACTURING_SERVICE_WITHOUT_STOCK",
+    "TERM_LOAN_SERVICE_WITHOUT_STOCK",
+  ]);
+  const hideSidebar = HIDE_SIDEBAR_TEMPLATES.has(templateIdUpper);
   const isAdminMode = searchParams.get("admin") === "true";
   const [isLoading, setIsLoading] = useState(true);
   const [isGeneratingFullReport, setIsGeneratingFullReport] = useState(false);
@@ -374,6 +382,20 @@ const Stage1Page = () => {
     console.log("✅ [Stage1Page.useEffect] HTML content available - rendering");
     setFileName(pdfFileName || "FinalWorkings");
     lastRenderedHtmlRef.current = htmlContent;
+    // #region agent log
+    try {
+      const htmlString = String(htmlContent || "");
+      const imgTags = htmlString.match(/<img\b[^>]*>/gi) || [];
+      const srcs = Array.from(htmlString.matchAll(/\bsrc\s*=\s*["']([^"']+)["']/gi))
+        .map((m) => m[1])
+        .filter(Boolean);
+      const hasApLike = srcs.some((s) => /aplogo|ap_logo|logo1|apLogo/i.test(s));
+      const hasCompanyLike = srcs.some((s) => /companylogo|company_logo|logo2|companyLogo/i.test(s));
+      fetch('http://127.0.0.1:7384/ingest/fee4a383-4f25-45c3-bb64-8d6d21b935e9',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'92ac45'},body:JSON.stringify({sessionId:'92ac45',runId:'pre-fix',hypothesisId:'H3-H4',location:'Stage1Page.jsx:374',message:'Scanned htmlContent for images/logos',data:{templateId:String(templateId||''),htmlLen:htmlString.length,imgTagCount:imgTags.length,srcCount:srcs.length,hasApLike,hasCompanyLike,sampleSrcs:srcs.slice(0,4).map(s=>String(s).slice(0,120))},timestamp:Date.now()})}).catch(()=>{});
+    } catch (_) {
+      fetch('http://127.0.0.1:7384/ingest/fee4a383-4f25-45c3-bb64-8d6d21b935e9',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'92ac45'},body:JSON.stringify({sessionId:'92ac45',runId:'pre-fix',hypothesisId:'H3-H4',location:'Stage1Page.jsx:374',message:'Failed scanning htmlContent',data:{templateId:String(templateId||'')},timestamp:Date.now()})}).catch(()=>{});
+    }
+    // #endregion
     displayHTMLContent(htmlContent);
   }, [
     displayHTMLContent,
@@ -779,7 +801,7 @@ const Stage1Page = () => {
   };
 
   return (
-    <LayoutComponent {...layoutProps}>
+    <LayoutComponent {...layoutProps} hideSidebar={hideSidebar}>
       <div className="flex-1 flex flex-col min-h-0">
       {/* Header */}
       <header className="flex items-center gap-3 px-4 py-3 border-b border-gray-200 bg-white flex-shrink-0">
@@ -797,7 +819,7 @@ const Stage1Page = () => {
           size="sm"
         >
           <i className="fas fa-arrow-left mr-2"></i>
-          {isAdminMode ? "Back to Templates" : "Back to Dashboard"}
+          {isAdminMode ? "Back" : "Back to Dashboard"}
         </Button>
         {/* <Button onClick={handleProceed} variant="primary" size="md">
           Edit Report
@@ -812,7 +834,7 @@ const Stage1Page = () => {
             variant={isEditMode ? "outline" : "primary"}
             size="md"
           >
-            {isEditMode ? "Exit Edit Mode" : "Edit Final Sheet"}
+            {isEditMode ? "Exit Edit Mode" : "Edit Financial Generated"}
           </Button>
         )}
         <Button
@@ -822,7 +844,7 @@ const Stage1Page = () => {
           loading={isGeneratingFullReport}
         >
           <i className="fas fa-magic mr-2"></i>
-          Generate DPR Report
+          Send report for CA Validation
         </Button>
         {isAdminMode && (
           <span className="px-2 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full">

@@ -15,7 +15,8 @@ import {
   Mail,
   ShieldCheck,
   CreditCard,
-  Briefcase
+  Briefcase,
+  Gift
 } from 'lucide-react';
 import ClientLayout from '../components/layouts/ClientLayout';
 import { formatRoleForDisplay } from '../utils/roleDisplay';
@@ -69,6 +70,7 @@ const ProfilePage = () => {
     dataSource?.companyId ||
     '';
   const displayRole = formatRoleForDisplay(dataSource?.role || 'user', dataSource);
+  const freeCredits = Number(dataSource?.free_reports_count || 0);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -164,6 +166,19 @@ const ProfilePage = () => {
     <ClientLayout>
       <div className="py-4 sm:py-6">
         <h1 className="text-xl font-bold text-gray-900 font-manrope mb-6">Profile settings</h1>
+        {freeCredits > 0 && (
+          <div className="mb-6 bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-100 rounded-xl p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-white rounded-lg border border-purple-100">
+                <Gift className="w-5 h-5 text-purple-700" />
+              </div>
+              <div>
+                <p className="text-xs text-gray-500">Free Credits Available</p>
+                <p className="text-xl font-bold text-purple-800">{freeCredits}</p>
+              </div>
+            </div>
+          </div>
+        )}
         <div className="flex flex-col lg:flex-row gap-8">
 
           {/* Left Sidebar - Profile Card */}

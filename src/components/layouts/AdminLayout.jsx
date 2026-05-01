@@ -28,12 +28,13 @@ import {
   CreditCard,
   Gift,
   Mail,
-  Building2
+  Building2,
+  FolderOpen,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { normalizeUserRole } from '../../utils/normalizeUserRole';
 
-const AdminLayout = ({ children }) => {
+const AdminLayout = ({ children, hideSidebar = false }) => {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -50,7 +51,8 @@ const AdminLayout = ({ children }) => {
   const navItems = useMemo(() => {
     const items = [
       { to: role === 'company_admin' ? '/company/dashboard' : '/admin/dashboard', icon: LayoutDashboard, label: role === 'company_admin' ? 'Company Dashboard' : 'Admin Dashboard' },
-      { to: role === 'company_admin' ? '/company/generate' : '/admin/generate', icon: Zap, label: 'Generate Reports' }
+      { to: role === 'company_admin' ? '/company/generate' : '/admin/generate', icon: Zap, label: 'Generate Reports' },
+      { to: '/drafts', icon: FolderOpen, label: 'Drafts' },
     ];
 
     if (role !== 'company_admin') {
@@ -72,6 +74,11 @@ const AdminLayout = ({ children }) => {
         to: `/admin/companies/${user.companyId}`,
         icon: Building2,
         label: 'Company Profile'
+      });
+      items.push({
+        to: '/company/credits',
+        icon: Gift,
+        label: 'Manage Credits'
       });
     }
 
@@ -95,7 +102,11 @@ const AdminLayout = ({ children }) => {
       items.push({ to: '/admin/companies', icon: Building2, label: 'Company Management' });
     }
 
-    items.push({ to: '/admin/profile', icon: User, label: 'Profile' });
+    items.push({
+      to: role === 'company_admin' ? '/company/profile' : '/admin/profile',
+      icon: User,
+      label: 'Profile'
+    });
     return items;
   }, [role, user?.companyId]);
 
@@ -107,18 +118,22 @@ const AdminLayout = ({ children }) => {
           <div className="flex justify-between items-center h-16">
             {/* Logo and Title */}
             <div className="flex items-center">
-              <button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden p-2 rounded-lg text-gray-600 hover:bg-gray-100 mr-2"
-              >
-                {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-              </button>
-              <button
-                onClick={() => setSidebarOpen(!sidebarOpen)}
-                className="hidden lg:flex p-2 rounded-lg text-gray-600 hover:bg-gray-100 mr-2"
-              >
-                {sidebarOpen ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
-              </button>
+              {!hideSidebar && (
+                <button
+                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                  className="lg:hidden p-2 rounded-lg text-gray-600 hover:bg-gray-100 mr-2"
+                >
+                  {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+                </button>
+              )}
+              {!hideSidebar && (
+                <button
+                  onClick={() => setSidebarOpen(!sidebarOpen)}
+                  className="hidden lg:flex p-2 rounded-lg text-gray-600 hover:bg-gray-100 mr-2"
+                >
+                  {sidebarOpen ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
+                </button>
+              )}
               <Link to={role === 'company_admin' ? '/company/dashboard' : '/admin/dashboard'} className="flex items-center gap-2 text-gray-900">
                 <img
                   src={finvoisLogo}
@@ -140,12 +155,13 @@ const AdminLayout = ({ children }) => {
 
       <div className="flex">
         {/* Sidebar - Desktop */}
-        <aside
-          className={`hidden lg:flex flex-col bg-white border-r border-gray-200 transition-all duration-300 ${
-            sidebarOpen ? 'w-64' : 'w-20'
-          }`}
-          style={{ height: 'calc(100vh - 64px)', position: 'sticky', top: '64px' }}
-        >
+        {!hideSidebar && (
+          <aside
+            className={`hidden lg:flex flex-col bg-white border-r border-gray-200 transition-all duration-300 ${
+              sidebarOpen ? 'w-64' : 'w-20'
+            }`}
+            style={{ height: 'calc(100vh - 64px)', position: 'sticky', top: '64px' }}
+          >
           {/* User Profile Section */}
           <div className={`p-4 border-b border-gray-200 ${!sidebarOpen ? 'flex justify-center' : ''}`}>
             <div className={`flex items-center ${!sidebarOpen ? '' : 'gap-3'}`}>
@@ -212,10 +228,11 @@ const AdminLayout = ({ children }) => {
               {sidebarOpen && <span className="ml-3 font-medium">Logout</span>}
             </button>
           </div>
-        </aside>
+          </aside>
+        )}
 
         {/* Mobile Sidebar Overlay */}
-        {mobileMenuOpen && (
+        {!hideSidebar && mobileMenuOpen && (
           <div className="lg:hidden fixed inset-0 z-40">
             <div className="fixed inset-0 bg-black bg-opacity-50" onClick={() => setMobileMenuOpen(false)} />
             <aside className="fixed left-0 top-16 bottom-0 w-64 bg-white border-r border-gray-200 z-50 overflow-y-auto">

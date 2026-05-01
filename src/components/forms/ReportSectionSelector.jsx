@@ -16,7 +16,7 @@ const SECTION_CONFIG = [
       { name: "firm_name", label: "Firm Name", type: "text", required: true },
       { name: "organisation_type", label: "Organization Type", type: "select", options: ["Proprietorship", "Partnership", "Private Limited", "LLP", "Other"] },
       { name: "nature_of_business", label: "Nature of Business", type: "text", placeholder: "Prefilled from previous page" },
-      { name: "proprietor_name", label: "Name of Proprietor/ partner/Director/Member/trustee", type: "text", required: true },
+      { name: "proprietor_name", label: "Name of Authorised person", type: "text", required: true },
       { name: "pan_number", label: "PAN Number", type: "text" },
       { name: "aadhar_number", label: "Aadhar Number", type: "text" },
       { name: "caste", label: "Caste/Category", type: "text" },

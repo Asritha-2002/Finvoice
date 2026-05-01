@@ -35,14 +35,15 @@ import FRTermLoanForm from '../components/forms/FRTermLoanForm';
 import FRTermLoanWithStockForm from '../components/forms/FRTermLoanWithStockForm';
 import FRTermLoanCCForm from '../components/forms/FRTermLoanCCForm';
 import ReportSectionSelector from '../components/forms/ReportSectionSelector';
-import { reportAPI } from '../api/endpoints';
+import { companyAPI, reportAPI } from '../api/endpoints';
 import { downloadFile, formatApiErrorMessage } from '../utils';
 import toast from 'react-hot-toast';
-import { ArrowLeftIcon, ChartBarIcon } from '@heroicons/react/24/outline';
+import { ArrowLeftIcon, ChartBarIcon, ClipboardDocumentListIcon } from '@heroicons/react/24/outline';
 import { ShieldCheck } from 'lucide-react';
 import NotificationBell from '../components/common/NotificationBell';
 import finvoisLogo from '../assets/finvois.png';
 import { normalizeUserRole } from '../utils/normalizeUserRole';
+import { dashboardHomePath, generateHubLandingPath, myReportsPathForRole } from '../utils/routePaths';
 
 /** Full-width shell for /generate — top bar only, no client sidebar */
 function GenerateStandaloneLayout({ children, withFonts = false }) {
@@ -50,19 +51,10 @@ function GenerateStandaloneLayout({ children, withFonts = false }) {
   const { user } = useAuth();
 
   const normalizedRole = normalizeUserRole(user?.role);
-  const dashboardPath = normalizedRole === 'agent' ? '/agent/dashboard' : '/dashboard';
-  const resolvedDashboardPath = normalizedRole === 'company_admin' ? '/company/generate' : dashboardPath;
+  const resolvedDashboardPath = dashboardHomePath(user?.role);
 
   const handleMyReports = () => {
-    if (normalizedRole === 'company_admin') {
-      navigate('/company/my-reports');
-    } else if (normalizedRole === 'admin') {
-      navigate('/admin/reports');
-    } else if (normalizedRole === 'agent') {
-      navigate('/agent/reports');
-    } else {
-      navigate('/reports');
-    }
+    navigate(myReportsPathForRole(user?.role));
   };
 
   return (
@@ -80,6 +72,13 @@ function GenerateStandaloneLayout({ children, withFonts = false }) {
             <div className="flex items-center min-w-0 gap-3 sm:gap-4">
               <Link to={resolvedDashboardPath} className="flex items-center gap-2 text-gray-900 min-w-0">
                 <img src={finvoisLogo} alt="Finvois" className="h-9 w-auto flex-shrink-0" />
+              </Link>
+              <Link
+                to="/drafts"
+                className="hidden sm:inline-flex items-center px-3 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50"
+              >
+                <ClipboardDocumentListIcon className="w-4 h-4 mr-2" aria-hidden />
+                Drafts
               </Link>
               <button
                 type="button"
@@ -152,6 +151,124 @@ const GeneratePage = () => {
   const [draftCheckComplete, setDraftCheckComplete] = useState(false);
   const hasMounted = useRef(false);
   const generationRequestedRef = useRef(false);
+  const brandingRef = useRef(null); // cache resolved company branding
+
+  const normalizeCompanyId = (companyId) => {
+    if (!companyId) return '';
+    if (typeof companyId === 'string') return companyId;
+    return companyId?._id || companyId?.id || '';
+  };
+
+  const normalizeLogoToggle = (value, fallback = true) => {
+    if (value === undefined || value === null) return fallback;
+    if (value === false || value === 'false' || value === 0 || value === '0') return false;
+    if (value === true || value === 'true' || value === 1 || value === '1') return true;
+    return fallback;
+  };
+
+  const resolveBranding = async () => {
+    // Prefer user object if already hydrated with branding fields
+    const userAp = user?.apLogoDisplayUrl || user?.apLogoUrl || '';
+    const userCompany = user?.companyLogoDisplayUrl || user?.companyLogoUrl || '';
+    const userShowTopLeft = normalizeLogoToggle(user?.showTopLeftLogosInTermLoanCc, true);
+
+    const cached = brandingRef.current;
+    if (cached?.apLogoUrl && cached?.companyLogoUrl) {
+      return cached;
+    }
+
+    // If both logos already exist on the user blob, use them without calling company API.
+    if (userAp && userCompany) {
+      const branding = {
+        apLogoUrl: userAp,
+        companyLogoUrl: userCompany,
+        showTopLeftLogosInTermLoanCc: userShowTopLeft,
+      };
+      brandingRef.current = branding;
+      return branding;
+    }
+
+    // Fallback: fetch company branding by companyId
+    const companyIdValue = normalizeCompanyId(user?.companyId);
+    if (!companyIdValue) {
+      return {
+        apLogoUrl: userAp,
+        companyLogoUrl: userCompany,
+        showTopLeftLogosInTermLoanCc: userShowTopLeft,
+      };
+    }
+    try {
+      const response = await companyAPI.getCompanyById(companyIdValue);
+      const company = response?.data || response || {};
+      const apLogoUrl = company.apLogoDisplayUrl || company.apLogoUrl || userAp || '';
+      const companyLogoUrl = company.companyLogoDisplayUrl || company.companyLogoUrl || userCompany || '';
+      const showTopLeftLogosInTermLoanCc = normalizeLogoToggle(
+        company.showTopLeftLogosInTermLoanCc,
+        userShowTopLeft
+      );
+      const branding = { apLogoUrl, companyLogoUrl, showTopLeftLogosInTermLoanCc };
+      if (apLogoUrl && companyLogoUrl) {
+        brandingRef.current = branding;
+      }
+      return branding;
+    } catch (_) {
+      return {
+        apLogoUrl: userAp,
+        companyLogoUrl: userCompany,
+        showTopLeftLogosInTermLoanCc: userShowTopLeft,
+      };
+    }
+  };
+
+  const withTemplateLogos = async (payload) => {
+    const incoming = payload && typeof payload === 'object' ? payload : {};
+    const incomingShowTopLeft = normalizeLogoToggle(
+      incoming.showTopLeftLogosInTermLoanCc,
+      undefined
+    );
+    const resolvedBranding = await resolveBranding();
+    const shouldShowTopLeft =
+      incomingShowTopLeft === undefined
+        ? normalizeLogoToggle(resolvedBranding.showTopLeftLogosInTermLoanCc, true)
+        : incomingShowTopLeft;
+
+    if (!shouldShowTopLeft) {
+      return {
+        ...incoming,
+        showTopLeftLogosInTermLoanCc: false,
+      };
+    }
+
+    const alreadyHasBoth =
+      (incoming.apLogoUrl || incoming.apLogoDisplayUrl || incoming.logo1) &&
+      (incoming.companyLogoUrl || incoming.companyLogoDisplayUrl || incoming.logo2);
+    if (alreadyHasBoth) {
+      return {
+        ...incoming,
+        showTopLeftLogosInTermLoanCc: true,
+      };
+    }
+
+    const apLogoUrl =
+      incoming.apLogoDisplayUrl || incoming.apLogoUrl || incoming.logo1 || resolvedBranding.apLogoUrl || '';
+    const companyLogoUrl =
+      incoming.companyLogoDisplayUrl ||
+      incoming.companyLogoUrl ||
+      incoming.logo2 ||
+      resolvedBranding.companyLogoUrl ||
+      '';
+    // Provide multiple aliases to match backend template expectations.
+    return {
+      ...incoming,
+      showTopLeftLogosInTermLoanCc: true,
+      apLogoUrl: incoming.apLogoUrl || apLogoUrl,
+      apLogoDisplayUrl: incoming.apLogoDisplayUrl || apLogoUrl,
+      companyLogoUrl: incoming.companyLogoUrl || companyLogoUrl,
+      companyLogoDisplayUrl: incoming.companyLogoDisplayUrl || companyLogoUrl,
+      logo1: incoming.logo1 || apLogoUrl,
+      logo2: incoming.logo2 || companyLogoUrl,
+    };
+  };
 
   // Initialize tempFormData from Redux if it exists on mount
   useEffect(() => {
@@ -244,7 +361,7 @@ const GeneratePage = () => {
   // Check if admin mode (no credits required)
   const isAdminMode = searchParams.get('admin') === 'true' && normalizeUserRole(user?.role) === 'admin';
 
-  const handleFormSubmit = (formData) => {
+  const handleFormSubmit = async (formData) => {
     // Stage 1: Capture Excel Form Data
     console.log('📝 [GeneratePage] Stage 1 Form Submit, saving to Redux:', formData);
     const { rawFormData: rawFromSubmit, ...submittedFormData } = formData || {};
@@ -271,13 +388,17 @@ const GeneratePage = () => {
       console.log('⚡ [GeneratePage] Non-AI template detected, skipping ReportSectionSelector');
       setIsProcessing(true);
       generationRequestedRef.current = true;
-      dispatch(applyFormData({ templateId, formData: submittedFormData }))
-        .unwrap()
-        .catch((error) => {
-          generationRequestedRef.current = false;
-          toast.error(formatApiErrorMessage(error, 'Failed to submit data for Excel generation.'));
-          setIsProcessing(false);
-        });
+      // #region agent log
+      fetch('http://127.0.0.1:7384/ingest/fee4a383-4f25-45c3-bb64-8d6d21b935e9',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'92ac45'},body:JSON.stringify({sessionId:'92ac45',runId:'pre-fix',hypothesisId:'H1-H2',location:'GeneratePage.jsx:NON_AI_applyFormData',message:'Dispatch applyFormData (non-AI template)',data:{templateId:String(templateId||''),role:String(user?.role||''),hasCompanyId:!!user?.companyId,companyIdType:typeof user?.companyId,hasApLogoUrl:!!(user?.apLogoUrl||user?.apLogoDisplayUrl),hasCompanyLogoUrl:!!(user?.companyLogoUrl||user?.companyLogoDisplayUrl),payloadHasApLogoUrl:!!(submittedFormData?.apLogoUrl||submittedFormData?.apLogoDisplayUrl),payloadHasCompanyLogoUrl:!!(submittedFormData?.companyLogoUrl||submittedFormData?.companyLogoDisplayUrl)},timestamp:Date.now()})}).catch(()=>{});
+      // #endregion
+      try {
+        const finalWithLogos = await withTemplateLogos(submittedFormData);
+        await dispatch(applyFormData({ templateId, formData: finalWithLogos })).unwrap();
+      } catch (error) {
+        generationRequestedRef.current = false;
+        toast.error(formatApiErrorMessage(error, 'Failed to submit data for Excel generation.'));
+        setIsProcessing(false);
+      }
     } else {
       // AI templates: show section selector
       setShowSectionSelector(true);
@@ -307,7 +428,11 @@ const GeneratePage = () => {
     dispatch(setFormData(finalFormData));
 
     try {
-      await dispatch(applyFormData({ templateId, formData: finalFormData })).unwrap();
+      const finalWithLogos = await withTemplateLogos(finalFormData);
+      // #region agent log
+      fetch('http://127.0.0.1:7384/ingest/fee4a383-4f25-45c3-bb64-8d6d21b935e9',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'92ac45'},body:JSON.stringify({sessionId:'92ac45',runId:'pre-fix',hypothesisId:'H1-H2',location:'GeneratePage.jsx:AI_applyFormData',message:'Dispatch applyFormData (AI template)',data:{templateId:String(templateId||''),role:String(user?.role||''),hasCompanyId:!!user?.companyId,hasApLogoUrl:!!(user?.apLogoUrl||user?.apLogoDisplayUrl),hasCompanyLogoUrl:!!(user?.companyLogoUrl||user?.companyLogoDisplayUrl),payloadHasApLogoUrl:!!(finalFormData?.apLogoUrl||finalFormData?.apLogoDisplayUrl),payloadHasCompanyLogoUrl:!!(finalFormData?.companyLogoUrl||finalFormData?.companyLogoDisplayUrl)},timestamp:Date.now()})}).catch(()=>{});
+      // #endregion
+      await dispatch(applyFormData({ templateId, formData: finalWithLogos })).unwrap();
     } catch (error) {
       generationRequestedRef.current = false;
       toast.error(formatApiErrorMessage(error, 'Failed to submit data for Excel generation.'));
@@ -321,15 +446,10 @@ const GeneratePage = () => {
   };
 
   const handleBackToDashboard = () => {
-    // Navigate back to appropriate dashboard based on user role
     if (isAdminMode) {
       navigate('/admin/generate');
-    } else if (normalizeUserRole(user?.role) === 'agent') {
-      navigate('/agent/dashboard');
-    } else if (normalizeUserRole(user?.role) === 'company_admin') {
-      navigate('/company/generate');
     } else {
-      navigate('/dashboard');
+      navigate(generateHubLandingPath(user?.role));
     }
   };
 
@@ -345,7 +465,7 @@ const GeneratePage = () => {
             <p className="text-gray-600 mb-4">
               Please select a template from the dashboard first.
             </p>
-            <Button onClick={() => normalizeUserRole(user?.role) === 'agent' ? navigate('/agent/dashboard') : normalizeUserRole(user?.role) === 'company_admin' ? navigate('/company/generate') : navigate('/dashboard')} variant="primary">
+            <Button onClick={() => navigate(generateHubLandingPath(user?.role))} variant="primary">
               <ArrowLeftIcon className="w-4 h-4 inline mr-2" />
               Back to Dashboard
             </Button>
@@ -381,7 +501,7 @@ const GeneratePage = () => {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <Card className="text-center max-w-sm">
             <Loading text="Processing your request..." />
-            <p className="text-gray-600 mt-2 text-sm">Generating DPR report...</p>
+            <p className="text-gray-600 mt-2 text-sm">Generating report...</p>
           </Card>
         </div>
       )}
@@ -411,7 +531,7 @@ const GeneratePage = () => {
                 Generate Report
               </h1>
               <p className="text-gray-600 text-sm">
-                Fill in the form below to generate your professional Excel report
+                Kindly provide the required details below to facilitate Report preparation
               </p>
             </div>
 
@@ -583,7 +703,7 @@ const GeneratePage = () => {
                   <p className="text-gray-600 mb-4">
                     Please select a template from the dashboard first.
                   </p>
-                  <Button onClick={() => normalizeUserRole(user?.role) === 'agent' ? navigate('/agent/generate') : navigate('/dashboard')} variant="primary">
+                  <Button onClick={() => navigate(generateHubLandingPath(user?.role))} variant="primary">
                     <ArrowLeftIcon className="w-4 h-4 inline mr-2" />
                     Back to Dashboard
                   </Button>

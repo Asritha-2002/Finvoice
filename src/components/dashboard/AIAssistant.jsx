@@ -16,6 +16,7 @@ const STEPS = {
     REPORT_TYPE: 0,
     SECTOR: 1,
     LOAN_TYPE_MFG: 2,
+    LOAN_TYPE_TRADING: 12,
     STOCK_CHECK: 3,
     LOAN_TYPE_SERVICE_STOCK: 4,
     CMA_WC_LIMIT: 5,
@@ -68,7 +69,7 @@ const AIAssistant = ({ onSelectTemplate }) => {
     const renderReportType = () => (
         <div className="space-y-4">
             <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center">
-                What type of report would you like to generate?
+                Please select the type of report you would like to have prepared
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <SelectionCard
@@ -92,7 +93,7 @@ const AIAssistant = ({ onSelectTemplate }) => {
             <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center">
                 Which sector does your business belong to?
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <SelectionCard
                     icon={WrenchScrewdriverIcon}
                     title="Manufacturing Sector"
@@ -105,31 +106,51 @@ const AIAssistant = ({ onSelectTemplate }) => {
                     description="Providing services to customers"
                     onClick={() => handleNext(STEPS.STOCK_CHECK)}
                 />
+                <SelectionCard
+                    icon={BuildingOfficeIcon}
+                    title="Trading Sector"
+                    description="Buying and selling of goods"
+                    onClick={() => handleNext(STEPS.LOAN_TYPE_TRADING)}
+                />
             </div>
         </div>
     );
 
-    const renderLoanTypeMfg = () => (
+    const renderLoanTypeSelection = ({ sectorLabel, selectOptions }) => (
         <div className="space-y-4">
             <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center">
                 What type of loan are you applying for?
             </h2>
+            <p className="text-gray-500 text-sm text-center mb-6">
+                {sectorLabel} DPR flow
+            </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <SelectionCard
                     icon={CurrencyDollarIcon}
                     title="Term Loan and CC / Working Capital loan"
                     description="Both long-term and short-term funding"
-                    onClick={() => onSelectTemplate('TERM_LOAN_CC')}
+                    onClick={() => onSelectTemplate('TERM_LOAN_CC', selectOptions)}
                 />
                 <SelectionCard
                     icon={CurrencyDollarIcon}
                     title="Pure term loan"
                     description="Long-term funding for assets"
-                    onClick={() => onSelectTemplate('TERM_LOAN_MANUFACTURING_SERVICE_WITH_STOCK')}
+                    onClick={() => onSelectTemplate('TERM_LOAN_MANUFACTURING_SERVICE_WITH_STOCK', selectOptions)}
                 />
             </div>
         </div>
     );
+
+    const renderLoanTypeMfg = () =>
+        renderLoanTypeSelection({
+            sectorLabel: 'Manufacturing Sector',
+            selectOptions: { presetSector: 'Manufacturing sector', lockSector: true },
+        });
+    const renderLoanTypeTrading = () =>
+        renderLoanTypeSelection({
+            sectorLabel: 'Trading Sector',
+            selectOptions: { presetSector: 'Trading sector', lockSector: true },
+        });
 
     const renderStockCheck = () => (
         <div className="space-y-4">
@@ -147,7 +168,12 @@ const AIAssistant = ({ onSelectTemplate }) => {
                     icon={BuildingOfficeIcon}
                     title="No"
                     description="Pure service based, no significant inventory"
-                    onClick={() => onSelectTemplate('TERM_LOAN_SERVICE_WITHOUT_STOCK')}
+                    onClick={() =>
+                        onSelectTemplate('TERM_LOAN_SERVICE_WITHOUT_STOCK', {
+                            presetSector: 'service sector without stock',
+                            lockSector: true,
+                        })
+                    }
                 />
             </div>
         </div>
@@ -163,13 +189,23 @@ const AIAssistant = ({ onSelectTemplate }) => {
                     icon={CurrencyDollarIcon}
                     title="Term Loan and CC / Working Capital loan"
                     description="Both long-term and short-term funding"
-                    onClick={() => onSelectTemplate('TERM_LOAN_CC')}
+                    onClick={() =>
+                        onSelectTemplate('TERM_LOAN_CC', {
+                            presetSector: 'service sector with stock',
+                            lockSector: true,
+                        })
+                    }
                 />
                 <SelectionCard
                     icon={CurrencyDollarIcon}
                     title="Pure term loan"
                     description="Long-term funding for assets"
-                    onClick={() => onSelectTemplate('TERM_LOAN_MANUFACTURING_SERVICE_WITH_STOCK')}
+                    onClick={() =>
+                        onSelectTemplate('TERM_LOAN_MANUFACTURING_SERVICE_WITH_STOCK', {
+                            presetSector: 'service sector with stock',
+                            lockSector: true,
+                        })
+                    }
                 />
             </div>
         </div>
@@ -384,6 +420,7 @@ const AIAssistant = ({ onSelectTemplate }) => {
                         {currentStep === STEPS.REPORT_TYPE && renderReportType()}
                         {currentStep === STEPS.SECTOR && renderSector()}
                         {currentStep === STEPS.LOAN_TYPE_MFG && renderLoanTypeMfg()}
+                        {currentStep === STEPS.LOAN_TYPE_TRADING && renderLoanTypeTrading()}
                         {currentStep === STEPS.STOCK_CHECK && renderStockCheck()}
                         {currentStep === STEPS.LOAN_TYPE_SERVICE_STOCK && renderLoanTypeServiceStock()}
                         {currentStep === STEPS.CMA_WC_LIMIT && renderCMAWCLimit()}

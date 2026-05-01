@@ -10,7 +10,7 @@ import { uploadReportJson } from '../store/slices/reportSlice';
 import { Button, Loading } from '../components/common';
 import toast from 'react-hot-toast';
 import { useAuth } from '../hooks';
-import { normalizeUserRole } from '../utils/normalizeUserRole';
+import { myReportsPathForRole } from '../utils/routePaths';
 import { getApiBaseUrl } from '../utils/env';
 
 const Stage2Page = () => {
@@ -97,15 +97,7 @@ const Stage2Page = () => {
       ).unwrap();
       
       toast.success('Report finalized successfully!');
-      if (normalizeUserRole(user?.role) === 'company_admin') {
-        navigate('/company/reports');
-      } else if (normalizeUserRole(user?.role) === 'admin') {
-        navigate('/admin/reports');
-      } else if (normalizeUserRole(user?.role) === 'agent') {
-        navigate('/agent/reports');
-      } else {
-        navigate('/reports');
-      }
+      navigate(myReportsPathForRole(user?.role));
     } catch (error) {
       console.error('Error finalizing report:', error);
       toast.error('Failed to finalize report');

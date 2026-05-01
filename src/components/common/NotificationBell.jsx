@@ -81,6 +81,8 @@ const NotificationBell = () => {
     if (notification.data?.report_id) {
       if (normalizeUserRole(user?.role) === 'company_admin') {
         navigate('/company/reports');
+      } else if (normalizeUserRole(user?.role) === 'company_user') {
+        navigate('/company/user/reports');
       } else if (normalizeUserRole(user?.role) === 'admin') {
         navigate('/admin/reports');
       } else if (normalizeUserRole(user?.role) === 'agent') {
@@ -89,7 +91,12 @@ const NotificationBell = () => {
         navigate('/reports');
       }
     } else if (notification.data?.withdrawal_id) {
-      navigate('/profile'); // or wallet page
+      const r = normalizeUserRole(user?.role);
+      if (r === 'agent') navigate('/agent/profile');
+      else if (r === 'admin') navigate('/admin/profile');
+      else if (r === 'company_admin') navigate('/company/profile');
+      else if (r === 'company_user') navigate('/company/user/profile');
+      else navigate('/profile');
     }
   };
 

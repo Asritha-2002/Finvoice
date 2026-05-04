@@ -537,7 +537,11 @@ export const companyAPI = {
     const response = await apiClient.patch(`/company/${normalizedCompanyId}`, companyData);
     return response.data;
   },
-  // NOTE: updateCompanyStatus was removed. Backend PATCH /company/:id/status now returns 410.
+  updateCompanyStatus: async (companyId, isActive) => {
+    const normalizedCompanyId = companyAPI.normalizeCompanyId(companyId);
+    const response = await apiClient.patch(`/company/${normalizedCompanyId}/status`, { isActive });
+    return response.data;
+  },
   getCompanyAdminCandidates: async (companyId) => {
     const normalizedCompanyId = companyAPI.normalizeCompanyId(companyId);
     const response = await apiClient.get(`/company/${normalizedCompanyId}/admin-candidates`);
@@ -601,6 +605,20 @@ export const companyAPI = {
   },
   uploadLogo: async (formData) => {
     const response = await apiClient.post('/company/upload-logo', formData);
+    return response.data;
+  },
+  clearLogo: async (companyId, body) => {
+    const normalizedCompanyId = companyAPI.normalizeCompanyId(companyId);
+    const response = await apiClient.delete(`/company/${normalizedCompanyId}/logo`, {
+      data: body
+    });
+    return response.data;
+  },
+  transferFreeCredits: async (targetUserId, credits) => {
+    const response = await apiClient.post('/users/company-admin/transfer-free-credits', {
+      targetUserId,
+      credits
+    });
     return response.data;
   },
 };

@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import {
   DocumentTextIcon,
-  CurrencyDollarIcon,
+  CurrencyRupeeIcon,
   CalendarIcon,
   ChartBarIcon,
   BuildingOfficeIcon,
@@ -120,7 +120,7 @@ const FRCC5Form = ({
     {
       key: 'finance',
       title: 'Means of Finance',
-      icon: CurrencyDollarIcon,
+      icon: CurrencyRupeeIcon,
       fields: [
         { id: 'i11', label: 'Do you have existing working capital limit?', type: 'select', options: ['Yes', 'No'], required: true, note: 'Select if you have existing loan', disabled: true },
         { id: 'i12', label: 'Are you going for Working capital limit Topup from present limit?', type: 'select', options: ['Yes', 'No'], required: true, note: 'Select if you need top-up', disabled: true },

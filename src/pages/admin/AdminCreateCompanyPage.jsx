@@ -33,10 +33,25 @@ const initialFormState = {
   companyAddress: '',
   contactPersonName: '',
   contactEmail: '',
-  contactPhone: ''
+  contactPhone: '',
+  // When false, the Term Loan + CC report skips drawing the top-left
+  // apLogo/companyLogo overlay. Defaults to true so existing companies
+  // keep their current branding behaviour.
+  showTopLeftLogosInTermLoanCc: true
 };
 
+const coerceTopLeftLogoToggle = (value, fallback = true) => {
+  if (value === undefined || value === null) return fallback;
+  if (value === false || value === 'false' || value === 0 || value === '0') return false;
+  if (value === true || value === 'true' || value === 1 || value === '1') return true;
+  return fallback;
+};
+
+const getTopLeftLogoToggleStorageKey = (companyId) =>
+  `company:${String(companyId || '')}:showTopLeftLogosInTermLoanCc`;
+
 const ACCEPTED_IMAGE_TYPES = 'image/png,image/jpeg,image/webp';
+const MAX_LOGO_FILE_SIZE_BYTES = 1024 * 1024;
 const MAX_USERS_PER_ADD_OPERATION = 30;
 const MAX_COMPANY_ADMINS = 5;
 
@@ -84,9 +99,16 @@ const LogoSlot = ({
   inputId,
   required = false,
   hasFile,
-  badge
+  badge,
+  onDiscardLocal,
+  onClearStored,
+  clearingStored
 }) => {
   const previewUrl = localPreview || storedUrl;
+  const showDiscardLocal =
+    typeof onDiscardLocal === 'function' && (Boolean(localPreview) || Boolean(hasFile));
+  const showRemoveStored =
+    typeof onClearStored === 'function' && Boolean(storedUrl);
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-4 space-y-3">
       <div className="flex items-start justify-between gap-3">
@@ -116,10 +138,10 @@ const LogoSlot = ({
         )}
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <label
           htmlFor={inputId}
-          className="flex-1 cursor-pointer text-center text-xs font-medium px-3 py-2 rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 transition-colors flex items-center justify-center gap-1.5"
+          className="flex-1 min-w-[120px] cursor-pointer text-center text-xs font-medium px-3 py-2 rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 transition-colors flex items-center justify-center gap-1.5"
         >
           <Upload size={14} />
           Choose file
@@ -135,10 +157,38 @@ const LogoSlot = ({
           <button
             type="button"
             onClick={onUpload}
-            disabled={uploading || !hasFile}
+            disabled={uploading || !hasFile || clearingStored}
             className="px-3 py-2 text-xs font-semibold rounded-lg bg-purple-600 text-white hover:bg-purple-700 disabled:opacity-50 transition-colors"
           >
             {uploading ? 'Uploading…' : 'Save'}
+          </button>
+        )}
+        {showDiscardLocal && (
+          <button
+            type="button"
+            onClick={onDiscardLocal}
+            disabled={uploading || clearingStored}
+            className="px-3 py-2 text-xs font-medium rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+          >
+            Clear selection
+          </button>
+        )}
+        {showRemoveStored && (
+          <button
+            type="button"
+            onClick={onClearStored}
+            disabled={uploading || clearingStored}
+            className="px-3 py-2 text-xs font-medium rounded-lg border border-red-200 text-red-700 bg-red-50 hover:bg-red-100 disabled:opacity-50 inline-flex items-center gap-1"
+          >
+            {clearingStored ? (
+              <>
+                <RefreshCw size={12} className="animate-spin" /> Removing…
+              </>
+            ) : (
+              <>
+                <Trash2 size={12} /> Remove logo
+              </>
+            )}
           </button>
         )}
       </div>
@@ -172,6 +222,8 @@ const AdminCreateCompanyPage = () => {
   const [companyLogoFile, setCompanyLogoFile] = useState(null);
   const [companyLogoUploading, setCompanyLogoUploading] = useState(false);
   const [companyLogoLocalPreview, setCompanyLogoLocalPreview] = useState('');
+  const [apLogoClearing, setApLogoClearing] = useState(false);
+  const [companyLogoClearing, setCompanyLogoClearing] = useState(false);
 
   const [isEditing, setIsEditing] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -183,7 +235,7 @@ const AdminCreateCompanyPage = () => {
   const [addingCompanyAdmins, setAddingCompanyAdmins] = useState(false);
   const [removingAdminId, setRemovingAdminId] = useState('');
   const adminCandidatesDropdownRef = useRef(null);
-  const [deletingCompany, setDeletingCompany] = useState(false);
+  const [updatingCompanyStatus, setUpdatingCompanyStatus] = useState(false);
   const [companyUsers, setCompanyUsers] = useState([]);
   const [usersLoading, setUsersLoading] = useState(false);
   const [creatingUser, setCreatingUser] = useState(false);
@@ -215,12 +267,26 @@ const AdminCreateCompanyPage = () => {
 
   const handleApLogoFileChange = (event) => {
     const file = event.target.files?.[0] || null;
+    if (file && file.size > MAX_LOGO_FILE_SIZE_BYTES) {
+      toast.error('Logo 1 must be less than 1MB');
+      setApLogoFile(null);
+      setApLogoLocalPreview('');
+      event.target.value = '';
+      return;
+    }
     setApLogoFile(file);
     setApLogoLocalPreview(file ? URL.createObjectURL(file) : '');
   };
 
   const handleCompanyLogoFileChange = (event) => {
     const file = event.target.files?.[0] || null;
+    if (file && file.size > MAX_LOGO_FILE_SIZE_BYTES) {
+      toast.error('Logo 2 must be less than 1MB');
+      setCompanyLogoFile(null);
+      setCompanyLogoLocalPreview('');
+      event.target.value = '';
+      return;
+    }
     setCompanyLogoFile(file);
     setCompanyLogoLocalPreview(file ? URL.createObjectURL(file) : '');
   };
@@ -232,12 +298,25 @@ const AdminCreateCompanyPage = () => {
       const response = await companyAPI.getCompanyById(companyId);
       const details = response?.data || null;
       setCompanyDetails(details);
-      setFormData({
+      const storageKey = getTopLeftLogoToggleStorageKey(companyId);
+      setFormData((prev) => {
+        const cachedToggle = localStorage.getItem(storageKey);
+        const cachedToggleBool = coerceTopLeftLogoToggle(cachedToggle, true);
+        const resolvedToggle = coerceTopLeftLogoToggle(
+          details?.showTopLeftLogosInTermLoanCc,
+          prev?.showTopLeftLogosInTermLoanCc ?? cachedToggleBool
+        );
+        localStorage.setItem(storageKey, resolvedToggle ? 'true' : 'false');
+        return {
         companyName: details?.companyName || '',
         companyAddress: details?.companyAddress || '',
         contactPersonName: details?.contactPersonName || '',
         contactEmail: details?.contactEmail || '',
-        contactPhone: details?.contactPhone || ''
+        contactPhone: details?.contactPhone || '',
+        // Prefer backend value; if missing, fall back to previous UI state,
+        // then local persisted value for this company.
+        showTopLeftLogosInTermLoanCc: resolvedToggle
+      };
       });
     } catch (error) {
       toast.error(error || 'Failed to load company details');
@@ -305,20 +384,63 @@ const AdminCreateCompanyPage = () => {
     }
   };
 
-  const handleToggleCompanyStatus = async () => {
-    if (!isPlatformAdmin || !companyId || !companyDetails?._id) return;
-    const isActive = companyDetails?.isActive !== false;
-    const action = isActive ? 'deactivate' : 'activate';
-    if (!window.confirm(`${isActive ? 'Deactivate' : 'Activate'} "${companyDetails.companyName || 'this company'}"?`)) return;
+  // Explicit select + confirm flow for top-left logo visibility.
+  const [topLeftLogosToggleSaving, setTopLeftLogosToggleSaving] = useState(false);
+  const [topLeftLogoSelection, setTopLeftLogoSelection] = useState('yes');
+  const handleConfirmTopLeftLogosSetting = async () => {
+    if (!companyId) return;
+    const nextValue = topLeftLogoSelection === 'yes';
     try {
-      setDeletingCompany(true);
-      await companyAPI.toggleCompanyStatus(companyId);
-      toast.success(`Company ${action}d`);
-      await fetchCompanyDetails();
+      setTopLeftLogosToggleSaving(true);
+      const response = await companyAPI.updateCompany(companyId, {
+        showTopLeftLogosInTermLoanCc: nextValue
+      });
+      localStorage.setItem(
+        getTopLeftLogoToggleStorageKey(companyId),
+        nextValue ? 'true' : 'false'
+      );
+      const updatedDetails = response?.data;
+      if (updatedDetails) {
+        setCompanyDetails(updatedDetails);
+      } else {
+        setCompanyDetails((prev) => ({
+          ...(prev || {}),
+          showTopLeftLogosInTermLoanCc: nextValue
+        }));
+      }
+      setFormData((prev) => ({
+        ...prev,
+        showTopLeftLogosInTermLoanCc: nextValue
+      }));
+      toast.success(
+        nextValue
+          ? 'Top-left logos will appear on Term Loan + CC reports'
+          : 'Top-left logos hidden on Term Loan + CC reports'
+      );
     } catch (error) {
-      toast.error(error || `Failed to ${action} company`);
+      toast.error(error || 'Failed to update top-left logo setting');
     } finally {
-      setDeletingCompany(false);
+      setTopLeftLogosToggleSaving(false);
+    }
+  };
+
+  const handleToggleCompanyStatus = async () => {
+    if (!companyId || !companyDetails?._id) return;
+    const nextIsActive = !companyDetails?.isActive;
+    const confirmed = window.confirm(
+      `${nextIsActive ? 'Activate' : 'Deactivate'} "${companyDetails.companyName || 'this company'}"?`
+    );
+    if (!confirmed) return;
+    try {
+      setUpdatingCompanyStatus(true);
+      await companyAPI.updateCompanyStatus(companyId, nextIsActive);
+      toast.success(`Company ${nextIsActive ? 'activated' : 'deactivated'} successfully`);
+      await fetchCompanyDetails();
+      await fetchCompanyAnalytics();
+    } catch (error) {
+      toast.error(error || 'Failed to update company status');
+    } finally {
+      setUpdatingCompanyStatus(false);
     }
   };
 
@@ -349,9 +471,26 @@ const AdminCreateCompanyPage = () => {
       setRemovingAdminId(String(userId));
       await companyAPI.removeCompanyAdmin(companyId, userId);
       toast.success('Company admin removed');
-      await fetchCompanyDetails();
-      await fetchCompanyAnalytics();
-      await fetchAdminCandidates();
+
+      const removedUserId = String(userId);
+      const currentUserId = String(user?._id || user?.id || '');
+      const removedCurrentUser = Boolean(currentUserId) && removedUserId === currentUserId;
+
+      // If current company admin removed themselves, backend demotes role to `user`.
+      // Skip admin-only refresh requests to avoid false error toasts from 403 responses.
+      if (removedCurrentUser) {
+        navigate('/admin/companies');
+        return;
+      }
+
+      try {
+        await fetchCompanyDetails();
+        await fetchCompanyAnalytics();
+        await fetchAdminCandidates();
+      } catch (refreshError) {
+        // Removal already succeeded; avoid showing a misleading failure toast.
+        console.warn('Company admin removed, but post-remove refresh failed', refreshError);
+      }
     } catch (error) {
       toast.error(error || 'Failed to remove company admin');
     } finally {
@@ -497,6 +636,54 @@ const AdminCreateCompanyPage = () => {
       }
     });
 
+  const discardApLogoLocal = () => {
+    setApLogoFile(null);
+    setApLogoLocalPreview('');
+  };
+
+  const discardCompanyLogoLocal = () => {
+    setCompanyLogoFile(null);
+    setCompanyLogoLocalPreview('');
+  };
+
+  const handleClearStoredApLogo = async () => {
+    if (!companyId) return;
+    if (
+      !window.confirm('Remove Logo 1 from this company? It will no longer appear on Term Loan + CC and other branded outputs.')
+    )
+      return;
+    try {
+      setApLogoClearing(true);
+      await companyAPI.clearLogo(companyId, { type: 'apLogo' });
+      discardApLogoLocal();
+      toast.success('Logo 1 removed');
+      await fetchCompanyDetails();
+    } catch (error) {
+      toast.error(error || 'Failed to remove logo');
+    } finally {
+      setApLogoClearing(false);
+    }
+  };
+
+  const handleClearStoredCompanyLogo = async () => {
+    if (!companyId) return;
+    if (
+      !window.confirm('Remove Logo 2 from this company? It will no longer appear on Term Loan + CC and other branded outputs.')
+    )
+      return;
+    try {
+      setCompanyLogoClearing(true);
+      await companyAPI.clearLogo(companyId, { type: 'companyLogo' });
+      discardCompanyLogoLocal();
+      toast.success('Logo 2 removed');
+      await fetchCompanyDetails();
+    } catch (error) {
+      toast.error(error || 'Failed to remove logo');
+    } finally {
+      setCompanyLogoClearing(false);
+    }
+  };
+
   useEffect(() => {
     fetchCompanyDetails();
     fetchCompanyAnalytics();
@@ -509,6 +696,10 @@ const AdminCreateCompanyPage = () => {
     fetchCompanyUserCandidates();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [companyId, canManageCompanyAdmins]);
+
+  useEffect(() => {
+    setTopLeftLogoSelection(formData.showTopLeftLogosInTermLoanCc ? 'yes' : 'no');
+  }, [formData.showTopLeftLogosInTermLoanCc]);
 
   useEffect(() => {
     const handleDocumentClick = (event) => {
@@ -708,6 +899,26 @@ const AdminCreateCompanyPage = () => {
                 <button
                   type="button"
                   onClick={handleToggleCompanyStatus}
+                  disabled={updatingCompanyStatus}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 disabled:opacity-50 ${
+                    companyDetails?.isActive
+                      ? 'border border-red-200 text-red-700 hover:bg-red-50'
+                      : 'border border-green-200 text-green-700 hover:bg-green-50'
+                  }`}
+                >
+                  {companyDetails?.isActive ? <ShieldAlert size={14} /> : <ShieldCheck size={14} />}
+                  {updatingCompanyStatus
+                    ? 'Updating…'
+                    : companyDetails?.isActive
+                    ? 'Deactivate Company'
+                    : 'Activate Company'}
+                </button>
+              )}
+              {/* Delete company action intentionally disabled.
+              {canDeleteCompany && (
+                <button
+                  type="button"
+                  onClick={handleToggleCompanyStatus}
                   disabled={deletingCompany}
                   className={`px-3 py-1.5 text-xs font-semibold rounded-lg border inline-flex items-center gap-1.5 disabled:opacity-50 ${
                     companyDetails?.isActive !== false
@@ -719,6 +930,7 @@ const AdminCreateCompanyPage = () => {
                   {deletingCompany ? '…' : companyDetails?.isActive !== false ? 'Deactivate' : 'Activate'}
                 </button>
               )}
+              */}
             </div>
           )}
         </div>
@@ -855,6 +1067,9 @@ const AdminCreateCompanyPage = () => {
                   uploading={apLogoUploading}
                   inputId="apLogoFile"
                   hasFile={Boolean(apLogoFile)}
+                  onDiscardLocal={discardApLogoLocal}
+                  onClearStored={handleClearStoredApLogo}
+                  clearingStored={apLogoClearing}
                 />
                 <LogoSlot
                   title="Logo 2"
@@ -866,7 +1081,44 @@ const AdminCreateCompanyPage = () => {
                   uploading={companyLogoUploading}
                   inputId="companyLogoFile"
                   hasFile={Boolean(companyLogoFile)}
+                  onDiscardLocal={discardCompanyLogoLocal}
+                  onClearStored={handleClearStoredCompanyLogo}
+                  clearingStored={companyLogoClearing}
                 />
+              </div>
+
+              <div className="rounded-xl border border-gray-100 bg-gray-50/60 p-4 space-y-3">
+                <div>
+                  <p className="block text-sm font-medium text-gray-900">
+                    Show top-left logos on Term Loan + CC reports
+                  </p>
+                  <p className="mt-0.5 block text-xs text-gray-500">
+                    Requirements on Cover Page
+                  </p>
+                </div>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                  <select
+                    value={topLeftLogoSelection}
+                    onChange={(event) => setTopLeftLogoSelection(event.target.value)}
+                    disabled={topLeftLogosToggleSaving || isLoadingDetails}
+                    className="w-full sm:w-56 px-3 py-2 border border-gray-300 rounded-lg bg-white text-sm"
+                  >
+                    <option value="yes">Show Logo</option>
+                    <option value="no">Show Text</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={handleConfirmTopLeftLogosSetting}
+                    disabled={
+                      topLeftLogosToggleSaving ||
+                      isLoadingDetails ||
+                      (topLeftLogoSelection === (formData.showTopLeftLogosInTermLoanCc ? 'yes' : 'no'))
+                    }
+                    className="px-4 py-2 text-sm font-semibold rounded-lg bg-purple-600 text-white hover:bg-purple-700 disabled:opacity-50"
+                  >
+                    {topLeftLogosToggleSaving ? 'Saving…' : 'Confirm'}
+                  </button>
+                </div>
               </div>
             </section>
 

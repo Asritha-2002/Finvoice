@@ -79,7 +79,7 @@ const SaveDraftButton = ({ templateId, currentStep, currentFormData }) => {
       className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 mr-3 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
       type="button"
     >
-      {isSaving ? 'Saving…' : 'Save Draft'}
+      {isSaving ? 'Saving…' : 'Save & draft'}
     </button>
   );
 };

@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Button, Card, Loading } from '../components/common';
 import ClientLayout from '../components/layouts/ClientLayout';
+import AdminLayout from '../components/layouts/AdminLayout';
+import AgentLayout from '../components/layouts/AgentLayout';
 import {
   Trash2,
   Pencil,
@@ -24,10 +26,22 @@ import {
   selectDraftsLoading,
 } from '../store/slices/draftSlice';
 import { setFormData } from '../store/slices/reportSlice';
+import { useAuth } from '../hooks';
+import { generateHubLandingPath } from '../utils/routePaths';
+import { normalizeUserRole } from '../utils/normalizeUserRole';
+
+function layoutForDraftsRole(roleRaw) {
+  const r = normalizeUserRole(roleRaw);
+  if (r === 'admin' || r === 'company_admin') return AdminLayout;
+  if (r === 'agent') return AgentLayout;
+  return ClientLayout;
+}
 
 const DraftsPage = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const Layout = layoutForDraftsRole(user?.role);
   const drafts = useSelector(selectDrafts);
   const loading = useSelector(selectDraftsLoading);
 
@@ -131,16 +145,16 @@ const DraftsPage = () => {
 
   if (loading) {
     return (
-      <ClientLayout>
+      <Layout>
         <div className="min-h-[50vh] flex flex-col items-center justify-center gap-4 py-24">
           <Loading text="Loading your drafts…" />
         </div>
-      </ClientLayout>
+      </Layout>
     );
   }
 
   return (
-    <ClientLayout>
+    <Layout>
       <div className="min-h-[calc(100vh-8rem)] bg-gradient-to-b from-[#f8f7ff] via-white to-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
           {/* Page header */}
@@ -162,7 +176,7 @@ const DraftsPage = () => {
               className="shrink-0 !bg-purple-600 hover:!bg-purple-700 focus:!ring-purple-500 shadow-md shadow-purple-500/20 sm:min-w-[160px] rounded-xl"
               onClick={() => {
                 toast.success('Select a template to start a new draft.');
-                navigate('/dashboard');
+                navigate(generateHubLandingPath(user?.role));
               }}
             >
               <span className="inline-flex items-center gap-2">
@@ -384,7 +398,7 @@ const DraftsPage = () => {
           </div>
         </div>
       )}
-    </ClientLayout>
+    </Layout>
   );
 };
 

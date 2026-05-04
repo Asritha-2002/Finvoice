@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import api, { getAuthToken, setAuthToken } from '../../api/api';
-import { normalizeUserRole } from '../../utils/normalizeUserRole';
+import { normalizeRoleFromUser } from '../../utils/normalizeUserRole';
 
 /**
  * Auth Slice - User authentication state management
@@ -11,7 +11,7 @@ import { normalizeUserRole } from '../../utils/normalizeUserRole';
 // from before the refactor) still carrying `role: 'super_admin'`.
 const normalizeStoredRole = (user) => {
   if (!user || typeof user !== 'object') return user;
-  return { ...user, role: normalizeUserRole(user.role) };
+  return { ...user, role: normalizeRoleFromUser(user) };
 };
 
 // Load user from localStorage on init

@@ -47,7 +47,8 @@ const AdminCompaniesPage = () => {
   const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [successMessage, setSuccessMessage] = useState('');
-  const [togglingId, setTogglingId] = useState(null);
+  const [updatingStatusId, setUpdatingStatusId] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
 
@@ -75,10 +76,34 @@ const AdminCompaniesPage = () => {
     }
   }, [location.pathname, location.state, navigate]);
 
-  const handleToggleStatus = async (company) => {
-    const isActive = company.isActive !== false;
-    const action = isActive ? 'deactivate' : 'activate';
-    if (!window.confirm(`${isActive ? 'Deactivate' : 'Activate'} "${company.companyName || 'this company'}"?`)) return;
+  const handleToggleCompanyStatus = async (company) => {
+    const name = company.companyName || 'this company';
+    const nextIsActive = company.isActive === false;
+    const confirmed = window.confirm(
+      `${nextIsActive ? 'Activate' : 'Deactivate'} "${name}"?`
+    );
+    if (!confirmed) return;
+    try {
+      setUpdatingStatusId(company._id);
+      await companyAPI.updateCompanyStatus(company._id, nextIsActive);
+      toast.success(`Company ${nextIsActive ? 'activated' : 'deactivated'} successfully`);
+      setSuccessMessage('');
+      await fetchCompanies();
+    } catch (error) {
+      toast.error(error || 'Failed to update company status');
+    } finally {
+      setUpdatingStatusId(null);
+    }
+  };
+
+  const handleDeleteCompany = async (company) => {
+    const name = company.companyName || 'this company';
+    const confirmed = window.confirm(
+      `Delete "${name}"?\n\nUser accounts will NOT be removed — they are only unassigned from this company. 
+      Former company admins become regular users. Reports stay in the system but are no longer 
+      linked to this company.\n\nThis cannot be undone.`
+    );
+    if (!confirmed) return;
     try {
       setTogglingId(company._id);
       await companyAPI.toggleCompanyStatus(company._id);
@@ -312,13 +337,25 @@ const AdminCompaniesPage = () => {
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleToggleStatus(company)}
-                            disabled={togglingId === company._id}
+                            onClick={() => handleToggleCompanyStatus(company)}
+                            disabled={updatingStatusId === company._id}
                             className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg border disabled:opacity-50 ${
-                              company.isActive !== false
-                                ? 'border-orange-200 text-orange-700 hover:bg-orange-50'
-                                : 'border-green-200 text-green-700 hover:bg-green-50'
+                              company.isActive === false
+                                ? 'border-green-200 text-green-700 hover:bg-green-50'
+                                : 'border-red-200 text-red-700 hover:bg-red-50'
                             }`}
+                          >
+                            {updatingStatusId === company._id
+                              ? 'Updating…'
+                              : company.isActive === false
+                              ? 'Activate'
+                              : 'Deactivate'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteCompany(company)}
+                            disabled={deletingId === company._id}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg border border-red-200 text-red-700 hover:bg-red-50 disabled:opacity-50"
                           >
                             {company.isActive !== false ? <ToggleRight size={12} /> : <ToggleLeft size={12} />}
                             {togglingId === company._id ? '…' : company.isActive !== false ? 'Deactivate' : 'Activate'}

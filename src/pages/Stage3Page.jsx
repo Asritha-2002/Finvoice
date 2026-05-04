@@ -10,7 +10,7 @@ import { fetchReportById, uploadReportJson, selectCurrentReport } from '../store
 import { Button, Loading } from '../components/common';
 import toast from 'react-hot-toast';
 import { useAuth } from '../hooks';
-import { normalizeUserRole } from '../utils/normalizeUserRole';
+import { myReportsPathForRole } from '../utils/routePaths';
 
 const Stage3Page = () => {
   const navigate = useNavigate();
@@ -152,15 +152,7 @@ const Stage3Page = () => {
   };
 
   const handleGoBack = () => {
-    if (normalizeUserRole(user?.role) === 'company_admin') {
-      navigate('/company/reports');
-    } else if (normalizeUserRole(user?.role) === 'admin') {
-      navigate('/admin/reports');
-    } else if (normalizeUserRole(user?.role) === 'agent') {
-      navigate('/agent/reports');
-    } else {
-      navigate('/reports');
-    }
+    navigate(myReportsPathForRole(user?.role));
   };
 
   return (

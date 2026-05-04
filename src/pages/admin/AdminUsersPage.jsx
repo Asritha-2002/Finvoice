@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Search, Filter, MoreVertical, Edit2, Trash2, Eye, UserPlus } from 'lucide-react';
+import { Search, Filter, MoreVertical, Edit2, Eye, UserPlus } from 'lucide-react';
 import { AdminLayout } from '../../components/layouts';
 import api from '../../api/apiClient';
 import toast from 'react-hot-toast';
@@ -29,7 +29,7 @@ const AdminUsersPage = () => {
   const fetchUsers = async () => {
     try {
       setLoading(true);
-      const response = await api.get('/users');
+      const response = await api.get('/users?includeInactive=true');
       setUsers(response.data?.data || []);
     } catch (error) {
       console.error('Error fetching users:', error);
@@ -58,16 +58,18 @@ const AdminUsersPage = () => {
 
     // Status filter
     if (statusFilter !== 'all') {
-      filtered = filtered.filter(user => user.status === statusFilter);
+      filtered = filtered.filter((user) =>
+        statusFilter === 'active' ? isUserActive(user) : !isUserActive(user)
+      );
     }
 
     setFilteredUsers(filtered);
   };
 
-  const handleStatusChange = async (userId, newStatus) => {
+  const handleStatusChange = async (userId, isActive) => {
     try {
-      await api.patch(`/users/${userId}`, { status: newStatus });
-      toast.success(`User status updated to ${newStatus}`);
+      await api.patch(`/users/${userId}`, { is_active: isActive });
+      toast.success(`User ${isActive ? 'activated' : 'deactivated'} successfully`);
       fetchUsers();
     } catch (error) {
       toast.error('Failed to update user status');
@@ -82,19 +84,6 @@ const AdminUsersPage = () => {
       fetchUsers();
     } catch (error) {
       toast.error('Failed to update user role');
-    }
-    setActionMenu(null);
-  };
-
-  const handleDeleteUser = async (userId) => {
-    if (window.confirm('Are you sure you want to delete this user?')) {
-      try {
-        await api.delete(`/users/${userId}`);
-        toast.success('User deleted successfully');
-        fetchUsers();
-      } catch (error) {
-        toast.error('Failed to delete user');
-      }
     }
     setActionMenu(null);
   };
@@ -125,6 +114,11 @@ const AdminUsersPage = () => {
     setActionMenu(null);
   };
 
+  const isUserActive = (user) => {
+    if (typeof user?.is_active === 'boolean') return user.is_active;
+    return String(user?.status || '').toLowerCase() !== 'inactive';
+  };
+
   const getRoleBadgeColor = (role) => {
     switch (role) {
       case 'admin':
@@ -138,17 +132,8 @@ const AdminUsersPage = () => {
     }
   };
 
-  const getStatusBadgeColor = (status) => {
-    switch (status) {
-      case 'active':
-        return 'bg-green-100 text-green-800';
-      case 'inactive':
-        return 'bg-gray-100 text-gray-800';
-      case 'suspended':
-        return 'bg-red-100 text-red-800';
-      default:
-        return 'bg-gray-100 text-gray-800';
-    }
+  const getStatusBadgeColor = (isActive) => {
+    return isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
   };
 
   if (loading) {
@@ -216,7 +201,6 @@ const AdminUsersPage = () => {
               <option value="all">All Status</option>
               <option value="active">Active</option>
               <option value="inactive">Inactive</option>
-              <option value="suspended">Suspended</option>
             </select>
           </div>
 
@@ -278,8 +262,8 @@ const AdminUsersPage = () => {
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusBadgeColor(user.status)}`}>
-                      {user.status?.toUpperCase() || 'ACTIVE'}
+                    <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusBadgeColor(isUserActive(user))}`}>
+                      {isUserActive(user) ? 'ACTIVE' : 'INACTIVE'}
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -321,18 +305,20 @@ const AdminUsersPage = () => {
                             {user.role === 'agent' ? 'Demote to User' : 'Promote to channel partner'}
                           </button>
                           <button
-                            onClick={() => handleStatusChange(user._id, user.status === 'active' ? 'suspended' : 'active')}
+                            onClick={() => handleStatusChange(user._id, !isUserActive(user))}
                             className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                           >
                             <Edit2 size={16} className="mr-2" /> 
-                            {user.status === 'active' ? 'Suspend User' : 'Activate User'}
+                            {isUserActive(user) ? 'Deactivate User' : 'Activate User'}
                           </button>
+                          {/* Delete action intentionally disabled.
                           <button
                             onClick={() => handleDeleteUser(user._id)}
                             className="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-gray-100"
                           >
-                            <Trash2 size={16} className="mr-2" /> Delete User
+                            Delete User
                           </button>
+                          */}
                         </div>
                       </div>
                     )}
@@ -383,7 +369,7 @@ const AdminUsersPage = () => {
                   </div>
                   <div>
                     <p className="text-sm text-gray-500">Status</p>
-                    <p className="font-medium">{selectedUser.status?.toUpperCase()}</p>
+                    <p className="font-medium">{isUserActive(selectedUser) ? 'ACTIVE' : 'INACTIVE'}</p>
                   </div>
                   <div>
                     <p className="text-sm text-gray-500">Mobile</p>

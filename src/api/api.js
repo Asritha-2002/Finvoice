@@ -337,11 +337,17 @@ export const reportAPI = {
   // Apply form data to template
   applyFormData: async (templateId, formData) => {
     try {
+      // #region agent log
+      fetch('http://127.0.0.1:7384/ingest/fee4a383-4f25-45c3-bb64-8d6d21b935e9',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'92ac45'},body:JSON.stringify({sessionId:'92ac45',runId:'pre-fix',hypothesisId:'H1-H2',location:'api.js:reportAPI.applyFormData:pre',message:'Calling backend apply-form',data:{templateId:String(templateId||''),formDataKeysCount:formData&&typeof formData==='object'?Object.keys(formData).length:null,hasApLogoUrl:!!(formData?.apLogoUrl||formData?.apLogoDisplayUrl),hasCompanyLogoUrl:!!(formData?.companyLogoUrl||formData?.companyLogoDisplayUrl)},timestamp:Date.now()})}).catch(()=>{});
+      // #endregion
       const response = await apiClient.post(
         `/reports/templates/${templateId}/apply-form`,
         { formData },
         { timeout: REPORT_HEAVY_TIMEOUT }
       );
+      // #region agent log
+      fetch('http://127.0.0.1:7384/ingest/fee4a383-4f25-45c3-bb64-8d6d21b935e9',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'92ac45'},body:JSON.stringify({sessionId:'92ac45',runId:'pre-fix',hypothesisId:'H3',location:'api.js:reportAPI.applyFormData:post',message:'Backend apply-form returned',data:{templateId:String(templateId||''),success:!!response?.data?.success,hasData:!!response?.data?.data,hasHtmlContent:!!response?.data?.data?.htmlContent,htmlContentLength:response?.data?.data?.htmlContent?response.data.data.htmlContent.length:null},timestamp:Date.now()})}).catch(()=>{});
+      // #endregion
       return response.data;
     } catch (error) {
       throw error.response?.data || error;

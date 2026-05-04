@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import {
   DocumentTextIcon,
-  CurrencyDollarIcon,
+  CurrencyRupeeIcon,
   CalendarIcon,
   ChartBarIcon,
   BuildingOfficeIcon,
@@ -75,6 +75,31 @@ const getAssetSections = (tenure) => {
 
 // Default for initialization
 const ASSET_SECTIONS = ASSET_SECTIONS_DEFAULT;
+const PAN_REGEX = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+const LEGACY_SERVICE_WITH_STOCK_LABEL = 'Service Sector (With stock)';
+
+const normalizeGeneralInformation = (generalInfo = {}) => {
+  const normalized = { ...generalInfo };
+  const firmPan = String(normalized.i18 || '').trim().toUpperCase();
+  const educationOrLegacyPan = String(normalized.i19 || '').trim().toUpperCase();
+
+  // Backward compatibility for previously saved drafts where:
+  // i18 held "Type of Entity" (e.g. "New"), i19 held PAN, i20 held Education.
+  if (firmPan && !PAN_REGEX.test(firmPan) && PAN_REGEX.test(educationOrLegacyPan)) {
+    normalized.i18 = educationOrLegacyPan;
+    if (normalized.i20) {
+      normalized.i19 = normalized.i20;
+    } else {
+      normalized.i19 = '';
+    }
+  }
+
+  if (normalized.i14 === LEGACY_SERVICE_WITH_STOCK_LABEL) {
+    normalized.i14 = 'service sector with stock';
+  }
+
+  return normalized;
+};
 
 const FRTermLoanWithStockForm = ({
   onSubmit,
@@ -83,7 +108,9 @@ const FRTermLoanWithStockForm = ({
   reportId = null,
   isProcessing = false,
   onFormDataChange = null,
-  templateId = null
+  templateId = null,
+  presetSector = null,
+  lockSector = false,
 }) => {
   const defaultFormData = {
     'General Information': {
@@ -228,9 +255,25 @@ const FRTermLoanWithStockForm = ({
           }
         }
       }
+      if (merged['General Information']) {
+        merged['General Information'] = normalizeGeneralInformation(merged['General Information']);
+      }
+      if (presetSector) {
+        merged['General Information'] = {
+          ...(merged['General Information'] || {}),
+          i14: presetSector,
+        };
+      }
       return merged;
     }
-    return defaultFormData;
+    const base = {
+      ...defaultFormData,
+      'General Information': { ...defaultFormData['General Information'] },
+    };
+    if (presetSector) {
+      base['General Information'].i14 = presetSector;
+    }
+    return base;
   });
 
   const [currentStep, setCurrentStep] = useState(0);
@@ -281,7 +324,7 @@ const FRTermLoanWithStockForm = ({
     { key: 'term', title: 'Means of Finance details', icon: CreditCardIcon },
     { key: 'assets', title: 'Schedule for Assets', icon: BuildingOfficeIcon },
     { key: 'employment', title: 'Expected Employment Generation', icon: ChartBarIcon },
-    { key: 'expenses', title: 'Schedule for Indirect Expenses (Per Month)', icon: CurrencyDollarIcon },
+    { key: 'expenses', title: 'Schedule for Indirect Expenses (Per Month)', icon: CurrencyRupeeIcon },
     { key: 'prepared_by', title: 'Prepared By', icon: BuildingOfficeIcon }
   ];
 
@@ -597,6 +640,13 @@ const FRTermLoanWithStockForm = ({
   }, [formData, currentStep, sections, visitedAssetCategories, categoriesWithItems, loanPercentages, validateGeneralInformation, validateMeansOfFinance]);
 
   const handleFieldChange = useCallback((sectionTitle, fieldId, value) => {
+    if (
+      lockSector &&
+      sectionTitle === 'General Information' &&
+      fieldId === 'i14'
+    ) {
+      return;
+    }
     const normalizedValue =
       sectionTitle === 'General Information' && (fieldId === 'i11' || fieldId === 'i18')
         ? String(value || '').toUpperCase()
@@ -639,7 +689,13 @@ const FRTermLoanWithStockForm = ({
         }
       }
     }
-  }, [generalInfoErrors, meansOfFinanceErrors, validateGeneralInformation, validateMeansOfFinance]);
+  }, [
+    generalInfoErrors,
+    meansOfFinanceErrors,
+    validateGeneralInformation,
+    validateMeansOfFinance,
+    lockSector,
+  ]);
 
   const handleAssetChange = useCallback((assetKey, value) => {
     setFormData(prev => ({
@@ -871,11 +927,11 @@ const FRTermLoanWithStockForm = ({
         'i15': 'Manufacturing of Goods',
         'i16': '17-3-47,thadepalli center, Vijayawada',
         'i17': 'Praveen Kumar',
-        'i18': 'New',
-        'i19': 'ABCDE1234F',
-        'i20': 'Graduate',
-        'i21': 'PMEGP',
-        'i22': 'OC',
+        'i18': 'ABCDE1234F',
+        'i19': 'Graduate',
+        'i20': 'PMEGP',
+        'i21': 'OC',
+        'i22': '',
         'i23': 'Urban(Other than Panchayat)'
       },
       'Prepared By': {
@@ -1325,14 +1381,15 @@ const FRTermLoanWithStockForm = ({
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">Sector</label>
               <select
-                className="w-full p-2 border border-gray-300 rounded-md"
+                className={`w-full p-2 border border-gray-300 rounded-md ${lockSector ? 'bg-gray-100 text-gray-700 cursor-not-allowed' : ''}`}
+                disabled={lockSector}
                 value={formData['General Information']['i14']}
                 onChange={(e) => handleFieldChange('General Information', 'i14', e.target.value)}
               >
                 <option value="">Select Sector</option>
                 <option value="Manufacturing sector">Manufacturing sector</option>
-                <option value="Service Sector (With stock)">Service Sector (With stock)</option>
-                <option value="Service sector (Without stock)">Trading sector</option>
+                <option value="service sector with stock">service sector with stock</option>
+                <option value="Trading sector">Trading sector</option>
               </select>
             </div>
             <div className="space-y-2">
@@ -1404,6 +1461,7 @@ const FRTermLoanWithStockForm = ({
                 <option value="PMMSY">PMMSY</option>
                 <option value="Startup India">Startup India</option>
                    <option value="CMEGP">CMEGP</option>
+                   <option value="CMPE">CMPE</option>
                 <option value="Other MSME">Other MSME</option>
               </select>
             </div>

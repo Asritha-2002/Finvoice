@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   DocumentTextIcon,
-  CurrencyDollarIcon,
+  CurrencyRupeeIcon,
   CalendarIcon,
   ChartBarIcon,
   BuildingOfficeIcon,
@@ -227,6 +227,8 @@ const EXPENSE_INCREMENT_REVERSE_MAP = Object.entries(EXPENSE_INCREMENT_MAP).redu
   return acc;
 }, {});
 
+const LEGACY_SERVICE_WITHOUT_STOCK_LABEL = 'Service Sector (Without stock)';
+
 const FRTermLoanForm = ({
   onSubmit,
   initialData = {},
@@ -234,7 +236,9 @@ const FRTermLoanForm = ({
   reportId = null,
   isProcessing = false,
   onFormDataChange = null,
-  templateId = null
+  templateId = null,
+  presetSector = null,
+  lockSector = false,
 }) => {
   const defaultFormData = {
     'General Information': {},
@@ -327,6 +331,15 @@ const FRTermLoanForm = ({
   };
 
   const [formData, setFormData] = useState(() => {
+    const canonicalizeServiceWithoutStock = (gi) => {
+      if (!gi || typeof gi !== 'object') return gi;
+      const next = { ...gi };
+      if (next.i14 === LEGACY_SERVICE_WITHOUT_STOCK_LABEL) {
+        next.i14 = 'service sector without stock';
+      }
+      return next;
+    };
+
     if (initialData && Object.keys(initialData).length > 0) {
       // Merge initialData with default structure
       const merged = { ...defaultFormData };
@@ -339,9 +352,25 @@ const FRTermLoanForm = ({
           }
         }
       }
+      if (merged['General Information']) {
+        merged['General Information'] = canonicalizeServiceWithoutStock(merged['General Information']);
+      }
+      if (presetSector) {
+        merged['General Information'] = {
+          ...(merged['General Information'] || {}),
+          i14: presetSector,
+        };
+      }
       return merged;
     }
-    return defaultFormData;
+    const base = {
+      ...defaultFormData,
+      'General Information': { ...(defaultFormData['General Information'] || {}) },
+    };
+    if (presetSector) {
+      base['General Information'].i14 = presetSector;
+    }
+    return base;
   });
 
   const [currentStep, setCurrentStep] = useState(0);
@@ -409,7 +438,7 @@ const FRTermLoanForm = ({
     { key: 'term', title: 'Means of Finance details', icon: CreditCardIcon },
     { key: 'assets', title: 'Schedule for Assets', icon: BuildingOfficeIcon },
     { key: 'employment', title: 'Expected Employment Generation', icon: ChartBarIcon },
-    { key: 'expenses', title: 'Schedule for Indirect Expenses (Per Month)', icon: CurrencyDollarIcon },
+    { key: 'expenses', title: 'Schedule for Indirect Expenses (Per Month)', icon: CurrencyRupeeIcon },
     { key: 'prepared_by', title: 'Prepared By', icon: BuildingOfficeIcon }
   ];
 
@@ -643,6 +672,13 @@ const FRTermLoanForm = ({
   }, [canProceed, currentStep, formData, sections]);
 
   const handleFieldChange = useCallback((sectionTitle, fieldId, value) => {
+    if (
+      lockSector &&
+      sectionTitle === 'General Information' &&
+      fieldId === 'i14'
+    ) {
+      return;
+    }
     const normalizedValue =
       sectionTitle === 'General Information' && (fieldId === 'i11' || fieldId === 'i18')
         ? String(value || '').toUpperCase()
@@ -693,7 +729,7 @@ const FRTermLoanForm = ({
       });
       setLiveTenure(parsedTenure);
     }
-  }, [liveTenure]);
+  }, [liveTenure, lockSector]);
 
   const handleAssetChange = useCallback((assetKey, value) => {
     setFormData(prev => ({
@@ -984,7 +1020,7 @@ const FRTermLoanForm = ({
         'i11': 'DEF789012',
         'i12': 35,
         'i13': 'Male',
-        'i14': 'Trading sector',
+        'i14': presetSector && lockSector ? presetSector : 'Trading sector',
         'i15': 'IT Consulting Services',
         'i16': '17-3-47,thadepalli center, Vijayawada',
         'i17': 'PARVEZ ALI NARAYANA Solutions',
@@ -1118,7 +1154,7 @@ const FRTermLoanForm = ({
         }
       }
     });
-  }, []);
+  }, [presetSector, lockSector]);
 
   const renderGeneralInformation = () => (
     <div className="space-y-6">
@@ -1224,12 +1260,13 @@ const FRTermLoanForm = ({
           <select
             value={(formData['General Information'] && formData['General Information']['i14']) || ''}
             onChange={(e) => handleFieldChange('General Information', 'i14', e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 bg-white"
+            disabled={lockSector}
+            className={`w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-300 ${lockSector ? 'bg-gray-100 text-gray-700 cursor-not-allowed' : 'bg-white'}`}
           >
             <option value="">Select Sector</option>
             <option value="Manufacturing sector">Manufacturing sector</option>
             {/* <option value="Service Sector (With stock)">Service Sector (With stock)</option> */}
-            <option value="Service Sector (Without stock)">Service Sector (Without stock)</option>
+            <option value="service sector without stock">service sector without stock</option>
             <option value="Trading sector">Trading sector</option>
           </select>
         </div>
@@ -1318,6 +1355,7 @@ const FRTermLoanForm = ({
           <option value="Startup India">Startup India</option>
           <option value="NLM scheme">NLM scheme</option>
            <option value="CMEGP">CMEGP</option>
+           <option value="CMPE">CMPE</option>
           <option value="Other MSME">Other MSME</option>
         </select>
         </div>

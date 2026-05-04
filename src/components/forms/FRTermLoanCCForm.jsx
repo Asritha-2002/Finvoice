@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   DocumentTextIcon,
-  CurrencyDollarIcon,
+  CurrencyRupeeIcon,
   CalendarIcon,
   ChartBarIcon,
   BuildingOfficeIcon,
@@ -232,6 +232,7 @@ const getIndirectExpensesData = (tenure) => {
 const INDIRECT_EXPENSES_DATA = INDIRECT_EXPENSES_DATA_DEFAULT;
 
 const DEFAULT_INITIAL_DATA = {};
+const LEGACY_SERVICE_WITH_STOCK_LABEL = 'Service Sector (With stock)';
 
 const EXPENSE_INCREMENT_MAP = {
   'Administrative & Office Expenses': 'h72',
@@ -248,6 +249,14 @@ const EXPENSE_INCREMENT_REVERSE_MAP = Object.entries(EXPENSE_INCREMENT_MAP).redu
   return acc;
 }, {});
 
+const normalizeSectorValue = (generalInfo = {}) => {
+  const normalized = { ...generalInfo };
+  if (normalized.i14 === LEGACY_SERVICE_WITH_STOCK_LABEL) {
+    normalized.i14 = 'service sector with stock';
+  }
+  return normalized;
+};
+
 const FRTermLoanCCForm = ({
   onSubmit,
   initialData = DEFAULT_INITIAL_DATA,
@@ -255,7 +264,9 @@ const FRTermLoanCCForm = ({
   reportId = null,
   isProcessing = false,
   onFormDataChange = null,
-  templateId = null
+  templateId = null,
+  presetSector = null,
+  lockSector = false,
 }) => {
   // Extract initial tenure from initialData if available (for initial render)
   const initialTenure = initialData?.['Means of Finance details']?.i47 !== undefined
@@ -272,7 +283,7 @@ const FRTermLoanCCForm = ({
   const defaultFormData = useMemo(() => ({
     'General Information': {
       'i7': '', 'i8': '', 'i9': '', 'i10': '', 'i11': '', 'i12': '', 'i13': '',
-      'i14': '', 'i15': '', 'i16': '', 'i17': '', 'i18': '', 'i19': '', 'i20': '',
+      'i14': 'service sector without stock', 'i15': '', 'i16': '', 'i17': '', 'i18': '', 'i19': '', 'i20': '',
       'i21': '', 'i22': '', 'i23': ''
     },
     'Prepared By': {
@@ -318,6 +329,13 @@ const FRTermLoanCCForm = ({
       mergedData['Schedule for Indirect Expenses'] = {
         ...initialIndirect,
         ...initialData['Schedule for Indirect Expenses']
+      };
+    }
+    mergedData['General Information'] = normalizeSectorValue(mergedData['General Information']);
+    if (presetSector) {
+      mergedData['General Information'] = {
+        ...(mergedData['General Information'] || {}),
+        i14: presetSector,
       };
     }
     return mergedData;
@@ -432,6 +450,13 @@ const FRTermLoanCCForm = ({
         if (initialData['Schedule for Indirect Expenses']) {
           newData['Schedule for Indirect Expenses'] = initialData['Schedule for Indirect Expenses'];
         }
+        newData['General Information'] = normalizeSectorValue(newData['General Information']);
+        if (presetSector && lockSector) {
+          newData['General Information'] = {
+            ...(newData['General Information'] || {}),
+            i14: presetSector,
+          };
+        }
         return newData;
       });
 
@@ -440,7 +465,7 @@ const FRTermLoanCCForm = ({
         setLoanPercentages(initialData['Asset Loan Percentages']);
       }
     }
-  }, [initialData]);
+  }, [initialData, presetSector, lockSector]);
 
   // Track previous tenure to detect when it crosses the threshold
   const prevTenureRef = useRef(liveTenure);
@@ -519,6 +544,9 @@ const FRTermLoanCCForm = ({
   }, [liveTenure]);
 
   const handleInputChange = (section, field, value) => {
+    if (lockSector && section === 'General Information' && field === 'i14') {
+      return;
+    }
     const normalizedValue =
       section === 'General Information' && (field === 'i11' || field === 'i18')
         ? String(value || '').toUpperCase()
@@ -939,7 +967,7 @@ const FRTermLoanCCForm = ({
     onSubmit(payload);
   };
 
-  const renderInput = (section, field, label, type = 'text', options = null, suffix = null, infoTooltip = null) => {
+  const renderInput = (section, field, label, type = 'text', options = null, suffix = null, infoTooltip = null, includeSelectOption = true, disabled = false) => {
     const fieldError = section === 'General Information'
       ? generalInfoErrors[field]
       : section === 'Means of Finance details'
@@ -965,9 +993,10 @@ const FRTermLoanCCForm = ({
           <select
             value={formData[section]?.[field] || ''}
             onChange={(e) => handleInputChange(section, field, e.target.value)}
-            className={`w-full p-2 border rounded-md ${fieldError ? 'border-red-500' : 'border-gray-300'}`}
+            disabled={disabled}
+            className={`w-full p-2 border rounded-md disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed ${fieldError ? 'border-red-500' : 'border-gray-300'}`}
           >
-            <option value="">Select {label}</option>
+            {includeSelectOption && <option value="">Select {label}</option>}
             {options.map(opt => (
               <option key={opt} value={opt}>{opt}</option>
             ))}
@@ -979,7 +1008,8 @@ const FRTermLoanCCForm = ({
               value={formData[section]?.[field] || ''}
               onChange={(e) => handleInputChange(section, field, e.target.value)}
               onWheel={(e) => e.target.type === 'number' && e.target.blur()}
-              className={`w-full p-2 border rounded-md ${fieldError ? 'border-red-500' : 'border-gray-300'} ${suffix ? 'pr-8' : ''}`}
+              disabled={disabled}
+              className={`w-full p-2 border rounded-md disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed ${fieldError ? 'border-red-500' : 'border-gray-300'} ${suffix ? 'pr-8' : ''}`}
             />
             {suffix && (
               <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">{suffix}</span>
@@ -1017,9 +1047,9 @@ const FRTermLoanCCForm = ({
 
   const sections = [
     { key: 'general', title: 'General Information', icon: BuildingOfficeIcon },
-    { key: 'term', title: 'Means of Finance details', icon: CurrencyDollarIcon },
+    { key: 'term', title: 'Means of Finance details', icon: CurrencyRupeeIcon },
     { key: 'assets', title: 'cost of the project', icon: BuildingOfficeIcon },
-    { key: 'cost', title: 'working capital requirement', icon: CurrencyDollarIcon },
+    { key: 'cost', title: 'working capital requirement', icon: CurrencyRupeeIcon },
     { key: 'employment', title: 'Expected Employment Generation', icon: DocumentTextIcon },
     { key: 'expenses', title: 'Schedule for Indirect Expenses (Per Month)', icon: ChartBarIcon },
     { key: 'prepared_by', title: 'Prepared By', icon: BuildingOfficeIcon }
@@ -1388,7 +1418,7 @@ const FRTermLoanCCForm = ({
         'i7': 'Sole Proprietorship', 'i8': 'Pratap', 'i9': '9876543210', 'i10': '123456789012',
         'bank_name': 'ICICI Bank', 'branch_name': 'Industrial Branch',
         'i11': 'ABCDE1234F', 'i12': '35', 'i13': 'Male',
-        'i14': 'Manufacturing sector', 'i15': 'Textile Manufacturing', 'i16': '17-3-47,thadepalli center, Vijayawada', 'i17': 'Pratap', 'i18': 'ABCDE1234F', 'i19': 'Graduate', 'i20': 'PMEGP',
+        'i14': presetSector && lockSector ? presetSector : 'service sector without stock', 'i15': 'Textile Manufacturing', 'i16': '17-3-47,thadepalli center, Vijayawada', 'i17': 'Pratap', 'i18': 'ABCDE1234F', 'i19': 'Graduate', 'i20': 'PMEGP',
         'i21': 'OC', 'i22': 'Urban(Other than Panchayat)', 'i23': ''
       },
       'Expected Employment Generation': {
@@ -1513,19 +1543,29 @@ const FRTermLoanCCForm = ({
             )}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {renderInput('General Information', 'i7', 'Status of Concern', 'text', ['Sole Proprietorship', 'Partnership Firm', 'Private limited Company', 'LLP', 'Society', 'Trust', 'Federation'])}
-              {renderInput('General Information', 'i8', 'Name of Authorised Person')}
+              {renderInput('General Information', 'i8', 'Name of Authorised person')}
               {renderInput('General Information', 'i9', 'Mobile Number')}
               {renderInput('General Information', 'i10', 'Aadhar number (Optional)')}
               {renderInput('General Information', 'i11', 'PAN (Optional)')}
               {renderInput('General Information', 'i12', 'Age')}
               {renderInput('General Information', 'i13', 'Gender', 'text', ['Male', 'Female', 'Others'])}
-              {renderInput('General Information', 'i14', 'Sector', 'text', ['Manufacturing sector', 'Service Sector (With stock)', 'Trading sector','Service Sector (Without stock)'])}
+              {renderInput(
+                'General Information',
+                'i14',
+                'Sector',
+                'text',
+                ['Manufacturing sector', 'service sector with stock', 'Trading sector', 'service sector without stock'],
+                null,
+                null,
+                false,
+                lockSector
+              )}
               {renderInput('General Information', 'i15', 'Nature of Business')}
               {renderInput('General Information', 'i16', 'Address of office/Factory')}
               {renderInput('General Information', 'i17', 'Name of firm/Company (Optional)')}
               {renderInput('General Information', 'i18', 'PAN of firm/Company (Optional)')}
               {renderInput('General Information', 'i19', 'Education Qualification', 'text', ['Below 8th', 'Above 8th', 'SSC 10th', 'intermediate +2', 'Graduate', 'Post Graduate'])}
-              {renderInput('General Information', 'i20', 'Project covered under which Scheme', 'text', ['AP IDP 4.0', 'Industrial park Land Allotment', 'PMEGP', 'Mudra', 'PMFME', 'PMMSY', 'Startup India', 'Other MSME', 'NLM scheme','CMEGP'])}
+              {renderInput('General Information', 'i20', 'Project covered under which Scheme', 'text', ['AP IDP 4.0', 'Industrial park Land Allotment', 'PMEGP', 'Mudra', 'PMFME', 'PMMSY', 'Startup India', 'Other MSME', 'NLM scheme','CMEGP', 'CMPE'])}
               {renderInput('General Information', 'i21', 'Caste', 'text', ['OC', 'SC', 'ST', 'BC', 'Minority'])}
               {renderInput('General Information', 'i22', 'Unit location', 'text', ['Rural(Panchayat)', 'Urban(Other than Panchayat)'])}
             </div>
@@ -1597,10 +1637,10 @@ const FRTermLoanCCForm = ({
         return (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {renderInput('Cost of Project details', 'i40', 'Working capital Requirement(Lac)', 'number')}
-            {renderInput('Cost of Project details', 'k40', 'Loan Percentage for Working Capital (%)', 'number')}
+            {renderInput('Cost of Project details', 'k40', 'Loan ContributionPercentage (%)', 'number')}
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">Working Capital Loan Amount (Calculated)</label>
+              <label className="block text-sm font-medium text-gray-700">Working Capital Loan Amount (Auto Calculated)</label>
               <div className="relative">
                 <input
                   type="text"
@@ -2071,16 +2111,18 @@ const FRTermLoanCCForm = ({
 
       <div className="bg-white rounded-xl shadow-soft p-6 max-w-7xl mx-auto">
         <div className="mb-6 flex justify-between items-start">
-          <div>
-            <h1 style={{ fontFamily: 'Manrope, sans-serif' }} className="text-2xl font-bold text-gray-900 mb-2">
-              Term Loan + CC Loan
-            </h1>
-            <p className="text-gray-600 text-sm">Term Loan + CC Loan</p>
-          </div>
+          {/* Kept for future reuse on this template page:
+              <div>
+                <h1 style={{ fontFamily: 'Manrope, sans-serif' }} className="text-2xl font-bold text-gray-900 mb-2">
+                  Term Loan + CC Loan
+                </h1>
+                <p className="text-gray-600 text-sm">Term Loan + CC Loan</p>
+              </div>
+          */}
           <button
             type="button"
             onClick={handleFillTestData}
-            className="px-3 py-1.5 text-xs font-medium text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+            className="ml-auto px-3 py-1.5 text-xs font-medium text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
           >
             Fill Test Data
           </button>

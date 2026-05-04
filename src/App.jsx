@@ -718,18 +718,9 @@ function App() {
         <Route
           path="/admin/companies/:companyId"
           element={
-            <AdminOnlyRoute>
+            <AdminOrCompanyAdminRoute>
               <AdminCreateCompanyPage />
-            </AdminOnlyRoute>
-          }
-        />
-        {/* Company admin manages their own company here — no :companyId in URL */}
-        <Route
-          path="/company/profile"
-          element={
-            <CompanyAdminRoute>
-              <AdminCreateCompanyPage />
-            </CompanyAdminRoute>
+            </AdminOrCompanyAdminRoute>
           }
         />
 

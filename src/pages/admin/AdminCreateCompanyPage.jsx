@@ -25,7 +25,8 @@ import {
   UserCog,
   UserPlus,
   RefreshCw,
-  ExternalLink
+  ExternalLink,
+  Trash2
 } from 'lucide-react';
 
 const initialFormState = {
@@ -203,9 +204,19 @@ const AdminCreateCompanyPage = () => {
   const normalizedRole = normalizeUserRole(user?.role);
   const isPlatformAdmin = normalizedRole === 'admin';
   const isCompanyAdmin = normalizedRole === 'company_admin';
-  // Company admin lands here via /company/profile (no URL param) — use their own companyId.
-  // Platform admin lands via /admin/companies/:companyId — use the URL param.
-  const companyId = urlCompanyId || (isCompanyAdmin && user?.companyId ? String(user.companyId) : undefined);
+  // Platform admin: /admin/companies/:companyId. Company admin: same path with their org id (sidebar).
+  const resolvedUserCompanyId = companyAPI.normalizeCompanyId(
+    user?.companyId?._id ||
+      user?.companyId?.id ||
+      user?.companyId?.$oid ||
+      user?.company?._id ||
+      user?.company?.id ||
+      user?.company_id ||
+      (typeof user?.companyId === 'string' || typeof user?.companyId === 'number' ? user.companyId : '')
+  );
+  const companyId =
+    urlCompanyId ||
+    (isCompanyAdmin && resolvedUserCompanyId ? resolvedUserCompanyId : undefined);
   const isDetailsPage = Boolean(companyId);
   /** Company admins may add/remove fellow company admins for their org (API-scoped to their company). */
   const canManageCompanyAdmins = isPlatformAdmin || isCompanyAdmin;

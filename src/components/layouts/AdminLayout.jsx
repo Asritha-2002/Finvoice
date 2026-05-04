@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { normalizeUserRole } from '../../utils/normalizeUserRole';
+import { companyAPI } from '../../api/endpoints';
 
 const AdminLayout = ({ children, hideSidebar = false }) => {
   const navigate = useNavigate();
@@ -49,6 +50,16 @@ const AdminLayout = ({ children, hideSidebar = false }) => {
   const role = normalizeUserRole(user?.role);
 
   const navItems = useMemo(() => {
+    const companyIdForRoutes = companyAPI.normalizeCompanyId(
+      user?.companyId?._id ||
+        user?.companyId?.id ||
+        user?.companyId?.$oid ||
+        user?.company?._id ||
+        user?.company?.id ||
+        user?.company_id ||
+        (typeof user?.companyId === 'string' || typeof user?.companyId === 'number' ? user.companyId : '')
+    );
+
     const items = [
       { to: role === 'company_admin' ? '/company/dashboard' : '/admin/dashboard', icon: LayoutDashboard, label: role === 'company_admin' ? 'Company Dashboard' : 'Admin Dashboard' },
       { to: role === 'company_admin' ? '/company/generate' : '/admin/generate', icon: Zap, label: 'Generate Reports' },
@@ -67,14 +78,17 @@ const AdminLayout = ({ children, hideSidebar = false }) => {
       });
     }
 
-    // Company admins: group company-scoped tools (profile/logos, users, reports).
+    // Company admins: org settings (logos, users) live under /admin/companies/:id — not /company/profile (personal account).
     if (role === 'company_admin') {
       items.push({ type: 'section', key: 'company-nav-section', label: 'Your company' });
-      items.push({
-        to: '/company/profile',
-        icon: Building2,
-        label: 'Company Profile'
-      });
+      if (companyIdForRoutes) {
+        items.push({
+          to: `/admin/companies/${companyIdForRoutes}`,
+          icon: Building2,
+          label: 'Company Profile',
+          title: 'Company logos, details, and users',
+        });
+      }
       items.push({
         to: '/company/credits',
         icon: Gift,
@@ -108,7 +122,7 @@ const AdminLayout = ({ children, hideSidebar = false }) => {
       label: 'Profile'
     });
     return items;
-  }, [role, user?.companyId]);
+  }, [role, user]);
 
   return (
     <div className="min-h-screen bg-gray-50 font-['Inter']">
@@ -199,6 +213,7 @@ const AdminLayout = ({ children, hideSidebar = false }) => {
                   <li key={item.to}>
                     <NavLink
                       to={item.to}
+                      title={item.title}
                       className={({ isActive }) =>
                         `flex items-center px-3 py-2.5 rounded-lg transition-colors ${
                           isActive
@@ -267,6 +282,7 @@ const AdminLayout = ({ children, hideSidebar = false }) => {
                       <li key={item.to}>
                         <NavLink
                           to={item.to}
+                          title={item.title}
                           onClick={() => setMobileMenuOpen(false)}
                           className={({ isActive }) =>
                             `flex items-center px-3 py-2.5 rounded-lg transition-colors ${

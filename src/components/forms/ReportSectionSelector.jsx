@@ -604,11 +604,16 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
               const aadhar = getS1('General Information', 'i10') || stage1.aadharNo || '';
               const address = getS1('General Information', 'i16') || stage1.address || '';
               const edu = getS1('General Information', 'i19') || stage1.education || '';
-              
+              const ageRaw = getS1('General Information', 'i12') ?? stage1.age ?? '';
+              const age =
+                ageRaw !== undefined && ageRaw !== null && String(ageRaw).trim() !== ''
+                  ? String(ageRaw).trim()
+                  : '';
+
               if (!autoMapped[section.id]) autoMapped[section.id] = {};
               autoMapped[section.id]['promoters'] = [{
                  name, caste, pan_number: pan, aadhar_number: aadhar, address, education: edu,
-                 designation: "Proprietor", share_ratio: "100%", age: "", experience: ""
+                 designation: "Proprietor", share_ratio: "100%", age, experience: ""
               }];
               // We do not hide lists usually, but if desired:
               // setMapped(section.id, 'promoters', 'filled'); 

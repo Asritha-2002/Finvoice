@@ -35,9 +35,8 @@ const initialFormState = {
   contactPersonName: '',
   contactEmail: '',
   contactPhone: '',
-  // When false, the Term Loan + CC report skips drawing the top-left
-  // apLogo/companyLogo overlay. Defaults to true so existing companies
-  // keep their current branding behaviour.
+  // When false, company reports skip the first-page white band + bottom cover logos only
+  // (see API report_cover_logos). Merged top-corner stamps are unchanged.
   showTopLeftLogosInTermLoanCc: true
 };
 
@@ -425,8 +424,8 @@ const AdminCreateCompanyPage = () => {
       }));
       toast.success(
         nextValue
-          ? 'Top-left logos will appear on Term Loan + CC reports'
-          : 'Top-left logos hidden on Term Loan + CC reports'
+          ? 'Cover white band and bottom logos will appear on supported reports'
+          : 'Cover white band and bottom logos hidden — inner-page logos unchanged'
       );
     } catch (error) {
       toast.error(error || 'Failed to update top-left logo setting');
@@ -1101,10 +1100,11 @@ const AdminCreateCompanyPage = () => {
               <div className="rounded-xl border border-gray-100 bg-gray-50/60 p-4 space-y-3">
                 <div>
                   <p className="block text-sm font-medium text-gray-900">
-                    Show top-left logos on Term Loan + CC reports
+                    First-page cover: white band and bottom logos
                   </p>
                   <p className="mt-0.5 block text-xs text-gray-500">
-                    Requirements on Cover Page
+                    Term Loan + CC and other supported templates — does not affect merged
+                    top-corner branding on inner pages
                   </p>
                 </div>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2">

@@ -31,14 +31,7 @@ const Stage1Page = () => {
   const layoutProps = isCompanyAdmin ? {} : { wideContent: true };
   const reportId = searchParams.get("reportId");
   const templateId = searchParams.get("templateId");
-  const templateIdUpper = (templateId || "").toUpperCase();
-  const HIDE_SIDEBAR_TEMPLATES = new Set([
-    "TERM_LOAN_CC",
-    "TERM_LOAN_MANUFACTURING_SERVICE_WITH_STOCK",
-    "TERM_LOAN_MANUFACTURING_SERVICE_WITHOUT_STOCK",
-    "TERM_LOAN_SERVICE_WITHOUT_STOCK",
-  ]);
-  const hideSidebar = HIDE_SIDEBAR_TEMPLATES.has(templateIdUpper);
+  const hideSidebar = true;
   const isAdminMode = searchParams.get("admin") === "true";
   const [isLoading, setIsLoading] = useState(true);
   const [isGeneratingFullReport, setIsGeneratingFullReport] = useState(false);
@@ -137,6 +130,9 @@ const Stage1Page = () => {
     if (highlightedCellRef.current) {
       highlightedCellRef.current.style.outline = "";
       highlightedCellRef.current.style.outlineOffset = "";
+      highlightedCellRef.current.style.border = "";
+      highlightedCellRef.current.style.boxSizing = "";
+      highlightedCellRef.current.style.boxShadow = "";
     }
     highlightedCellRef.current = null;
     selectedCellElementRef.current = null;
@@ -164,10 +160,15 @@ const Stage1Page = () => {
       ) {
         highlightedCellRef.current.style.outline = "";
         highlightedCellRef.current.style.outlineOffset = "";
+        highlightedCellRef.current.style.border = "";
+        highlightedCellRef.current.style.boxSizing = "";
+        highlightedCellRef.current.style.boxShadow = "";
       }
       highlightedCellRef.current = cellElement;
-      cellElement.style.outline = "2px solid #10b981";
-      cellElement.style.outlineOffset = "-2px";
+      cellElement.style.boxSizing = "border-box";
+      cellElement.style.outline = "none";
+      cellElement.style.outlineOffset = "0";
+      cellElement.style.border = "2px solid #000000";
 
       selectedCellElementRef.current = cellElement;
       setSelectedCell({

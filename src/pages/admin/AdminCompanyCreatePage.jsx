@@ -22,14 +22,15 @@ const initialFormState = {
   companyAddress: '',
   contactPersonName: '',
   contactEmail: '',
-  contactPhone: ''
+  contactPhone: '',
+  adminName: '',
+  adminEmail: ''
 };
 
 const ACCEPTED_IMAGE_TYPES = 'image/png,image/jpeg,image/webp';
+const MAX_LOGO_FILE_SIZE_BYTES = 1024 * 1024;
 
-/**
- * Dedicated page for /admin/company/create — always shows Logo 1 + Logo 2 uploads (required).
- */
+/** Dedicated page for /admin/company/create — Logo 1 + Logo 2 are optional. */
 const LogoDropzone = ({
   title,
   description,
@@ -76,7 +77,7 @@ const LogoDropzone = ({
             >
               {title}
             </span>
-            <span className="text-red-600 text-xs font-semibold">Required</span>
+            <span className="text-gray-500 text-xs font-medium">Optional</span>
           </p>
           <p className="text-xs text-gray-500 mt-0.5">{description}</p>
         </div>
@@ -134,8 +135,8 @@ const LogoDropzone = ({
             <div className={`h-12 w-12 rounded-full flex items-center justify-center ${accentBg}`}>
               <UploadCloud size={24} />
             </div>
-            <p className="mt-3 text-sm font-semibold text-gray-800">Upload {title}</p>
-            <p className="text-xs text-gray-500 mt-1">Click here or drag an image</p>
+            <p className="mt-3 text-sm font-semibold text-gray-800">Add {title} (optional)</p>
+            <p className="text-xs text-gray-500 mt-1">Click or drag — skip if you prefer to add logos later</p>
             <p className="text-[11px] text-gray-400 mt-2">PNG, JPG or WEBP</p>
           </>
         )}
@@ -172,27 +173,41 @@ const AdminCompanyCreatePage = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  const validateLogoSize = (file, label) => {
+    if (!file) return false;
+    if (file.size > MAX_LOGO_FILE_SIZE_BYTES) {
+      toast.error(`${label} must be less than 1MB`);
+      return false;
+    }
+    return true;
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (!formData.companyName.trim()) {
       toast.error('Company name is required.');
       return;
     }
-    if (!apLogoFile || !companyLogoFile) {
-      toast.error('Logo 1 and Logo 2 are both required.');
-      return;
-    }
-
     setIsSubmitting(true);
     try {
-      const payload = new FormData();
-      Object.entries(formData).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') payload.append(key, value);
-      });
-      payload.append('apLogoUrl', apLogoFile);
-      payload.append('companyLogoUrl', companyLogoFile);
-
-      await companyAPI.createCompany(payload);
+      const hasLogoFiles = Boolean(apLogoFile || companyLogoFile);
+      if (hasLogoFiles) {
+        const payload = new FormData();
+        Object.entries(formData).forEach(([key, value]) => {
+          if (value !== undefined && value !== null && value !== '') payload.append(key, value);
+        });
+        if (apLogoFile) payload.append('apLogoUrl', apLogoFile);
+        if (companyLogoFile) payload.append('companyLogoUrl', companyLogoFile);
+        await companyAPI.createCompany(payload);
+      } else {
+        await companyAPI.createCompany({
+          companyName: formData.companyName.trim(),
+          companyAddress: formData.companyAddress || undefined,
+          contactPersonName: formData.contactPersonName || undefined,
+          contactEmail: formData.contactEmail || undefined,
+          contactPhone: formData.contactPhone || undefined
+        });
+      }
       navigate('/admin/companies', {
         state: { successMessage: 'Company created successfully.' }
       });
@@ -203,7 +218,7 @@ const AdminCompanyCreatePage = () => {
     }
   };
 
-  const logosReady = Boolean(apLogoFile && companyLogoFile);
+  const canSubmit = Boolean(formData.companyName.trim());
 
   return (
     <AdminLayout>
@@ -220,9 +235,10 @@ const AdminCompanyCreatePage = () => {
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Create Company</h1>
             <p className="text-sm text-gray-500 mt-1">
-              Add a new company record. Upload <span className="font-semibold text-gray-800">Logo 1</span> and{' '}
-              <span className="font-semibold text-gray-800">Logo 2</span> — both are required before you can create
-              the company.
+              Add a new company record. Only the company name is required.{' '}
+              <span className="font-semibold text-gray-800">Logo 1</span> and{' '}
+              <span className="font-semibold text-gray-800">Logo 2</span> are optional and can be added later on the
+              company page.
             </p>
           </div>
         </div>
@@ -319,13 +335,59 @@ const AdminCompanyCreatePage = () => {
 
           <section className="border-t border-gray-100 pt-6 space-y-4">
             <div className="flex items-start gap-3">
+              <div className="h-10 w-10 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                <UserIcon size={20} />
+              </div>
+              <div>
+                <h2 className="text-base font-semibold text-gray-900">Company Admin</h2>
+                <p className="text-sm text-gray-500 mt-0.5">
+                  Optionally create a company admin account. A temporary password <strong>Test@000</strong> is set and the admin will be asked to change it on first login.
+                </p>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="adminName" className="block text-sm font-medium text-gray-700 mb-1">Admin Name</label>
+                <div className="relative">
+                  <UserIcon size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <input
+                    id="adminName"
+                    name="adminName"
+                    type="text"
+                    value={formData.adminName}
+                    onChange={handleChange}
+                    placeholder="Full name"
+                    className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                  />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="adminEmail" className="block text-sm font-medium text-gray-700 mb-1">Admin Email</label>
+                <div className="relative">
+                  <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <input
+                    id="adminEmail"
+                    name="adminEmail"
+                    type="email"
+                    value={formData.adminEmail}
+                    onChange={handleChange}
+                    placeholder="admin@company.com"
+                    className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="border-t border-gray-100 pt-6 space-y-4">
+            <div className="flex items-start gap-3">
               <div className="h-10 w-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
                 <ImageIcon size={20} />
               </div>
               <div>
-                <h2 className="text-base font-semibold text-gray-900">Company logos</h2>
+                <h2 className="text-base font-semibold text-gray-900">Company logos (optional)</h2>
                 <p className="text-sm text-gray-500 mt-0.5">
-                  Upload two images. They are stored in cloud storage and used on reports and PDFs for this company.
+                  Not required to create the company. PNG, JPG, or WEBP (max 1MB each).
                 </p>
               </div>
             </div>
@@ -339,6 +401,7 @@ const AdminCompanyCreatePage = () => {
                 preview={apLogoPreview}
                 inputId="createApLogoUrl"
                 onFile={(picked) => {
+                  if (!validateLogoSize(picked, 'Logo 1')) return;
                   setApLogoFile(picked);
                   setApLogoPreview(URL.createObjectURL(picked));
                 }}
@@ -355,6 +418,7 @@ const AdminCompanyCreatePage = () => {
                 preview={companyLogoPreview}
                 inputId="createCompanyLogoUrl"
                 onFile={(picked) => {
+                  if (!validateLogoSize(picked, 'Logo 2')) return;
                   setCompanyLogoFile(picked);
                   setCompanyLogoPreview(URL.createObjectURL(picked));
                 }}
@@ -368,17 +432,12 @@ const AdminCompanyCreatePage = () => {
 
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-2 border-t border-gray-100">
             <p className="text-xs text-gray-500">
-              {formData.companyName.trim() && logosReady ? (
+              {canSubmit ? (
                 <span className="text-green-700 inline-flex items-center gap-1 font-medium">
                   <CheckCircle2 size={14} /> Ready to submit.
                 </span>
               ) : (
-                <>
-                  Required: company name, Logo 1, Logo 2.
-                  {!formData.companyName.trim() && ' Add company name.'}
-                  {!apLogoFile && ' Add Logo 1.'}
-                  {!companyLogoFile && ' Add Logo 2.'}
-                </>
+                'Company name is required.'
               )}
             </p>
             <div className="flex gap-2 justify-end">
@@ -391,7 +450,7 @@ const AdminCompanyCreatePage = () => {
               </button>
               <button
                 type="submit"
-                disabled={isSubmitting || !formData.companyName.trim() || !logosReady}
+                disabled={isSubmitting || !canSubmit}
                 className="px-5 py-2 text-sm font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 inline-flex items-center gap-2"
               >
                 {isSubmitting ? (

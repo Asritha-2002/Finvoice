@@ -4,7 +4,7 @@ import {
   ChevronRightIcon,
   CheckCircleIcon,
   DocumentTextIcon,
-  CurrencyDollarIcon,
+  CurrencyRupeeIcon,
   CalendarIcon,
   UsersIcon,
   ChartBarIcon,
@@ -46,7 +46,7 @@ const sections = [
   {
     key: 'finance',
     title: 'Means of Finance',
-    icon: CurrencyDollarIcon,
+    icon: CurrencyRupeeIcon,
     fields: [
       { id: 'i12', label: 'Do you have working capital limit at present?', type: 'select', options: ['Yes', 'No'], required: true, note: 'Select if you have existing loan', disabled: true },
       { id: 'i13', label: 'Working Capital Loan Requirement (₹)', type: 'number', min: 0, required: true, note: 'Enter loan amount in rupees' },

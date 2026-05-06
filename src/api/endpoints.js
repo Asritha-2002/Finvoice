@@ -41,10 +41,16 @@ export const authAPI = {
 
   // Reset password
   resetPassword: async (resetToken, newPassword) => {
-    const response = await apiClient.post('/users/reset-password', { 
-      resetToken, 
-      newPassword 
+    const response = await apiClient.post('/users/reset-password', {
+      resetToken,
+      newPassword
     });
+    return response.data;
+  },
+
+  // Force change password (first-login flow)
+  changePassword: async (newPassword) => {
+    const response = await apiClient.post('/users/change-password', { newPassword });
     return response.data;
   },
 };
@@ -351,9 +357,9 @@ export const userAPI = {
     return response.data;
   },
 
-  // Create super admin
-  createSuperAdmin: async (adminData) => {
-    const response = await apiClient.post('/users/create-super-admin', adminData);
+  // Create admin
+  createAdmin: async (adminData) => {
+    const response = await apiClient.post('/users/create-admin', adminData);
     return response.data;
   },
 
@@ -388,9 +394,9 @@ export const userAPI = {
 // ============================================================================
 
 export const adminAPI = {
-  // Create super admin
-  createSuperAdmin: async (adminData) => {
-    const response = await apiClient.post('/users/create-super-admin', adminData);
+  // Create admin
+  createAdmin: async (adminData) => {
+    const response = await apiClient.post('/users/create-admin', adminData);
     return response.data;
   },
 
@@ -509,9 +515,7 @@ export const agentAPI = {
 export const companyAPI = {
   normalizeCompanyId: (companyId) => String(companyId || '').trim(),
   createCompany: async (companyData) => {
-    const isFormData = typeof FormData !== 'undefined' && companyData instanceof FormData;
-    const config = isFormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined;
-    const response = await apiClient.post('/company/create', companyData, config);
+    const response = await apiClient.post('/company/create', companyData);
     return response.data;
   },
   getAllCompanies: async () => {
@@ -523,9 +527,9 @@ export const companyAPI = {
     const response = await apiClient.get(`/company/${normalizedCompanyId}`);
     return response.data;
   },
-  deleteCompany: async (companyId) => {
+  toggleCompanyStatus: async (companyId) => {
     const normalizedCompanyId = companyAPI.normalizeCompanyId(companyId);
-    const response = await apiClient.delete(`/company/${normalizedCompanyId}`);
+    const response = await apiClient.patch(`/company/${normalizedCompanyId}/status`);
     return response.data;
   },
   updateCompany: async (companyId, companyData) => {
@@ -551,6 +555,16 @@ export const companyAPI = {
   assignCompanyAdmin: async (companyId, companyAdminId) => {
     const normalizedCompanyId = companyAPI.normalizeCompanyId(companyId);
     const response = await apiClient.patch(`/company/${normalizedCompanyId}/assign-admin`, { companyAdminId });
+    return response.data;
+  },
+  addCompanyAdmins: async (companyId, userIds) => {
+    const normalizedCompanyId = companyAPI.normalizeCompanyId(companyId);
+    const response = await apiClient.post(`/company/${normalizedCompanyId}/company-admins/add`, { userIds });
+    return response.data;
+  },
+  removeCompanyAdmin: async (companyId, userId) => {
+    const normalizedCompanyId = companyAPI.normalizeCompanyId(companyId);
+    const response = await apiClient.delete(`/company/${normalizedCompanyId}/company-admins/${userId}`);
     return response.data;
   },
   getCompanyAnalytics: async (companyId) => {
@@ -590,8 +604,20 @@ export const companyAPI = {
     return response.data;
   },
   uploadLogo: async (formData) => {
-    const response = await apiClient.post('/company/upload-logo', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
+    const response = await apiClient.post('/company/upload-logo', formData);
+    return response.data;
+  },
+  clearLogo: async (companyId, body) => {
+    const normalizedCompanyId = companyAPI.normalizeCompanyId(companyId);
+    const response = await apiClient.delete(`/company/${normalizedCompanyId}/logo`, {
+      data: body
+    });
+    return response.data;
+  },
+  transferFreeCredits: async (targetUserId, credits) => {
+    const response = await apiClient.post('/users/company-admin/transfer-free-credits', {
+      targetUserId,
+      credits
     });
     return response.data;
   },

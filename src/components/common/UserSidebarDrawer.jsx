@@ -11,6 +11,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useAuth } from '../../hooks';
+import { normalizeUserRole } from '../../utils/normalizeUserRole';
 
 /**
  * Client right drawer — visual pattern aligned with AdminLayout sidebar
@@ -31,13 +32,28 @@ const UserSidebarDrawer = ({
   const displayName = userNameProp || user?.name || 'User';
   const displayEmail = user?.email || '';
 
-  const dashboardHomePath =
-    user?.role === 'agent' ? '/agent/dashboard' : '/dashboard';
+  const role = normalizeUserRole(user?.role);
+  const dashboardHomePath = (() => {
+    if (role === 'agent') return '/agent/dashboard';
+    if (role === 'company_user') return '/company/user/dashboard';
+    if (role === 'company_admin') return '/company/dashboard';
+    if (role === 'admin') return '/admin/dashboard';
+    return '/dashboard';
+  })();
+
+  const profileNavPath = (() => {
+    if (role === 'agent') return '/agent/profile';
+    if (role === 'admin') return '/admin/profile';
+    if (role === 'company_admin') return '/company/profile';
+    if (role === 'company_user') return '/company/user/profile';
+    return '/profile';
+  })();
 
   const roleBadge = (() => {
-    if (user?.role === 'super_admin') return 'Super Admin';
-    if (user?.role === 'company_admin') return 'Company Admin';
-    if (user?.role === 'agent') return 'Agent';
+    if (role === 'admin') return 'Super Admin';
+    if (role === 'company_admin') return 'Company Admin';
+    if (role === 'company_user') return 'Company user';
+    if (role === 'agent') return 'Channel partner';
     return 'User';
   })();
 
@@ -53,11 +69,16 @@ const UserSidebarDrawer = ({
 
   const onDashboard = location.pathname === dashboardHomePath;
   const onProfile =
-    location.pathname === '/profile' || location.pathname === '/agent/profile';
+    location.pathname === '/profile' ||
+    location.pathname === '/agent/profile' ||
+    location.pathname === '/admin/profile' ||
+    location.pathname === '/company/profile' ||
+    location.pathname === '/company/user/profile';
   const onDrafts = location.pathname === '/drafts';
   const onReports = location.pathname === myReportsPath;
   /** Match legacy drawer: only hide on end-user dashboard, not `/agent/dashboard`. */
-  const hideGenerateReport = location.pathname === '/dashboard';
+  const hideGenerateReport =
+    location.pathname === '/dashboard' || location.pathname === '/company/user/dashboard';
 
   if (!isOpen) return null;
 
@@ -115,7 +136,7 @@ const UserSidebarDrawer = ({
               </li>
             )}
 
-            {user?.role === 'super_admin' && (
+            {role === 'admin' && (
               <li>
                 <NavLink
                   to="/admin/dashboard"
@@ -131,7 +152,7 @@ const UserSidebarDrawer = ({
             {!onProfile && (
               <li>
                 <NavLink
-                  to={user?.role === 'agent' ? '/agent/profile' : '/profile'}
+                  to={profileNavPath}
                   onClick={onClose}
                   className={linkClass}
                 >

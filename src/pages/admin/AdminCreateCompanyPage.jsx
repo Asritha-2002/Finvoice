@@ -1,9 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AdminLayout } from '../../components/layouts';
 import { companyAPI } from '../../api/endpoints';
 import { useAuth } from '../../hooks';
 import toast from 'react-hot-toast';
+import { normalizeUserRole } from '../../utils/normalizeUserRole';
+import { formatRoleForDisplay } from '../../utils/roleDisplay';
 import {
   ArrowLeft,
   Building2,
@@ -15,7 +17,6 @@ import {
   Image as ImageIcon,
   ShieldCheck,
   ShieldAlert,
-  Trash2,
   Pencil,
   X,
   CheckCircle2,
@@ -24,7 +25,8 @@ import {
   UserCog,
   UserPlus,
   RefreshCw,
-  ExternalLink
+  ExternalLink,
+  Trash2
 } from 'lucide-react';
 
 const initialFormState = {
@@ -32,10 +34,26 @@ const initialFormState = {
   companyAddress: '',
   contactPersonName: '',
   contactEmail: '',
-  contactPhone: ''
+  contactPhone: '',
+  // When false, company reports skip the first-page white band + bottom cover logos only
+  // (see API report_cover_logos). Merged top-corner stamps are unchanged.
+  showTopLeftLogosInTermLoanCc: true
 };
 
+const coerceTopLeftLogoToggle = (value, fallback = true) => {
+  if (value === undefined || value === null) return fallback;
+  if (value === false || value === 'false' || value === 0 || value === '0') return false;
+  if (value === true || value === 'true' || value === 1 || value === '1') return true;
+  return fallback;
+};
+
+const getTopLeftLogoToggleStorageKey = (companyId) =>
+  `company:${String(companyId || '')}:showTopLeftLogosInTermLoanCc`;
+
 const ACCEPTED_IMAGE_TYPES = 'image/png,image/jpeg,image/webp';
+const MAX_LOGO_FILE_SIZE_BYTES = 1024 * 1024;
+const MAX_USERS_PER_ADD_OPERATION = 30;
+const MAX_COMPANY_ADMINS = 5;
 
 const InfoCard = ({ icon: Icon, label, value }) => (
   <div className="rounded-xl border border-gray-100 bg-gray-50/60 p-4">
@@ -81,9 +99,16 @@ const LogoSlot = ({
   inputId,
   required = false,
   hasFile,
-  badge
+  badge,
+  onDiscardLocal,
+  onClearStored,
+  clearingStored
 }) => {
   const previewUrl = localPreview || storedUrl;
+  const showDiscardLocal =
+    typeof onDiscardLocal === 'function' && (Boolean(localPreview) || Boolean(hasFile));
+  const showRemoveStored =
+    typeof onClearStored === 'function' && Boolean(storedUrl);
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-4 space-y-3">
       <div className="flex items-start justify-between gap-3">
@@ -113,10 +138,10 @@ const LogoSlot = ({
         )}
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <label
           htmlFor={inputId}
-          className="flex-1 cursor-pointer text-center text-xs font-medium px-3 py-2 rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 transition-colors flex items-center justify-center gap-1.5"
+          className="flex-1 min-w-[120px] cursor-pointer text-center text-xs font-medium px-3 py-2 rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 transition-colors flex items-center justify-center gap-1.5"
         >
           <Upload size={14} />
           Choose file
@@ -132,10 +157,38 @@ const LogoSlot = ({
           <button
             type="button"
             onClick={onUpload}
-            disabled={uploading || !hasFile}
+            disabled={uploading || !hasFile || clearingStored}
             className="px-3 py-2 text-xs font-semibold rounded-lg bg-purple-600 text-white hover:bg-purple-700 disabled:opacity-50 transition-colors"
           >
             {uploading ? 'Uploading…' : 'Save'}
+          </button>
+        )}
+        {showDiscardLocal && (
+          <button
+            type="button"
+            onClick={onDiscardLocal}
+            disabled={uploading || clearingStored}
+            className="px-3 py-2 text-xs font-medium rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+          >
+            Clear selection
+          </button>
+        )}
+        {showRemoveStored && (
+          <button
+            type="button"
+            onClick={onClearStored}
+            disabled={uploading || clearingStored}
+            className="px-3 py-2 text-xs font-medium rounded-lg border border-red-200 text-red-700 bg-red-50 hover:bg-red-100 disabled:opacity-50 inline-flex items-center gap-1"
+          >
+            {clearingStored ? (
+              <>
+                <RefreshCw size={12} className="animate-spin" /> Removing…
+              </>
+            ) : (
+              <>
+                <Trash2 size={12} /> Remove logo
+              </>
+            )}
           </button>
         )}
       </div>
@@ -146,12 +199,26 @@ const LogoSlot = ({
 const AdminCreateCompanyPage = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { companyId } = useParams();
-  const isDetailsPage = Boolean(companyId);
-  const normalizedRole = String(user?.role || '').toLowerCase();
+  const { companyId: urlCompanyId } = useParams();
+  const normalizedRole = normalizeUserRole(user?.role);
   const isPlatformAdmin = normalizedRole === 'admin';
   const isCompanyAdmin = normalizedRole === 'company_admin';
-  const canAssignCompanyAdmin = isPlatformAdmin;
+  // Platform admin: /admin/companies/:companyId. Company admin: same path with their org id (sidebar).
+  const resolvedUserCompanyId = companyAPI.normalizeCompanyId(
+    user?.companyId?._id ||
+      user?.companyId?.id ||
+      user?.companyId?.$oid ||
+      user?.company?._id ||
+      user?.company?.id ||
+      user?.company_id ||
+      (typeof user?.companyId === 'string' || typeof user?.companyId === 'number' ? user.companyId : '')
+  );
+  const companyId =
+    urlCompanyId ||
+    (isCompanyAdmin && resolvedUserCompanyId ? resolvedUserCompanyId : undefined);
+  const isDetailsPage = Boolean(companyId);
+  /** Company admins may add/remove fellow company admins for their org (API-scoped to their company). */
+  const canManageCompanyAdmins = isPlatformAdmin || isCompanyAdmin;
 
   const [formData, setFormData] = useState(initialFormState);
 
@@ -165,23 +232,31 @@ const AdminCreateCompanyPage = () => {
   const [companyLogoFile, setCompanyLogoFile] = useState(null);
   const [companyLogoUploading, setCompanyLogoUploading] = useState(false);
   const [companyLogoLocalPreview, setCompanyLogoLocalPreview] = useState('');
+  const [apLogoClearing, setApLogoClearing] = useState(false);
+  const [companyLogoClearing, setCompanyLogoClearing] = useState(false);
 
   const [isEditing, setIsEditing] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [analytics, setAnalytics] = useState(null);
   const [candidates, setCandidates] = useState([]);
-  const [selectedAdminId, setSelectedAdminId] = useState('');
-  const [assigningAdmin, setAssigningAdmin] = useState(false);
-  const [statusUpdating, setStatusUpdating] = useState(false);
-  const [deletingCompany, setDeletingCompany] = useState(false);
+  const [adminSearch, setAdminSearch] = useState('');
+  const [showAdminCandidatesDropdown, setShowAdminCandidatesDropdown] = useState(false);
+  const [selectedNewAdminIds, setSelectedNewAdminIds] = useState([]);
+  const [addingCompanyAdmins, setAddingCompanyAdmins] = useState(false);
+  const [removingAdminId, setRemovingAdminId] = useState('');
+  const adminCandidatesDropdownRef = useRef(null);
+  const [updatingCompanyStatus, setUpdatingCompanyStatus] = useState(false);
   const [companyUsers, setCompanyUsers] = useState([]);
   const [usersLoading, setUsersLoading] = useState(false);
   const [creatingUser, setCreatingUser] = useState(false);
   const [existingUserCandidates, setExistingUserCandidates] = useState([]);
-  const [selectedExistingUserId, setSelectedExistingUserId] = useState('');
+  const [selectedExistingUserIds, setSelectedExistingUserIds] = useState([]);
   const [addingExistingUser, setAddingExistingUser] = useState(false);
   const [userSearch, setUserSearch] = useState('');
+  const [existingUserSearch, setExistingUserSearch] = useState('');
+  const [showExistingUsersDropdown, setShowExistingUsersDropdown] = useState(false);
   const [showCreateUserForm, setShowCreateUserForm] = useState(false);
+  const existingUsersDropdownRef = useRef(null);
   const [newUserForm, setNewUserForm] = useState({
     name: '',
     email: '',
@@ -202,12 +277,26 @@ const AdminCreateCompanyPage = () => {
 
   const handleApLogoFileChange = (event) => {
     const file = event.target.files?.[0] || null;
+    if (file && file.size > MAX_LOGO_FILE_SIZE_BYTES) {
+      toast.error('Logo 1 must be less than 1MB');
+      setApLogoFile(null);
+      setApLogoLocalPreview('');
+      event.target.value = '';
+      return;
+    }
     setApLogoFile(file);
     setApLogoLocalPreview(file ? URL.createObjectURL(file) : '');
   };
 
   const handleCompanyLogoFileChange = (event) => {
     const file = event.target.files?.[0] || null;
+    if (file && file.size > MAX_LOGO_FILE_SIZE_BYTES) {
+      toast.error('Logo 2 must be less than 1MB');
+      setCompanyLogoFile(null);
+      setCompanyLogoLocalPreview('');
+      event.target.value = '';
+      return;
+    }
     setCompanyLogoFile(file);
     setCompanyLogoLocalPreview(file ? URL.createObjectURL(file) : '');
   };
@@ -219,14 +308,26 @@ const AdminCreateCompanyPage = () => {
       const response = await companyAPI.getCompanyById(companyId);
       const details = response?.data || null;
       setCompanyDetails(details);
-      setFormData({
+      const storageKey = getTopLeftLogoToggleStorageKey(companyId);
+      setFormData((prev) => {
+        const cachedToggle = localStorage.getItem(storageKey);
+        const cachedToggleBool = coerceTopLeftLogoToggle(cachedToggle, true);
+        const resolvedToggle = coerceTopLeftLogoToggle(
+          details?.showTopLeftLogosInTermLoanCc,
+          prev?.showTopLeftLogosInTermLoanCc ?? cachedToggleBool
+        );
+        localStorage.setItem(storageKey, resolvedToggle ? 'true' : 'false');
+        return {
         companyName: details?.companyName || '',
         companyAddress: details?.companyAddress || '',
         contactPersonName: details?.contactPersonName || '',
         contactEmail: details?.contactEmail || '',
-        contactPhone: details?.contactPhone || ''
+        contactPhone: details?.contactPhone || '',
+        // Prefer backend value; if missing, fall back to previous UI state,
+        // then local persisted value for this company.
+        showTopLeftLogosInTermLoanCc: resolvedToggle
+      };
       });
-      setSelectedAdminId(details?.companyAdminId?._id || '');
     } catch (error) {
       toast.error(error || 'Failed to load company details');
     } finally {
@@ -293,58 +394,117 @@ const AdminCreateCompanyPage = () => {
     }
   };
 
-  const handleStatusToggle = async () => {
-    if (!companyDetails?._id) return;
-    const nextStatus = !companyDetails?.isActive;
+  // Explicit select + confirm flow for top-left logo visibility.
+  const [topLeftLogosToggleSaving, setTopLeftLogosToggleSaving] = useState(false);
+  const [topLeftLogoSelection, setTopLeftLogoSelection] = useState('yes');
+  const handleConfirmTopLeftLogosSetting = async () => {
+    if (!companyId) return;
+    const nextValue = topLeftLogoSelection === 'yes';
     try {
-      setStatusUpdating(true);
-      await companyAPI.updateCompanyStatus(companyDetails._id, nextStatus);
-      toast.success(`Company ${nextStatus ? 'activated' : 'deactivated'} successfully`);
+      setTopLeftLogosToggleSaving(true);
+      const response = await companyAPI.updateCompany(companyId, {
+        showTopLeftLogosInTermLoanCc: nextValue
+      });
+      localStorage.setItem(
+        getTopLeftLogoToggleStorageKey(companyId),
+        nextValue ? 'true' : 'false'
+      );
+      const updatedDetails = response?.data;
+      if (updatedDetails) {
+        setCompanyDetails(updatedDetails);
+      } else {
+        setCompanyDetails((prev) => ({
+          ...(prev || {}),
+          showTopLeftLogosInTermLoanCc: nextValue
+        }));
+      }
+      setFormData((prev) => ({
+        ...prev,
+        showTopLeftLogosInTermLoanCc: nextValue
+      }));
+      toast.success(
+        nextValue
+          ? 'Cover white band and bottom logos will appear on supported reports'
+          : 'Cover white band and bottom logos hidden — inner-page logos unchanged'
+      );
+    } catch (error) {
+      toast.error(error || 'Failed to update top-left logo setting');
+    } finally {
+      setTopLeftLogosToggleSaving(false);
+    }
+  };
+
+  const handleToggleCompanyStatus = async () => {
+    if (!companyId || !companyDetails?._id) return;
+    const nextIsActive = !companyDetails?.isActive;
+    const confirmed = window.confirm(
+      `${nextIsActive ? 'Activate' : 'Deactivate'} "${companyDetails.companyName || 'this company'}"?`
+    );
+    if (!confirmed) return;
+    try {
+      setUpdatingCompanyStatus(true);
+      await companyAPI.updateCompanyStatus(companyId, nextIsActive);
+      toast.success(`Company ${nextIsActive ? 'activated' : 'deactivated'} successfully`);
       await fetchCompanyDetails();
       await fetchCompanyAnalytics();
     } catch (error) {
       toast.error(error || 'Failed to update company status');
     } finally {
-      setStatusUpdating(false);
+      setUpdatingCompanyStatus(false);
     }
   };
 
-  const handleDeleteCompany = async () => {
-    if (!canAssignCompanyAdmin || !companyId || !companyDetails?._id) return;
-    const confirmed = window.confirm(
-      `Delete "${companyDetails.companyName || 'this company'}"?\n\nUser accounts will NOT be removed — they are only unassigned from this company. Former company admins become regular users. Reports stay in the system but are no longer linked to this company.\n\nThis cannot be undone.`
-    );
-    if (!confirmed) return;
-    try {
-      setDeletingCompany(true);
-      await companyAPI.deleteCompany(companyId);
-      toast.success('Company deleted');
-      navigate('/admin/companies', {
-        state: { successMessage: 'Company deleted. Users were unassigned; accounts were not removed.' }
-      });
-    } catch (error) {
-      toast.error(error || 'Failed to delete company');
-    } finally {
-      setDeletingCompany(false);
-    }
-  };
-
-  const handleAssignCompanyAdmin = async () => {
-    if (!companyId || !selectedAdminId) {
-      toast.error('Please select a user');
+  const handleAddCompanyAdmins = async () => {
+    if (!companyId || !selectedNewAdminIds.length) {
+      toast.error('Please select at least one user');
       return;
     }
     try {
-      setAssigningAdmin(true);
-      await companyAPI.assignCompanyAdmin(companyId, selectedAdminId);
-      toast.success('Company admin updated successfully');
+      setAddingCompanyAdmins(true);
+      await companyAPI.addCompanyAdmins(companyId, selectedNewAdminIds);
+      toast.success('Company admin(s) added successfully');
+      setSelectedNewAdminIds([]);
+      setShowAdminCandidatesDropdown(false);
       await fetchCompanyDetails();
       await fetchCompanyAnalytics();
       await fetchAdminCandidates();
     } catch (error) {
-      toast.error(error || 'Failed to assign company admin');
+      toast.error(error || 'Failed to add company admins');
     } finally {
-      setAssigningAdmin(false);
+      setAddingCompanyAdmins(false);
+    }
+  };
+
+  const handleRemoveCompanyAdminMember = async (userId) => {
+    if (!companyId || !userId) return;
+    try {
+      setRemovingAdminId(String(userId));
+      await companyAPI.removeCompanyAdmin(companyId, userId);
+      toast.success('Company admin removed');
+
+      const removedUserId = String(userId);
+      const currentUserId = String(user?._id || user?.id || '');
+      const removedCurrentUser = Boolean(currentUserId) && removedUserId === currentUserId;
+
+      // If current company admin removed themselves, backend demotes role to `user`.
+      // Skip admin-only refresh requests to avoid false error toasts from 403 responses.
+      if (removedCurrentUser) {
+        navigate('/admin/companies');
+        return;
+      }
+
+      try {
+        await fetchCompanyDetails();
+        await fetchCompanyAnalytics();
+        await fetchAdminCandidates();
+      } catch (refreshError) {
+        // Removal already succeeded; avoid showing a misleading failure toast.
+        console.warn('Company admin removed, but post-remove refresh failed', refreshError);
+      }
+    } catch (error) {
+      toast.error(error || 'Failed to remove company admin');
+    } finally {
+      setRemovingAdminId('');
     }
   };
 
@@ -378,17 +538,35 @@ const AdminCreateCompanyPage = () => {
   };
 
   const handleAddExistingUser = async () => {
-    if (!selectedExistingUserId || !companyDetails?._id) {
-      toast.error('Please select an existing user');
+    if (!selectedExistingUserIds.length || !companyDetails?._id) {
+      toast.error('Please select at least one existing user');
+      return;
+    }
+    if (selectedExistingUserIds.length > MAX_USERS_PER_ADD_OPERATION) {
+      toast.error(`You can add up to ${MAX_USERS_PER_ADD_OPERATION} users at once`);
       return;
     }
     try {
       setAddingExistingUser(true);
-      await companyAPI.updateCompanyUser(selectedExistingUserId, {
-        companyId: companyAPI.normalizeCompanyId(companyDetails._id || companyId)
-      });
-      toast.success('Existing user added to company');
-      setSelectedExistingUserId('');
+      const normalizedCompanyId = companyAPI.normalizeCompanyId(companyDetails._id || companyId);
+      const results = await Promise.allSettled(
+        selectedExistingUserIds.map((userId) =>
+          companyAPI.updateCompanyUser(userId, { companyId: normalizedCompanyId })
+        )
+      );
+      const successCount = results.filter((result) => result.status === 'fulfilled').length;
+      const failedCount = results.length - successCount;
+
+      if (successCount > 0 && failedCount > 0) {
+        toast.success(`${successCount} user(s) added, ${failedCount} failed`);
+      } else if (successCount > 0) {
+        toast.success(`${successCount} user(s) added to company`);
+      } else {
+        toast.error('Failed to add selected users');
+      }
+
+      setSelectedExistingUserIds([]);
+      setShowExistingUsersDropdown(false);
       await fetchCompanyUsers();
       await fetchCompanyUserCandidates();
       await fetchCompanyAnalytics();
@@ -468,10 +646,58 @@ const AdminCreateCompanyPage = () => {
       }
     });
 
+  const discardApLogoLocal = () => {
+    setApLogoFile(null);
+    setApLogoLocalPreview('');
+  };
+
+  const discardCompanyLogoLocal = () => {
+    setCompanyLogoFile(null);
+    setCompanyLogoLocalPreview('');
+  };
+
+  const handleClearStoredApLogo = async () => {
+    if (!companyId) return;
+    if (
+      !window.confirm('Remove Logo 1 from this company? It will no longer appear on Term Loan + CC and other branded outputs.')
+    )
+      return;
+    try {
+      setApLogoClearing(true);
+      await companyAPI.clearLogo(companyId, { type: 'apLogo' });
+      discardApLogoLocal();
+      toast.success('Logo 1 removed');
+      await fetchCompanyDetails();
+    } catch (error) {
+      toast.error(error || 'Failed to remove logo');
+    } finally {
+      setApLogoClearing(false);
+    }
+  };
+
+  const handleClearStoredCompanyLogo = async () => {
+    if (!companyId) return;
+    if (
+      !window.confirm('Remove Logo 2 from this company? It will no longer appear on Term Loan + CC and other branded outputs.')
+    )
+      return;
+    try {
+      setCompanyLogoClearing(true);
+      await companyAPI.clearLogo(companyId, { type: 'companyLogo' });
+      discardCompanyLogoLocal();
+      toast.success('Logo 2 removed');
+      await fetchCompanyDetails();
+    } catch (error) {
+      toast.error(error || 'Failed to remove logo');
+    } finally {
+      setCompanyLogoClearing(false);
+    }
+  };
+
   useEffect(() => {
     fetchCompanyDetails();
     fetchCompanyAnalytics();
-    if (canAssignCompanyAdmin) {
+    if (canManageCompanyAdmins) {
       fetchAdminCandidates();
     } else {
       setCandidates([]);
@@ -479,7 +705,36 @@ const AdminCreateCompanyPage = () => {
     fetchCompanyUsers();
     fetchCompanyUserCandidates();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [companyId, canAssignCompanyAdmin]);
+  }, [companyId, canManageCompanyAdmins]);
+
+  useEffect(() => {
+    setTopLeftLogoSelection(formData.showTopLeftLogosInTermLoanCc ? 'yes' : 'no');
+  }, [formData.showTopLeftLogosInTermLoanCc]);
+
+  useEffect(() => {
+    const handleDocumentClick = (event) => {
+      if (existingUsersDropdownRef.current && !existingUsersDropdownRef.current.contains(event.target)) {
+        setShowExistingUsersDropdown(false);
+      }
+      if (adminCandidatesDropdownRef.current && !adminCandidatesDropdownRef.current.contains(event.target)) {
+        setShowAdminCandidatesDropdown(false);
+      }
+    };
+
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') {
+        setShowExistingUsersDropdown(false);
+        setShowAdminCandidatesDropdown(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleDocumentClick);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleDocumentClick);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, []);
 
   const filteredCompanyUsers = useMemo(() => {
     if (!userSearch.trim()) return companyUsers;
@@ -488,6 +743,119 @@ const AdminCreateCompanyPage = () => {
       [u.name, u.email, u.role].filter(Boolean).some((v) => String(v).toLowerCase().includes(term))
     );
   }, [companyUsers, userSearch]);
+
+  const filteredExistingUserCandidates = useMemo(() => {
+    if (!existingUserSearch.trim()) return existingUserCandidates;
+    const term = existingUserSearch.trim().toLowerCase();
+    return existingUserCandidates.filter((candidate) =>
+      [candidate.name, candidate.email, candidate.role]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(term))
+    );
+  }, [existingUserCandidates, existingUserSearch]);
+
+  const currentCompanyAdmins = useMemo(() => {
+    const list = companyDetails?.companyAdminIds;
+    if (Array.isArray(list) && list.length) {
+      return list.filter((entry) => entry && (entry._id || entry.id));
+    }
+    if (companyDetails?.companyAdminId?._id || companyDetails?.companyAdminId) {
+      return [companyDetails.companyAdminId];
+    }
+    return [];
+  }, [companyDetails]);
+
+  const adminSlotsLeft = Math.max(0, MAX_COMPANY_ADMINS - currentCompanyAdmins.length);
+
+  const filteredAdminCandidates = useMemo(() => {
+    if (!adminSearch.trim()) return candidates;
+    const term = adminSearch.trim().toLowerCase();
+    return candidates.filter((candidate) =>
+      [candidate.name, candidate.email, candidate.role]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(term))
+    );
+  }, [candidates, adminSearch]);
+
+  const allFilteredAdminCandidatesSelected =
+    filteredAdminCandidates.length > 0 &&
+    filteredAdminCandidates.every((candidate) => selectedNewAdminIds.includes(candidate._id));
+
+  const allFilteredExistingUsersSelected =
+    filteredExistingUserCandidates.length > 0 &&
+    filteredExistingUserCandidates.every((candidate) => selectedExistingUserIds.includes(candidate._id));
+
+  const handleToggleExistingUserSelection = (userId) => {
+    setSelectedExistingUserIds((prev) => {
+      if (prev.includes(userId)) {
+        return prev.filter((id) => id !== userId);
+      }
+      if (prev.length >= MAX_USERS_PER_ADD_OPERATION) {
+        toast.error(`You can select only ${MAX_USERS_PER_ADD_OPERATION} users at once`);
+        return prev;
+      }
+      return [...prev, userId];
+    });
+  };
+
+  const handleToggleSelectAllFilteredUsers = () => {
+    if (allFilteredExistingUsersSelected) {
+      const filteredIds = new Set(filteredExistingUserCandidates.map((candidate) => candidate._id));
+      setSelectedExistingUserIds((prev) => prev.filter((id) => !filteredIds.has(id)));
+      return;
+    }
+    setSelectedExistingUserIds((prev) => {
+      const merged = new Set(prev);
+      for (const candidate of filteredExistingUserCandidates) {
+        if (merged.size >= MAX_USERS_PER_ADD_OPERATION) break;
+        merged.add(candidate._id);
+      }
+      if (filteredExistingUserCandidates.length > MAX_USERS_PER_ADD_OPERATION || merged.size === MAX_USERS_PER_ADD_OPERATION) {
+        toast.error(`Only ${MAX_USERS_PER_ADD_OPERATION} users can be selected at once`);
+      }
+      return Array.from(merged);
+    });
+  };
+
+  const handleToggleNewAdminSelection = (userId) => {
+    setSelectedNewAdminIds((prev) => {
+      if (prev.includes(userId)) {
+        return prev.filter((id) => id !== userId);
+      }
+      if (adminSlotsLeft <= 0) {
+        toast.error(`This company already has ${MAX_COMPANY_ADMINS} company admins`);
+        return prev;
+      }
+      if (prev.length >= adminSlotsLeft) {
+        toast.error(`You can select up to ${adminSlotsLeft} user(s) for this add (company admin limit is ${MAX_COMPANY_ADMINS})`);
+        return prev;
+      }
+      return [...prev, userId];
+    });
+  };
+
+  const handleToggleSelectAllFilteredAdminCandidates = () => {
+    if (adminSlotsLeft <= 0) {
+      toast.error(`This company already has ${MAX_COMPANY_ADMINS} company admins`);
+      return;
+    }
+    if (allFilteredAdminCandidatesSelected) {
+      const filteredIds = new Set(filteredAdminCandidates.map((candidate) => candidate._id));
+      setSelectedNewAdminIds((prev) => prev.filter((id) => !filteredIds.has(id)));
+      return;
+    }
+    setSelectedNewAdminIds((prev) => {
+      const merged = new Set(prev);
+      for (const candidate of filteredAdminCandidates) {
+        if (merged.size >= adminSlotsLeft) break;
+        merged.add(candidate._id);
+      }
+      if (filteredAdminCandidates.length > adminSlotsLeft || merged.size === adminSlotsLeft) {
+        toast.error(`Only ${adminSlotsLeft} more company admin slot(s) available`);
+      }
+      return Array.from(merged);
+    });
+  };
 
   const headerTitle = companyDetails?.companyName || 'Company Details';
   const headerSubtitle = 'Manage company branding, users, and settings';
@@ -537,33 +905,42 @@ const AdminCreateCompanyPage = () => {
                   <ExternalLink size={14} /> Company Reports
                 </Link>
               )}
-              <button
-                type="button"
-                onClick={handleStatusToggle}
-                disabled={statusUpdating}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg text-white disabled:opacity-50 ${
-                  companyDetails?.isActive
-                    ? 'bg-red-600 hover:bg-red-700'
-                    : 'bg-green-600 hover:bg-green-700'
-                }`}
-              >
-                {statusUpdating
-                  ? 'Updating…'
-                  : companyDetails?.isActive
-                  ? 'Deactivate'
-                  : 'Activate'}
-              </button>
-              {canAssignCompanyAdmin && (
+              {isPlatformAdmin && (
                 <button
                   type="button"
-                  onClick={handleDeleteCompany}
-                  disabled={deletingCompany}
-                  className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-red-200 text-red-700 hover:bg-red-50 inline-flex items-center gap-1.5 disabled:opacity-50"
+                  onClick={handleToggleCompanyStatus}
+                  disabled={updatingCompanyStatus}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 disabled:opacity-50 ${
+                    companyDetails?.isActive
+                      ? 'border border-red-200 text-red-700 hover:bg-red-50'
+                      : 'border border-green-200 text-green-700 hover:bg-green-50'
+                  }`}
                 >
-                  <Trash2 size={14} />
-                  {deletingCompany ? 'Deleting…' : 'Delete'}
+                  {companyDetails?.isActive ? <ShieldAlert size={14} /> : <ShieldCheck size={14} />}
+                  {updatingCompanyStatus
+                    ? 'Updating…'
+                    : companyDetails?.isActive
+                    ? 'Deactivate Company'
+                    : 'Activate Company'}
                 </button>
               )}
+              {/* Delete company action intentionally disabled.
+              {canDeleteCompany && (
+                <button
+                  type="button"
+                  onClick={handleToggleCompanyStatus}
+                  disabled={deletingCompany}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg border inline-flex items-center gap-1.5 disabled:opacity-50 ${
+                    companyDetails?.isActive !== false
+                      ? 'border-orange-200 text-orange-700 hover:bg-orange-50'
+                      : 'border-green-200 text-green-700 hover:bg-green-50'
+                  }`}
+                >
+                  {companyDetails?.isActive !== false ? <ShieldAlert size={14} /> : <ShieldCheck size={14} />}
+                  {deletingCompany ? '…' : companyDetails?.isActive !== false ? 'Deactivate' : 'Activate'}
+                </button>
+              )}
+              */}
             </div>
           )}
         </div>
@@ -700,6 +1077,9 @@ const AdminCreateCompanyPage = () => {
                   uploading={apLogoUploading}
                   inputId="apLogoFile"
                   hasFile={Boolean(apLogoFile)}
+                  onDiscardLocal={discardApLogoLocal}
+                  onClearStored={handleClearStoredApLogo}
+                  clearingStored={apLogoClearing}
                 />
                 <LogoSlot
                   title="Logo 2"
@@ -711,7 +1091,45 @@ const AdminCreateCompanyPage = () => {
                   uploading={companyLogoUploading}
                   inputId="companyLogoFile"
                   hasFile={Boolean(companyLogoFile)}
+                  onDiscardLocal={discardCompanyLogoLocal}
+                  onClearStored={handleClearStoredCompanyLogo}
+                  clearingStored={companyLogoClearing}
                 />
+              </div>
+
+              <div className="rounded-xl border border-gray-100 bg-gray-50/60 p-4 space-y-3">
+                <div>
+                  <p className="block text-sm font-medium text-gray-900">
+                    First-page cover: white band and bottom logos
+                  </p>
+                  <p className="mt-0.5 block text-xs text-gray-500">
+                    Term Loan + CC and other supported templates — does not affect merged
+                    top-corner branding on inner pages
+                  </p>
+                </div>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                  <select
+                    value={topLeftLogoSelection}
+                    onChange={(event) => setTopLeftLogoSelection(event.target.value)}
+                    disabled={topLeftLogosToggleSaving || isLoadingDetails}
+                    className="w-full sm:w-56 px-3 py-2 border border-gray-300 rounded-lg bg-white text-sm"
+                  >
+                    <option value="yes">Show Logo</option>
+                    <option value="no">Show Text</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={handleConfirmTopLeftLogosSetting}
+                    disabled={
+                      topLeftLogosToggleSaving ||
+                      isLoadingDetails ||
+                      (topLeftLogoSelection === (formData.showTopLeftLogosInTermLoanCc ? 'yes' : 'no'))
+                    }
+                    className="px-4 py-2 text-sm font-semibold rounded-lg bg-purple-600 text-white hover:bg-purple-700 disabled:opacity-50"
+                  >
+                    {topLeftLogosToggleSaving ? 'Saving…' : 'Confirm'}
+                  </button>
+                </div>
               </div>
             </section>
 
@@ -725,7 +1143,7 @@ const AdminCreateCompanyPage = () => {
               </div>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                 <StatCard icon={Users} label="Total Users" value={analytics?.totalUsers} tone="blue" />
-                <StatCard icon={UserCog} label="Agents" value={analytics?.totalAgents} tone="purple" />
+                <StatCard icon={UserCog} label="Channel partners" value={analytics?.totalAgents} tone="purple" />
                 <StatCard icon={ShieldCheck} label="Company Admins" value={analytics?.totalCompanyAdmins} tone="indigo" />
                 <StatCard icon={BarChart3} label="Total Reports" value={analytics?.totalReports} tone="gray" />
                 <StatCard icon={RefreshCw} label="Pending" value={analytics?.pendingValidationReports} tone="yellow" />
@@ -733,51 +1151,139 @@ const AdminCreateCompanyPage = () => {
               </div>
             </section>
 
-            {/* Company Admin Assignment (super admin only) */}
-            {canAssignCompanyAdmin && (
+            {/* Company Admins (platform admin only) */}
+            {canManageCompanyAdmins && (
               <section className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
                 <div>
                   <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                    <ShieldCheck size={18} className="text-purple-600" /> Company Admin
+                    <ShieldCheck size={18} className="text-purple-600" /> Company Admins
                   </h2>
                   <p className="text-sm text-gray-500 mt-0.5">
-                    Assign or change the company admin for this company.
+                    Search existing users and add up to {MAX_COMPANY_ADMINS} company admins ({currentCompanyAdmins.length} of{' '}
+                    {MAX_COMPANY_ADMINS} assigned).
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-gray-100 bg-gray-50 p-4 text-sm">
-                  <p className="text-gray-500 text-xs uppercase tracking-wide font-medium">Current</p>
-                  <p className="text-gray-900 font-medium mt-1">
-                    {companyDetails?.companyAdminId?.name
-                      ? `${companyDetails.companyAdminId.name} (${companyDetails.companyAdminId.email})`
-                      : 'Not assigned'}
-                  </p>
+                <div className="rounded-xl border border-gray-100 bg-gray-50 p-4 space-y-2">
+                  <p className="text-gray-500 text-xs uppercase tracking-wide font-medium">Current company admins</p>
+                  {currentCompanyAdmins.length === 0 ? (
+                    <p className="text-sm text-gray-600">None assigned yet.</p>
+                  ) : (
+                    <ul className="space-y-2">
+                      {currentCompanyAdmins.map((admin) => {
+                        const id = admin._id || admin.id;
+                        return (
+                          <li
+                            key={id}
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm"
+                          >
+                            <span className="text-gray-900 font-medium">
+                              {admin.name || '—'} <span className="text-gray-500 font-normal">({admin.email || '—'})</span>
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveCompanyAdminMember(id)}
+                              disabled={removingAdminId === String(id)}
+                              className="px-2.5 py-1 text-xs font-semibold rounded-md border border-red-200 text-red-700 hover:bg-red-50 disabled:opacity-50"
+                            >
+                              {removingAdminId === String(id) ? 'Removing…' : 'Remove'}
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-3 items-end">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Select User</label>
-                    <select
-                      value={selectedAdminId}
-                      onChange={(event) => setSelectedAdminId(event.target.value)}
-                      className="w-full px-3 py-2.5 border border-gray-300 rounded-lg"
-                    >
-                      <option value="">Select a user…</option>
-                      {candidates.map((candidate) => (
-                        <option key={candidate._id} value={candidate._id}>
-                          {candidate.name} ({candidate.email}) — {candidate.role}
-                        </option>
-                      ))}
-                    </select>
+                <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
+                  <div className="mb-3 flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="text-sm font-semibold text-gray-800">Add from existing users</h3>
+                      <p className="text-xs text-gray-500 mt-1">
+                        {adminSlotsLeft > 0
+                          ? `Select up to ${adminSlotsLeft} user(s) to add as company admin in one step.`
+                          : 'Remove a company admin to add a different user.'}
+                      </p>
+                    </div>
+                    {selectedNewAdminIds.length > 0 && adminSlotsLeft > 0 && (
+                      <button
+                        type="button"
+                        onClick={handleAddCompanyAdmins}
+                        disabled={addingCompanyAdmins}
+                        className="px-4 py-2 text-sm font-semibold rounded-lg bg-purple-600 text-white hover:bg-purple-700 disabled:opacity-50 shrink-0"
+                      >
+                        {addingCompanyAdmins ? 'Adding…' : 'Add selected as admins'}
+                      </button>
+                    )}
                   </div>
-                  <button
-                    type="button"
-                    onClick={handleAssignCompanyAdmin}
-                    disabled={assigningAdmin || !selectedAdminId}
-                    className="px-4 py-2.5 bg-purple-600 text-white text-sm font-semibold rounded-lg hover:bg-purple-700 disabled:opacity-50"
-                  >
-                    {assigningAdmin ? 'Assigning…' : 'Assign'}
-                  </button>
+                  <div className="space-y-3">
+                    <div className="relative" ref={adminCandidatesDropdownRef}>
+                      <input
+                        type="search"
+                        value={adminSearch}
+                        onFocus={() => setShowAdminCandidatesDropdown(true)}
+                        onChange={(event) => {
+                          setAdminSearch(event.target.value);
+                          setShowAdminCandidatesDropdown(true);
+                        }}
+                        disabled={adminSlotsLeft <= 0}
+                        placeholder="Search users by name, email, or role…"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-sm disabled:bg-gray-100 disabled:text-gray-400"
+                      />
+
+                      {showAdminCandidatesDropdown && adminSlotsLeft > 0 && (
+                        <div className="absolute z-20 mt-2 w-full rounded-lg border border-gray-200 bg-white shadow-lg p-2 space-y-2">
+                          <label className="inline-flex items-center gap-2 text-xs font-medium text-gray-700 px-1">
+                            <input
+                              type="checkbox"
+                              checked={allFilteredAdminCandidatesSelected}
+                              onChange={handleToggleSelectAllFilteredAdminCandidates}
+                              className="h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                            />
+                            Select all filtered (within available slots)
+                          </label>
+                          <div className="max-h-52 overflow-auto rounded-md border border-gray-200 bg-white divide-y divide-gray-100">
+                            {filteredAdminCandidates.length === 0 ? (
+                              <p className="px-3 py-4 text-xs text-gray-500">No matching users found.</p>
+                            ) : (
+                              filteredAdminCandidates.map((candidate) => (
+                                <label
+                                  key={candidate._id}
+                                  className="flex items-center justify-between gap-3 px-3 py-2 cursor-pointer hover:bg-gray-50"
+                                >
+                                  <span className="inline-flex items-center gap-2 min-w-0">
+                                    <input
+                                      type="checkbox"
+                                      checked={selectedNewAdminIds.includes(candidate._id)}
+                                      onChange={() => handleToggleNewAdminSelection(candidate._id)}
+                                      className="h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                                    />
+                                    <span className="text-sm text-gray-800 truncate">
+                                      {candidate.name || 'Unnamed'} ({candidate.email || 'No email'})
+                                    </span>
+                                  </span>
+                                  <span className="text-[11px] uppercase text-gray-500">
+                                  {formatRoleForDisplay(candidate.role || 'user', candidate).toUpperCase()}
+                                </span>
+                                </label>
+                              ))
+                            )}
+                          </div>
+                          <div className="flex justify-end">
+                            <button
+                              type="button"
+                              onClick={() => setShowAdminCandidatesDropdown(false)}
+                              className="px-3 py-1.5 text-xs font-semibold rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50"
+                            >
+                              Done
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    <p className="text-xs text-gray-500">{selectedNewAdminIds.length} selected to add</p>
+                  </div>
                 </div>
               </section>
             )}
@@ -866,7 +1372,6 @@ const AdminCreateCompanyPage = () => {
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white"
                     >
                       <option value="user">User</option>
-                      <option value="agent">Agent</option>
                     </select>
                   </div>
                   <div className="flex items-end">
@@ -882,31 +1387,90 @@ const AdminCreateCompanyPage = () => {
               )}
 
               <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
-                <h3 className="text-sm font-semibold text-gray-800 mb-3">Add Existing User</h3>
-                <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-3 items-end">
+                <div className="mb-3 flex items-start justify-between gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-gray-600 mb-1">Select User</label>
-                    <select
-                      value={selectedExistingUserId}
-                      onChange={(event) => setSelectedExistingUserId(event.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white"
-                    >
-                      <option value="">Select user…</option>
-                      {existingUserCandidates.map((candidate) => (
-                        <option key={candidate._id} value={candidate._id}>
-                          {candidate.name} ({candidate.email}) — {candidate.role}
-                        </option>
-                      ))}
-                    </select>
+                    <h3 className="text-sm font-semibold text-gray-800">Existing User</h3>
+                    <p className="text-xs text-gray-500 mt-1">
+                      You can select up to {MAX_USERS_PER_ADD_OPERATION} users per add operation.
+                    </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={handleAddExistingUser}
-                    disabled={addingExistingUser || !selectedExistingUserId}
-                    className="px-4 py-2 text-sm font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50"
-                  >
-                    {addingExistingUser ? 'Adding…' : 'Add'}
-                  </button>
+                  {selectedExistingUserIds.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleAddExistingUser}
+                      disabled={addingExistingUser}
+                      className="px-4 py-2 text-sm font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 shrink-0"
+                    >
+                      {addingExistingUser ? 'Adding…' : 'Add Selected Users'}
+                    </button>
+                  )}
+                </div>
+                <div className="space-y-3">
+                  <div className="relative" ref={existingUsersDropdownRef}>
+                    <input
+                      type="search"
+                      value={existingUserSearch}
+                      onFocus={() => setShowExistingUsersDropdown(true)}
+                      onChange={(event) => {
+                        setExistingUserSearch(event.target.value);
+                        setShowExistingUsersDropdown(true);
+                      }}
+                      placeholder="Search existing users by name, email, or role..."
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-sm"
+                    />
+
+                    {showExistingUsersDropdown && (
+                      <div className="absolute z-20 mt-2 w-full rounded-lg border border-gray-200 bg-white shadow-lg p-2 space-y-2">
+                        <label className="inline-flex items-center gap-2 text-xs font-medium text-gray-700 px-1">
+                          <input
+                            type="checkbox"
+                            checked={allFilteredExistingUsersSelected}
+                            onChange={handleToggleSelectAllFilteredUsers}
+                            className="h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                          />
+                          Select all filtered users
+                        </label>
+                        <div className="max-h-52 overflow-auto rounded-md border border-gray-200 bg-white divide-y divide-gray-100">
+                          {filteredExistingUserCandidates.length === 0 ? (
+                            <p className="px-3 py-4 text-xs text-gray-500">No matching users found.</p>
+                          ) : (
+                            filteredExistingUserCandidates.map((candidate) => (
+                              <label
+                                key={candidate._id}
+                                className="flex items-center justify-between gap-3 px-3 py-2 cursor-pointer hover:bg-gray-50"
+                              >
+                                <span className="inline-flex items-center gap-2 min-w-0">
+                                  <input
+                                    type="checkbox"
+                                    checked={selectedExistingUserIds.includes(candidate._id)}
+                                    onChange={() => handleToggleExistingUserSelection(candidate._id)}
+                                    className="h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                                  />
+                                  <span className="text-sm text-gray-800 truncate">
+                                    {candidate.name || 'Unnamed'} ({candidate.email || 'No email'})
+                                  </span>
+                                </span>
+                                <span className="text-[11px] uppercase text-gray-500">
+                                  {formatRoleForDisplay(candidate.role || 'user', candidate).toUpperCase()}
+                                </span>
+                              </label>
+                            ))
+                          )}
+                        </div>
+                        <div className="flex justify-end">
+                          <button
+                            type="button"
+                            onClick={() => setShowExistingUsersDropdown(false)}
+                            className="px-3 py-1.5 text-xs font-semibold rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50"
+                          >
+                            Done
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <p className="text-xs text-gray-500">{selectedExistingUserIds.length} selected</p>
                 </div>
               </div>
 
@@ -933,6 +1497,9 @@ const AdminCreateCompanyPage = () => {
                         </th>
                         <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
                           Status
+                        </th>
+                        <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                          Company
                         </th>
                         <th className="px-4 py-2.5 text-right text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
                           Actions
@@ -969,7 +1536,7 @@ const AdminCreateCompanyPage = () => {
                                     : 'bg-gray-100 text-gray-700'
                                 }`}
                               >
-                                {memberUser.role || '—'}
+                                {formatRoleForDisplay(memberUser.role || 'user', memberUser)}
                               </span>
                             </td>
                             <td className="px-4 py-3 text-sm">
@@ -983,6 +1550,9 @@ const AdminCreateCompanyPage = () => {
                                 {memberUser.is_active === false ? 'Inactive' : 'Active'}
                               </span>
                             </td>
+                            <td className="px-4 py-3 text-sm text-gray-600">
+                              {memberUser.company_name || companyDetails?.companyName || '—'}
+                            </td>
                             <td className="px-4 py-3">
                               <div className="flex justify-end flex-wrap gap-2">
                                 <button
@@ -992,15 +1562,6 @@ const AdminCreateCompanyPage = () => {
                                 >
                                   {memberUser.is_active === false ? 'Activate' : 'Deactivate'}
                                 </button>
-                                {memberUser.role !== 'company_admin' && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleToggleAgentRole(memberUser)}
-                                    className="px-2.5 py-1 text-xs font-medium rounded-md border border-purple-200 text-purple-700 hover:bg-purple-50"
-                                  >
-                                    {memberUser.role === 'agent' ? 'Demote' : 'Promote to Agent'}
-                                  </button>
-                                )}
                                 <button
                                   type="button"
                                   onClick={() => handleRemoveUserFromCompany(memberUser)}

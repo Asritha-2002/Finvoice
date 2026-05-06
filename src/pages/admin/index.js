@@ -8,7 +8,6 @@ export { default as AdminPricingPage } from './AdminPricingPage';
 export { default as AdminWithdrawalsPage } from './AdminWithdrawalsPage';
 export { default as AdminTemplateConfigPage } from './AdminTemplateConfigPage';
 export { default as AdminReportsPage } from './AdminReportsPage';
-export { default as CompanyReportsPage } from './CompanyReportsPage';
 export { default as AdminProfilePage } from './AdminProfilePage';
 export { default as AdminGenerateReportPage } from './AdminGenerateReportPage';
 export { default as AdminFreeCreditsPage } from './AdminFreeCreditsPage';

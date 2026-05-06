@@ -46,6 +46,7 @@ const AdminCompaniesPage = () => {
   const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [successMessage, setSuccessMessage] = useState('');
+  const [togglingId, setTogglingId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -73,6 +74,26 @@ const AdminCompaniesPage = () => {
       navigate(location.pathname, { replace: true, state: {} });
     }
   }, [location.pathname, location.state, navigate]);
+
+  const handleToggleCompanyStatus = async (company) => {
+    const name = company.companyName || 'this company';
+    const nextIsActive = company.isActive === false;
+    const confirmed = window.confirm(
+      `${nextIsActive ? 'Activate' : 'Deactivate'} "${name}"?`
+    );
+    if (!confirmed) return;
+    try {
+      setTogglingId(company._id);
+      await companyAPI.updateCompanyStatus(company._id, nextIsActive);
+      toast.success(`Company ${nextIsActive ? 'activated' : 'deactivated'} successfully`);
+      setSuccessMessage('');
+      await fetchCompanies();
+    } catch (error) {
+      toast.error(error || 'Failed to update company status');
+    } finally {
+      setTogglingId(null);
+    }
+  };
 
   const handleDeleteCompany = async (company) => {
     const name = company.companyName || 'this company';
@@ -311,6 +332,22 @@ const AdminCompaniesPage = () => {
                             className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg bg-purple-600 text-white hover:bg-purple-700"
                           >
                             <Eye size={12} /> View
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleCompanyStatus(company)}
+                            disabled={togglingId === company._id}
+                            className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg border disabled:opacity-50 ${
+                              company.isActive === false
+                                ? 'border-green-200 text-green-700 hover:bg-green-50'
+                                : 'border-red-200 text-red-700 hover:bg-red-50'
+                            }`}
+                          >
+                            {togglingId === company._id
+                              ? 'Updating…'
+                              : company.isActive === false
+                              ? 'Activate'
+                              : 'Deactivate'}
                           </button>
                           <button
                             type="button"

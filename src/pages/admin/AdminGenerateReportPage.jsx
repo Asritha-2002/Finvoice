@@ -60,7 +60,7 @@ const AdminGenerateReportPage = () => {
   if (loading) {
     return (
       <AdminLayout>
-        <Loading fullScreen text="Loading templates..." />
+        <Loading fullScreen text="Loading..." />
       </AdminLayout>
     );
   }

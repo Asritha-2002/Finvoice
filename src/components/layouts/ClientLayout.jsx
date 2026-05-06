@@ -21,6 +21,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { normalizeUserRole } from '../../utils/normalizeUserRole';
 
 const linkClass = ({ isActive }) =>
   `flex items-center px-3 py-2.5 rounded-lg transition-colors ${
@@ -29,7 +30,7 @@ const linkClass = ({ isActive }) =>
       : 'text-gray-700 hover:bg-gray-100'
   }`;
 
-const ClientLayout = ({ children, shellClassName = '', shellStyle, wideContent = false }) => {
+const ClientLayout = ({ children, shellClassName = '', shellStyle, wideContent = false, hideSidebar = false }) => {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -42,42 +43,55 @@ const ClientLayout = ({ children, shellClassName = '', shellStyle, wideContent =
   };
 
   const { dashboardPath, profilePath, myReportsPath, generatePath, roleBadge, isAdminRole } = useMemo(() => {
-    const role = user?.role;
+    const role = normalizeUserRole(user?.role);
     const isAgent = role === 'agent';
-    // Treat both 'admin' and 'super_admin' as super admin-level users. The
-    // backend User schema exposes both values and several legacy records
-    // still carry role === 'admin'.
-    const isSuperAdmin = role === 'admin' || role === 'super_admin';
+    const isSuperAdmin = role === 'admin';
     const isCompanyAdmin = role === 'company_admin';
+    const isCompanyUser = role === 'company_user';
     const isAdmin = isSuperAdmin || isCompanyAdmin;
 
-    const dash = isAdmin
-      ? '/admin/dashboard'
-      : isAgent
-        ? '/agent/dashboard'
-        : '/dashboard';
-    const prof = isAdmin
-      ? '/admin/profile'
-      : isAgent
-        ? '/agent/profile'
-        : '/profile';
-    const reports = isCompanyAdmin
-      ? '/company/reports'
-      : isSuperAdmin
-        ? '/admin/reports'
+    const dash = isCompanyUser
+      ? '/company/user/dashboard'
+      : isCompanyAdmin
+        ? '/company/dashboard'
+        : isSuperAdmin
+          ? '/admin/dashboard'
+          : isAgent
+            ? '/agent/dashboard'
+            : '/dashboard';
+    const prof = isCompanyUser
+      ? '/company/user/profile'
+      : isCompanyAdmin
+        ? '/company/profile'
+        : isSuperAdmin
+          ? '/admin/profile'
+          : isAgent
+            ? '/agent/profile'
+            : '/profile';
+    const reports = isCompanyUser
+      ? '/company/user/reports'
+      : isCompanyAdmin
+        ? '/company/reports'
+        : isSuperAdmin
+          ? '/admin/reports'
+          : isAgent
+            ? '/agent/reports'
+            : '/reports';
+    const gen = isCompanyUser
+      ? '/company/user/dashboard'
+      : isAdmin
+        ? isCompanyAdmin
+          ? '/company/generate'
+          : '/admin/generate'
         : isAgent
-          ? '/agent/reports'
-          : '/reports';
-    const gen = isAdmin
-      ? '/admin/generate'
-      : isAgent
-        ? '/agent/generate'
-        : '/dashboard';
+          ? '/agent/generate'
+          : '/dashboard';
 
     let badge = 'User';
     if (isSuperAdmin) badge = 'Super Admin';
     else if (isCompanyAdmin) badge = 'Company Admin';
-    else if (isAgent) badge = 'Agent';
+    else if (isCompanyUser) badge = 'Company user';
+    else if (isAgent) badge = 'Channel partner';
 
     return {
       dashboardPath: dash,
@@ -96,10 +110,7 @@ const ClientLayout = ({ children, shellClassName = '', shellStyle, wideContent =
     if (generatePath !== dashboardPath) {
       items.push({ to: generatePath, icon: Zap, label: 'Generate report' });
     }
-    // Drafts are a user-only concept — admins shouldn't see it.
-    if (!isAdminRole) {
-      items.push({ to: '/drafts', icon: FileText, label: 'Drafts' });
-    }
+    items.push({ to: '/drafts', icon: FileText, label: 'Drafts' });
     items.push(
       { to: myReportsPath, icon: FileStack, label: isAdminRole ? 'Report Validation' : 'My reports' },
       { to: profilePath, icon: User, label: 'Profile' }
@@ -115,22 +126,26 @@ const ClientLayout = ({ children, shellClassName = '', shellStyle, wideContent =
         <div className="px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center min-w-0">
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden p-2 rounded-lg text-gray-600 hover:bg-gray-100 mr-2 flex-shrink-0"
-                aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-              >
-                {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-              </button>
-              <button
-                type="button"
-                onClick={() => setSidebarOpen(!sidebarOpen)}
-                className="hidden lg:flex p-2 rounded-lg text-gray-600 hover:bg-gray-100 mr-2 flex-shrink-0"
-                aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
-              >
-                {sidebarOpen ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
-              </button>
+              {!hideSidebar && (
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                  className="lg:hidden p-2 rounded-lg text-gray-600 hover:bg-gray-100 mr-2 flex-shrink-0"
+                  aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+                >
+                  {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+                </button>
+              )}
+              {!hideSidebar && (
+                <button
+                  type="button"
+                  onClick={() => setSidebarOpen(!sidebarOpen)}
+                  className="hidden lg:flex p-2 rounded-lg text-gray-600 hover:bg-gray-100 mr-2 flex-shrink-0"
+                  aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+                >
+                  {sidebarOpen ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
+                </button>
+              )}
               <Link
                 to={dashboardPath}
                 className="flex items-center gap-2 text-gray-900 min-w-0"
@@ -157,12 +172,13 @@ const ClientLayout = ({ children, shellClassName = '', shellStyle, wideContent =
       </header>
 
       <div className="flex">
-        <aside
-          className={`hidden lg:flex flex-col bg-white border-r border-gray-200 transition-all duration-300 ${
-            sidebarOpen ? 'w-64' : 'w-20'
-          }`}
-          style={{ height: 'calc(100vh - 64px)', position: 'sticky', top: '64px' }}
-        >
+        {!hideSidebar && (
+          <aside
+            className={`hidden lg:flex flex-col bg-white border-r border-gray-200 transition-all duration-300 ${
+              sidebarOpen ? 'w-64' : 'w-20'
+            }`}
+            style={{ height: 'calc(100vh - 64px)', position: 'sticky', top: '64px' }}
+          >
           <div
             className={`p-4 border-b border-gray-200 ${!sidebarOpen ? 'flex justify-center' : ''}`}
           >
@@ -217,9 +233,10 @@ const ClientLayout = ({ children, shellClassName = '', shellStyle, wideContent =
               {sidebarOpen && <span className="ml-3 font-medium">Logout</span>}
             </button>
           </div>
-        </aside>
+          </aside>
+        )}
 
-        {mobileMenuOpen && (
+        {!hideSidebar && mobileMenuOpen && (
           <div className="lg:hidden fixed inset-0 z-40">
             <div
               className="fixed inset-0 bg-black bg-opacity-50"

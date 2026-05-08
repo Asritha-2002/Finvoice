@@ -37,6 +37,9 @@ import {
   AdminServicesPage,
   AdminServiceCreatePage,
   AdminServiceEditPage,
+  AdminLeadsPage,
+  AdminLeadRegisterPage,
+  AdminLeadEditPage,
 } from "./pages/admin";
 import {
   AgentDashboardPage,
@@ -717,6 +720,30 @@ function App() {
           }
         />
         <Route
+          path="/admin/leads"
+          element={
+            <AdminOnlyRoute>
+              <AdminLeadsPage />
+            </AdminOnlyRoute>
+          }
+        />
+        <Route
+          path="/admin/leads/register"
+          element={
+            <AdminOnlyRoute>
+              <AdminLeadRegisterPage />
+            </AdminOnlyRoute>
+          }
+        />
+        <Route
+          path="/admin/leads/:id"
+          element={
+            <AdminOnlyRoute>
+              <AdminLeadEditPage />
+            </AdminOnlyRoute>
+          }
+        />
+        <Route
           path="/admin/company/create"
           element={
             <AdminOnlyRoute>
@@ -870,7 +897,7 @@ function App() {
                 <p className="text-xl text-gray-600 mb-8">Page not found</p>
                 <a
                   href="/dashboard"
-                  className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors"
+                  className="bg-[#7e22ce] text-white px-6 py-3 rounded-lg hover:bg-[#6b21a8] transition-colors"
                 >
                   Go to Dashboard
                 </a>

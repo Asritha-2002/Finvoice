@@ -99,7 +99,7 @@ const PendingWithdrawals = ({ withdrawals }) => (
             </div>
             <span className={`px-2 py-1 text-xs font-medium rounded-full ${
               withdrawal.status === 'completed' ? 'bg-green-100 text-green-700' :
-              withdrawal.status === 'approved' ? 'bg-blue-100 text-blue-700' :
+              withdrawal.status === 'approved' ? 'bg-purple-100 text-purple-700' :
               withdrawal.status === 'rejected' ? 'bg-red-100 text-red-700' :
               'bg-yellow-100 text-yellow-700'
             }`}>
@@ -279,7 +279,7 @@ const AgentDashboardPage = () => {
           title="Total Withdrawn"
           value={`₹${stats.withdrawnAmount.toLocaleString()}`}
           icon={TrendingUp}
-          bgColor="bg-blue-500"
+          bgColor="bg-[#7e22ce]"
         />
       </div>
 
@@ -301,8 +301,8 @@ const AgentDashboardPage = () => {
             <p className="text-3xl font-bold text-green-600">₹{stats.availableBalance.toLocaleString()}</p>
             <p className="text-sm text-gray-600">Available Balance</p>
           </div>
-          <div className="text-center p-4 bg-blue-50 rounded-lg">
-            <p className="text-3xl font-bold text-blue-600">₹{stats.totalCommissions.toLocaleString()}</p>
+          <div className="text-center p-4 bg-purple-50 rounded-lg">
+            <p className="text-3xl font-bold text-[#7e22ce]">₹{stats.totalCommissions.toLocaleString()}</p>
             <p className="text-sm text-gray-600">Lifetime Earnings</p>
           </div>
           <div className="text-center p-4 bg-yellow-50 rounded-lg">

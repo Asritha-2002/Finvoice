@@ -4,9 +4,12 @@ import { apiClient } from '@/api/api';
 // Fetch all leads
 export const fetchAllLeads = createAsyncThunk(
   'lead/fetchAll',
-  async (_, { rejectWithValue }) => {
+  async (params = {}, { rejectWithValue }) => {
     try {
-      const response = await apiClient.get('/leads');
+      const { page = 1, limit = 100, search } = params;
+      const query = new URLSearchParams({ page, limit });
+      if (search) query.set('search', search);
+      const response = await apiClient.get(`/leads?${query.toString()}`);
       return response.data;
     } catch (error) {
       return rejectWithValue(error.response?.data?.error || error.message);
@@ -46,6 +49,19 @@ export const updateLead = createAsyncThunk(
   async ({ id, ...data }, { rejectWithValue }) => {
     try {
       const response = await apiClient.put(`/leads/${id}`, data);
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.error || error.message);
+    }
+  }
+);
+
+// Toggle lead active/inactive status
+export const toggleLeadStatus = createAsyncThunk(
+  'lead/toggleStatus',
+  async ({ id, isActive }, { rejectWithValue }) => {
+    try {
+      const response = await apiClient.put(`/leads/${id}`, { isActive });
       return response.data;
     } catch (error) {
       return rejectWithValue(error.response?.data?.error || error.message);
@@ -146,6 +162,24 @@ const leadSlice = createSlice({
       .addCase(updateLead.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload || 'Failed to update lead';
+      })
+      // Toggle lead status
+      .addCase(toggleLeadStatus.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(toggleLeadStatus.fulfilled, (state, action) => {
+        state.loading = false;
+        if (action.payload?.data) {
+          const index = state.leads.findIndex(l => l._id === action.payload.data._id);
+          if (index !== -1) {
+            state.leads[index] = action.payload.data;
+          }
+        }
+      })
+      .addCase(toggleLeadStatus.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload || 'Failed to update lead status';
       })
       // Delete lead
       .addCase(deleteLead.pending, (state) => {

@@ -52,7 +52,7 @@ const ServiceDetailPage = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#7e22ce]"></div>
       </div>
     );
   }
@@ -71,13 +71,13 @@ const ServiceDetailPage = () => {
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-5xl">
-      <button onClick={() => navigate('/services')} className="mb-6 text-blue-600 hover:underline flex items-center gap-2">
+      <button onClick={() => navigate('/services')} className="mb-6 text-[#7e22ce] hover:underline flex items-center gap-2">
         ← Back to Services
       </button>
 
       {/* Service Content */}
       <div className="mb-12">
-        <h1 className="text-4xl font-bold mb-6">{currentService.content?.title || currentService.name}</h1>
+        <h1 className="text-4xl font-extrabold tracking-tight text-gray-900 mb-6 leading-tight">{currentService.content?.title || currentService.name}</h1>
         {currentService.content?.sections && (
           <ServiceContentRenderer sections={currentService.content.sections} />
         )}
@@ -115,7 +115,7 @@ const ServiceDetailPage = () => {
                   onChange={handleInputChange}
                   required
                   placeholder="Your name"
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#7e22ce] focus:border-[#7e22ce]"
                 />
               </div>
               <div>
@@ -127,7 +127,7 @@ const ServiceDetailPage = () => {
                   onChange={handleInputChange}
                   required
                   placeholder="your@email.com"
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#7e22ce] focus:border-[#7e22ce]"
                 />
               </div>
 
@@ -143,7 +143,7 @@ const ServiceDetailPage = () => {
                       onChange={handleInputChange}
                       placeholder={field.label}
                       required={field.required}
-                      className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 min-h-[100px]"
+                      className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#7e22ce] min-h-[100px]"
                     />
                   ) : field.type === 'number' ? (
                     <input
@@ -151,7 +151,7 @@ const ServiceDetailPage = () => {
                       name={field.name}
                       onChange={handleInputChange}
                       required={field.required}
-                      className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#7e22ce]"
                     />
                   ) : (
                     <input
@@ -160,7 +160,7 @@ const ServiceDetailPage = () => {
                       onChange={handleInputChange}
                       placeholder={field.label}
                       required={field.required}
-                      className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#7e22ce]"
                     />
                   )}
                 </div>
@@ -169,7 +169,7 @@ const ServiceDetailPage = () => {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center justify-center gap-2"
+                className="w-full bg-[#7e22ce] text-white py-2 rounded-lg hover:bg-[#6b21a8] disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {submitting ? (
                   <><div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div> Submitting...</>

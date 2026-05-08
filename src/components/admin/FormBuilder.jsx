@@ -140,7 +140,7 @@ const FormBuilder = ({ initialFields = [], onSave }) => {
         <button
           type="button"
           onClick={handleSave}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+          className="flex items-center gap-2 px-4 py-2 bg-[#7e22ce] text-white rounded-lg hover:bg-[#6b21a8]"
         >
           Save Form Configuration
         </button>

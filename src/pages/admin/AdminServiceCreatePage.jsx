@@ -120,7 +120,7 @@ const AdminServiceCreatePage = () => {
     return (
       <AdminLayout>
         <div className="flex items-center justify-center min-h-[400px]">
-          <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+          <Loader2 className="h-8 w-8 animate-spin text-[#7e22ce]" />
         </div>
       </AdminLayout>
     );
@@ -243,7 +243,7 @@ const AdminServiceCreatePage = () => {
                       type="text"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#7e22ce] focus:border-[#7e22ce]"
                       placeholder="Enter lead name"
                       required
                     />
@@ -259,7 +259,7 @@ const AdminServiceCreatePage = () => {
                       type="email"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#7e22ce] focus:border-[#7e22ce]"
                       placeholder="lead@company.com"
                       required
                     />
@@ -285,7 +285,7 @@ const AdminServiceCreatePage = () => {
                     type="text"
                     value={formData.keywords || ''}
                     onChange={(e) => setFormData({ ...formData, keywords: e.target.value })}
-                    className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#7e22ce] focus:border-[#7e22ce]"
                     placeholder="e.g., manufacturing, export, textile"
                   />
                   <p className="text-xs text-gray-500 mt-1">
@@ -293,8 +293,8 @@ const AdminServiceCreatePage = () => {
                   </p>
                 </div>
                 {formData.selectedServices.length > 0 && (
-                  <div className="bg-blue-50 rounded-lg p-3">
-                    <p className="text-xs text-blue-700">
+                  <div className="bg-purple-50 rounded-lg p-3">
+                    <p className="text-xs text-purple-700">
                       <strong>Service keywords</strong> will be auto-added from selected services.
                       Add any additional custom keywords above.
                     </p>
@@ -312,7 +312,7 @@ const AdminServiceCreatePage = () => {
                 <button
                   type="button"
                   onClick={handleSelectAll}
-                  className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+                  className="text-sm text-[#7e22ce] hover:text-purple-700 font-medium"
                 >
                   {formData.selectedServices.length === services.length ? 'Deselect All' : 'Select All'}
                 </button>
@@ -324,7 +324,7 @@ const AdminServiceCreatePage = () => {
                     key={service._id}
                     className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
                       formData.selectedServices.includes(service._id)
-                        ? 'border-blue-500 bg-blue-50'
+                        ? 'border-[#7e22ce] bg-purple-50'
                         : 'border-gray-200 hover:border-gray-300'
                     }`}
                   >
@@ -332,7 +332,7 @@ const AdminServiceCreatePage = () => {
                       type="checkbox"
                       checked={formData.selectedServices.includes(service._id)}
                       onChange={() => handleServiceToggle(service._id)}
-                      className="mt-1 w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+                      className="mt-1 w-4 h-4 text-[#7e22ce] rounded border-gray-300 focus:ring-[#7e22ce]"
                     />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
@@ -353,8 +353,8 @@ const AdminServiceCreatePage = () => {
               </div>
 
               {formData.selectedServices.length > 0 && (
-                <div className="mt-4 p-3 bg-blue-50 rounded-lg">
-                  <p className="text-sm text-blue-700">
+                <div className="mt-4 p-3 bg-purple-50 rounded-lg">
+                  <p className="text-sm text-purple-700">
                     <strong>{formData.selectedServices.length}</strong> service(s) selected.
                     The lead will receive email notifications for DPR matches and form submissions on these services.
                   </p>
@@ -374,7 +374,7 @@ const AdminServiceCreatePage = () => {
               <button
                 type="submit"
                 disabled={saving || formData.selectedServices.length === 0}
-                className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-2 px-6 py-2 bg-[#7e22ce] text-white rounded-lg hover:bg-[#6b21a8] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />}
                 Register Lead

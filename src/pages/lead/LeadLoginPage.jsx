@@ -37,7 +37,7 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-gray-100 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50 to-gray-100 p-4">
       <div className="w-full max-w-md">
         <div className="bg-white rounded-xl shadow-lg p-8">
           <div className="text-center mb-8">
@@ -60,7 +60,7 @@ const LoginPage = () => {
               </div>
               <button
                 onClick={() => { setForgotMode(false); setResetSent(false); }}
-                className="text-blue-600 hover:underline"
+                className="text-[#7e22ce] hover:underline"
               >
                 Back to Login
               </button>
@@ -73,7 +73,7 @@ const LoginPage = () => {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#7e22ce] focus:border-[#7e22ce]"
                   placeholder="your@email.com"
                   required
                 />
@@ -81,7 +81,7 @@ const LoginPage = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                className="w-full bg-[#7e22ce] text-white py-2 rounded-lg hover:bg-[#6b21a8] disabled:opacity-50"
               >
                 {loading ? 'Sending...' : 'Send Reset Link'}
               </button>
@@ -89,7 +89,7 @@ const LoginPage = () => {
                 <button
                   type="button"
                   onClick={() => setForgotMode(false)}
-                  className="text-blue-600 hover:underline text-sm"
+                  className="text-[#7e22ce] hover:underline text-sm"
                 >
                   Back to Login
                 </button>
@@ -103,7 +103,7 @@ const LoginPage = () => {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#7e22ce]"
                   placeholder="your@email.com"
                   required
                 />
@@ -114,7 +114,7 @@ const LoginPage = () => {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#7e22ce]"
                   placeholder="••••••••"
                   required
                 />
@@ -122,7 +122,7 @@ const LoginPage = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                className="w-full bg-[#7e22ce] text-white py-2 rounded-lg hover:bg-[#6b21a8] disabled:opacity-50"
               >
                 {loading ? 'Signing in...' : 'Sign In'}
               </button>
@@ -130,7 +130,7 @@ const LoginPage = () => {
                 <button
                   type="button"
                   onClick={() => setForgotMode(true)}
-                  className="text-blue-600 hover:underline text-sm"
+                  className="text-[#7e22ce] hover:underline text-sm"
                 >
                   Forgot Password?
                 </button>

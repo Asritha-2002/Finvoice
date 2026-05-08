@@ -63,9 +63,9 @@ const LogoDropzone = ({
     setDragActive(active);
   }, []);
 
-  const accentRing = badgeColor === 'purple' ? 'ring-purple-500' : 'ring-blue-500';
-  const accentBg = badgeColor === 'purple' ? 'bg-purple-50 text-purple-700' : 'bg-blue-50 text-blue-700';
-  const accentBorder = badgeColor === 'purple' ? 'border-purple-300' : 'border-blue-300';
+  const accentRing = badgeColor === 'purple' ? 'ring-purple-500' : 'ring-[#7e22ce]';
+  const accentBg = badgeColor === 'purple' ? 'bg-purple-50 text-purple-700' : 'bg-purple-50 text-purple-700';
+  const accentBorder = badgeColor === 'purple' ? 'border-purple-300' : 'border-purple-300';
 
   return (
     <div className="space-y-2">
@@ -259,7 +259,7 @@ const AdminCompanyCreatePage = () => {
                 onChange={handleChange}
                 required
                 autoComplete="organization"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#7e22ce] focus:border-[#7e22ce]"
               />
             </div>
 
@@ -273,7 +273,7 @@ const AdminCompanyCreatePage = () => {
                 value={formData.companyAddress}
                 onChange={handleChange}
                 rows={3}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#7e22ce] focus:border-[#7e22ce]"
               />
             </div>
 
@@ -290,7 +290,7 @@ const AdminCompanyCreatePage = () => {
                   value={formData.contactPersonName}
                   onChange={handleChange}
                   autoComplete="name"
-                  className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#7e22ce] focus:border-[#7e22ce]"
                 />
               </div>
             </div>
@@ -309,7 +309,7 @@ const AdminCompanyCreatePage = () => {
                     value={formData.contactEmail}
                     onChange={handleChange}
                     autoComplete="email"
-                    className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#7e22ce] focus:border-[#7e22ce]"
                   />
                 </div>
               </div>
@@ -326,7 +326,7 @@ const AdminCompanyCreatePage = () => {
                     value={formData.contactPhone}
                     onChange={handleChange}
                     autoComplete="tel"
-                    className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#7e22ce] focus:border-[#7e22ce]"
                   />
                 </div>
               </div>
@@ -451,7 +451,7 @@ const AdminCompanyCreatePage = () => {
               <button
                 type="submit"
                 disabled={isSubmitting || !canSubmit}
-                className="px-5 py-2 text-sm font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 inline-flex items-center gap-2"
+                className="px-5 py-2 text-sm font-semibold rounded-lg bg-[#7e22ce] text-white hover:bg-[#6b21a8] disabled:opacity-50 inline-flex items-center gap-2"
               >
                 {isSubmitting ? (
                   <>

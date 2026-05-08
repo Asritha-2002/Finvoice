@@ -946,7 +946,7 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
                 value={currentSectionData[field.name] || ''}
                 />
             )}
-             <p className="text-xs text-blue-600 flex items-center gap-1">
+             <p className="text-xs text-[#7e22ce] flex items-center gap-1">
                 <InformationCircleIcon className="w-3 h-3"/>
                 Pre-filled from previous forms
              </p>
@@ -1408,7 +1408,7 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
                     <div className="px-4 pb-4 border-t border-gray-100">
                       <div className="pt-4 space-y-4">
                         {/* {section.note && (
-                          <div className="flex items-center gap-2 p-3 bg-blue-50 text-blue-700 rounded-md text-sm border border-blue-100">
+                          <div className="flex items-center gap-2 p-3 bg-purple-50 text-purple-700 rounded-md text-sm border border-purple-100">
                             <InformationCircleIcon className="w-4 h-4" />
                             <span>{section.note}</span>
                           </div>
@@ -1416,7 +1416,7 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
                         {(() => {
                           const renderedFields = section.fields.map(field => renderField(field, section.id)).filter(f => f !== null);
                           return renderedFields.length > 0 ? renderedFields : (
-                            <div className="flex items-center gap-2 p-3 bg-blue-50 text-blue-700 rounded-md text-sm border border-blue-100">
+                            <div className="flex items-center gap-2 p-3 bg-purple-50 text-purple-700 rounded-md text-sm border border-purple-100">
                               <InformationCircleIcon className="w-4 h-4" />
                               <span>All details for this section are already pre-filled from your previous inputs.</span>
                             </div>

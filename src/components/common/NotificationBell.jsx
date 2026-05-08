@@ -107,7 +107,7 @@ const NotificationBell = () => {
       case 'report_rejected':
         return <XCircle className="text-red-500" size={20} />;
       case 'report_under_review':
-        return <AlertCircle className="text-blue-500" size={20} />;
+        return <AlertCircle className="text-purple-500" size={20} />;
       case 'withdrawal_approved':
       case 'withdrawal_rejected':
         return <Mail className="text-purple-500" size={20} />;

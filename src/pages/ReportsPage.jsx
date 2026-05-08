@@ -301,9 +301,9 @@ const ReportsPage = () => {
       under_review: {
         icon: Clock,
         text: 'Under Validation for CA',
-        bgColor: 'bg-blue-100',
-        textColor: 'text-blue-700',
-        iconColor: 'text-blue-600'
+        bgColor: 'bg-purple-100',
+        textColor: 'text-purple-700',
+        iconColor: 'text-[#7e22ce]'
       }
     };
 
@@ -386,7 +386,7 @@ const ReportsPage = () => {
   const reportsBody = (
     <main className={user?.role === 'agent' ? 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10' : 'py-2 sm:py-4'}>
         {/* Page Header */}
-        <div className="bg-gradient-to-r from-purple-50 to-blue-50 p-6 rounded-xl shadow-sm mb-8">
+        <div className="bg-gradient-to-r from-purple-50 to-purple-50 p-6 rounded-xl shadow-sm mb-8">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-3xl font-bold text-gray-900 font-['Manrope'] mb-2">

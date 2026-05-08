@@ -18,3 +18,6 @@ export { default as AdminCompaniesPage } from './AdminCompaniesPage';
 export { default as AdminServicesPage } from './AdminServicesPage';
 export { default as AdminServiceCreatePage } from './AdminServiceCreatePage';
 export { default as AdminServiceEditPage } from './AdminServiceEditPage';
+export { default as AdminLeadsPage } from './AdminLeadsPage';
+export { default as AdminLeadRegisterPage } from './AdminLeadRegisterPage';
+export { default as AdminLeadEditPage } from './AdminLeadEditPage';

@@ -6,8 +6,8 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchAllServices, deleteService } from '@/store/slices/adminServiceSlice';
-import { Plus, Search, Edit, Trash2, Users, Mail, ArrowUpDown, AlertCircle } from 'lucide-react';
+import { fetchAllServices } from '@/store/slices/adminServiceSlice';
+import { Plus, Search, Edit, Users, Mail, ArrowUpDown, AlertCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { AdminLayout } from '@/components/layouts';
 
@@ -23,17 +23,6 @@ const AdminServicesPage = () => {
     console.log('AdminServicesPage: Dispatching fetchAllServices');
     dispatch(fetchAllServices());
   }, [dispatch]);
-
-  const handleDelete = async (id) => {
-    if (window.confirm('Are you sure you want to delete this service?')) {
-      try {
-        await dispatch(deleteService(id)).unwrap();
-        toast.success('Service deleted successfully');
-      } catch (err) {
-        toast.error('Failed to delete service');
-      }
-    }
-  };
 
   const handleRetry = () => {
     dispatch(fetchAllServices());
@@ -80,7 +69,7 @@ const AdminServicesPage = () => {
         </div>
         <button
           onClick={() => navigate('/admin/services/create')}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-[#7e22ce] text-white rounded-lg hover:bg-[#6b21a8] font-medium"
         >
           <Plus className="h-4 w-4" />
           Add New Service
@@ -111,8 +100,8 @@ const AdminServicesPage = () => {
               <p className="text-sm text-muted-foreground">Total Services</p>
               <p className="text-3xl font-bold mt-1">{services.length}</p>
             </div>
-            <div className="p-3 bg-blue-100 rounded-full">
-              <Mail className="h-6 w-6 text-blue-600" />
+            <div className="p-3 bg-purple-100 rounded-full">
+              <Mail className="h-6 w-6 text-[#7e22ce]" />
             </div>
           </div>
         </div>
@@ -153,7 +142,7 @@ const AdminServicesPage = () => {
             placeholder="Search services by name, description, or keywords..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#7e22ce] focus:border-[#7e22ce]"
           />
         </div>
       </div>
@@ -167,7 +156,7 @@ const AdminServicesPage = () => {
           {loading ? (
             <div className="flex items-center justify-center py-12">
               <div className="text-center">
-                <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600 mx-auto"></div>
+                <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#7e22ce] mx-auto"></div>
                 <p className="mt-3 text-muted-foreground">Loading services...</p>
               </div>
             </div>
@@ -176,7 +165,7 @@ const AdminServicesPage = () => {
               <p className="text-muted-foreground mb-4">No services found</p>
               <button
                 onClick={() => navigate('/admin/services/create')}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                className="px-4 py-2 bg-[#7e22ce] text-white rounded-lg hover:bg-[#6b21a8]"
               >
                 Create your first service
               </button>
@@ -189,7 +178,7 @@ const AdminServicesPage = () => {
                     <th className="text-left py-3 px-4 font-medium">
                       <button
                         onClick={() => handleSort('name')}
-                        className="flex items-center gap-1 hover:text-blue-600"
+                        className="flex items-center gap-1 hover:text-[#7e22ce]"
                       >
                         Service Name
                         <ArrowUpDown className="h-4 w-4" />
@@ -200,7 +189,7 @@ const AdminServicesPage = () => {
                     <th className="text-left py-3 px-4 font-medium">
                       <button
                         onClick={() => handleSort('leadsCount')}
-                        className="flex items-center gap-1 hover:text-blue-600"
+                        className="flex items-center gap-1 hover:text-[#7e22ce]"
                       >
                         Leads
                         <ArrowUpDown className="h-4 w-4" />
@@ -245,8 +234,12 @@ const AdminServicesPage = () => {
                       </td>
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2">
-                          <Users className="h-4 w-4 text-muted-foreground" />
-                          <span>{service.leadsCount || 0}</span>
+                          {(service.leadsCount > 0) && (
+                            <>
+                              <Users className="h-4 w-4 text-muted-foreground" />
+                              <span>{service.leadsCount}</span>
+                            </>
+                          )}
                         </div>
                       </td>
                       <td className="py-3 px-4">
@@ -262,12 +255,7 @@ const AdminServicesPage = () => {
                           >
                             <Edit className="h-4 w-4" />
                           </button>
-                          <button
-                            onClick={() => handleDelete(service._id)}
-                            className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
+
                         </div>
                       </td>
                     </tr>

@@ -392,7 +392,7 @@ const AdminReportsPage = () => {
   const getStatusBadge = (status) => {
     const statusConfig = {
       pending_validation: { bg: 'bg-yellow-100', text: 'text-yellow-700', label: 'Pending' },
-      under_review: { bg: 'bg-blue-100', text: 'text-blue-700', label: 'Under Validation for CA' },
+      under_review: { bg: 'bg-purple-100', text: 'text-purple-700', label: 'Under Validation for CA' },
       approved: { bg: 'bg-green-100', text: 'text-green-700', label: 'Validated by CA' },
       rejected: { bg: 'bg-red-100', text: 'text-red-700', label: 'Rejected' },
       draft: { bg: 'bg-gray-100', text: 'text-gray-600', label: 'Draft' }
@@ -447,11 +447,11 @@ const AdminReportsPage = () => {
           <div 
             onClick={() => setActiveTab('under_review')}
             className={`bg-white rounded-xl p-4 shadow-sm border-2 cursor-pointer transition-all ${
-              activeTab === 'under_review' ? 'border-blue-500' : 'border-transparent hover:border-blue-200'
+              activeTab === 'under_review' ? 'border-[#7e22ce]' : 'border-transparent hover:border-purple-200'
             }`}
           >
             <div className="flex items-center justify-between">
-              <AlertCircle className="text-blue-500" size={24} />
+              <AlertCircle className="text-purple-500" size={24} />
               <span className="text-2xl font-bold text-gray-800">{stats.under_review}</span>
             </div>
             <p className="text-sm text-gray-600 mt-2">Under Review</p>
@@ -691,7 +691,7 @@ const AdminReportsPage = () => {
                       {report.pdf_file_url && (
                         <button
                           onClick={() => handleViewPdf(report)}
-                          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                          className="p-2 text-[#7e22ce] hover:bg-purple-50 rounded-lg transition-colors"
                           title="View PDF"
                         >
                           <Eye size={18} />
@@ -731,7 +731,7 @@ const AdminReportsPage = () => {
                       {report.validation_status === 'pending_validation' && (
                         <button
                           onClick={() => handleMarkUnderReview(report)}
-                          className="flex items-center gap-1 px-3 py-1.5 text-sm text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors border border-blue-200"
+                          className="flex items-center gap-1 px-3 py-1.5 text-sm text-[#7e22ce] bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors border border-purple-200"
                           title="Start Review"
                         >
                           <AlertCircle size={16} />
@@ -829,7 +829,7 @@ const AdminReportsPage = () => {
                                   <p className="text-xs font-semibold text-gray-500 uppercase mb-2">Requested Sheets</p>
                                   <div className="flex flex-wrap gap-2">
                                     {report.requested_sheets.map((sheet, idx) => (
-                                      <span key={idx} className="px-2 py-1 bg-blue-50 text-blue-700 text-xs rounded border border-blue-100">
+                                      <span key={idx} className="px-2 py-1 bg-purple-50 text-purple-700 text-xs rounded border border-purple-100">
                                         {sheet}
                                       </span>
                                     ))}
@@ -930,13 +930,13 @@ const AdminReportsPage = () => {
               </label>
 
               {user?.signature_url ? (
-                <div className="bg-blue-50 p-3 rounded-lg border border-blue-100 flex items-start gap-3">
+                <div className="bg-purple-50 p-3 rounded-lg border border-purple-100 flex items-start gap-3">
                   <div className="mt-0.5">
-                    <CheckCircle className="text-blue-600" size={16} />
+                    <CheckCircle className="text-[#7e22ce]" size={16} />
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-blue-800">Signature will be applied</p>
-                    <p className="text-[10px] text-blue-600 mt-0.5">Your digital signature will be automatically added to the PDF.</p>
+                    <p className="text-xs font-medium text-purple-800">Signature will be applied</p>
+                    <p className="text-[10px] text-[#7e22ce] mt-0.5">Your digital signature will be automatically added to the PDF.</p>
                   </div>
                 </div>
               ) : (
@@ -1112,13 +1112,13 @@ const AdminReportsPage = () => {
               </div>
 
               {user?.signature_url && (
-                <div className="bg-blue-50 p-3 rounded-lg border border-blue-100 flex items-start gap-3">
+                <div className="bg-purple-50 p-3 rounded-lg border border-purple-100 flex items-start gap-3">
                   <div className="mt-0.5">
-                    <CheckCircle className="text-blue-600" size={16} />
+                    <CheckCircle className="text-[#7e22ce]" size={16} />
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-blue-800">Signature will be applied</p>
-                    <p className="text-[10px] text-blue-600 mt-0.5">Your digital signature will be automatically added to the regenerated PDF.</p>
+                    <p className="text-xs font-medium text-purple-800">Signature will be applied</p>
+                    <p className="text-[10px] text-[#7e22ce] mt-0.5">Your digital signature will be automatically added to the regenerated PDF.</p>
                   </div>
                 </div>
               )}

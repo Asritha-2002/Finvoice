@@ -133,6 +133,10 @@ const GeneratePage = () => {
   console.log('🎯 GeneratePage - user info:', user);
 
   const templateId = searchParams.get('templateId');
+  const presetSector = searchParams.get('presetSector');
+  const lockSector =
+    searchParams.get('lockSector') === '1' ||
+    String(searchParams.get('lockSector') || '').toLowerCase() === 'true';
   // Resume-from-draft: Drafts page navigates here with ?draftId=... so we can
   // hydrate the form from the saved snapshot. When absent we start fresh.
   const draftId = searchParams.get('draftId');
@@ -651,6 +655,8 @@ const GeneratePage = () => {
                 onFormDataChange={handleFormDataChange}
                 isProcessing={isProcessing}
                 initialData={tempFormData}
+                presetSector={presetSector}
+                lockSector={lockSector}
               />
             )}
             {(templateId === 'TERM_LOAN_MANUFACTURING_SERVICE_WITH_STOCK') && (
@@ -660,6 +666,8 @@ const GeneratePage = () => {
                 onFormDataChange={handleFormDataChange}
                 isProcessing={isProcessing}
                 initialData={tempFormData}
+                presetSector={presetSector}
+                lockSector={lockSector}
               />
             )}
             {(templateId === 'TERM_LOAN_CC') && (
@@ -669,6 +677,8 @@ const GeneratePage = () => {
                 onFormDataChange={handleFormDataChange}
                 isProcessing={isProcessing}
                 initialData={tempFormData}
+                presetSector={presetSector}
+                lockSector={lockSector}
               />
             )}
             {templateId &&

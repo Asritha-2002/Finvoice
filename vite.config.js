@@ -7,6 +7,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
+        // Local backend is running on :5000 (see API startup logs / PORT env)
         target: 'http://localhost:5000',
         changeOrigin: true,
         // Excel + PDF + AI can exceed default proxy/socket timeouts

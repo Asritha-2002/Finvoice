@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Users,
   FileText,
@@ -14,8 +15,23 @@ import { companyAPI } from '../../api/endpoints';
 import { useAuth } from '../../hooks';
 import toast from 'react-hot-toast';
 
-const StatCard = ({ title, value, icon: Icon, trend, trendValue, bgColor = 'bg-blue-100', iconColor = 'text-blue-600' }) => (
-  <div className="bg-white p-6 rounded-xl shadow-md border border-gray-100 flex items-center group hover:shadow-lg transition-shadow duration-200">
+const StatCard = ({
+  title,
+  value,
+  icon: Icon,
+  trend,
+  trendValue,
+  bgColor = 'bg-blue-100',
+  iconColor = 'text-blue-600',
+  onClick,
+}) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className={`bg-white p-6 rounded-xl shadow-md border border-gray-100 flex items-center group hover:shadow-lg transition-shadow duration-200 text-left ${
+      onClick ? 'cursor-pointer' : 'cursor-default'
+    }`}
+  >
     <div className={`p-3 rounded-lg ${bgColor} group-hover:opacity-80 transition-colors duration-200`}>
       <Icon className={`w-6 h-6 ${iconColor}`} />
     </div>
@@ -29,7 +45,7 @@ const StatCard = ({ title, value, icon: Icon, trend, trendValue, bgColor = 'bg-b
         </div>
       )}
     </div>
-  </div>
+  </button>
 );
 
 const RecentActivity = ({ activities }) => (
@@ -97,6 +113,7 @@ const PendingWithdrawals = ({ withdrawals = [], onApprove, onReject }) => {
 
 const CompanyAdminDashboardPage = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [stats, setStats] = useState({
     totalUsers: 0,
     totalAgents: 0,
@@ -312,7 +329,16 @@ const CompanyAdminDashboardPage = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <StatCard title="Total Users" value={stats.totalUsers} icon={Users} trend="up" trendValue="+12% this month" bgColor="bg-blue-100" iconColor="text-blue-600" />
+        <StatCard
+          title="Total Users"
+          value={stats.totalUsers}
+          icon={Users}
+          trend="up"
+          trendValue="+12% this month"
+          bgColor="bg-blue-100"
+          iconColor="text-blue-600"
+          onClick={() => navigate('/company/user')}
+        />
         <StatCard title="Total channel partners" value={stats.totalAgents} icon={Users} trend="up" trendValue="+5% this month" bgColor="bg-purple-100" iconColor="text-purple-600" />
         <StatCard title="Total User Reports" value={stats.totalReports} icon={FileText} trend="up" trendValue="+18% this month" bgColor="bg-green-100" iconColor="text-green-600" />
         <StatCard title="My Reports" value={stats.myReports} icon={FileText} trend="up" trendValue="Company admin reports" bgColor="bg-yellow-100" iconColor="text-yellow-600" />

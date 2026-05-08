@@ -11,6 +11,8 @@ import {
   DashboardPage,
   DraftsPage,
   GeneratePage,
+  PmegpGeneratePage,
+  PmegpSchemeMailPage,
   ReportsPage,
   Stage1Page,
   Stage2Page,
@@ -50,6 +52,8 @@ import CompanyManageCreditsPage from "./pages/company/CompanyManageCreditsPage";
 import CompanyAdminProfilePage from "./pages/company/CompanyAdminProfilePage";
 import CompanyAdminReportsPage from "./pages/company/CompanyAdminReportsPage";
 import CompanyAdminGeneratePage from "./pages/company/CompanyAdminGeneratePage";
+import CompanyUsersPage from "./pages/company/CompanyUsersPage";
+import CompanyUserReportsByPersonPage from "./pages/company/CompanyUserReportsByPersonPage";
 import CompanyUserDashboardPage from "./pages/company/user/CompanyUserDashboardPage";
 import CompanyUserProfilePage from "./pages/company/user/CompanyUserProfilePage";
 import CompanyUserGeneratePage from "./pages/company/user/CompanyUserGeneratePage";
@@ -351,6 +355,22 @@ function App() {
           }
         />
         <Route
+          path="/company/user"
+          element={
+            <AdminOrCompanyAdminRoute>
+              <CompanyUsersPage />
+            </AdminOrCompanyAdminRoute>
+          }
+        />
+        <Route
+          path="/company/user/:userId/reports"
+          element={
+            <AdminOrCompanyAdminRoute>
+              <CompanyUserReportsByPersonPage />
+            </AdminOrCompanyAdminRoute>
+          }
+        />
+        <Route
           path="/drafts"
           element={
             <ProtectedRoute>
@@ -363,6 +383,22 @@ function App() {
           element={
             <GenerateWizardRoute>
               <GeneratePage />
+            </GenerateWizardRoute>
+          }
+        />
+        <Route
+          path="/generate/pmegp"
+          element={
+            <GenerateWizardRoute>
+              <PmegpGeneratePage />
+            </GenerateWizardRoute>
+          }
+        />
+        <Route
+          path="/generate/pmegp/scheme-mail"
+          element={
+            <GenerateWizardRoute>
+              <PmegpSchemeMailPage />
             </GenerateWizardRoute>
           }
         />

@@ -1591,7 +1591,7 @@ const FRTermLoanForm = ({
         </div>
         <div className="space-y-1.5">
           <label className="block text-xs font-semibold text-gray-800">
-            Loan Start Month (Month immediately after Santion Month)
+            Loan Start Month (Month immediately after Sanction Month)
           </label>
           <input
             type="month"
@@ -1602,7 +1602,7 @@ const FRTermLoanForm = ({
         </div>
         <div className="space-y-1.5">
           <label className="block text-xs font-semibold text-gray-800">
-            Month first sale bill will be generated
+            First Sale Bill Month :
           </label>
           <input
             type="month"
@@ -1618,7 +1618,7 @@ const FRTermLoanForm = ({
               <span className="relative group inline-flex items-center">
                 <InformationCircleIcon className="h-4 w-4 text-gray-500 cursor-help" aria-label="Ask your banker" />
                 <span className="pointer-events-none absolute left-1/2 top-full z-10 mt-1 hidden -translate-x-1/2 whitespace-nowrap rounded bg-gray-800 px-2 py-1 text-[10px] font-medium text-white group-hover:block">
-                  ask your banker
+                  Ask your funding Banker
                 </span>
               </span>
             </span>

@@ -84,6 +84,7 @@ const AdminReportsPage = () => {
   const [uploadFile, setUploadFile] = useState(null);
   const [revisionNotes, setRevisionNotes] = useState('');
   const [uploadLoading, setUploadLoading] = useState(false);
+  const [isDraggingUpload, setIsDraggingUpload] = useState(false);
   const fileInputRef = useRef(null);
   
   // Form data for modals
@@ -301,30 +302,62 @@ const AdminReportsPage = () => {
     setShowUploadModal(true);
   };
 
+  const validateAndSetUploadFile = (file) => {
+    if (!file) return;
+    // Validate file type
+    const validTypes = [
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'application/vnd.ms-excel'
+    ];
+    const validExts = ['.xlsx', '.xls'];
+    const ext = file.name.toLowerCase().slice(file.name.lastIndexOf('.'));
+
+    if (!validTypes.includes(file.type) && !validExts.includes(ext)) {
+      toast.error('Please select a valid Excel file (.xlsx or .xls)');
+      return;
+    }
+
+    // Validate file size (25 MB)
+    if (file.size > 25 * 1024 * 1024) {
+      toast.error('File size must be less than 25 MB');
+      return;
+    }
+
+    setUploadFile(file);
+  };
+
   const handleFileSelect = (e) => {
     const file = e.target.files?.[0];
-    if (file) {
-      // Validate file type
-      const validTypes = [
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        'application/vnd.ms-excel'
-      ];
-      const validExts = ['.xlsx', '.xls'];
-      const ext = file.name.toLowerCase().slice(file.name.lastIndexOf('.'));
-      
-      if (!validTypes.includes(file.type) && !validExts.includes(ext)) {
-        toast.error('Please select a valid Excel file (.xlsx or .xls)');
-        return;
-      }
-      
-      // Validate file size (25 MB)
-      if (file.size > 25 * 1024 * 1024) {
-        toast.error('File size must be less than 25 MB');
-        return;
-      }
-      
-      setUploadFile(file);
-    }
+    validateAndSetUploadFile(file);
+  };
+
+  const handleUploadDragOver = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    // Explicitly signal drop is allowed
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+  };
+
+  const handleUploadDragEnter = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDraggingUpload(true);
+  };
+
+  const handleUploadDragLeave = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    // Only reset when leaving the dropzone (not entering child elements)
+    if (e.currentTarget && e.relatedTarget && e.currentTarget.contains(e.relatedTarget)) return;
+    setIsDraggingUpload(false);
+  };
+
+  const handleUploadDrop = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDraggingUpload(false);
+    const file = e.dataTransfer?.files?.[0] || null;
+    validateAndSetUploadFile(file);
   };
 
   const handleUploadRevisedExcel = async () => {
@@ -1137,10 +1170,16 @@ const AdminReportsPage = () => {
                 />
                 <div
                   onClick={() => fileInputRef.current?.click()}
+                  onDragOver={handleUploadDragOver}
+                  onDragEnter={handleUploadDragEnter}
+                  onDragLeave={handleUploadDragLeave}
+                  onDrop={handleUploadDrop}
                   className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${
                     uploadFile 
                       ? 'border-green-400 bg-green-50' 
-                      : 'border-gray-300 hover:border-purple-400 hover:bg-purple-50'
+                      : isDraggingUpload
+                        ? 'border-purple-500 bg-purple-50'
+                        : 'border-gray-300 hover:border-purple-400 hover:bg-purple-50'
                   }`}
                 >
                   {uploadFile ? (

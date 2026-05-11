@@ -7,7 +7,7 @@ import {
   Building2,
   Plus,
   Search,
-  Trash2,
+  // Trash2,
   Eye,
   ImageOff,
   ShieldCheck,
@@ -47,7 +47,7 @@ const AdminCompaniesPage = () => {
   const [loading, setLoading] = useState(true);
   const [successMessage, setSuccessMessage] = useState('');
   const [togglingId, setTogglingId] = useState(null);
-  const [deletingId, setDeletingId] = useState(null);
+  // const [deletingId, setDeletingId] = useState(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
 
@@ -101,6 +101,7 @@ const AdminCompaniesPage = () => {
     }
   };
 
+  /*
   const handleDeleteCompany = async (company) => {
     const companyId = company._id ?? company.id;
     if (!companyId) {
@@ -124,6 +125,7 @@ const AdminCompaniesPage = () => {
       setDeletingId(null);
     }
   };
+  */
 
   const filteredCompanies = useMemo(() => {
     let list = [...companies];
@@ -360,6 +362,7 @@ const AdminCompaniesPage = () => {
                               ? 'Activate'
                               : 'Deactivate'}
                           </button>
+                          {/* Delete company hidden
                           <button
                             type="button"
                             onClick={() => handleDeleteCompany(company)}
@@ -369,6 +372,7 @@ const AdminCompaniesPage = () => {
                             <Trash2 size={12} />
                             {deletingId === (company._id ?? company.id) ? 'Deleting…' : 'Delete'}
                           </button>
+                          */}
                         </div>
                       </td>
                     </tr>

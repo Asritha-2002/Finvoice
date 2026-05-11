@@ -13,7 +13,12 @@
     
       {
         "label": "Schemes",
-        "href": "/schemes"
+        "dropdown": [
+          {
+            "label": "PMEGP",
+            "href": "/schemes/pmegp"
+          }
+        ]
       },
       {
         "label": "FAQ",

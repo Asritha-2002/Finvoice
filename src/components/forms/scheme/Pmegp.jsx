@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { PMEGP_SCHEME_MAIL_PATH } from './pmegpSchemeMailConstants';
 
 const SPECIAL_CATEGORIES = [
   'SC',
@@ -254,7 +255,11 @@ const TwoQuestionRow = ({ left, right }) => (
  * - initialData?: partial state
  * - onSubmit?: (data) => void
  */
-const PmegpSectionAForm = ({ initialData = null, onSubmit = null }) => {
+const PmegpSectionAForm = ({
+  initialData = null,
+  onSubmit = null,
+  schemeMailPath = PMEGP_SCHEME_MAIL_PATH,
+}) => {
   const navigate = useNavigate();
   const [data, setData] = useState(() => ({ ...initialState, ...(initialData || {}) }));
 
@@ -399,7 +404,7 @@ const PmegpSectionAForm = ({ initialData = null, onSubmit = null }) => {
       ageYears: data.ageYears === '' ? '' : Number(data.ageYears),
     };
     onSubmit?.(payload);
-    navigate('/generate/pmegp/scheme-mail', { state: { pmegpForm: payload } });
+    navigate(schemeMailPath, { state: { pmegpForm: payload } });
   };
 
   return (

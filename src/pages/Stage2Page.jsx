@@ -100,7 +100,7 @@ const Stage2Page = () => {
       ).unwrap();
       
       toast.success('Report finalized successfully!');
-      navigate(myReportsPathForRole(user?.role));
+      navigate(myReportsPathForRole(user));
     } catch (error) {
       console.error('Error finalizing report:', error);
       toast.error('Failed to finalize report');

@@ -32,5 +32,9 @@ export { default as PaymentFailurePage } from './PaymentFailurePage';
 export { default as OrderHistoryPage } from './OrderHistoryPage';
 
 // PMEGP Pages
-export { default as PmegpGeneratePage } from './PmegpGeneratePage';
-export { default as PmegpSchemeMailPage } from './PmegpSchemeMailPage';
+export { default as PmegpGeneratePage } from './pmegp/PmegpGeneratePage';
+export { default as PmegpSchemeMailPage } from './pmegp/PmegpSchemeMailPage';
+export { default as PmegpAiChatPage } from './pmegp/PmegpAiChatPage';
+export { default as PublicPmegpSchemeMailPage } from './pmegp/PublicPmegpSchemeMailPage';
+export { default as PublicPmegpAiChatPage } from './pmegp/PublicPmegpAiChatPage';
+export { default as PublicPmegpFormPage } from './pmegp/PublicPmegpFormPage';

@@ -1483,7 +1483,7 @@ const FRTermLoanCCForm = ({
     const currentItems = assetItems[currentCategoryName] || {};
     const hasItems = Object.keys(currentItems).some(row => {
       const item = currentItems[row];
-      return item.description.trim() !== '' || (item.amount && item.amount !== 0);
+      return (item?.description?.trim() !== '') || (item?.amount && item.amount !== 0);
     });
 
     // If current category has items, validate loan percentage

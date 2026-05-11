@@ -16,4 +16,6 @@ export { default as AdminCreateCompanyPage } from './AdminCreateCompanyPage';
 export { default as AdminCompanyCreatePage } from './AdminCompanyCreatePage';
 export { default as AdminCompaniesPage } from './AdminCompaniesPage';
 export { default as AdminPmegpPdfUploadPage } from './AdminPmegpPdfUploadPage';
+export { default as AdminApIdpPdfUploadPage } from './AdminApIdpPdfUploadPage';
 export { default as AdminSchemesPage } from './AdminSchemesPage';
+export { default as SchemeMailManagePage } from './SchemeMailManagePage';

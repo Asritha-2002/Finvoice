@@ -1,6 +1,9 @@
 import { forwardRef, useEffect, useRef } from 'react';
 
-const ChatComposer = forwardRef(function ChatComposer({ value, onChange, onSend, disabled }, forwardedRef) {
+const ChatComposer = forwardRef(function ChatComposer(
+  { value, onChange, onSend, disabled, placeholder = 'Ask about PMEGP Scheme' },
+  forwardedRef,
+) {
   const textareaRef = useRef(null);
 
   useEffect(() => {
@@ -24,7 +27,7 @@ const ChatComposer = forwardRef(function ChatComposer({ value, onChange, onSend,
           onChange={(e) => onChange?.(e.target.value)}
           onKeyDown={onKeyDown}
           rows={1}
-          placeholder="Ask about PMEGP Scheme"
+          placeholder={placeholder}
           className="flex-1 resize-none rounded-xl border border-gray-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-purple-200 focus:border-purple-400"
           disabled={disabled}
         />

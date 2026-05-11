@@ -38,3 +38,11 @@ export { default as PmegpAiChatPage } from './pmegp/PmegpAiChatPage';
 export { default as PublicPmegpSchemeMailPage } from './pmegp/PublicPmegpSchemeMailPage';
 export { default as PublicPmegpAiChatPage } from './pmegp/PublicPmegpAiChatPage';
 export { default as PublicPmegpFormPage } from './pmegp/PublicPmegpFormPage';
+
+// AP IDP Pages
+export { default as ApIdpGeneratePage } from './apIdp/ApIdpGeneratePage';
+export { default as ApIdpSchemeMailPage } from './apIdp/ApIdpSchemeMailPage';
+export { default as ApIdpAiChatPage } from './apIdp/ApIdpAiChatPage';
+export { default as PublicApIdpFormPage } from './apIdp/PublicApIdpFormPage';
+export { default as PublicApIdpSchemeMailPage } from './apIdp/PublicApIdpSchemeMailPage';
+export { default as PublicApIdpAiChatPage } from './apIdp/PublicApIdpAiChatPage';

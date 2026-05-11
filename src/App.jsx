@@ -18,6 +18,12 @@ import {
   PublicPmegpSchemeMailPage,
   PublicPmegpAiChatPage,
   PublicPmegpFormPage,
+  ApIdpGeneratePage,
+  ApIdpSchemeMailPage,
+  ApIdpAiChatPage,
+  PublicApIdpFormPage,
+  PublicApIdpSchemeMailPage,
+  PublicApIdpAiChatPage,
   ReportsPage,
   Stage1Page,
   Stage2Page,
@@ -42,7 +48,9 @@ import {
   AdminCreateCompanyPage,
   AdminCompanyCreatePage,
   AdminPmegpPdfUploadPage,
+  AdminApIdpPdfUploadPage,
   AdminSchemesPage,
+  SchemeMailManagePage,
 } from "./pages/admin";
 import {
   AgentDashboardPage,
@@ -456,6 +464,30 @@ function App() {
           }
         />
         <Route
+          path="/generate/ap-idp"
+          element={
+            <GenerateWizardRoute>
+              <ApIdpGeneratePage />
+            </GenerateWizardRoute>
+          }
+        />
+        <Route
+          path="/generate/ap-idp/scheme-mail"
+          element={
+            <GenerateWizardRoute>
+              <ApIdpSchemeMailPage />
+            </GenerateWizardRoute>
+          }
+        />
+        <Route
+          path="/generate/ap-idp/ai-chat"
+          element={
+            <GenerateWizardRoute>
+              <ApIdpAiChatPage />
+            </GenerateWizardRoute>
+          }
+        />
+        <Route
           path="/reports"
           element={
             <RetailUserRoute>
@@ -716,6 +748,14 @@ function App() {
           }
         />
         <Route
+          path="/admin/schemes/ap-idp"
+          element={
+            <AdminOnlyRoute>
+              <AdminApIdpPdfUploadPage />
+            </AdminOnlyRoute>
+          }
+        />
+        <Route
           path="/company/reports"
           element={
             <AdminOrCompanyAdminRoute>
@@ -908,6 +948,17 @@ function App() {
         <Route path="/schemes/pmegp/support" element={<PublicPmegpSchemeMailPage />} />
         <Route path="/schemes/pmegp/ai-chat" element={<PublicPmegpAiChatPage />} />
         <Route path="/schemes/pmegp" element={<PublicPmegpFormPage />} />
+        <Route
+          path="/schemes/mail"
+          element={
+            <AdminOnlyRoute>
+              <SchemeMailManagePage />
+            </AdminOnlyRoute>
+          }
+        />
+        <Route path="/schemes/ap-idp/support" element={<PublicApIdpSchemeMailPage />} />
+        <Route path="/schemes/ap-idp/ai-chat" element={<PublicApIdpAiChatPage />} />
+        <Route path="/schemes/ap-idp" element={<PublicApIdpFormPage />} />
         <Route path="/eligibility-result" element={<EligibilityResult />} />
         <Route path="/faq" element={<FAQ />} />
 

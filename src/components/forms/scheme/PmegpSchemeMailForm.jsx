@@ -50,12 +50,14 @@ const PmegpSchemeMailForm = ({
     const otherDetail = otherOn ? otherText : '';
 
     const optionNames = selectedEntries.map((o) => optionNameForMail(o, o.id === 'other' ? otherDetail : ''));
+    const optionIds = selectedEntries.map((o) => o.id);
 
     setIsSending(true);
     try {
       await api.post('/support/pmegp', {
         fullName,
         selectedOptions: optionNames,
+        selectedOptionIds: optionIds,
         otherText: otherOn ? otherText : '',
         source: supportSource,
       });

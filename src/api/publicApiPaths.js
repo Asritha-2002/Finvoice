@@ -3,5 +3,10 @@
  */
 export function isPublicAnonymousApiPath(url) {
   const u = String(url || '');
-  return u.includes('/pmegp-ai/chat') || u.includes('/support/pmegp');
+  return (
+    u.includes('/pmegp-ai/chat') ||
+    u.includes('/support/pmegp') ||
+    u.includes('/ap-idp-ai/chat') ||
+    u.includes('/support/ap-idp')
+  );
 }

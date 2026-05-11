@@ -71,12 +71,20 @@ const SchemeFinder = () => {
             {title}
           </h1>
           <p className="text-xl text-gray-600 font-['Inter'] mb-6">{subtitle}</p>
-          <Link
-            to="/schemes/pmegp"
-            className="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-purple-600 text-white font-semibold text-sm hover:bg-purple-700 transition-colors"
-          >
-            PMEGP — start application
-          </Link>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Link
+              to="/schemes/pmegp"
+              className="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-purple-600 text-white font-semibold text-sm hover:bg-purple-700 transition-colors"
+            >
+              PMEGP — start application
+            </Link>
+            <Link
+              to="/schemes/ap-idp"
+              className="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-gray-900 text-white font-semibold text-sm hover:bg-gray-800 transition-colors"
+            >
+              AP IDP 4.0 — start questionnaire
+            </Link>
+          </div>
         </div>
       </section>
 

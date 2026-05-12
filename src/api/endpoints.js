@@ -657,18 +657,6 @@ export const excelFileAPI = {
 };
 
 // ============================================================================
-// Scheme Eligibility APIs
-// ============================================================================
-
-export const schemeEligibilityAPI = {
-  // Check scheme eligibility
-  checkEligibility: async (formData) => {
-    const response = await apiClient.post('/scheme-eligibility/check-eligibility', formData);
-    return response.data;
-  },
-};
-
-// ============================================================================
 // System Config APIs (Admin only)
 // ============================================================================
 
@@ -730,7 +718,6 @@ export default {
   company: companyAPI,
   user: userAPI,
   excelFile: excelFileAPI,
-  schemeEligibility: schemeEligibilityAPI,
   systemConfig: systemConfigAPI,
   promotionalEmails: promotionalEmailsAPI,
 };

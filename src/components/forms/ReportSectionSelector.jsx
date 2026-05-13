@@ -1332,10 +1332,10 @@ const ReportSectionSelector = ({ onBack, onSubmit, initialData = {} }) => {
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 mb-6 p-6">
           <div className="flex items-center justify-between mb-2">
             <div>
-              <h2 className="text-2xl font-semibold text-gray-900">Customize Your Report Sections</h2>
-              <p className="text-sm text-gray-600 mt-1">
+              <h2 className="text-2xl font-bold text-gray-900">PROJECT PROFILE AND BUSINESS ANALYSIS:</h2>
+              {/* <p className="text-sm text-gray-600 mt-1">
                 Select the sections you want to include in the Detailed Project Report and provide necessary details.
-              </p>
+              </p> */}
             </div>
             <button
               onClick={fillTestData}

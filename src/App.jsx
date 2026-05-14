@@ -5,14 +5,13 @@
 
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
+import { useEffect, useRef } from "react";
 import { useAuth } from "./hooks";
 import {
   AuthPage,
   DashboardPage,
   DraftsPage,
   GeneratePage,
-  PmegpGeneratePage,
-  PmegpSchemeMailPage,
   ReportsPage,
   Stage1Page,
   Stage2Page,
@@ -93,16 +92,32 @@ import PaymentFailurePage from "./pages/PaymentFailurePage";
 import OrderHistoryPage from "./pages/OrderHistoryPage";
 import Landing from "./components/LandingPage/Landing";
 import Pricing from "./components/Pricing/Pricing";
-import SchemeFinder from "./components/schemeFinder/SchemeFinder";
-import EligibilityResult from "./components/schemeFinder/EligibilityResult";
 import FAQ from "./components/FAQ/FQA";
 import TemplatesPage from "./components/LandingPage/pages/TemplatesPage";
 import DocumentationPage from "./components/LandingPage/pages/DocumentationPage";
 import BlogPage from "./components/LandingPage/pages/BlogPage";
 import { AboutPage, CareersPage, PartnersPage, ContactPage, HelpCenterPage, APIPage } from "./components/LandingPage/pages/CompanyPages";
 import { PrivacyPolicyPage, TermsOfServicePage, CookiesPage } from "./components/LandingPage/pages/LegalPages";
-import { normalizeUserRole } from "./utils/normalizeUserRole";
+import { effectiveUserRole } from "./utils/normalizeUserRole";
 import { dashboardHomePath } from "./utils/routePaths";
+
+/** One-shot profile refresh so org users get `companyIsActive` from API (legacy cached blobs). */
+const AuthCompanyStatusSync = () => {
+  const { isAuthenticated, user, getProfile } = useAuth();
+  const ran = useRef(false);
+  useEffect(() => {
+    if (!isAuthenticated || !user || ran.current) return;
+    const cid =
+      user.companyId?._id || user.companyId?.id || user.companyId || user.company_id;
+    if (cid != null && String(cid).length > 0 && user.companyIsActive === undefined) {
+      ran.current = true;
+      getProfile().catch(() => {
+        ran.current = false;
+      });
+    }
+  }, [isAuthenticated, user, getProfile]);
+  return null;
+};
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
@@ -122,19 +137,19 @@ const ProtectedRoute = ({ children }) => {
 // Platform super-admin routes only
 const AdminRoute = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
-  const normalizedRole = normalizeUserRole(user?.role);
+  const normalizedRole = effectiveUserRole(user);
   if (!isAuthenticated) {
     return <Navigate to="/auth" replace />;
   }
   if (normalizedRole !== 'admin') {
-    return <Navigate to={dashboardHomePath(user?.role)} replace />;
+    return <Navigate to={dashboardHomePath(user)} replace />;
   }
   return children;
 };
 
 const AdminOnlyRoute = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
-  const normalizedRole = normalizeUserRole(user?.role);
+  const normalizedRole = effectiveUserRole(user);
   if (!isAuthenticated) {
     return <Navigate to="/auth" replace />;
   }
@@ -142,7 +157,7 @@ const AdminOnlyRoute = ({ children }) => {
     return <Navigate to="/company/dashboard" replace />;
   }
   if (normalizedRole !== 'admin') {
-    return <Navigate to={dashboardHomePath(user?.role)} replace />;
+    return <Navigate to={dashboardHomePath(user)} replace />;
   }
   return children;
 };
@@ -151,7 +166,7 @@ const AdminOnlyRoute = ({ children }) => {
 // Company admins don't get this — they are sent to /company/reports instead.
 const SuperAdminRoute = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
-  const normalizedRole = normalizeUserRole(user?.role);
+  const normalizedRole = effectiveUserRole(user);
   if (!isAuthenticated) {
     return <Navigate to="/auth" replace />;
   }
@@ -159,7 +174,7 @@ const SuperAdminRoute = ({ children }) => {
     return <Navigate to="/company/reports" replace />;
   }
   if (normalizedRole !== 'admin') {
-    return <Navigate to={dashboardHomePath(user?.role)} replace />;
+    return <Navigate to={dashboardHomePath(user)} replace />;
   }
   return children;
 };
@@ -167,7 +182,7 @@ const SuperAdminRoute = ({ children }) => {
 // company_admin role only (platform admin redirected to admin dashboard).
 const CompanyAdminRoute = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
-  const normalizedRole = normalizeUserRole(user?.role);
+  const normalizedRole = effectiveUserRole(user);
   if (!isAuthenticated) {
     return <Navigate to="/auth" replace />;
   }
@@ -175,7 +190,7 @@ const CompanyAdminRoute = ({ children }) => {
     if (normalizedRole === 'admin') {
       return <Navigate to="/admin/dashboard" replace />;
     }
-    return <Navigate to={dashboardHomePath(user?.role)} replace />;
+    return <Navigate to={dashboardHomePath(user)} replace />;
   }
   return children;
 };
@@ -183,12 +198,12 @@ const CompanyAdminRoute = ({ children }) => {
 // Authenticated Finvois retail user routes only (distinct from company org users).
 const RetailUserRoute = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
-  const r = normalizeUserRole(user?.role);
+  const r = effectiveUserRole(user);
   if (!isAuthenticated) {
     return <Navigate to="/auth" replace />;
   }
   if (r !== 'user') {
-    return <Navigate to={dashboardHomePath(user?.role)} replace />;
+    return <Navigate to={dashboardHomePath(user)} replace />;
   }
   return children;
 };
@@ -196,12 +211,12 @@ const RetailUserRoute = ({ children }) => {
 // Shared Excel wizard at `/generate` — used by retail users, company admins (AI → wizard), and org users who land here.
 const GenerateWizardRoute = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
-  const r = normalizeUserRole(user?.role);
+  const r = effectiveUserRole(user);
   if (!isAuthenticated) {
     return <Navigate to="/auth" replace />;
   }
   if (!['user', 'company_user', 'company_admin', 'admin', 'agent'].includes(r)) {
-    return <Navigate to={dashboardHomePath(user?.role)} replace />;
+    return <Navigate to={dashboardHomePath(user)} replace />;
   }
   return children;
 };
@@ -209,12 +224,31 @@ const GenerateWizardRoute = ({ children }) => {
 // company_user role only (distinct from standalone retail users).
 const CompanyUserRoute = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
-  const r = normalizeUserRole(user?.role);
+  const r = effectiveUserRole(user);
   if (!isAuthenticated) {
     return <Navigate to="/auth" replace />;
   }
   if (r !== 'company_user') {
-    return <Navigate to={dashboardHomePath(user?.role)} replace />;
+    return <Navigate to={dashboardHomePath(user)} replace />;
+  }
+  return children;
+};
+
+/** Org reports URL — inactive company members use retail `/reports` (same UX as sidebar). */
+const CompanyUserReportsRoute = ({ children }) => {
+  const { isAuthenticated, user } = useAuth();
+  if (!isAuthenticated) {
+    return <Navigate to="/auth" replace />;
+  }
+  if (user?.must_change_password) {
+    return <Navigate to="/change-password" replace />;
+  }
+  const r = effectiveUserRole(user);
+  if (r === 'user') {
+    return <Navigate to="/reports" replace />;
+  }
+  if (r !== 'company_user') {
+    return <Navigate to={dashboardHomePath(user)} replace />;
   }
   return children;
 };
@@ -222,19 +256,19 @@ const CompanyUserRoute = ({ children }) => {
 // Platform admin or company admin (shared org-level routes under /company/…, etc.)
 const AdminOrCompanyAdminRoute = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
-  const normalizedRole = normalizeUserRole(user?.role);
+  const normalizedRole = effectiveUserRole(user);
   if (!isAuthenticated) {
     return <Navigate to="/auth" replace />;
   }
   if (!['admin', 'company_admin'].includes(normalizedRole)) {
-    return <Navigate to={dashboardHomePath(user?.role)} replace />;
+    return <Navigate to={dashboardHomePath(user)} replace />;
   }
   return children;
 };
 
 const AdminGenerateRoute = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
-  const normalizedRole = normalizeUserRole(user?.role);
+  const normalizedRole = effectiveUserRole(user);
   if (!isAuthenticated) {
     return <Navigate to="/auth" replace />;
   }
@@ -242,7 +276,7 @@ const AdminGenerateRoute = ({ children }) => {
     return <Navigate to="/company/generate" replace />;
   }
   if (normalizedRole !== 'admin') {
-    return <Navigate to={dashboardHomePath(user?.role)} replace />;
+    return <Navigate to={dashboardHomePath(user)} replace />;
   }
   return children;
 };
@@ -253,8 +287,8 @@ const AgentRoute = ({ children }) => {
   if (!isAuthenticated) {
     return <Navigate to="/auth" replace />;
   }
-  if (normalizeUserRole(user?.role) !== 'agent') {
-    return <Navigate to={dashboardHomePath(user?.role)} replace />;
+  if (effectiveUserRole(user) !== 'agent') {
+    return <Navigate to={dashboardHomePath(user)} replace />;
   }
   return children;
 };
@@ -274,7 +308,7 @@ const PublicRoute = ({ children }) => {
   }
 
   // Redirect based on user role
-  const normalizedRole = normalizeUserRole(user?.role);
+  const normalizedRole = effectiveUserRole(user);
   if (normalizedRole === 'company_user') {
     return <Navigate to="/company/user/dashboard" replace />;
   }
@@ -283,7 +317,7 @@ const PublicRoute = ({ children }) => {
   }
   if (normalizedRole === 'admin') {
     return <Navigate to="/admin/dashboard" replace />;
-  } else if (normalizeUserRole(user?.role) === 'agent') {
+  } else if (effectiveUserRole(user) === 'agent') {
     return <Navigate to="/agent/dashboard" replace />;
   }
   return <Navigate to="/dashboard" replace />;
@@ -292,6 +326,7 @@ const PublicRoute = ({ children }) => {
 function App() {
   return (
     <BrowserRouter>
+      <AuthCompanyStatusSync />
       {/* Toast Notifications */}
       <Toaster
         position="top-right"
@@ -400,22 +435,6 @@ function App() {
           }
         />
         <Route
-          path="/generate/pmegp"
-          element={
-            <GenerateWizardRoute>
-              <PmegpGeneratePage />
-            </GenerateWizardRoute>
-          }
-        />
-        <Route
-          path="/generate/pmegp/scheme-mail"
-          element={
-            <GenerateWizardRoute>
-              <PmegpSchemeMailPage />
-            </GenerateWizardRoute>
-          }
-        />
-        <Route
           path="/reports"
           element={
             <RetailUserRoute>
@@ -484,9 +503,9 @@ function App() {
         <Route
           path="/company/user/reports"
           element={
-            <CompanyUserRoute>
+            <CompanyUserReportsRoute>
               <CompanyUserReportsPage />
-            </CompanyUserRoute>
+            </CompanyUserReportsRoute>
           }
         />
         <Route
@@ -896,8 +915,6 @@ function App() {
         {/* Default Route */}
         <Route path="/" element={<Landing />} />
         <Route path="/pricing" element={<Pricing />} />
-        <Route path="/schemes" element={<SchemeFinder />} />
-        <Route path="/eligibility-result" element={<EligibilityResult />} />
         <Route path="/faq" element={<FAQ />} />
 
         {/* New Landing Pages */}

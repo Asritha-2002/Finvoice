@@ -21,7 +21,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { normalizeUserRole } from '../../utils/normalizeUserRole';
+import { effectiveUserRole } from '../../utils/normalizeUserRole';
 
 const linkClass = ({ isActive }) =>
   `flex items-center px-3 py-2.5 rounded-lg transition-colors ${
@@ -43,7 +43,7 @@ const ClientLayout = ({ children, shellClassName = '', shellStyle, wideContent =
   };
 
   const { dashboardPath, profilePath, myReportsPath, generatePath, roleBadge, isAdminRole } = useMemo(() => {
-    const role = normalizeUserRole(user?.role);
+    const role = effectiveUserRole(user);
     const isAgent = role === 'agent';
     const isSuperAdmin = role === 'admin';
     const isCompanyAdmin = role === 'company_admin';
@@ -101,7 +101,7 @@ const ClientLayout = ({ children, shellClassName = '', shellStyle, wideContent =
       roleBadge: badge,
       isAdminRole: isAdmin,
     };
-  }, [user?.role]);
+  }, [user]);
 
   const navItems = useMemo(() => {
     const items = [

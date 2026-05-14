@@ -436,7 +436,8 @@ const AdminCreateCompanyPage = () => {
 
   const handleToggleCompanyStatus = async () => {
     if (!companyId || !companyDetails?._id) return;
-    const nextIsActive = !companyDetails?.isActive;
+    const currentlyActive = companyDetails?.isActive !== false;
+    const nextIsActive = !currentlyActive;
     const confirmed = window.confirm(
       `${nextIsActive ? 'Activate' : 'Deactivate'} "${companyDetails.companyName || 'this company'}"?`
     );

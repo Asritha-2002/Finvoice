@@ -30,7 +30,3 @@ export { default as BuyCreditsPage } from './BuyCreditsPage';
 export { default as PaymentSuccessPage } from './PaymentSuccessPage';
 export { default as PaymentFailurePage } from './PaymentFailurePage';
 export { default as OrderHistoryPage } from './OrderHistoryPage';
-
-// PMEGP Pages
-export { default as PmegpGeneratePage } from './PmegpGeneratePage';
-export { default as PmegpSchemeMailPage } from './PmegpSchemeMailPage';

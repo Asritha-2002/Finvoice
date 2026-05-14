@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { getApiBaseUrl } from '../utils/env';
+import { isPublicAnonymousApiPath } from './publicApiPaths';
 
 /**
  * Axios API Client Configuration
@@ -30,8 +31,15 @@ const apiClient = axios.create({
 apiClient.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem(TOKEN_KEY);
-    if (token) {
+    const reqPath = String(config?.url || '');
+    if (token && !isPublicAnonymousApiPath(reqPath)) {
       config.headers.Authorization = `Bearer ${token}`;
+    } else if (isPublicAnonymousApiPath(reqPath) && config.headers) {
+      if (typeof config.headers.delete === 'function') {
+        config.headers.delete('Authorization');
+      } else {
+        delete config.headers.Authorization;
+      }
     }
 
     // FormData: drop default `application/json` and any bare `multipart/form-data` so the
@@ -120,14 +128,16 @@ apiClient.interceptors.response.use(
         message = 'An error occurred';
       }
 
-      // Token expired or invalid
+      // Token expired or invalid — do not force login for explicitly public API calls
       if (status === 401) {
-        localStorage.removeItem(TOKEN_KEY);
-        localStorage.removeItem(import.meta.env.VITE_USER_STORAGE_KEY || 'ca_user_data');
-        
-        // Only redirect if not already on the auth page
-        if (window.location.pathname !== '/auth') {
-          window.location.href = '/auth';
+        const skipAuthRedirect = isPublicAnonymousApiPath(errUrl);
+        if (!skipAuthRedirect) {
+          localStorage.removeItem(TOKEN_KEY);
+          localStorage.removeItem(import.meta.env.VITE_USER_STORAGE_KEY || 'ca_user_data');
+
+          if (window.location.pathname !== '/auth') {
+            window.location.href = '/auth';
+          }
         }
       }
 

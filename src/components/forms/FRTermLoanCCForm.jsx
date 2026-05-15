@@ -701,6 +701,41 @@ const FRTermLoanCCForm = ({
     return (total * percentage) / 100;
   };
 
+  /** Sum of asset-category loan required amounts + working capital loan (calculated). */
+  const totalProjectCostFormatted = useMemo(() => {
+    const sumAssetLoanRequired = Object.keys(CURRENT_ASSET_SECTIONS).reduce((sum, categoryName) => {
+      const categoryTotal = Object.values(assetItems[categoryName] || {}).reduce(
+        (acc, item) => acc + (parseFloat(item.amount) || 0),
+        0
+      );
+      const rawAmount = loanAmounts[categoryName];
+      const percentage = loanPercentages[categoryName] || 0;
+      const loanRequired =
+        rawAmount !== '' && rawAmount !== null && rawAmount !== undefined
+          ? parseFloat(rawAmount) || 0
+          : (categoryTotal * percentage) / 100;
+      return sum + loanRequired;
+    }, 0);
+
+    const wcReq = parseFloat(formData['Cost of Project details']?.['i40'] || 0);
+    const wcPercent = parseFloat(formData['Cost of Project details']?.['k40'] || 0);
+    const workingCapitalLoanCalculated =
+      wcReq && wcPercent ? (wcReq * wcPercent) / 100 : 0;
+
+    const total = sumAssetLoanRequired + workingCapitalLoanCalculated;
+    return total.toLocaleString('en-IN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  }, [
+    CURRENT_ASSET_SECTIONS,
+    assetItems,
+    loanAmounts,
+    loanPercentages,
+    formData['Cost of Project details']?.i40,
+    formData['Cost of Project details']?.k40,
+  ]);
+
   const handleIndirectExpenseChange = (field, value) => {
     setFormData(prev => ({
       ...prev,
@@ -1635,23 +1670,48 @@ const FRTermLoanCCForm = ({
         const wcLoanAmount = wcReq && wcPercent ? ((wcReq * wcPercent) / 100).toFixed(2) : '';
 
         return (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {renderInput('Cost of Project details', 'i40', 'Working capital Requirement(Lac)', 'number')}
-            {renderInput('Cost of Project details', 'k40', 'Loan ContributionPercentage (%)', 'number')}
+          <div className="space-y-6">
+            <h3 className="text-lg font-medium text-gray-900">Working Capital Requirements</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {renderInput('Cost of Project details', 'i40', 'Working capital Requirement(Lac)', 'number')}
+              {renderInput('Cost of Project details', 'k40', 'Loan ContributionPercentage (%)', 'number')}
+            </div>
 
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">Working Capital Loan Amount (Auto Calculated)</label>
-              <div className="relative">
+              <div className="relative max-w-xl">
                 <input
                   type="text"
                   value={wcLoanAmount}
                   readOnly
+                  tabIndex={-1}
                   className="w-full p-2 border border-gray-300 rounded-md bg-gray-100"
                   placeholder="Automatically calculated"
                 />
                 <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">Lacs</span>
               </div>
             </div>
+
+            <div className="rounded-lg border-2 border-gray-200 bg-white p-4 space-y-2 shadow-sm">
+              <label className="block text-sm font-semibold text-gray-900">Total Project Cost (inlcuding working capital loan)</label>
+              <div className="relative max-w-xl">
+                <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none">
+                  ₹
+                </span>
+                <input
+                  type="text"
+                  value={totalProjectCostFormatted}
+                  readOnly
+                  tabIndex={-1}
+                  aria-readonly="true"
+                  className="w-full pl-8 pr-16 p-2.5 border border-gray-300 rounded-md bg-gray-50 text-gray-900 font-medium"
+                />
+                <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">Lacs</span>
+              </div>
+              {/* <p className="text-xs text-gray-600 max-w-xl">
+                inlcuding working capital loan
+              </p>*/}
+            </div> 
           </div>
         );
       }

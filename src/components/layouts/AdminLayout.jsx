@@ -103,7 +103,6 @@ const AdminLayout = ({ children, hideSidebar = false }) => {
       label: role === 'company_admin' ? 'Company Reports' : 'Report Validation'
     });
 
-    // Platform admin-only: scheme forms registry & admin workflows.
     if (role === 'admin') {
       items.push({
         to: '/admin/schemes',

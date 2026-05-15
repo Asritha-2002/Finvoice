@@ -328,10 +328,10 @@ const PmegpSectionAForm = ({
 
       // Section B
       proposedBusinessActivity:
-        'Proposed to start a small trading and distribution unit for FMCG items with last-mile delivery in nearby mandals. Focus on kirana stores and small retailers. Will maintain basic inventory and use digital billing.',
+        'Proposed to start a Paper Manufacturing unit',
       hasRelevantWorkExperience: 'Yes',
-      businessUnitType: 'Trading',
-      projectStage: 'Already started and under upgradation / expansion stage',
+      businessUnitType: 'Manufacturing',
+      projectStage: 'Completely new',
       alreadyStartedAvailedLoan: 'Yes',
       loanAvailedMonth: 'March',
       loanAvailedYear: 2024,
@@ -340,16 +340,16 @@ const PmegpSectionAForm = ({
       leaseAgreementType: 'Registered',
 
       // Costs / Assets
-      assetPlantMachinery: 250000,
-      assetServiceEquipment: 50000,
+      assetPlantMachinery: 5000000,
+      assetServiceEquipment: 0,
       assetShedConstructionCivil: 0,
       assetLandPurchase: 0,
-      assetElectricalPlumbing: 25000,
-      assetElectronicItems: 40000,
-      assetFurnitureFittings: 30000,
-      assetVehicles: 150000,
-      assetOtherAssetsNonDepreciable: 20000,
-      workingCapitalRequirement: 300000,
+      assetElectricalPlumbing: 0,
+      assetElectronicItems: 0,
+      assetFurnitureFittings: 0,
+      assetVehicles: 0,
+      assetOtherAssetsNonDepreciable: 0,
+      workingCapitalRequirement: 3000000,
 
       // Location (Section C)
       proposedUnitFullAddress:
@@ -361,8 +361,8 @@ const PmegpSectionAForm = ({
       specialZones: [SPECIAL_ZONE_NONE],
 
       // Training (Section D)
-      trainingCompleted: 'Yes',
-      trainingNameAndYear: 'EDP Training (10 days) - 2025',
+      trainingCompleted: 'Not yet',
+      trainingNameAndYear: '',
 
       // Financial Readiness (Section E)
       identifiedBank: 'No',
@@ -372,11 +372,11 @@ const PmegpSectionAForm = ({
       existingBankerBranch: 'Vijayawada Main Branch',
       previousGovtSubsidyLoan: 'No',
       cibilScore: 745,
-      netWorth: 650000,
+      netWorth: 6500000,
       filingIncomeTaxReturns: 'Yes',
 
       // Upgradation (Section F)
-      isUpgradation: 'Yes',
+      isUpgradation: 'No',
       originalUnitSetupYear: 2022,
       originalLoanFullyRepaid: 'No',
       unitProfitAndGoodTurnover: 'Yes',

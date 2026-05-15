@@ -527,10 +527,8 @@ export const companyAPI = {
     const response = await apiClient.get(`/company/${normalizedCompanyId}`);
     return response.data;
   },
-  toggleCompanyStatus: async (companyId) => {
-    const normalizedCompanyId = companyAPI.normalizeCompanyId(companyId);
-    const response = await apiClient.patch(`/company/${normalizedCompanyId}/status`);
-    return response.data;
+  toggleCompanyStatus: async (companyId, isActive) => {
+    return companyAPI.updateCompanyStatus(companyId, isActive);
   },
   updateCompany: async (companyId, companyData) => {
     const normalizedCompanyId = companyAPI.normalizeCompanyId(companyId);
@@ -539,16 +537,32 @@ export const companyAPI = {
   },
   updateCompanyStatus: async (companyId, isActive) => {
     const normalizedCompanyId = companyAPI.normalizeCompanyId(companyId);
-    const body = { isActive: Boolean(isActive) };
-    // POST avoids 404 from some proxies on PATCH `/company/:id/status`
-    const response = await apiClient.post(`/company/${normalizedCompanyId}/status/update`, body);
-    return response.data;
-  },
-  deleteCompany: async (companyId) => {
-    const normalizedCompanyId = companyAPI.normalizeCompanyId(companyId);
-    // POST alias: some hosts return 404 for DELETE on `/company/:id`
-    const response = await apiClient.post(`/company/${normalizedCompanyId}/delete`, {});
-    return response.data;
+
+    const body = { isActive };
+    const isRouteNotFound = (err) =>
+      typeof err === 'string' && /not found/i.test(err) && err.includes('/company/');
+
+    const attempts = [
+      () => apiClient.post(`/company/${normalizedCompanyId}/status/update`, body),
+      () => apiClient.patch(`/company/${normalizedCompanyId}/status`, body),
+      () => apiClient.put(`/company/${normalizedCompanyId}/status`, body),
+      () => apiClient.post(`/company/${normalizedCompanyId}/status`, body),
+      () => apiClient.patch(`/company/${normalizedCompanyId}`, body),
+    ];
+
+    let lastError;
+    for (const attempt of attempts) {
+      try {
+        const response = await attempt();
+        return response.data;
+      } catch (error) {
+        lastError = error;
+        if (!isRouteNotFound(error)) {
+          throw error;
+        }
+      }
+    }
+    throw lastError || 'Failed to update company status';
   },
   getCompanyAdminCandidates: async (companyId) => {
     const normalizedCompanyId = companyAPI.normalizeCompanyId(companyId);
@@ -657,18 +671,6 @@ export const excelFileAPI = {
 };
 
 // ============================================================================
-// Scheme Eligibility APIs
-// ============================================================================
-
-export const schemeEligibilityAPI = {
-  // Check scheme eligibility
-  checkEligibility: async (formData) => {
-    const response = await apiClient.post('/scheme-eligibility/check-eligibility', formData);
-    return response.data;
-  },
-};
-
-// ============================================================================
 // System Config APIs (Admin only)
 // ============================================================================
 
@@ -730,7 +732,6 @@ export default {
   company: companyAPI,
   user: userAPI,
   excelFile: excelFileAPI,
-  schemeEligibility: schemeEligibilityAPI,
   systemConfig: systemConfigAPI,
   promotionalEmails: promotionalEmailsAPI,
 };

@@ -16,6 +16,7 @@ import { resolveReportTitle } from "../utils/reportTitle";
 import toast from "react-hot-toast";
 import ClientLayout from "../components/layouts/ClientLayout";
 import AdminLayout from "../components/layouts/AdminLayout";
+import { effectiveUserRole } from "../utils/normalizeUserRole";
 
 const Stage1Page = () => {
   const navigate = useNavigate();
@@ -25,8 +26,7 @@ const Stage1Page = () => {
   const [searchParams] = useSearchParams();
   const dispatch = useDispatch();
   const { user } = useAuth();
-  const normalizedRole = String(user?.role || "").toLowerCase();
-  const isCompanyAdmin = normalizedRole === "company_admin";
+  const isCompanyAdmin = effectiveUserRole(user) === "company_admin";
   const LayoutComponent = isCompanyAdmin ? AdminLayout : ClientLayout;
   const layoutProps = isCompanyAdmin ? {} : { wideContent: true };
   const reportId = searchParams.get("reportId");

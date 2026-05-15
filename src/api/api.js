@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { REPORT_HEAVY_TIMEOUT } from './apiClient';
 import { getApiBaseUrl } from '../utils/env';
+import { isPublicAnonymousApiPath } from './publicApiPaths';
 
 /**
  * Centralized API Service
@@ -40,8 +41,15 @@ const setAuthToken = (token) => {
 apiClient.interceptors.request.use(
   (config) => {
     const token = getAuthToken();
-    if (token) {
+    const reqPath = String(config?.url || '');
+    if (token && !isPublicAnonymousApiPath(reqPath)) {
       config.headers.Authorization = `Bearer ${token}`;
+    } else if (isPublicAnonymousApiPath(reqPath) && config.headers) {
+      if (typeof config.headers.delete === 'function') {
+        config.headers.delete('Authorization');
+      } else {
+        delete config.headers.Authorization;
+      }
     }
     
     // Log API calls in development
@@ -71,13 +79,12 @@ apiClient.interceptors.response.use(
   (error) => {
     console.error('API Error:', error.response?.data || error.message);
     
-    // Handle 401 unauthorized - token expired or invalid
-    if (error.response?.status === 401) {
+    const errUrl = String(error?.config?.url || '');
+    if (error.response?.status === 401 && !isPublicAnonymousApiPath(errUrl)) {
       console.warn('401 Unauthorized - clearing token and redirecting to login');
       setAuthToken(null);
       localStorage.removeItem(import.meta.env.VITE_USER_STORAGE_KEY || 'ca_user_data');
-      
-      // Redirect to login if not already there
+
       if (window.location.pathname !== '/auth') {
         window.location.href = '/auth';
       }

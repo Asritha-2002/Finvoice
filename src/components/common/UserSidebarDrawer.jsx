@@ -11,7 +11,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useAuth } from '../../hooks';
-import { normalizeUserRole } from '../../utils/normalizeUserRole';
+import { effectiveUserRole } from '../../utils/normalizeUserRole';
 
 /**
  * Client right drawer — visual pattern aligned with AdminLayout sidebar
@@ -32,7 +32,7 @@ const UserSidebarDrawer = ({
   const displayName = userNameProp || user?.name || 'User';
   const displayEmail = user?.email || '';
 
-  const role = normalizeUserRole(user?.role);
+  const role = effectiveUserRole(user);
   const dashboardHomePath = (() => {
     if (role === 'agent') return '/agent/dashboard';
     if (role === 'company_user') return '/company/user/dashboard';

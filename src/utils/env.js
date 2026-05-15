@@ -11,6 +11,8 @@ const readEnv = (key) => {
 const hostFallbackApiBaseMap = {
   'finvois.com': 'https://api.finvois.com/api',
   'www.finvois.com': 'https://api.finvois.com/api',
+  'ca-front-end-dev.onrender.com':
+    'https://finvois.centralindia.cloudapp.azure.com/dev/api',
 };
 
 // Default `/api` matches the Vite dev proxy (see vite.config.js) and the prior

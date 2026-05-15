@@ -527,10 +527,8 @@ export const companyAPI = {
     const response = await apiClient.get(`/company/${normalizedCompanyId}`);
     return response.data;
   },
-  toggleCompanyStatus: async (companyId) => {
-    const normalizedCompanyId = companyAPI.normalizeCompanyId(companyId);
-    const response = await apiClient.patch(`/company/${normalizedCompanyId}/status`);
-    return response.data;
+  toggleCompanyStatus: async (companyId, isActive) => {
+    return companyAPI.updateCompanyStatus(companyId, isActive);
   },
   updateCompany: async (companyId, companyData) => {
     const normalizedCompanyId = companyAPI.normalizeCompanyId(companyId);
@@ -539,8 +537,31 @@ export const companyAPI = {
   },
   updateCompanyStatus: async (companyId, isActive) => {
     const normalizedCompanyId = companyAPI.normalizeCompanyId(companyId);
-    const response = await apiClient.patch(`/company/${normalizedCompanyId}/status`, { isActive });
-    return response.data;
+    const body = { isActive };
+    const isRouteNotFound = (err) =>
+      typeof err === 'string' && /not found/i.test(err) && err.includes('/company/');
+
+    const attempts = [
+      () => apiClient.post(`/company/${normalizedCompanyId}/status/update`, body),
+      () => apiClient.patch(`/company/${normalizedCompanyId}/status`, body),
+      () => apiClient.put(`/company/${normalizedCompanyId}/status`, body),
+      () => apiClient.post(`/company/${normalizedCompanyId}/status`, body),
+      () => apiClient.patch(`/company/${normalizedCompanyId}`, body),
+    ];
+
+    let lastError;
+    for (const attempt of attempts) {
+      try {
+        const response = await attempt();
+        return response.data;
+      } catch (error) {
+        lastError = error;
+        if (!isRouteNotFound(error)) {
+          throw error;
+        }
+      }
+    }
+    throw lastError || 'Failed to update company status';
   },
   getCompanyAdminCandidates: async (companyId) => {
     const normalizedCompanyId = companyAPI.normalizeCompanyId(companyId);

@@ -7,7 +7,7 @@ import {
   Building2,
   Plus,
   Search,
-  // Trash2,
+  // Trash2, // reserved if delete company is re-enabled
   Eye,
   ImageOff,
   ShieldCheck,
@@ -47,7 +47,7 @@ const AdminCompaniesPage = () => {
   const [loading, setLoading] = useState(true);
   const [successMessage, setSuccessMessage] = useState('');
   const [togglingId, setTogglingId] = useState(null);
-  // const [deletingId, setDeletingId] = useState(null);
+  // const [deletingId, setDeletingId] = useState(null); // delete company UI removed
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
 
@@ -57,7 +57,14 @@ const AdminCompaniesPage = () => {
       const response = await companyAPI.getAllCompanies();
       setCompanies(response?.data || []);
     } catch (error) {
-      toast.error(error || 'Failed to fetch companies');
+      const msg =
+        typeof error === 'string'
+          ? error
+          : error?.response?.data?.error ||
+            error?.response?.data?.message ||
+            error?.message ||
+            'Failed to fetch companies';
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -101,7 +108,7 @@ const AdminCompaniesPage = () => {
     }
   };
 
-  /*
+  /* Delete company removed from UI — use deactivate instead if needed.
   const handleDeleteCompany = async (company) => {
     const companyId = company._id ?? company.id;
     if (!companyId) {
@@ -362,7 +369,7 @@ const AdminCompaniesPage = () => {
                               ? 'Activate'
                               : 'Deactivate'}
                           </button>
-                          {/* Delete company hidden
+                          {/* Delete company button removed from UI — deactivate covers operational suspension.
                           <button
                             type="button"
                             onClick={() => handleDeleteCompany(company)}

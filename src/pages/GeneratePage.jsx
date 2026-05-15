@@ -42,7 +42,7 @@ import { ArrowLeftIcon, ChartBarIcon, ClipboardDocumentListIcon } from '@heroico
 import { ShieldCheck } from 'lucide-react';
 import NotificationBell from '../components/common/NotificationBell';
 import finvoisLogo from '../assets/finvois.png';
-import { normalizeUserRole } from '../utils/normalizeUserRole';
+import { normalizeUserRole, effectiveUserRole } from '../utils/normalizeUserRole';
 import { dashboardHomePath, generateHubLandingPath, myReportsPathForRole } from '../utils/routePaths';
 
 /** Full-width shell for /generate — top bar only, no client sidebar */
@@ -50,11 +50,11 @@ function GenerateStandaloneLayout({ children, withFonts = false }) {
   const navigate = useNavigate();
   const { user } = useAuth();
 
-  const normalizedRole = normalizeUserRole(user?.role);
-  const resolvedDashboardPath = dashboardHomePath(user?.role);
+  const normalizedRole = effectiveUserRole(user);
+  const resolvedDashboardPath = dashboardHomePath(user);
 
   const handleMyReports = () => {
-    navigate(myReportsPathForRole(user?.role));
+    navigate(myReportsPathForRole(user));
   };
 
   return (
@@ -453,7 +453,7 @@ const GeneratePage = () => {
     if (isAdminMode) {
       navigate('/admin/generate');
     } else {
-      navigate(generateHubLandingPath(user?.role));
+      navigate(generateHubLandingPath(user));
     }
   };
 
@@ -469,7 +469,7 @@ const GeneratePage = () => {
             <p className="text-gray-600 mb-4">
               Please select a template from the dashboard first.
             </p>
-            <Button onClick={() => navigate(generateHubLandingPath(user?.role))} variant="primary">
+            <Button onClick={() => navigate(generateHubLandingPath(user))} variant="primary">
               <ArrowLeftIcon className="w-4 h-4 inline mr-2" />
               Back to Dashboard
             </Button>
@@ -713,7 +713,7 @@ const GeneratePage = () => {
                   <p className="text-gray-600 mb-4">
                     Please select a template from the dashboard first.
                   </p>
-                  <Button onClick={() => navigate(generateHubLandingPath(user?.role))} variant="primary">
+                  <Button onClick={() => navigate(generateHubLandingPath(user))} variant="primary">
                     <ArrowLeftIcon className="w-4 h-4 inline mr-2" />
                     Back to Dashboard
                   </Button>

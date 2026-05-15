@@ -13,9 +13,9 @@ const ReportReadyPage = () => {
   const { user } = useAuth();
   const { report_id } = location.state || {};
 
-  const getDashboardRoute = () => dashboardHomePath(user?.role);
+  const getDashboardRoute = () => dashboardHomePath(user);
 
-  const getReportsRoute = () => myReportsPathForRole(user?.role);
+  const getReportsRoute = () => myReportsPathForRole(user);
 
   useEffect(() => {
     // Trigger confetti on mount

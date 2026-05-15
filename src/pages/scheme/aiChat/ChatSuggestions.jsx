@@ -1,11 +1,14 @@
 import { Sparkles } from 'lucide-react';
-import { AP_IDP_PRESET_PROMPTS } from './apIdpPresetPrompts';
 
 /**
- * Quick-pick preset prompts for AP IDP. Clicking a chip dispatches the long `prompt`
- * to the AI but the chat history only shows the short `heading`.
+ * Quick-pick preset prompts.
+ * Clicking a chip dispatches the long `prompt` to the AI but the chat history
+ * only shows the short `heading`.
+ *
+ * @param {Array<{ heading: string, prompt: string }>} prompts
  */
-const ChatSuggestions = ({ onPick, disabled }) => {
+const ChatSuggestions = ({ prompts = [], onPick, disabled }) => {
+  if (!prompts.length) return null;
   return (
     <div className="border-b border-gray-200 bg-gradient-to-b from-purple-50/60 to-white">
       <div className="px-4 sm:px-6 py-3">
@@ -16,7 +19,7 @@ const ChatSuggestions = ({ onPick, disabled }) => {
           </span>
         </div>
         <div className="flex flex-wrap gap-2">
-          {AP_IDP_PRESET_PROMPTS.map((p) => (
+          {prompts.map((p) => (
             <button
               key={p.heading}
               type="button"

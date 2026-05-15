@@ -315,12 +315,12 @@ const RadioGroup = ({ name, value, onChange, options }) => (
             htmlFor={id}
             className="inline-flex items-center gap-2 cursor-pointer select-none rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 transition
               hover:border-gray-300 hover:bg-gray-50
-              peer-focus-visible:ring-2 peer-focus-visible:ring-gray-900 peer-focus-visible:ring-offset-2
-              peer-checked:border-purple-300 peer-checked:bg-purple-50 peer-checked:text-purple-800"
+              peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-600 peer-focus-visible:ring-offset-2
+              peer-checked:border-emerald-300 peer-checked:bg-emerald-50 peer-checked:text-emerald-900"
           >
             <span
               aria-hidden
-              className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-gray-300 bg-white peer-checked:border-purple-500 peer-checked:bg-purple-600"
+              className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-gray-300 bg-white peer-checked:border-emerald-500 peer-checked:bg-emerald-600"
             >
               <span className="h-2 w-2 rounded-full bg-transparent peer-checked:bg-white" aria-hidden />
             </span>
@@ -375,13 +375,13 @@ const CheckboxPill = ({ id, checked, onChange, label }) => (
       htmlFor={id}
       className="flex items-center gap-2 w-full cursor-pointer select-none rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 transition
         hover:border-gray-300 hover:bg-gray-50
-        peer-focus-visible:ring-2 peer-focus-visible:ring-gray-900 peer-focus-visible:ring-offset-2
-        peer-checked:border-purple-300 peer-checked:bg-purple-50 peer-checked:text-purple-800"
+        peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-600 peer-focus-visible:ring-offset-2
+        peer-checked:border-emerald-300 peer-checked:bg-emerald-50 peer-checked:text-emerald-900"
     >
       <span
         aria-hidden
         className="inline-flex h-5 w-5 items-center justify-center rounded border border-gray-300 bg-white text-[12px] font-bold text-transparent
-          peer-checked:border-purple-400 peer-checked:bg-purple-600 peer-checked:text-white"
+          peer-checked:border-emerald-500 peer-checked:bg-emerald-600 peer-checked:text-white"
       >
         ✓
       </span>
@@ -420,7 +420,7 @@ const NotYetOrDate = ({
           onNotYetChange(e.target.checked);
           if (e.target.checked) onDateChange('');
         }}
-        className="h-4 w-4 rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+        className="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
       />
       <span>{notYetLabel}</span>
     </label>
@@ -434,15 +434,7 @@ const TwoQuestionRow = ({ left, right }) => (
   </div>
 );
 
-/**
- * AP IDP 4.0 — Questionnaire for Client Screening & Consultancy
- * Section 1: Business & Owner Profile.
- *
- * Props:
- * - initialData?: partial state
- * - onSubmit?: (data) => void
- * - schemeMailPath?: path to navigate to on submit
- */
+
 const ApIdpSectionAForm = ({
   initialData = null,
   onSubmit = null,
@@ -770,17 +762,7 @@ const ApIdpSectionAForm = ({
   return (
     <form onSubmit={handleSubmit} className="bg-white border border-gray-200 rounded-xl p-6">
       <div className="mb-5 flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h2 className="text-lg font-bold text-gray-900">
-            AP IDP 4.0 — Questionnaire for Client Screening &amp; Consultancy
-          </h2>
-          <p className="mt-1 text-sm text-gray-600">
-            Please answer all questions honestly and completely. This questionnaire is based on the
-            official AP IDP 4.0 guidelines. Your answers will help us quickly check your
-            eligibility, identify gaps, and prepare a tailored consultancy plan for you. Time to
-            complete: 10–15 minutes.
-          </p>
-        </div>
+        
         <button
           type="button"
           onClick={fillTestData}
@@ -1085,7 +1067,7 @@ const ApIdpSectionAForm = ({
                               type="button"
                               onClick={() => removePartner(idx)}
                               disabled={(data.partners || []).length <= 1}
-                              className="text-xs font-semibold text-rose-600 hover:text-rose-800 disabled:text-gray-300 disabled:cursor-not-allowed"
+                              className="text-xs font-semibold text-gray-600 hover:text-gray-900 disabled:text-gray-300 disabled:cursor-not-allowed"
                               title={(data.partners || []).length <= 1 ? 'At least one row required' : 'Remove partner'}
                             >
                               Remove
@@ -1112,7 +1094,7 @@ const ApIdpSectionAForm = ({
                           type="button"
                           onClick={() => removePartner(idx)}
                           disabled={(data.partners || []).length <= 1}
-                          className="text-xs font-semibold text-rose-600 hover:text-rose-800 disabled:text-gray-300 disabled:cursor-not-allowed"
+                          className="text-xs font-semibold text-gray-600 hover:text-gray-900 disabled:text-gray-300 disabled:cursor-not-allowed"
                         >
                           Remove
                         </button>
@@ -1210,7 +1192,7 @@ const ApIdpSectionAForm = ({
                   <button
                     type="button"
                     onClick={addPartner}
-                    className="text-sm font-semibold text-purple-700 hover:text-purple-900"
+                    className="text-sm font-semibold text-emerald-700 hover:text-emerald-900"
                   >
                     + Add partner
                   </button>
@@ -1344,7 +1326,7 @@ const ApIdpSectionAForm = ({
                     <label
                       key={opt}
                       className={`flex items-start gap-2 cursor-pointer select-none rounded-lg border p-3 transition text-sm
-                        ${data.msmeClassification === opt ? 'border-purple-300 bg-purple-50 text-purple-800' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'}`}
+                        ${data.msmeClassification === opt ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'}`}
                     >
                       <input
                         type="radio"
@@ -1352,7 +1334,7 @@ const ApIdpSectionAForm = ({
                         value={opt}
                         checked={data.msmeClassification === opt}
                         onChange={(e) => update('msmeClassification', e.target.value)}
-                        className="mt-0.5 h-4 w-4"
+                        className="mt-0.5 h-4 w-4 border-gray-300 text-emerald-600 focus:ring-emerald-500"
                       />
                       <span className="leading-snug">{opt}</span>
                     </label>
@@ -1522,6 +1504,7 @@ const ApIdpSectionAForm = ({
                         name="ne-premisesOwnership"
                         value={opt}
                         checked={data.premisesOwnership === opt}
+                        className="h-4 w-4 shrink-0 border-gray-300 text-emerald-600 focus:ring-emerald-500"
                         onChange={(e) => {
                           const v = e.target.value;
                           update('premisesOwnership', v);
@@ -1820,7 +1803,7 @@ const ApIdpSectionAForm = ({
                     <label
                       key={opt}
                       className={`flex items-start gap-2 cursor-pointer select-none rounded-lg border p-3 transition text-sm
-                        ${data.msmeClassification === opt ? 'border-purple-300 bg-purple-50 text-purple-800' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'}`}
+                        ${data.msmeClassification === opt ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'}`}
                     >
                       <input
                         type="radio"
@@ -1828,7 +1811,7 @@ const ApIdpSectionAForm = ({
                         value={opt}
                         checked={data.msmeClassification === opt}
                         onChange={(e) => update('msmeClassification', e.target.value)}
-                        className="mt-0.5 h-4 w-4"
+                        className="mt-0.5 h-4 w-4 border-gray-300 text-emerald-600 focus:ring-emerald-500"
                       />
                       <span className="leading-snug">{opt}</span>
                     </label>
@@ -2062,6 +2045,7 @@ const ApIdpSectionAForm = ({
                         name="ed-premisesOwnership"
                         value={opt}
                         checked={data.premisesOwnership === opt}
+                        className="h-4 w-4 shrink-0 border-gray-300 text-emerald-600 focus:ring-emerald-500"
                         onChange={(e) => {
                           const v = e.target.value;
                           update('premisesOwnership', v);

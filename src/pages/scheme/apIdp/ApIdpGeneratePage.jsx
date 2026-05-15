@@ -1,6 +1,6 @@
-import ApIdpSectionAForm from '../../components/forms/scheme/ApIdp';
-import ClientLayout from '../../components/layouts/ClientLayout';
-import { AP_IDP_GENERATE_PATH } from '../../components/forms/scheme/apIdpSchemeMailConstants';
+import ApIdpSectionAForm from '../../../components/forms/scheme/ApIdp';
+import ClientLayout from '../../../components/layouts/ClientLayout';
+import { AP_IDP_GENERATE_PATH } from '../../../components/forms/scheme/apIdpSchemeMailConstants';
 
 const ApIdpGeneratePage = () => {
   return (

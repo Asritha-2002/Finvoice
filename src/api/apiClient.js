@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { getApiBaseUrl } from '../utils/env';
 import { isPublicAnonymousApiPath } from './publicApiPaths';
+import { isPublicAppPath } from '../utils/publicAppPaths';
 
 /**
  * Axios API Client Configuration
@@ -130,7 +131,8 @@ apiClient.interceptors.response.use(
 
       // Token expired or invalid — do not force login for explicitly public API calls
       if (status === 401) {
-        const skipAuthRedirect = isPublicAnonymousApiPath(errUrl);
+        const skipAuthRedirect =
+          isPublicAnonymousApiPath(errUrl) || isPublicAppPath();
         if (!skipAuthRedirect) {
           localStorage.removeItem(TOKEN_KEY);
           localStorage.removeItem(import.meta.env.VITE_USER_STORAGE_KEY || 'ca_user_data');

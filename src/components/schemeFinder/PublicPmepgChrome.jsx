@@ -5,7 +5,7 @@ import finvoisLogo from '../../assets/finvois.png';
 /**
  * Minimal top nav for public PMEGP flow (no app sidebar, no site footer).
  */
-export default function PublicPmepgChrome({ children }) {
+export default function PublicPmepgChrome({ children, contentClassName = 'pb-12' }) {
   return (
     <div className="min-h-screen bg-white flex flex-col">
       <nav className="fixed top-0 w-full bg-white/80 backdrop-blur-lg border-b border-gray-200 z-50">
@@ -26,7 +26,7 @@ export default function PublicPmepgChrome({ children }) {
         </div>
       </nav>
 
-      <div className="flex-1 pt-28 px-6 pb-12">{children}</div>
+      <div className={`flex-1 pt-28 px-6 ${contentClassName}`}>{children}</div>
     </div>
   );
 }

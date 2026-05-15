@@ -84,6 +84,12 @@ const SchemeFinder = () => {
             >
               AP IDP 4.0 — start questionnaire
             </Link>
+            <Link
+              to="/client-screening"
+              className="inline-flex items-center justify-center px-6 py-3 rounded-xl border-2 border-purple-200 text-purple-800 bg-white font-semibold text-sm hover:bg-purple-50 transition-colors"
+            >
+              Client screening — contact only
+            </Link>
           </div>
         </div>
       </section>

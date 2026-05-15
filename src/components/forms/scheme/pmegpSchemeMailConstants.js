@@ -1,6 +1,3 @@
-/** Support email shown in PMEGP follow-up UI (must match Finvois support routing). */
-export const SUPPORT_MAIL = 'krishnamurty2802@gmail.com';
-
 export const PMEGP_GENERATE_PATH = '/generate/pmegp';
 
 /** Post–PMEGP form follow-up mail flow. */
@@ -15,22 +12,22 @@ export const PUBLIC_PMEGP_SCHEME_MAIL_PATH = '/schemes/pmegp/support';
 export const PUBLIC_PMEGP_AI_CHAT_PATH = '/schemes/pmegp/ai-chat';
 
 export const CHALLENGE_OPTIONS = [
-  { id: 'project-report', label: 'Project report Requirement (Send message to Finvois Mail)' },
-  { id: 'pmegp-portal', label: 'Applying in PMEGP Portal (Send message to Finvois Mail)' },
-  { id: 'bank-loan', label: 'Difficulty in getting bank loan (Send message to Bank Mail ID)' },
-  { id: 'edp', label: 'EDP training (Send message to given Mail)' },
-  { id: 'online-marketing', label: 'Need Online Marketing support (Send message to given Mail)' },
-  { id: 'packaging', label: 'Need Packaging support (Send message to given Mail)' },
-  { id: 'branding', label: 'Need Branding support (Send message to given Mail)' },
-  { id: 'udyam', label: 'Need Udyam Registration (Send message to Finvois Mail)' },
-  { id: 'itr', label: 'Need to file Income tax returns (Send message to Finvois Mail)' },
-  { id: 'gst', label: 'Need GST Registration (Send message to Finvois Mail)' },
-  { id: 'fssai', label: 'Need FSSAI Licence (Send message to Finvois Mail)' },
-  { id: 'rental', label: 'Need Rental Agreement drafting (Send message to Finvois Mail)' },
+  { id: 'project-report', label: 'Project report Requirement' },
+  { id: 'pmegp-portal', label: 'Applying in PMEGP Portal ' },
+  { id: 'bank-loan', label: 'Difficulty in getting bank loan ' },
+  { id: 'edp', label: 'EDP training ' },
+  { id: 'online-marketing', label: 'Need Online Marketing support ' },
+  { id: 'packaging', label: 'Need Packaging support ' },
+  { id: 'branding', label: 'Need Branding support ' },
+  { id: 'udyam', label: 'Need Udyam Registration ' },
+  { id: 'itr', label: 'Need to file Income tax returns ' },
+  { id: 'gst', label: 'Need GST Registration ' },
+  { id: 'fssai', label: 'Need FSSAI Licence ' },
+  { id: 'rental', label: 'Need Rental Agreement drafting ' },
   {
     id: 'other',
     label:
-      'Any Other requirement / hand Holding support, please specify: (License Requirements etc) (Send message to Finvois Mail)',
+      'Any Other requirement / hand Holding support, please specify: (License Requirements etc) ',
   },
 ];
 

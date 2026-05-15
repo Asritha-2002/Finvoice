@@ -29,4 +29,3 @@ const ChatThread = ({ messages, isLoading }) => {
 };
 
 export default ChatThread;
-

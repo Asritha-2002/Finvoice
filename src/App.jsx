@@ -24,6 +24,7 @@ import {
   PublicApIdpFormPage,
   PublicApIdpSchemeMailPage,
   PublicApIdpAiChatPage,
+  PublicClientScreeningSchemeMailPage,
   ReportsPage,
   Stage1Page,
   Stage2Page,
@@ -948,6 +949,7 @@ function App() {
         <Route path="/schemes/pmegp/support" element={<PublicPmegpSchemeMailPage />} />
         <Route path="/schemes/pmegp/ai-chat" element={<PublicPmegpAiChatPage />} />
         <Route path="/schemes/pmegp" element={<PublicPmegpFormPage />} />
+        <Route path="/client-screening" element={<PublicClientScreeningSchemeMailPage />} />
         <Route
           path="/schemes/mail"
           element={

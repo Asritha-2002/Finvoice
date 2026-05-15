@@ -1,10 +1,10 @@
 import { useLocation } from 'react-router-dom';
-import PublicPmepgChrome from '../../components/schemeFinder/PublicPmepgChrome';
-import ApIdpSchemeMailForm from '../../components/forms/scheme/ApIdpSchemeMailForm';
+import PublicPmepgChrome from '../../../components/schemeFinder/PublicPmepgChrome';
+import ApIdpSchemeMailForm from '../../../components/forms/scheme/ApIdpSchemeMailForm';
 import {
   PUBLIC_AP_IDP_AI_CHAT_PATH,
   PUBLIC_AP_IDP_FORM_PATH,
-} from '../../components/forms/scheme/apIdpSchemeMailConstants';
+} from '../../../components/forms/scheme/apIdpSchemeMailConstants';
 
 const PublicApIdpSchemeMailPage = () => {
   const location = useLocation();

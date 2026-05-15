@@ -6,10 +6,7 @@ const bubbleBase =
 
 /**
  * Markdown renderer for assistant replies.
- * Maps AI-generated `# heading`, `**bold**`, `* item`, etc. into styled
- * elements so users see formatted output instead of raw `#` / `*` symbols.
- * User messages are NOT passed through markdown — they're shown as plain
- * pre-wrapped text since the user typed them literally.
+ * User messages bypass markdown and render as pre-wrapped plain text.
  */
 const markdownComponents = {
   h1: (props) => <h1 className="text-base font-bold mt-3 mb-2 first:mt-0" {...props} />,

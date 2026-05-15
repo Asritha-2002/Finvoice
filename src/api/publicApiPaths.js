@@ -7,6 +7,7 @@ export function isPublicAnonymousApiPath(url) {
     u.includes('/pmegp-ai/chat') ||
     u.includes('/support/pmegp') ||
     u.includes('/ap-idp-ai/chat') ||
-    u.includes('/support/ap-idp')
+    u.includes('/support/ap-idp') ||
+    u.includes('/support/client-screening')
   );
 }

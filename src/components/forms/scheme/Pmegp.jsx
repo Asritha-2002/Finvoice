@@ -33,11 +33,16 @@ const PREMISES_OPTIONS = [
   'Others',
 ];
 
+const SPECIAL_ZONE_NONE = 'None of the above';
+
 const SPECIAL_ZONE_OPTIONS = [
   'NER / Hill / Border Area',
   'Aspirational District (as notified by NITI Aayog)',
   'Left-Wing Extremism affected district / A&N Islands',
 ];
+
+/** Question 25 — user must pick at least one (including "None of the above"). */
+const SPECIAL_ZONE_SELECTABLE = [...SPECIAL_ZONE_OPTIONS, SPECIAL_ZONE_NONE];
 
 const toNumber0 = (v) => {
   if (v === '' || v === null || v === undefined) return 0;
@@ -136,13 +141,13 @@ const CheckboxPill = ({ id, checked, onChange, label }) => (
       htmlFor={id}
       className="flex items-center gap-2 w-full cursor-pointer select-none rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 transition
         hover:border-gray-300 hover:bg-gray-50
-        peer-focus-visible:ring-2 peer-focus-visible:ring-gray-900 peer-focus-visible:ring-offset-2
-        peer-checked:border-purple-300 peer-checked:bg-purple-50 peer-checked:text-purple-800"
+        peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-600 peer-focus-visible:ring-offset-2
+        peer-checked:border-emerald-300 peer-checked:bg-emerald-50 peer-checked:text-emerald-900"
     >
       <span
         aria-hidden
         className="inline-flex h-5 w-5 items-center justify-center rounded border border-gray-300 bg-white text-[12px] font-bold text-transparent
-          peer-checked:border-purple-400 peer-checked:bg-purple-600 peer-checked:text-white"
+          peer-checked:border-emerald-500 peer-checked:bg-emerald-600 peer-checked:text-white"
       >
         ✓
       </span>
@@ -157,33 +162,11 @@ const makeDomId = (s) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
 
-const radioToneFromValue = (v) => {
-  const s = String(v || '').toLowerCase();
-  if (s === 'yes') return 'yes';
-  if (s === 'no') return 'no';
-  return 'neutral';
-};
-
 const RadioGroup = ({ name, value, onChange, options }) => (
   <div className="flex flex-wrap gap-2">
     {options.map((opt) => {
       const id = `pmegp-radio-${makeDomId(name)}-${makeDomId(opt.value)}`;
       const checked = value === opt.value;
-      const tone = opt.tone || radioToneFromValue(opt.value);
-
-      const checkedBorder =
-        tone === 'yes'
-          ? 'peer-checked:border-emerald-300 peer-checked:bg-emerald-50 peer-checked:text-emerald-800'
-          : tone === 'no'
-            ? 'peer-checked:border-rose-300 peer-checked:bg-rose-50 peer-checked:text-rose-800'
-            : 'peer-checked:border-purple-300 peer-checked:bg-purple-50 peer-checked:text-purple-800';
-
-      const dotChecked =
-        tone === 'yes'
-          ? 'peer-checked:border-emerald-500 peer-checked:bg-emerald-600'
-          : tone === 'no'
-            ? 'peer-checked:border-rose-500 peer-checked:bg-rose-600'
-            : 'peer-checked:border-purple-500 peer-checked:bg-purple-600';
 
       return (
         <div key={opt.value} className="relative">
@@ -198,14 +181,14 @@ const RadioGroup = ({ name, value, onChange, options }) => (
           />
           <label
             htmlFor={id}
-            className={`inline-flex items-center gap-2 cursor-pointer select-none rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 transition
+            className="inline-flex items-center gap-2 cursor-pointer select-none rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 transition
               hover:border-gray-300 hover:bg-gray-50
-              peer-focus-visible:ring-2 peer-focus-visible:ring-gray-900 peer-focus-visible:ring-offset-2
-              ${checkedBorder}`}
+              peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-600 peer-focus-visible:ring-offset-2
+              peer-checked:border-emerald-300 peer-checked:bg-emerald-50 peer-checked:text-emerald-900"
           >
             <span
               aria-hidden
-              className={`inline-flex h-5 w-5 items-center justify-center rounded-full border border-gray-300 bg-white ${dotChecked}`}
+              className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-gray-300 bg-white peer-checked:border-emerald-500 peer-checked:bg-emerald-600"
             >
               <span className="h-2 w-2 rounded-full bg-transparent peer-checked:bg-white" aria-hidden />
             </span>
@@ -272,7 +255,11 @@ const PmegpSectionAForm = ({
 
   const toggleSpecialZone = (zone) => {
     setData((p) => {
-      const next = new Set(p.specialZones || []);
+      if (zone === SPECIAL_ZONE_NONE) {
+        const hasNone = (p.specialZones || []).includes(SPECIAL_ZONE_NONE);
+        return { ...p, specialZones: hasNone ? [] : [SPECIAL_ZONE_NONE] };
+      }
+      const next = new Set((p.specialZones || []).filter((z) => z !== SPECIAL_ZONE_NONE));
       if (next.has(zone)) next.delete(zone);
       else next.add(zone);
       return { ...p, specialZones: Array.from(next) };
@@ -371,7 +358,7 @@ const PmegpSectionAForm = ({
       unitMandal: 'Vijayawada (Rural)',
       unitVillageOrCity: 'Vijayawada',
       ruralUrbanStatus: 'Urban',
-      specialZones: ['Aspirational District (as notified by NITI Aayog)'],
+      specialZones: [SPECIAL_ZONE_NONE],
 
       // Training (Section D)
       trainingCompleted: 'Yes',
@@ -399,6 +386,12 @@ const PmegpSectionAForm = ({
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (!(data.specialZones || []).length) {
+      window.alert(
+        'Please select at least one option for question 25 (special zone), or choose "None of the above".',
+      );
+      return;
+    }
     const payload = {
       ...data,
       ageYears: data.ageYears === '' ? '' : Number(data.ageYears),
@@ -935,12 +928,15 @@ const PmegpSectionAForm = ({
           </div>
 
           <div className="space-y-1.5">
-            <FieldLabel>25. Does the area fall under any special zone?</FieldLabel>
+            <FieldLabel required>25. Does the area fall under any special zone?</FieldLabel>
+            <p className="text-xs text-gray-500">
+              Select all that apply, or choose &quot;None of the above&quot;.
+            </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {SPECIAL_ZONE_OPTIONS.map((z) => (
+              {SPECIAL_ZONE_SELECTABLE.map((z) => (
                 <CheckboxPill
                   key={z}
-                  id={`pmegp-special-zone-${z}`}
+                  id={`pmegp-special-zone-${makeDomId(z)}`}
                   checked={specialZoneSet.has(z)}
                   onChange={() => toggleSpecialZone(z)}
                   label={z}

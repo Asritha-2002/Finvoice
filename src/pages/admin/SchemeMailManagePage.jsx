@@ -6,6 +6,7 @@ import { AdminLayout } from '../../components/layouts';
 import api from '../../api/apiClient';
 import { CHALLENGE_OPTIONS as PMEGP_OPTIONS } from '../../components/forms/scheme/pmegpSchemeMailConstants';
 import { CHALLENGE_OPTIONS as AP_IDP_OPTIONS } from '../../components/forms/scheme/apIdpSchemeMailConstants';
+import { CLIENT_SCREENING_ROUTING_OPTIONS } from '../../components/forms/scheme/clientScreeningSchemeMailConstants';
 
 /** Strips the trailing "(Send message to <X>)" hint from option labels for cleaner display. */
 const stripRecipientHint = (label) => String(label || '').replace(/\s*\(Send[^)]*\)\s*$/i, '');
@@ -29,6 +30,12 @@ const errorToText = (err, fallback) => {
 const SCHEMES = [
   { key: 'pmegp', title: 'PMEGP', subtitle: '/schemes/pmegp/support', options: PMEGP_OPTIONS },
   { key: 'ap-idp', title: 'AP IDP 4.0', subtitle: '/schemes/ap-idp/support', options: AP_IDP_OPTIONS },
+  {
+    key: 'client-screening',
+    title: 'Client screening',
+    subtitle: '/client-screening',
+    options: CLIENT_SCREENING_ROUTING_OPTIONS,
+  },
 ];
 
 const SchemeMailManagePage = () => {
@@ -210,8 +217,8 @@ const SchemeMailManagePage = () => {
                   Default email for all schemes
                 </p>
                 <p className="text-xs text-gray-600 mt-1 leading-snug max-w-3xl">
-                  Applied to every question across PMEGP and AP IDP 4.0 whose own email is left
-                  blank. Leave this blank to disable the fallback entirely.
+                  Applied to every question across PMEGP, AP IDP 4.0, and Client screening whose own
+                  email is left blank. Leave this blank to disable the fallback entirely.
                 </p>
               </div>
               <div className="px-4 py-3">

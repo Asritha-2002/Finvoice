@@ -1,6 +1,6 @@
 import { useLocation } from 'react-router-dom';
-import ClientLayout from '../../components/layouts/ClientLayout';
-import ApIdpSchemeMailForm from '../../components/forms/scheme/ApIdpSchemeMailForm';
+import ClientLayout from '../../../components/layouts/ClientLayout';
+import ApIdpSchemeMailForm from '../../../components/forms/scheme/ApIdpSchemeMailForm';
 
 const ApIdpSchemeMailPage = () => {
   const location = useLocation();

@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowUp, ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowUp } from 'lucide-react';
 import api, { REPORT_HEAVY_TIMEOUT } from '../../../api/apiClient';
-import ChatComposer from '../../pmegp/aiChat/ChatComposer';
-import ChatThread from '../../pmegp/aiChat/ChatThread';
+import ChatComposer from './ChatComposer';
+import ChatThread from './ChatThread';
 import ChatEmptyState from './ChatEmptyState';
-import ChatSuggestions from './ChatSuggestions';
 
 /** apiClient rejects with a plain string (see response interceptor), not an AxiosError. */
 function apiErrorMessage(err, fallback = 'Failed to get AI response') {
@@ -20,25 +19,46 @@ function apiErrorMessage(err, fallback = 'Failed to get AI response') {
 }
 
 /**
- * Shared AP IDP AI chat UI (wrapped by ClientLayout or public chrome).
- * @param {string} generatePath — "Back to form" target (logged-in vs `/schemes/ap-idp`).
+ * Shared scheme AI chat UI (wrapped by ClientLayout or public chrome).
+ *
+ * @param {object} props
+ * @param {string} props.generatePath   "Back to form" target.
+ * @param {object} props.config         Scheme-specific config (see *AiChatConfig.js).
+ *   - headerTitle, headerDescription, composerPlaceholder
+ *   - apiPath: chat endpoint (POST)
+ *   - formStateKey: key on react-router `location.state` carrying the form payload
+ *   - formPayloadKey: body key when posting (defaults to formStateKey)
+ *   - presetPrompts: flat list { heading, prompt } for composer picker (no topic step)
+ *   - presetPromptTopics: grouped { topic, prompts[] } — user picks topic then heading; full prompt is sent
+ *   - emptyState: copy passed to ChatEmptyState
  */
-const ApIdpAiChatView = ({ generatePath }) => {
+const SchemeAiChatView = ({ generatePath, config }) => {
+  const {
+    headerTitle,
+    headerDescription,
+    composerPlaceholder,
+    apiPath,
+    formStateKey,
+    formPayloadKey = formStateKey,
+    presetPrompts = [],
+    presetPromptTopics = [],
+    emptyState,
+  } = config;
+
   const location = useLocation();
-  const apIdpForm = location.state?.apIdpForm || null;
+  const formPayload = location.state?.[formStateKey] || null;
 
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [lastError, setLastError] = useState(null);
-  const [showSuggestions, setShowSuggestions] = useState(true);
   /** Fixed scroll-to-top: same vertical line as composer row, flush right of viewport; hidden at page top */
   const [showScrollTopFab, setShowScrollTopFab] = useState(false);
   const [scrollTopFabBottom, setScrollTopFabBottom] = useState(16);
 
   const composerRowRef = useRef(null);
 
-  const missingForm = !apIdpForm;
+  const missingForm = !formPayload;
 
   const SCROLL_TOP_THRESHOLD_PX = 48;
   const updateScrollTopFabPosition = useCallback(() => {
@@ -76,7 +96,17 @@ const ApIdpAiChatView = ({ generatePath }) => {
     const ro = new ResizeObserver(() => updateScrollTopFabPosition());
     ro.observe(row);
     return () => ro.disconnect();
-  }, [updateScrollTopFabPosition, messages.length, showSuggestions, missingForm]);
+  }, [updateScrollTopFabPosition, messages.length, missingForm]);
+
+  const suggestionsSpec = useMemo(() => {
+    if (presetPromptTopics?.length) {
+      return { mode: 'topics', topics: presetPromptTopics };
+    }
+    if (presetPrompts?.length) {
+      return { mode: 'flat', prompts: presetPrompts };
+    }
+    return null;
+  }, [presetPromptTopics, presetPrompts]);
 
   const canSend = useMemo(() => {
     return !missingForm && !isLoading && !!String(draft || '').trim();
@@ -103,8 +133,8 @@ const ApIdpAiChatView = ({ generatePath }) => {
     setIsLoading(true);
     try {
       const res = await api.post(
-        '/ap-idp-ai/chat',
-        { question, apIdpForm },
+        apiPath,
+        { question, [formPayloadKey]: formPayload },
         { timeout: REPORT_HEAVY_TIMEOUT },
       );
       const answer = res?.data?.answer || res?.data?.data?.answer || res?.data?.message;
@@ -142,28 +172,10 @@ const ApIdpAiChatView = ({ generatePath }) => {
     <div className="bg-white flex-1 min-h-0 flex flex-col w-full max-w-5xl mx-auto rounded-xl border border-gray-200 shadow-sm overflow-hidden">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-gray-200 bg-white">
         <div className="min-w-0">
-          <h1 className="text-lg font-bold text-gray-900 truncate">AP IDP AI Chat</h1>
-          <p className="text-xs text-gray-600">
-            Answers use the Finvois AP IDP 4.0 knowledge base plus the details you submitted in your AP IDP form.
-          </p>
+          <h1 className="text-lg font-bold text-gray-900 truncate">{headerTitle}</h1>
+          <p className="text-xs text-gray-600">{headerDescription}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setShowSuggestions((s) => !s)}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-gray-700 hover:text-gray-900 px-3 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 transition"
-            aria-expanded={showSuggestions}
-          >
-            {showSuggestions ? (
-              <>
-                Hide suggestions <ChevronUp className="w-4 h-4" />
-              </>
-            ) : (
-              <>
-                Show suggestions <ChevronDown className="w-4 h-4" />
-              </>
-            )}
-          </button>
           <Link
             to={generatePath}
             className="text-sm font-semibold text-gray-700 hover:text-gray-900 underline"
@@ -180,13 +192,13 @@ const ApIdpAiChatView = ({ generatePath }) => {
         </div>
       </div>
 
-      {showSuggestions && (
-        <ChatSuggestions onPick={handlePickPreset} disabled={missingForm || isLoading} />
-      )}
-
       {!messages.length ? (
         <div className="flex-1 min-h-0 overflow-y-auto">
-          <ChatEmptyState missingForm={missingForm} apIdpFormPath={generatePath} />
+          <ChatEmptyState
+            missingForm={missingForm}
+            formPath={generatePath}
+            copy={emptyState}
+          />
         </div>
       ) : (
         <ChatThread messages={messages} isLoading={isLoading} />
@@ -204,7 +216,10 @@ const ApIdpAiChatView = ({ generatePath }) => {
         onChange={setDraft}
         onSend={send}
         disabled={missingForm || isLoading}
-        placeholder="Ask about AP IDP 4.0"
+        placeholder={composerPlaceholder}
+        suggestionsSpec={suggestionsSpec}
+        onPickSuggestion={handlePickPreset}
+        compact
       />
 
       {showScrollTopFab
@@ -226,4 +241,4 @@ const ApIdpAiChatView = ({ generatePath }) => {
   );
 };
 
-export default ApIdpAiChatView;
+export default SchemeAiChatView;

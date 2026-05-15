@@ -1,6 +1,6 @@
 import { useLocation } from 'react-router-dom';
-import ClientLayout from '../../components/layouts/ClientLayout';
-import PmegpSchemeMailForm from '../../components/forms/scheme/PmegpSchemeMailForm';
+import ClientLayout from '../../../components/layouts/ClientLayout';
+import PmegpSchemeMailForm from '../../../components/forms/scheme/PmegpSchemeMailForm';
 
 const PmegpSchemeMailPage = () => {
   const location = useLocation();

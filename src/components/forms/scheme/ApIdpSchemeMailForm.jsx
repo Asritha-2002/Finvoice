@@ -1,12 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import api from '../../../api/apiClient';
+import api, { REPORT_HEAVY_TIMEOUT } from '../../../api/apiClient';
 import {
   AP_IDP_AI_CHAT_PATH,
   AP_IDP_GENERATE_PATH,
   CHALLENGE_OPTIONS,
   optionNameForMail,
-  SUPPORT_MAIL,
 } from './apIdpSchemeMailConstants';
 
 /**
@@ -56,14 +55,19 @@ const ApIdpSchemeMailForm = ({
 
     setIsSending(true);
     try {
-      await api.post('/support/ap-idp', {
-        fullName,
-        selectedOptions: optionNames,
-        selectedOptionIds: optionIds,
-        otherText: otherOn ? otherText : '',
-        source: supportSource,
-      });
-      window.alert(`Sent successfully to ${SUPPORT_MAIL}`);
+      await api.post(
+        '/support/ap-idp',
+        {
+          fullName,
+          selectedOptions: optionNames,
+          selectedOptionIds: optionIds,
+          otherText: otherOn ? otherText : '',
+          source: supportSource,
+          formData: linkState?.apIdpForm || null,
+        },
+        { timeout: REPORT_HEAVY_TIMEOUT },
+      );
+      window.alert('Your message was sent successfully.');
       setSelected({});
       setOtherText('');
     } catch (err) {
@@ -77,10 +81,6 @@ const ApIdpSchemeMailForm = ({
     <div className="space-y-6 max-w-3xl mx-auto">
       <div className="bg-white border border-gray-200 rounded-lg p-6">
         <h1 className="text-2xl font-bold text-gray-900 mb-1">Follow-up support</h1>
-        <p className="text-sm text-gray-600">
-          Confirm your name and choose what you need. Submit sends your request to{' '}
-          <span className="font-mono text-gray-800">{SUPPORT_MAIL}</span>.
-        </p>
         {!hasApIdpFormPayload && (
           <p className="mt-3 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
             No AP IDP form data was passed. You can still send a message; default name is shown as

@@ -2,6 +2,7 @@ import axios from 'axios';
 import { REPORT_HEAVY_TIMEOUT } from './apiClient';
 import { getApiBaseUrl } from '../utils/env';
 import { isPublicAnonymousApiPath } from './publicApiPaths';
+import { isPublicAppPath } from '../utils/publicAppPaths';
 
 /**
  * Centralized API Service
@@ -80,7 +81,9 @@ apiClient.interceptors.response.use(
     console.error('API Error:', error.response?.data || error.message);
     
     const errUrl = String(error?.config?.url || '');
-    if (error.response?.status === 401 && !isPublicAnonymousApiPath(errUrl)) {
+    const skipAuthRedirect =
+      isPublicAnonymousApiPath(errUrl) || isPublicAppPath();
+    if (error.response?.status === 401 && !skipAuthRedirect) {
       console.warn('401 Unauthorized - clearing token and redirecting to login');
       setAuthToken(null);
       localStorage.removeItem(import.meta.env.VITE_USER_STORAGE_KEY || 'ca_user_data');

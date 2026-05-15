@@ -32,17 +32,20 @@ export { default as PaymentFailurePage } from './PaymentFailurePage';
 export { default as OrderHistoryPage } from './OrderHistoryPage';
 
 // PMEGP Pages
-export { default as PmegpGeneratePage } from './pmegp/PmegpGeneratePage';
-export { default as PmegpSchemeMailPage } from './pmegp/PmegpSchemeMailPage';
-export { default as PmegpAiChatPage } from './pmegp/PmegpAiChatPage';
-export { default as PublicPmegpSchemeMailPage } from './pmegp/PublicPmegpSchemeMailPage';
-export { default as PublicPmegpAiChatPage } from './pmegp/PublicPmegpAiChatPage';
-export { default as PublicPmegpFormPage } from './pmegp/PublicPmegpFormPage';
+export { default as PmegpGeneratePage } from './scheme/pmegp/PmegpGeneratePage';
+export { default as PmegpSchemeMailPage } from './scheme/pmegp/PmegpSchemeMailPage';
+export { default as PmegpAiChatPage } from './scheme/pmegp/PmegpAiChatPage';
+export { default as PublicPmegpSchemeMailPage } from './scheme/pmegp/PublicPmegpSchemeMailPage';
+export { default as PublicPmegpAiChatPage } from './scheme/pmegp/PublicPmegpAiChatPage';
+export { default as PublicPmegpFormPage } from './scheme/pmegp/PublicPmegpFormPage';
 
 // AP IDP Pages
-export { default as ApIdpGeneratePage } from './apIdp/ApIdpGeneratePage';
-export { default as ApIdpSchemeMailPage } from './apIdp/ApIdpSchemeMailPage';
-export { default as ApIdpAiChatPage } from './apIdp/ApIdpAiChatPage';
-export { default as PublicApIdpFormPage } from './apIdp/PublicApIdpFormPage';
-export { default as PublicApIdpSchemeMailPage } from './apIdp/PublicApIdpSchemeMailPage';
-export { default as PublicApIdpAiChatPage } from './apIdp/PublicApIdpAiChatPage';
+export { default as ApIdpGeneratePage } from './scheme/apIdp/ApIdpGeneratePage';
+export { default as ApIdpSchemeMailPage } from './scheme/apIdp/ApIdpSchemeMailPage';
+export { default as ApIdpAiChatPage } from './scheme/apIdp/ApIdpAiChatPage';
+export { default as PublicApIdpFormPage } from './scheme/apIdp/PublicApIdpFormPage';
+export { default as PublicApIdpSchemeMailPage } from './scheme/apIdp/PublicApIdpSchemeMailPage';
+export { default as PublicApIdpAiChatPage } from './scheme/apIdp/PublicApIdpAiChatPage';
+
+// Client screening (mail-only)
+export { default as PublicClientScreeningSchemeMailPage } from './scheme/clientScreening/PublicClientScreeningSchemeMailPage';

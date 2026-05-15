@@ -1,6 +1,6 @@
-import PmegpSectionAForm from '../../components/forms/scheme/Pmegp';
-import ClientLayout from '../../components/layouts/ClientLayout';
-import { PMEGP_GENERATE_PATH } from '../../components/forms/scheme/pmegpSchemeMailConstants';
+import PmegpSectionAForm from '../../../components/forms/scheme/Pmegp';
+import ClientLayout from '../../../components/layouts/ClientLayout';
+import { PMEGP_GENERATE_PATH } from '../../../components/forms/scheme/pmegpSchemeMailConstants';
 
 const PmegpGeneratePage = () => {
   return (

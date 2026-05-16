@@ -6,6 +6,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { useEffect, useRef } from "react";
+import { useSelector } from "react-redux";
 import { useAuth } from "./hooks";
 import {
   AuthPage,
@@ -36,6 +37,7 @@ import {
   AdminCreateCompanyPage,
   AdminCompanyCreatePage,
   AdminServicesPage,
+  AdminServiceNewPage,
   AdminServiceCreatePage,
   AdminServiceEditPage,
   AdminLeadsPage,
@@ -80,8 +82,6 @@ import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import OTPVerificationPage from "./pages/OTPVerificationPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 // Lead pages
-import LeadLoginPage from "./pages/lead/LeadLoginPage";
-import LeadResetPasswordPage from "./pages/lead/LeadResetPasswordPage";
 import LeadDashboardPage from "./pages/lead/LeadDashboardPage";
 import ServicesPage from "./pages/ServicesPage";
 import ServiceDetailPage from "./pages/ServiceDetailPage";
@@ -122,12 +122,6 @@ const AuthCompanyStatusSync = () => {
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
-  console.log(
-    "🔒 ProtectedRoute - isAuthenticated:",
-    isAuthenticated,
-    "user:",
-    user
-  );
   if (!isAuthenticated) return <Navigate to="/auth" replace />;
   // Force password change before accessing any other page
   if (user?.must_change_password) return <Navigate to="/change-password" replace />;
@@ -293,15 +287,16 @@ const AgentRoute = ({ children }) => {
   return children;
 };
 
+// Lead authenticated route — redirects to /auth if not authenticated
+const LeadRoute = ({ children }) => {
+  const isAuthenticated = useSelector(state => state.leadAuth.isAuthenticated);
+  if (!isAuthenticated) return <Navigate to="/auth" replace />;
+  return children;
+};
+
 // Public Route Component (redirect to dashboard if authenticated)
 const PublicRoute = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
-  console.log(
-    "🌐 PublicRoute - isAuthenticated:",
-    isAuthenticated,
-    "user:",
-    user
-  );
 
   if (!isAuthenticated) {
     return children;
@@ -759,6 +754,14 @@ function App() {
           }
         />
         <Route
+          path="/admin/services/new"
+          element={
+            <AdminRoute>
+              <AdminServiceNewPage />
+            </AdminRoute>
+          }
+        />
+        <Route
           path="/admin/services/create"
           element={
             <AdminRoute>
@@ -936,9 +939,7 @@ function App() {
         {/* Lead & Service Management Routes */}
         <Route path="/services" element={<ServiceLayout><ServicesPage /></ServiceLayout>} />
         <Route path="/services/:id" element={<ServiceLayout><ServiceDetailPage /></ServiceLayout>} />
-        <Route path="/lead/login" element={<LeadLoginPage />} />
-        <Route path="/lead/reset-password" element={<LeadResetPasswordPage />} />
-        <Route path="/lead/dashboard" element={<LeadDashboardPage />} />
+        <Route path="/lead/dashboard" element={<LeadRoute><LeadDashboardPage /></LeadRoute>} />
 
         {/* 404 Route */}
         <Route

@@ -61,6 +61,18 @@ export const createService = createAsyncThunk(
   }
 );
 
+export const updateServiceSettings = createAsyncThunk(
+  'adminServices/updateSettings',
+  async ({ id, description, keywords }, { rejectWithValue }) => {
+    try {
+      const response = await apiClient.put(`/services/${id}/settings`, { description, keywords });
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.error || error.message);
+    }
+  }
+);
+
 export const deleteService = createAsyncThunk(
   'adminServices/delete',
   async (id, { rejectWithValue }) => {
@@ -140,6 +152,13 @@ const adminServiceSlice = createSlice({
       })
       .addCase(updateServiceForm.rejected, (state, action) => {
         state.error = action.payload || 'Failed to update form';
+        state.updateSuccess = false;
+      })
+      .addCase(updateServiceSettings.fulfilled, (state) => {
+        state.updateSuccess = true;
+      })
+      .addCase(updateServiceSettings.rejected, (state, action) => {
+        state.error = action.payload || 'Failed to update settings';
         state.updateSuccess = false;
       });
   }

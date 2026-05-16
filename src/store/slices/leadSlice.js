@@ -82,6 +82,18 @@ export const deleteLead = createAsyncThunk(
   }
 );
 
+export const resendLeadCredentials = createAsyncThunk(
+  'lead/resendCredentials',
+  async (id, { rejectWithValue }) => {
+    try {
+      const response = await apiClient.post(`/leads/${id}/resend-credentials`);
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.error || error.message);
+    }
+  }
+);
+
 const leadSlice = createSlice({
   name: 'lead',
   initialState: {
@@ -193,6 +205,10 @@ const leadSlice = createSlice({
       .addCase(deleteLead.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload || 'Failed to delete lead';
+      })
+      // Resend credentials — no loading state, handled locally in the component
+      .addCase(resendLeadCredentials.rejected, (state, action) => {
+        state.error = action.payload || 'Failed to resend credentials';
       });
   }
 });

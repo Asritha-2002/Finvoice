@@ -6,7 +6,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchLeadById, updateLead, clearLeadError } from '@/store/slices/leadSlice';
+import { fetchLeadById, updateLead, clearLeadError, resendLeadCredentials } from '@/store/slices/leadSlice';
 import { fetchAllServices } from '@/store/slices/adminServiceSlice';
 import {
   ArrowLeft,
@@ -17,6 +17,8 @@ import {
   ToggleLeft,
   ToggleRight,
   Search,
+  Mail,
+  ShieldAlert,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { AdminLayout } from '@/components/layouts';
@@ -32,6 +34,7 @@ const AdminLeadEditPage = () => {
   const [selectedServices, setSelectedServices] = useState([]);
   const [isActive, setIsActive] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [resending, setResending] = useState(false);
   const [serviceSearch, setServiceSearch] = useState('');
 
   useEffect(() => {
@@ -77,6 +80,18 @@ const AdminLeadEditPage = () => {
       toast.error(err || 'Failed to update lead');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleResendCredentials = async () => {
+    setResending(true);
+    try {
+      await dispatch(resendLeadCredentials(id)).unwrap();
+      toast.success(`Credentials email sent to ${currentLead.email}`);
+    } catch (err) {
+      toast.error(err || 'Failed to resend credentials');
+    } finally {
+      setResending(false);
     }
   };
 
@@ -128,6 +143,33 @@ const AdminLeadEditPage = () => {
             </p>
           </div>
         </div>
+
+        {/* Not-yet-activated warning */}
+        {currentLead?.passwordResetRequired && (
+          <div className="flex items-start gap-3 p-4 bg-amber-50 border border-amber-200 rounded-lg">
+            <ShieldAlert className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-amber-800">
+                Account not yet activated
+              </p>
+              <p className="text-sm text-amber-700 mt-0.5">
+                This lead has not logged in and changed their password yet.
+                If they did not receive the credentials email, resend it below — a new password will be generated.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleResendCredentials}
+              disabled={resending}
+              className="flex-shrink-0 flex items-center gap-2 px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium rounded-lg disabled:opacity-50 transition-colors"
+            >
+              {resending
+                ? <Loader2 className="h-4 w-4 animate-spin" />
+                : <Mail className="h-4 w-4" />}
+              Resend Credentials
+            </button>
+          </div>
+        )}
 
         {/* Error */}
         {error && (

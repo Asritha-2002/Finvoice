@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import apiClient from '@/api/api';
+import apiClient from '@/api/apiClient';
 
 /**
  * Form Slice - Service form submissions state management

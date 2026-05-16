@@ -9,9 +9,9 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Card } from '@/components/common';
 import ServiceContentEditor from '@/components/admin/ServiceContentEditor';
 import FormBuilder from '@/components/admin/FormBuilder';
-import { fetchServiceById, updateServiceContent, updateServiceForm } from '@/store/slices/adminServiceSlice';
+import { fetchServiceById, updateServiceContent, updateServiceForm, updateServiceSettings } from '@/store/slices/adminServiceSlice';
 import { fetchAllLeads, updateLead } from '@/store/slices/leadSlice';
-import { Loader2, Save, ArrowLeft, Users, Plus, Mail, Search, UserPlus } from 'lucide-react';
+import { Loader2, Save, ArrowLeft, Users, Plus, Mail, Search, UserPlus, UserMinus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { AdminLayout } from '@/components/layouts';
 import apiClient from '@/api/apiClient';
@@ -29,6 +29,7 @@ const AdminServiceEditPage = () => {
   const [showLeadModal, setShowLeadModal] = useState(false);
   const [leadSearch, setLeadSearch] = useState('');
   const [linkingLeadId, setLinkingLeadId] = useState(null);
+  const [unlinkingLeadId, setUnlinkingLeadId] = useState(null);
 
   // Local state for editable fields
   const [pageTitle, setPageTitle] = useState('');
@@ -111,18 +112,29 @@ const AdminServiceEditPage = () => {
   const handleSettingsSave = async () => {
     setSaving(true);
     try {
-      await dispatch(updateServiceContent({
-        id,
-        content: {
-          ...currentService.content,
-          title: pageTitle,
-        }
-      })).unwrap();
+      await dispatch(updateServiceSettings({ id, description, keywords })).unwrap();
       toast.success('Settings saved successfully');
     } catch (err) {
       toast.error('Failed to save settings');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleUnlinkLead = async (lead) => {
+    setUnlinkingLeadId(lead._id);
+    try {
+      const remainingServices = (lead.services || [])
+        .map(s => s._id || s)
+        .filter(sId => sId.toString() !== id.toString());
+      await dispatch(updateLead({ id: lead._id, services: remainingServices })).unwrap();
+      toast.success(`${lead.name} unlinked from this service`);
+      fetchServiceLeads();
+      dispatch(fetchAllLeads());
+    } catch (err) {
+      toast.error(err || 'Failed to unlink lead');
+    } finally {
+      setUnlinkingLeadId(null);
     }
   };
 
@@ -341,12 +353,25 @@ const AdminServiceEditPage = () => {
                         {new Date(lead.createdAt).toLocaleDateString()}
                       </td>
                       <td className="py-3 px-4">
-                        <button
-                          onClick={() => navigate(`/admin/leads/${lead._id}`)}
-                          className="text-sm text-[#7e22ce] hover:underline"
-                        >
-                          View Details
-                        </button>
+                        <div className="flex items-center gap-3">
+                          <button
+                            onClick={() => navigate(`/admin/leads/${lead._id}`)}
+                            className="text-sm text-[#7e22ce] hover:underline"
+                          >
+                            View Details
+                          </button>
+                          <button
+                            onClick={() => handleUnlinkLead(lead)}
+                            disabled={unlinkingLeadId === lead._id}
+                            className="flex items-center gap-1 text-sm text-red-500 hover:text-red-700 disabled:opacity-50"
+                            title="Unlink this lead from service"
+                          >
+                            {unlinkingLeadId === lead._id
+                              ? <Loader2 className="h-4 w-4 animate-spin" />
+                              : <UserMinus className="h-4 w-4" />}
+                            Unlink
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}

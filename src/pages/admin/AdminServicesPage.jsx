@@ -68,7 +68,7 @@ const AdminServicesPage = () => {
           </p>
         </div>
         <button
-          onClick={() => navigate('/admin/services/create')}
+          onClick={() => navigate('/admin/services/new')}
           className="flex items-center gap-2 px-4 py-2 bg-[#7e22ce] text-white rounded-lg hover:bg-[#6b21a8] font-medium"
         >
           <Plus className="h-4 w-4" />

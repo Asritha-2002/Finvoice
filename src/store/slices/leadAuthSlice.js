@@ -38,7 +38,7 @@ export const resetLeadPassword = createAsyncThunk(
   'leadAuth/resetPassword',
   async ({ token, newPassword }, { rejectWithValue }) => {
     try {
-      const response = await apiClient.post('/leads/reset-password', { token, newPassword });
+      const response = await apiClient.post('/users/reset-password', { resetToken: token, newPassword });
       return response.data;
     } catch (error) {
       return rejectWithValue(error.response?.data?.error || 'Reset failed');
@@ -50,7 +50,7 @@ export const forgotLeadPassword = createAsyncThunk(
   'leadAuth/forgotPassword',
   async ({ email }, { rejectWithValue }) => {
     try {
-      const response = await apiClient.post('/leads/forgot-password', { email });
+      const response = await apiClient.post('/users/forgot-password', { email });
       return response.data;
     } catch (error) {
       return rejectWithValue(error.response?.data?.error || 'Request failed');
@@ -68,6 +68,15 @@ const leadAuthSlice = createSlice({
     isAuthenticated: !!getStoredToken()
   },
   reducers: {
+    setLeadAuth: (state, action) => {
+      const { token, lead } = action.payload;
+      state.user = lead;
+      state.token = token;
+      state.isAuthenticated = true;
+      state.error = null;
+      localStorage.setItem(LEAD_TOKEN_KEY, token);
+      localStorage.setItem(LEAD_USER_KEY, JSON.stringify(lead));
+    },
     logout: (state) => {
       state.user = null;
       state.token = null;
@@ -100,6 +109,10 @@ const leadAuthSlice = createSlice({
       })
       .addCase(resetLeadPassword.fulfilled, (state) => {
         state.loading = false;
+        if (state.user) {
+          state.user = { ...state.user, passwordResetRequired: false };
+          localStorage.setItem(LEAD_USER_KEY, JSON.stringify(state.user));
+        }
       })
       .addCase(resetLeadPassword.rejected, (state, action) => {
         state.loading = false;
@@ -108,7 +121,7 @@ const leadAuthSlice = createSlice({
   }
 });
 
-export const { logout, clearError } = leadAuthSlice.actions;
+export const { setLeadAuth, logout, clearError } = leadAuthSlice.actions;
 export const logoutLead = logout;
 export default leadAuthSlice.reducer;
 

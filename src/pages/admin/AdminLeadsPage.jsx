@@ -6,7 +6,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchAllLeads, toggleLeadStatus } from '@/store/slices/leadSlice';
+import { fetchAllLeads, toggleLeadStatus, resendLeadCredentials } from '@/store/slices/leadSlice';
 import {
   Plus,
   Search,
@@ -19,6 +19,8 @@ import {
   XCircle,
   ToggleLeft,
   ToggleRight,
+  ShieldAlert,
+  Loader2,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { AdminLayout } from '@/components/layouts';
@@ -30,10 +32,23 @@ const AdminLeadsPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState('createdAt');
   const [sortOrder, setSortOrder] = useState('desc');
+  const [resendingId, setResendingId] = useState(null);
 
   useEffect(() => {
     dispatch(fetchAllLeads({ limit: 200 }));
   }, [dispatch]);
+
+  const handleResendCredentials = async (lead) => {
+    setResendingId(lead._id);
+    try {
+      await dispatch(resendLeadCredentials(lead._id)).unwrap();
+      toast.success(`Credentials resent to ${lead.email}`);
+    } catch (err) {
+      toast.error(err || 'Failed to resend credentials');
+    } finally {
+      setResendingId(null);
+    }
+  };
 
   const handleToggleStatus = async (lead) => {
     const newStatus = !lead.isActive;
@@ -243,18 +258,25 @@ const AdminLeadsPage = () => {
                         {lead.createdAt ? new Date(lead.createdAt).toLocaleDateString() : '—'}
                       </td>
                       <td className="py-3 px-4">
-                        {lead.isActive !== false ? (
-                          <span className="flex items-center gap-1 text-green-600 text-sm font-medium">
-                            <CheckCircle className="h-4 w-4" /> Active
-                          </span>
-                        ) : (
-                          <span className="flex items-center gap-1 text-red-500 text-sm font-medium">
-                            <XCircle className="h-4 w-4" /> Inactive
-                          </span>
-                        )}
+                        <div className="flex flex-col gap-1">
+                          {lead.isActive !== false ? (
+                            <span className="flex items-center gap-1 text-green-600 text-sm font-medium">
+                              <CheckCircle className="h-4 w-4" /> Active
+                            </span>
+                          ) : (
+                            <span className="flex items-center gap-1 text-red-500 text-sm font-medium">
+                              <XCircle className="h-4 w-4" /> Inactive
+                            </span>
+                          )}
+                          {lead.passwordResetRequired && (
+                            <span className="flex items-center gap-1 text-amber-600 text-xs font-medium">
+                              <ShieldAlert className="h-3.5 w-3.5" /> Not activated
+                            </span>
+                          )}
+                        </div>
                       </td>
                       <td className="py-3 px-4">
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1">
                           <button
                             onClick={() => navigate(`/admin/leads/${lead._id}`)}
                             className="p-1.5 text-gray-600 hover:bg-gray-100 rounded-lg"
@@ -276,6 +298,19 @@ const AdminLeadsPage = () => {
                               : <ToggleLeft className="h-5 w-5" />
                             }
                           </button>
+                          {lead.passwordResetRequired && (
+                            <button
+                              onClick={() => handleResendCredentials(lead)}
+                              disabled={resendingId === lead._id}
+                              className="p-1.5 text-amber-600 hover:bg-amber-50 rounded-lg transition-colors disabled:opacity-50"
+                              title="Resend credentials email"
+                            >
+                              {resendingId === lead._id
+                                ? <Loader2 className="h-4 w-4 animate-spin" />
+                                : <Mail className="h-4 w-4" />
+                              }
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>

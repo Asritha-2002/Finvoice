@@ -101,7 +101,7 @@ const AdminLeadRegisterPage = () => {
               <div>
                 <p className="text-xs text-gray-500 font-medium uppercase tracking-wide">Login URL</p>
                 <p className="font-medium text-[#7e22ce] mt-0.5">
-                  {window.location.origin}/lead/login
+                  {window.location.origin}/auth
                 </p>
               </div>
               <div>

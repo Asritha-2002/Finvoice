@@ -22,3 +22,7 @@ export { default as AdminServiceEditPage } from './AdminServiceEditPage';
 export { default as AdminLeadsPage } from './AdminLeadsPage';
 export { default as AdminLeadRegisterPage } from './AdminLeadRegisterPage';
 export { default as AdminLeadEditPage } from './AdminLeadEditPage';
+export { default as AdminPmegpPdfUploadPage } from './AdminPmegpPdfUploadPage';
+export { default as AdminApIdpPdfUploadPage } from './AdminApIdpPdfUploadPage';
+export { default as AdminSchemesPage } from './AdminSchemesPage';
+export { default as SchemeMailManagePage } from './SchemeMailManagePage';

@@ -19,6 +19,19 @@
         "href": "/services"
       },
       {
+        "label": "Schemes",
+        "dropdown": [
+          {
+            "label": "PMEGP",
+            "href": "/schemes/pmegp"
+          },
+          {
+            "label": "AP IDP",
+            "href": "/schemes/ap-idp"
+          }
+        ]
+      },
+      {
         "label": "FAQ",
         "href": "/faq"
       }
@@ -28,17 +41,17 @@
       "href": "/auth"
     },
     "ctaText": {
-      "text": "Get Started",
-      "href": "/auth"
+      "text": "Client Screening",
+      "href": "/client-screening"
     }
   },
   "hero": {
     "badge": "AI-Powered DPR Generation",
     "title": "Generate Professional DPRs in",
     "titleHighlight": "Minutes",
-    "subtitle": "Auto-generate financials and get bank-approved PDFs. No Excel knowledge needed.",
-    "primaryCTA": "Get started for free",
-    "primaryLink": "/auth",
+    "subtitle": "Identify schemes, auto-generate financials & get bank-approved PDFs. No Excel knowledge needed.",
+    "primaryCTA": "Client Screening",
+    "primaryLink": "/client-screening",
     "secondaryCTA": "Contact Sales",
     "secondaryLink": "/contact",
     "benefits": [
@@ -291,8 +304,8 @@
   "cta": {
     "title": "Ready to create your professional DPR?",
     "subtitle": "Join thousands of entrepreneurs who have successfully generated DPRs with AI",
-    "primaryCTA": "Get started for free",
-    "primaryLink": "/auth",
+    "primaryCTA": "Client Screening",
+    "primaryLink": "/client-screening",
     "secondaryCTA": "Contact Sales",
     "secondaryLink": "/contact",
     "benefits": [

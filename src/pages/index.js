@@ -30,3 +30,22 @@ export { default as BuyCreditsPage } from './BuyCreditsPage';
 export { default as PaymentSuccessPage } from './PaymentSuccessPage';
 export { default as PaymentFailurePage } from './PaymentFailurePage';
 export { default as OrderHistoryPage } from './OrderHistoryPage';
+
+// PMEGP Pages
+export { default as PmegpGeneratePage } from './scheme/pmegp/PmegpGeneratePage';
+export { default as PmegpSchemeMailPage } from './scheme/pmegp/PmegpSchemeMailPage';
+export { default as PmegpAiChatPage } from './scheme/pmegp/PmegpAiChatPage';
+export { default as PublicPmegpSchemeMailPage } from './scheme/pmegp/PublicPmegpSchemeMailPage';
+export { default as PublicPmegpAiChatPage } from './scheme/pmegp/PublicPmegpAiChatPage';
+export { default as PublicPmegpFormPage } from './scheme/pmegp/PublicPmegpFormPage';
+
+// AP IDP Pages
+export { default as ApIdpGeneratePage } from './scheme/apIdp/ApIdpGeneratePage';
+export { default as ApIdpSchemeMailPage } from './scheme/apIdp/ApIdpSchemeMailPage';
+export { default as ApIdpAiChatPage } from './scheme/apIdp/ApIdpAiChatPage';
+export { default as PublicApIdpFormPage } from './scheme/apIdp/PublicApIdpFormPage';
+export { default as PublicApIdpSchemeMailPage } from './scheme/apIdp/PublicApIdpSchemeMailPage';
+export { default as PublicApIdpAiChatPage } from './scheme/apIdp/PublicApIdpAiChatPage';
+
+// Client screening (mail-only)
+export { default as PublicClientScreeningSchemeMailPage } from './scheme/clientScreening/PublicClientScreeningSchemeMailPage';

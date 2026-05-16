@@ -32,6 +32,7 @@ import {
   FolderOpen,
   Briefcase,
   UserCheck,
+  Landmark,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { normalizeUserRole } from '../../utils/normalizeUserRole';
@@ -103,6 +104,14 @@ const AdminLayout = ({ children, hideSidebar = false }) => {
       icon: FileText,
       label: role === 'company_admin' ? 'Company Reports' : 'Report Validation'
     });
+
+    if (role === 'admin') {
+      items.push({
+        to: '/admin/schemes',
+        icon: Landmark,
+        label: 'Schemes',
+      });
+    }
 
     if (role !== 'company_admin') {
       items.push(

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowUp } from 'lucide-react';
 import api, { REPORT_HEAVY_TIMEOUT } from '../../../api/apiClient';
+import { postSchemeAiChatStream } from '../../../api/schemeAiChatStream';
 import ChatComposer from './ChatComposer';
 import ChatThread from './ChatThread';
 import ChatEmptyState from './ChatEmptyState';
@@ -57,6 +58,7 @@ const SchemeAiChatView = ({ generatePath, config }) => {
   const [scrollTopFabBottom, setScrollTopFabBottom] = useState(16);
 
   const composerRowRef = useRef(null);
+  const abortRef = useRef(null);
 
   const missingForm = !formPayload;
 
@@ -129,30 +131,78 @@ const SchemeAiChatView = ({ generatePath, config }) => {
     setLastError(null);
 
     const userMsg = { id: `u_${Date.now()}`, role: 'user', content: display };
-    setMessages((m) => [...m, userMsg]);
+    const aiMsgId = `a_${Date.now()}`;
+    setMessages((m) => [
+      ...m,
+      userMsg,
+      { id: aiMsgId, role: 'assistant', content: '' },
+    ]);
     setIsLoading(true);
-    try {
-      const res = await api.post(
-        apiPath,
-        { question, [formPayloadKey]: formPayload },
-        { timeout: REPORT_HEAVY_TIMEOUT },
+
+    if (abortRef.current) {
+      abortRef.current.abort();
+    }
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    const requestBody = { question, [formPayloadKey]: formPayload };
+
+    const appendToken = (token) => {
+      setMessages((m) =>
+        m.map((msg) =>
+          msg.id === aiMsgId ? { ...msg, content: `${msg.content || ''}${token}` } : msg,
+        ),
       );
-      const answer = res?.data?.answer || res?.data?.data?.answer || res?.data?.message;
-      const aiMsg = {
-        id: `a_${Date.now()}`,
-        role: 'assistant',
-        content: String(answer || 'No answer returned.'),
-      };
-      setMessages((m) => [...m, aiMsg]);
+    };
+
+    try {
+      await postSchemeAiChatStream({
+        apiPath,
+        body: requestBody,
+        signal: controller.signal,
+        onToken: appendToken,
+      });
+      setMessages((m) => {
+        const ai = m.find((msg) => msg.id === aiMsgId);
+        if (ai && String(ai.content || '').trim()) return m;
+        return m.map((msg) =>
+          msg.id === aiMsgId ? { ...msg, content: 'No answer returned.' } : msg,
+        );
+      });
     } catch (err) {
-      const msg = apiErrorMessage(err);
-      setLastError(msg);
-      if (!isPreset) setDraft(question);
-      setMessages((m) => [
-        ...m,
-        { id: `e_${Date.now()}`, role: 'assistant', content: `Error: ${msg}` },
-      ]);
+      if (err?.name === 'AbortError') return;
+
+      let msg = apiErrorMessage(err);
+      let usedFallback = false;
+
+      try {
+        const res = await api.post(apiPath, requestBody, {
+          timeout: REPORT_HEAVY_TIMEOUT,
+          signal: controller.signal,
+        });
+        const answer = res?.data?.answer || res?.data?.data?.answer || res?.data?.message;
+        const text = String(answer || 'No answer returned.');
+        setMessages((m) => m.map((item) => (item.id === aiMsgId ? { ...item, content: text } : item)));
+        setLastError(null);
+        usedFallback = true;
+      } catch (fallbackErr) {
+        if (fallbackErr?.name === 'AbortError') return;
+        msg = apiErrorMessage(fallbackErr, msg);
+      }
+
+      if (!usedFallback) {
+        setLastError(msg);
+        if (!isPreset) setDraft(question);
+        setMessages((m) =>
+          m.map((item) =>
+            item.id === aiMsgId ? { ...item, content: `Error: ${msg}` } : item,
+          ),
+        );
+      }
     } finally {
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+      }
       setIsLoading(false);
     }
   };
@@ -163,10 +213,23 @@ const SchemeAiChatView = ({ generatePath, config }) => {
   };
 
   const clear = () => {
+    if (abortRef.current) {
+      abortRef.current.abort();
+      abortRef.current = null;
+    }
     setMessages([]);
     setLastError(null);
     setDraft('');
+    setIsLoading(false);
   };
+
+  useEffect(() => {
+    return () => {
+      if (abortRef.current) {
+        abortRef.current.abort();
+      }
+    };
+  }, []);
 
   return (
     <div className="bg-white flex-1 min-h-0 flex flex-col w-full max-w-5xl mx-auto rounded-xl border border-gray-200 shadow-sm overflow-hidden">

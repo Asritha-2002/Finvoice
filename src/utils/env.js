@@ -22,11 +22,12 @@ export const getApiBaseUrl = () => {
   const configured = readEnv('VITE_API_BASE_URL');
   if (configured) return configured.replace(/\/$/, '');
 
-  // In local dev, keep using Vite proxy.
-  const host = window.location.hostname;
-  if (host === 'localhost' || host === '127.0.0.1') {
+  // In local dev, always use the Vite `/api` proxy (LAN IP, hostname, etc.).
+  if (import.meta.env.DEV) {
     return '/api';
   }
+
+  const host = window.location.hostname;
 
   // In deployed builds, prefer known host-specific API URL, then same-origin /api.
   const mapped = hostFallbackApiBaseMap[host];

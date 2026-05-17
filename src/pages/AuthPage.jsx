@@ -5,7 +5,9 @@
 
 import { useState, useEffect } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
 import { useAuth } from '../hooks';
+import { setLeadAuth } from '../store/slices/leadAuthSlice';
 import finvoisLogo from '../assets/finvois.png';
 import toast from 'react-hot-toast';
 import { normalizeRoleFromUser, normalizeUserRole } from '../utils/normalizeUserRole';
@@ -13,6 +15,7 @@ import { getVmStartUrl } from '../utils/env';
 
 const AuthPage = () => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const [searchParams] = useSearchParams();
   const { login, register, logout, loading: authLoading, error, clearError } = useAuth();
   const [activeTab, setActiveTab] = useState('login');
@@ -152,16 +155,32 @@ const ensureVmReady = async () => {
         return;
       }
 
-      const result = await login(loginData);
-
-      if (result && (result.success === false || result.status === 'error')) {
-        const apiMsg = result.message || result?.data?.message || 'Login failed';
-        toast.error(apiMsg);
+      // Single unified login call — backend handles all user types
+      let result;
+      try {
+        result = await login(loginData);
+      } catch (loginErr) {
+        // 401 from backend (invalid credentials for all user types)
+        const errorMsg = typeof loginErr === 'string' ? loginErr : (loginErr?.message || 'Invalid credentials');
+        setApiError(errorMsg);
+        toast.error(errorMsg);
         return;
       }
 
-      setApiError(null);
+      // Lead partner — backend returned userType: 'lead'
+      if (result?.userType === 'lead') {
+        const { token, lead } = result;
+        dispatch(setLeadAuth({ token, lead }));
+        toast.success('Login successful!');
+        if (lead?.passwordResetRequired) {
+          navigate('/reset-password', { state: { resetToken: token }, replace: true });
+        } else {
+          navigate('/lead/dashboard', { replace: true });
+        }
+        return;
+      }
 
+      // Platform user — route by role
       const loggedInUser = result?.data?.user || (result?.role ? { role: result.role } : null);
       const userRole = loggedInUser
         ? normalizeRoleFromUser(loggedInUser)
@@ -174,7 +193,6 @@ const ensureVmReady = async () => {
         logout();
         return;
       }
-
       if (isActive === false) {
         toast.error('Your account is disabled. Please contact support.');
         logout();

@@ -119,7 +119,7 @@ export const authAPI = {
   login: async (credentials) => {
     try {
       const response = await apiClient.post('/users/login', credentials);
-      if (response.data.success && response.data.data.token) {
+      if (response.data.success && response.data.data?.token) {
         setAuthToken(response.data.data.token);
       }
       return response.data;

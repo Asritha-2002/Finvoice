@@ -12,6 +12,14 @@
       },
       {
         "label": "Schemes",
+        "href": "/schemes"
+      },
+      {
+        "label": "Services",
+        "href": "/services"
+      },
+      {
+        "label": "Schemes",
         "dropdown": [
           {
             "label": "PMEGP",

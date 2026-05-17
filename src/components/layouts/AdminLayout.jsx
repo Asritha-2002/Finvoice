@@ -30,6 +30,8 @@ import {
   Mail,
   Building2,
   FolderOpen,
+  Briefcase,
+  UserCheck,
   Landmark,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -117,7 +119,10 @@ const AdminLayout = ({ children, hideSidebar = false }) => {
         { to: '/admin/withdrawals', icon: Wallet, label: 'Withdrawals' },
         { to: '/admin/payments', icon: CreditCard, label: 'Transactions' },
         { to: '/admin/free-credits', icon: Gift, label: 'Free Credits' },
-        { to: '/admin/promotional-emails', icon: Mail, label: 'Promo Emails' }
+        { to: '/admin/promotional-emails', icon: Mail, label: 'Promo Emails' },
+        { type: 'section', key: 'crm-section', label: 'CRM' },
+        { to: '/admin/services', icon: Briefcase, label: 'Services' },
+        { to: '/admin/leads', icon: UserCheck, label: 'Leads' }
       );
     }
 
@@ -188,7 +193,7 @@ const AdminLayout = ({ children, hideSidebar = false }) => {
           {/* User Profile Section */}
           <div className={`p-4 border-b border-gray-200 ${!sidebarOpen ? 'flex justify-center' : ''}`}>
             <div className={`flex items-center ${!sidebarOpen ? '' : 'gap-3'}`}>
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-600 to-blue-600 flex items-center justify-center text-white font-semibold flex-shrink-0">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-600 to-purple-900 flex items-center justify-center text-white font-semibold flex-shrink-0">
                 {user?.name?.[0]?.toUpperCase() || 'A'}
               </div>
               {sidebarOpen && (
@@ -263,7 +268,7 @@ const AdminLayout = ({ children, hideSidebar = false }) => {
               {/* User Profile Section - Mobile */}
               <div className="p-4 border-b border-gray-200">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-600 to-blue-600 flex items-center justify-center text-white font-semibold">
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-600 to-purple-900 flex items-center justify-center text-white font-semibold">
                     {user?.name?.[0]?.toUpperCase() || 'A'}
                   </div>
                   <div className="flex-1 min-w-0">

@@ -59,17 +59,6 @@ apiClient.interceptors.request.use(
     if (import.meta.env.VITE_ENABLE_DEBUG === 'true') {
       console.log(`🔗 API ${config.method?.toUpperCase()}: ${config.url}`);
     }
-    const reqUrl = String(config?.url || '');
-    const isPaymentRequest =
-      reqUrl.includes('payment') ||
-      reqUrl.includes('create-payment-order') ||
-      reqUrl.includes('/orders/');
-    if (isPaymentRequest) {
-      // #region agent log
-      fetch('http://127.0.0.1:7384/ingest/fee4a383-4f25-45c3-bb64-8d6d21b935e9',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'76235b'},body:JSON.stringify({sessionId:'76235b',runId:'pre-fix',hypothesisId:'H10',location:'apiClient.js:requestInterceptor',message:'Payment-related API request dispatched',data:{method:String(config?.method || '').toUpperCase(),url:reqUrl,hasAuthHeader:!!config?.headers?.Authorization},timestamp:Date.now()})}).catch(()=>{});
-      // #endregion
-    }
-    
     return config;
   },
   (error) => {
@@ -80,29 +69,10 @@ apiClient.interceptors.request.use(
 // Response interceptor - Handle errors globally
 apiClient.interceptors.response.use(
   (response) => {
-    const resUrl = String(response?.config?.url || '');
-    const isPaymentResponse =
-      resUrl.includes('payment') ||
-      resUrl.includes('create-payment-order') ||
-      resUrl.includes('/orders/');
-    if (isPaymentResponse) {
-      // #region agent log
-      fetch('http://127.0.0.1:7384/ingest/fee4a383-4f25-45c3-bb64-8d6d21b935e9',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'76235b'},body:JSON.stringify({sessionId:'76235b',runId:'pre-fix',hypothesisId:'H10',location:'apiClient.js:responseInterceptor:success',message:'Payment-related API response success',data:{method:String(response?.config?.method || '').toUpperCase(),url:resUrl,status:response?.status || null},timestamp:Date.now()})}).catch(()=>{});
-      // #endregion
-    }
     return response;
   },
   async (error) => {
     const errUrl = String(error?.config?.url || '');
-    const isPaymentError =
-      errUrl.includes('payment') ||
-      errUrl.includes('create-payment-order') ||
-      errUrl.includes('/orders/');
-    if (isPaymentError) {
-      // #region agent log
-      fetch('http://127.0.0.1:7384/ingest/fee4a383-4f25-45c3-bb64-8d6d21b935e9',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'76235b'},body:JSON.stringify({sessionId:'76235b',runId:'pre-fix',hypothesisId:'H6-H8-H10',location:'apiClient.js:responseInterceptor:error',message:'Payment-related API response error',data:{method:String(error?.config?.method || '').toUpperCase(),url:errUrl,status:error?.response?.status || null,error:error?.response?.data?.error || error?.response?.data?.message || error?.message || null},timestamp:Date.now()})}).catch(()=>{});
-      // #endregion
-    }
     // Handle specific error cases
     if (error.response) {
       const { status, data } = error.response;

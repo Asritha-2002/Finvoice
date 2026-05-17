@@ -139,7 +139,7 @@ const AgentReferralsPage = () => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">This Month</p>
-              <p className="text-2xl font-bold text-blue-600">
+              <p className="text-2xl font-bold text-[#7e22ce]">
                 {referrals.filter(r => {
                   const date = new Date(r.createdAt);
                   const now = new Date();
@@ -147,7 +147,7 @@ const AgentReferralsPage = () => {
                 }).length}
               </p>
             </div>
-            <Calendar className="text-blue-500" size={24} />
+            <Calendar className="text-purple-500" size={24} />
           </div>
         </div>
       </div>

@@ -68,7 +68,7 @@ const InfoCard = ({ icon: Icon, label, value }) => (
 const StatCard = ({ icon: Icon, label, value, tone = 'gray' }) => {
   const toneMap = {
     gray: 'text-gray-900 bg-gray-100 text-gray-600',
-    blue: 'text-blue-700 bg-blue-50 text-blue-600',
+    blue: 'text-purple-700 bg-purple-50 text-[#7e22ce]',
     green: 'text-green-700 bg-green-50 text-green-600',
     yellow: 'text-yellow-700 bg-yellow-50 text-yellow-600',
     purple: 'text-purple-700 bg-purple-50 text-purple-600',
@@ -1514,7 +1514,7 @@ const AdminCreateCompanyPage = () => {
                           <tr key={memberUser._id} className="hover:bg-gray-50">
                             <td className="px-4 py-3 text-sm">
                               <div className="flex items-center gap-3">
-                                <div className="h-9 w-9 rounded-full bg-gradient-to-br from-purple-600 to-blue-600 text-white flex items-center justify-center font-semibold">
+                                <div className="h-9 w-9 rounded-full bg-gradient-to-br from-purple-600 to-purple-800 text-white flex items-center justify-center font-semibold">
                                   {initial}
                                 </div>
                                 <div>

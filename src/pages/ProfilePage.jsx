@@ -16,7 +16,8 @@ import {
   ShieldCheck,
   CreditCard,
   Briefcase,
-  Gift
+  Gift,
+  Handshake
 } from 'lucide-react';
 import ClientLayout from '../components/layouts/ClientLayout';
 import { formatRoleForDisplay } from '../utils/roleDisplay';
@@ -71,6 +72,7 @@ const ProfilePage = () => {
     '';
   const displayRole = formatRoleForDisplay(dataSource?.role || 'user', dataSource);
   const freeCredits = Number(dataSource?.free_reports_count || 0);
+  const referringAgent = dataSource?.referring_agent || null;
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -210,6 +212,33 @@ const ProfilePage = () => {
                 </span>
               </div>
             </div>
+
+            {referringAgent && (
+              <div className="bg-white rounded-2xl shadow-sm border border-purple-100 p-6">
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="p-2 bg-purple-50 rounded-lg">
+                    <Handshake className="w-5 h-5 text-purple-700" />
+                  </div>
+                  <h3 className="text-sm font-semibold text-gray-900">Your channel partner</h3>
+                </div>
+                <div className="space-y-3 text-sm">
+                  <div>
+                    <p className="text-xs text-gray-500 mb-0.5">Name</p>
+                    <p className="font-medium text-gray-800">{referringAgent.name || '—'}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500 mb-0.5">Email</p>
+                    <p className="font-medium text-gray-800 break-all">{referringAgent.email || '—'}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500 mb-0.5">Phone</p>
+                    <p className="font-medium text-gray-800">
+                      {referringAgent.phone || 'Not provided'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Navigation Menu (Desktop) */}
             <nav className="bg-white rounded-2xl shadow-sm border border-gray-100 p-2 hidden lg:block">

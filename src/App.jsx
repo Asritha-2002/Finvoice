@@ -64,6 +64,7 @@ import {
 import {
   AgentDashboardPage,
   AgentReferralsPage,
+  AgentReferralUserReportsPage,
   AgentReferralLinkPage,
   AgentCommissionsPage,
   AgentWithdrawalsPage,
@@ -970,6 +971,14 @@ function App() {
           element={
             <AgentRoute>
               <AgentReferralsPage />
+            </AgentRoute>
+          }
+        />
+        <Route
+          path="/agent/referrals/:userId/reports"
+          element={
+            <AgentRoute>
+              <AgentReferralUserReportsPage />
             </AgentRoute>
           }
         />

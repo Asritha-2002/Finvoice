@@ -116,8 +116,14 @@ apiClient.interceptors.response.use(
       // Return error message from backend
       return Promise.reject(message);
     } else if (error.request) {
-      // Network error
-      return Promise.reject('Network error. Please check your connection.');
+      if (error.code === 'ECONNABORTED') {
+        return Promise.reject(
+          'The request timed out. The server may still be processing — try again in a moment.',
+        );
+      }
+      return Promise.reject(
+        'Unable to reach the server. Check that the API is running and your connection, then try again.',
+      );
     } else {
       return Promise.reject(error.message || 'An error occurred');
     }

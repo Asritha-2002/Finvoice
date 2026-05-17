@@ -720,6 +720,13 @@ export const promotionalEmailsAPI = {
   },
 };
 
+export const schemeEligibilityAPI = {
+  checkEligibility: async (formData) => {
+    const response = await apiClient.post('/scheme-eligibility/check-eligibility', formData);
+    return response.data;
+  },
+};
+
 export default {
   auth: authAPI,
   wallet: walletAPI,

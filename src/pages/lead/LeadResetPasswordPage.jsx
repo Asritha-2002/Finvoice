@@ -19,6 +19,15 @@ const LeadResetPasswordPage = () => {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
+  // Password strength — must match backend validation in leadController.js
+  const strength = {
+    length:    newPassword.length >= 8,
+    uppercase: /[A-Z]/.test(newPassword),
+    lowercase: /[a-z]/.test(newPassword),
+    number:    /[0-9]/.test(newPassword),
+  };
+  const allMet = Object.values(strength).every(Boolean);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -27,8 +36,8 @@ const LeadResetPasswordPage = () => {
       setError('Passwords do not match');
       return;
     }
-    if (newPassword.length < 8) {
-      setError('Password must be at least 8 characters');
+    if (!allMet) {
+      setError('Password does not meet all requirements');
       return;
     }
 
@@ -112,7 +121,6 @@ const LeadResetPasswordPage = () => {
                     className="w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-[#7e22ce] focus:border-[#7e22ce] outline-none"
                     placeholder="Min. 8 characters"
                     required
-                    minLength={8}
                   />
                   <button
                     type="button"
@@ -123,6 +131,27 @@ const LeadResetPasswordPage = () => {
                     {showNew ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
+
+                {/* Strength indicators — only shown once the user starts typing */}
+                {newPassword.length > 0 && (
+                  <div className="mt-2.5 grid grid-cols-2 gap-1.5">
+                    {[
+                      { key: 'length',    label: 'At least 8 characters' },
+                      { key: 'uppercase', label: 'One uppercase letter' },
+                      { key: 'lowercase', label: 'One lowercase letter' },
+                      { key: 'number',    label: 'One number' },
+                    ].map(({ key, label }) => (
+                      <div key={key} className="flex items-center gap-1.5">
+                        {strength[key]
+                          ? <CheckCircle2 className="h-3.5 w-3.5 text-green-500 flex-shrink-0" />
+                          : <AlertCircle  className="h-3.5 w-3.5 text-gray-300 flex-shrink-0" />}
+                        <span className={`text-xs ${strength[key] ? 'text-green-600' : 'text-gray-400'}`}>
+                          {label}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div>

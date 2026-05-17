@@ -58,6 +58,21 @@ export const forgotLeadPassword = createAsyncThunk(
   }
 );
 
+export const fetchLeadProfile = createAsyncThunk(
+  'leadAuth/fetchProfile',
+  async (_, { getState, rejectWithValue }) => {
+    try {
+      const token = getState().leadAuth.token;
+      const response = await apiClient.get('/leads/me', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      return response.data.data; // { id, uuid, name, email, ... }
+    } catch (error) {
+      return rejectWithValue(error.response?.data?.error || 'Failed to fetch profile');
+    }
+  }
+);
+
 const leadAuthSlice = createSlice({
   name: 'leadAuth',
   initialState: {
@@ -117,6 +132,19 @@ const leadAuthSlice = createSlice({
       .addCase(resetLeadPassword.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
+      })
+      .addCase(fetchLeadProfile.fulfilled, (state, action) => {
+        state.user = action.payload;
+        state.isAuthenticated = true;
+        localStorage.setItem(LEAD_USER_KEY, JSON.stringify(action.payload));
+      })
+      .addCase(fetchLeadProfile.rejected, (state) => {
+        // If profile fetch fails (token expired etc.), clear auth
+        state.user = null;
+        state.token = null;
+        state.isAuthenticated = false;
+        localStorage.removeItem(LEAD_TOKEN_KEY);
+        localStorage.removeItem(LEAD_USER_KEY);
       });
   }
 });
@@ -129,3 +157,4 @@ export default leadAuthSlice.reducer;
 export const selectLeadUser = (state) => state.leadAuth.user;
 export const selectLeadToken = (state) => state.leadAuth.token;
 export const selectIsLeadAuthenticated = (state) => state.leadAuth.isAuthenticated;
+export const selectLeadLoading = (state) => state.leadAuth.loading;

@@ -14,14 +14,13 @@ export const PUBLIC_AP_IDP_AI_CHAT_PATH = '/schemes/ap-idp/ai-chat';
 
 export const CHALLENGE_OPTIONS = [
   { id: 'project-report', label: 'Project report Requirement ' },
-  { id: 'ap-idp-portal', label: 'Applying in AP IDP Portal ' },
+  { id: 'ap-idp-portal', label: 'Need support for AP Single Desk application' },
   { id: 'bank-loan', label: 'Difficulty in getting bank loan ' },
-  { id: 'edp', label: 'EDP training ' },
   { id: 'online-marketing', label: 'Need Online Marketing support ' },
   { id: 'packaging', label: 'Need Packaging support ' },
   { id: 'branding', label: 'Need Branding support ' },
   { id: 'udyam', label: 'Need Udyam Registration ' },
-  { id: 'itr', label: 'Need to file Income tax returns ' },
+  { id: 'itr', label: 'Need to File Income tax returns/GST returns.' },
   { id: 'gst', label: 'Need GST Registration ' },
   { id: 'fssai', label: 'Need FSSAI Licence ' },
   { id: 'rental', label: 'Need Rental Agreement drafting ' },

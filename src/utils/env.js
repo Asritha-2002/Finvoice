@@ -32,7 +32,15 @@ export const getApiBaseUrl = () => {
   // In deployed builds, prefer known host-specific API URL, then same-origin /api.
   const mapped = hostFallbackApiBaseMap[host];
   if (mapped) return mapped.replace(/\/$/, '');
-  return `${window.location.origin}/api`.replace(/\/$/, '');
+
+  const fallback = `${window.location.origin}/api`.replace(/\/$/, '');
+  if (typeof console !== 'undefined') {
+    console.warn(
+      `[Finvois] No VITE_API_BASE_URL or host map for "${host}". Using ${fallback}. ` +
+        'Set VITE_API_BASE_URL at build time if /api is not proxied to your API.',
+    );
+  }
+  return fallback;
 };
 
 // Only used on a button click (AuthPage -> StartVM). Returning '' when unset lets

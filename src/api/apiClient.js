@@ -130,6 +130,17 @@ apiClient.interceptors.response.use(
   }
 );
 
+/** apiClient rejects with a plain string (see response interceptor), not always AxiosError. */
+export function apiErrorMessage(err, fallback = 'Request failed') {
+  if (typeof err === 'string' && err.trim()) return err;
+  return (
+    err?.response?.data?.message ||
+    err?.response?.data?.error ||
+    err?.message ||
+    fallback
+  );
+}
+
 export default apiClient;
 
 // Export base URL for file downloads

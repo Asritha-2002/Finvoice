@@ -4,19 +4,19 @@ import { Link, useLocation } from 'react-router-dom';
 import { ArrowUp } from 'lucide-react';
 import api, { REPORT_HEAVY_TIMEOUT } from '../../../api/apiClient';
 import { postSchemeAiChatStream } from '../../../api/schemeAiChatStream';
+import {
+  isSchemeFormSessionKey,
+  loadSchemeFormSession,
+  saveSchemeFormSession,
+} from '../../../utils/schemeFormSession';
+import { formatSchemeChatError } from '../../../utils/schemeChatErrors';
 import ChatComposer from './ChatComposer';
 import ChatThread from './ChatThread';
 import ChatEmptyState from './ChatEmptyState';
 
 /** apiClient rejects with a plain string (see response interceptor), not an AxiosError. */
 function apiErrorMessage(err, fallback = 'Failed to get AI response') {
-  if (typeof err === 'string' && err.trim()) return err;
-  return (
-    err?.response?.data?.message ||
-    err?.response?.data?.error ||
-    err?.message ||
-    fallback
-  );
+  return formatSchemeChatError(err, fallback);
 }
 
 /**
@@ -47,7 +47,23 @@ const SchemeAiChatView = ({ generatePath, config }) => {
   } = config;
 
   const location = useLocation();
-  const formPayload = location.state?.[formStateKey] || null;
+  const routeFormPayload = location.state?.[formStateKey] || null;
+
+  const [persistedForm, setPersistedForm] = useState(() => {
+    if (routeFormPayload) return routeFormPayload;
+    if (isSchemeFormSessionKey(formStateKey)) {
+      return loadSchemeFormSession(formStateKey);
+    }
+    return null;
+  });
+
+  const formPayload = routeFormPayload || persistedForm;
+
+  useEffect(() => {
+    if (!routeFormPayload || !isSchemeFormSessionKey(formStateKey)) return;
+    saveSchemeFormSession(formStateKey, routeFormPayload);
+    setPersistedForm(routeFormPayload);
+  }, [routeFormPayload, formStateKey]);
 
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState('');
@@ -161,6 +177,13 @@ const SchemeAiChatView = ({ generatePath, config }) => {
         body: requestBody,
         signal: controller.signal,
         onToken: appendToken,
+        onDone: (payload) => {
+          const cleaned = String(payload?.answer || '').trim();
+          if (!cleaned) return;
+          setMessages((m) =>
+            m.map((msg) => (msg.id === aiMsgId ? { ...msg, content: cleaned } : msg)),
+          );
+        },
       });
       setMessages((m) => {
         const ai = m.find((msg) => msg.id === aiMsgId);

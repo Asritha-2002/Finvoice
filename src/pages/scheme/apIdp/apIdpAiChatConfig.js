@@ -21,12 +21,12 @@ export const AP_IDP_PRESET_PROMPT_TOPICS = [
       {
         heading: 'Whether the proposed business mentioned above falls in Ineligible Industries list.',
         prompt:
-          'Whether the proposed business mentioned above falls in Ineligible Industries list. Explain in detail in layman language.',
+          'Whether the proposed business mentioned above falls in Ineligible Industries list. Explain in brief in layman language.',
       },
       {
         heading: 'Whether the proposed business mentioned above falls in Food Processing policy 4.0.',
         prompt:
-          'Whether the proposed business mentioned above falls in food processing policy 4.0 . Explain in detail in layman language.',
+          'Whether the proposed business mentioned above falls in food processing policy 4.0 . Explain in brief in layman language.',
       },
     ],
   },
@@ -36,25 +36,25 @@ export const AP_IDP_PRESET_PROMPT_TOPICS = [
       {
         heading: 'Eligible Fixed Capital Investment for my Business',
         prompt:
-          'What is the Eligible Fixed Capital Investment in the mentioned business for computation of Incentives. Explain in detail in layman language.',
+          'What is the Eligible Fixed Capital Investment in the mentioned business for computation of Incentives. Explain in brief in layman language.',
       },
       {
         heading: 'Items not to be included in Fixed Capital Investment',
         prompt:
-          'List of Items explicitly excluded from Fixed Capital Investment and not computable towards fixed capital investment in your business. Explain in detail in layman language.',
+          'List of Items explicitly excluded from Fixed Capital Investment and not computable towards fixed capital investment in your business. Explain in brief in layman language.',
       },
       {
         heading: 'How to prepare FCI statement',
         prompt:
-          'Explain step-by-step guide on how to prepare FCI statement. Please explain in detail in layman language.',
+          'Explain step-by-step guide on how to prepare FCI statement. Please explain in brief in layman language.',
       },
       {
         heading: 'Requirements of FCI file',
-        prompt: 'What are the final requirements for FCI file ? Please explain in detail in layman language.',
+        prompt: 'What are the final requirements for FCI file ? Please explain in brief in layman language.',
       },
       {
         heading: 'Explain FCI documentation requirements',
-        prompt: 'Explain FCI documentation requirements. Please explain in detail in layman language.',
+        prompt: 'Explain FCI documentation requirements. Please explain in brief in layman language.',
       },
     ],
   },
@@ -64,7 +64,7 @@ export const AP_IDP_PRESET_PROMPT_TOPICS = [
       {
         heading: 'Certifications required from a CA',
         prompt:
-          'What does a CA must certify on their letterhead. Please explain in detail in layman language.',
+          'What does a CA must certify on their letterhead. Please explain in brief in layman language.',
       },
       {
         heading: 'CA Certificate format wording',
@@ -86,22 +86,22 @@ export const AP_IDP_PRESET_PROMPT_TOPICS = [
       {
         heading: 'Incentive-Specific Documents',
         prompt:
-          'What are the Incentive-Specific Documents required ? Explain in detail in layman language in tabular format.',
+          'What are the Incentive-Specific Documents required ? Explain in brief in layman language in tabular format.',
       },
       {
         heading: 'Project & Investment Related Documents',
         prompt:
-          'What are the Project & Investment Related Documents required? Explain in detail in layman language in tabular format.',
+          'What are the Project & Investment Related Documents required? Explain in brief in layman language in tabular format.',
       },
       {
         heading: 'Core Documents Mandatorily required for All Claims',
         prompt:
-          'What are the Core Documents Mandatorily required for All Claims? Explain in detail in layman language.',
+          'What are the Core Documents Mandatorily required for All Claims? Explain in brief in layman language.',
       },
       {
         heading: 'Documents and Compliances required for all incentive claims',
         prompt:
-          'List of Documents needed, Deeds needed, Registration certificates needed, bills needed, Invoices needed, Certifications need to be obtained, Annexure-specific requirements, Forms required, any Other Compliances required for all incentive claims. Explain in detail in layman language.',
+          'List of Documents needed, Deeds needed, Registration certificates needed, bills needed, Invoices needed, Certifications need to be obtained, Annexure-specific requirements, Forms required, any Other Compliances required for all incentive claims. Explain in brief in layman language.',
       },
       {
         heading:
@@ -121,12 +121,12 @@ export const AP_IDP_PRESET_PROMPT_TOPICS = [
       {
         heading: 'Common Rules Applicable to All Incentives.',
         prompt:
-          'Common Rules Applicable to All Incentives - claim timelines, continuous production period, change of constitution/location approval, break in production rules, and other applicable rules, etc. Explain in detail in layman language.',
+          'Common Rules Applicable to All Incentives - claim timelines, continuous production period, change of constitution/location approval, break in production rules, and other applicable rules, etc. Explain in brief in layman language.',
       },
       {
-        heading: 'Detailed list of all categories of Subsidies or all Incentives available',
+        heading: 'briefed list of all categories of Subsidies or all Incentives available',
         prompt:
-          'please provide a detailed list of all categories of Subsidies or all Incentives or reimbursements available for the mentioned business, like investment subsidy, Power cost subsidy, Net SGST reimbursement, Skill upgradation costs, energy and water audit cost, local procurement subsidy, quality certification cost top up, Technology Upgradation cost subsidy, Employment subsidy, reimbursement of stamp duty, transfer duty& land conversion charges. And also incentive caps for each category, disbursement years. Explain in detail in layman language.',
+          'please provide a briefed list of all categories of Subsidies or all Incentives or reimbursements available for the mentioned business, like investment subsidy, Power cost subsidy, Net SGST reimbursement, Skill upgradation costs, energy and water audit cost, local procurement subsidy, quality certification cost top up, Technology Upgradation cost subsidy, Employment subsidy, reimbursement of stamp duty, transfer duty& land conversion charges. And also incentive caps for each category, disbursement years. Explain in brief in layman language.',
       },
       {
         heading: 'Incentive Eligibility amount and Caps for each category',
@@ -147,12 +147,12 @@ export const AP_IDP_PRESET_PROMPT_TOPICS = [
       {
         heading: 'Incentive Specific terms and conditions',
         prompt:
-          'Incentive Specific terms and conditions related to investment, production capacity utilisation. Explain in detail in layman language.',
+          'Incentive Specific terms and conditions related to investment, production capacity utilisation. Explain in brief in layman language.',
       },
       {
         heading: 'Guidelines, Terms & Conditions, Compliance',
         prompt:
-          'General Guidelines, Terms & Conditions, Compliance for your mentioned business, Plant and Machinery, Land, Building, Employment to be generated , production capacity milestones, Change of Constitution / Location / Management, Compliances linked with Date of Commercial production, Asset Transfer / Asset Sale / Asset Lease,. Explain in detail in layman language.',
+          'General Guidelines, Terms & Conditions, Compliance for your mentioned business, Plant and Machinery, Land, Building, Employment to be generated , production capacity milestones, Change of Constitution / Location / Management, Compliances linked with Date of Commercial production, Asset Transfer / Asset Sale / Asset Lease,. Explain in brief in layman language.',
       },
     ],
   },
@@ -162,7 +162,7 @@ export const AP_IDP_PRESET_PROMPT_TOPICS = [
       {
         heading: 'Potential Red Flags for Incentive claim rejection',
         prompt:
-          'What are the most common reasons or red flags why incentive claims get rejected, delayed, or recovered (with interest + penalty). Explain in detail in layman language.',
+          'What are the most common reasons or red flags why incentive claims get rejected, delayed, or recovered (with interest + penalty). Explain in brief in layman language.',
       },
       {
         heading: 'Documents required for Bank manager for applying for Loan',
@@ -195,16 +195,16 @@ export const AP_IDP_PRESET_PROMPT_TOPICS = [
       {
         heading: 'What are the Additional Documents required to be maintained by Special Category persons?',
         prompt:
-          'What are the Additional Documents required to be maintained by Special Category persons? Explain in detail in layman language.',
+          'What are the Additional Documents required to be maintained by Special Category persons? Explain in brief in layman language.',
       },
       {
         heading: 'Other Terms & Conditions or Norms to be followed',
         prompt:
-          'Any other Terms & Conditions or Norms to be followed not covered in above section. Explain in detail in layman language.',
+          'Any other Terms & Conditions or Norms to be followed not covered in above section. Explain in brief in layman language.',
       },
       {
         heading: 'Procedure for Claiming Incentives',
-        prompt: 'What is the Procedure for Claiming Various Incentives. Explain in detail in layman language.',
+        prompt: 'What is the Procedure for Claiming Various Incentives. Explain in brief in layman language.',
       },
     ],
   },
@@ -213,7 +213,7 @@ export const AP_IDP_PRESET_PROMPT_TOPICS = [
 export const AP_IDP_AI_CHAT_CONFIG = {
   headerTitle: 'AP IDP AI Chat',
   headerDescription:
-    'Answers use the Finvois AP IDP 4.0 knowledge base plus the details you submitted in your AP IDP form.',
+    'Answers use the Finvois AP IDP 4.0 knowledge base plus the briefs you submitted in your AP IDP form.',
   composerPlaceholder: 'Ask about AP IDP 4.0',
   apiPath: '/ap-idp-ai/chat',
   formStateKey: 'apIdpForm',
@@ -221,9 +221,9 @@ export const AP_IDP_AI_CHAT_CONFIG = {
   emptyState: {
     title: 'AP IDP AI Assistance',
     intro:
-      'Ask questions and get answers strictly from the AP IDP 4.0 knowledge base and the details you submitted in your AP IDP form. Use the sparkles button next to Send to browse suggested questions by topic.',
+      'Ask questions and get answers strictly from the AP IDP 4.0 knowledge base and the briefs you submitted in your AP IDP form. Use the sparkles button next to Send to browse suggested questions by topic.',
     missingFormMessage:
-      'AP IDP form data is missing. Please fill the AP IDP form first so the AI can answer using your details.',
+      'AP IDP form data is missing. Please fill the AP IDP form first so the AI can answer using your briefs.',
     missingFormLinkLabel: 'Go to AP IDP Form',
     exampleQuestions: [
       'Which incentives under AP IDP 4.0 apply to my category and project size?',

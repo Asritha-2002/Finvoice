@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AP_IDP_SCHEME_MAIL_PATH } from './apIdpSchemeMailConstants';
+import { saveSchemeFormSession } from '../../../utils/schemeFormSession';
 
 const LEGAL_STRUCTURE_OPTIONS = [
   'Sole Proprietorship',
@@ -756,6 +757,7 @@ const ApIdpSectionAForm = ({
       })),
     };
     onSubmit?.(payload);
+    saveSchemeFormSession('apIdpForm', payload);
     navigate(schemeMailPath, { state: { apIdpForm: payload } });
   };
 

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PMEGP_SCHEME_MAIL_PATH } from './pmegpSchemeMailConstants';
+import { saveSchemeFormSession } from '../../../utils/schemeFormSession';
 
 const SPECIAL_CATEGORIES = [
   'SC',
@@ -397,6 +398,7 @@ const PmegpSectionAForm = ({
       ageYears: data.ageYears === '' ? '' : Number(data.ageYears),
     };
     onSubmit?.(payload);
+    saveSchemeFormSession('pmegpForm', payload);
     navigate(schemeMailPath, { state: { pmegpForm: payload } });
   };
 

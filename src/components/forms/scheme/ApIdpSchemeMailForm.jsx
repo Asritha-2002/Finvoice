@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { saveSchemeFormSession } from '../../../utils/schemeFormSession';
 import { Link } from 'react-router-dom';
 import api, { REPORT_HEAVY_TIMEOUT } from '../../../api/apiClient';
 import {
@@ -22,6 +23,12 @@ const ApIdpSchemeMailForm = ({
   const [selected, setSelected] = useState(() => ({}));
   const [otherText, setOtherText] = useState('');
   const [isSending, setIsSending] = useState(false);
+
+  useEffect(() => {
+    if (linkState?.apIdpForm) {
+      saveSchemeFormSession('apIdpForm', linkState.apIdpForm);
+    }
+  }, [linkState]);
 
   const selectedEntries = useMemo(() => {
     return CHALLENGE_OPTIONS.filter((o) => selected[o.id]);

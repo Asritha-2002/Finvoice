@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api, { REPORT_HEAVY_TIMEOUT } from '../../../api/apiClient';
+import { saveSchemeFormSession } from '../../../utils/schemeFormSession';
 import {
   CHALLENGE_OPTIONS,
   optionNameForMail,
@@ -22,6 +23,12 @@ const PmegpSchemeMailForm = ({
   const [selected, setSelected] = useState(() => ({}));
   const [otherText, setOtherText] = useState('');
   const [isSending, setIsSending] = useState(false);
+
+  useEffect(() => {
+    if (linkState?.pmegpForm) {
+      saveSchemeFormSession('pmegpForm', linkState.pmegpForm);
+    }
+  }, [linkState]);
 
   const selectedEntries = useMemo(() => {
     return CHALLENGE_OPTIONS.filter((o) => selected[o.id]);

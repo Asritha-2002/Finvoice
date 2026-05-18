@@ -58,8 +58,9 @@ export async function postSchemeAiChatStream({
     'Content-Type': 'application/json',
     Accept: 'text/event-stream',
   };
+  const isPublic = isPublicAnonymousApiPath(path);
   const token = localStorage.getItem(TOKEN_KEY);
-  if (token && !isPublicAnonymousApiPath(path)) {
+  if (token && !isPublic) {
     headers.Authorization = `Bearer ${token}`;
   }
 
@@ -67,15 +68,20 @@ export async function postSchemeAiChatStream({
     method: 'POST',
     headers,
     body: JSON.stringify(body),
-    credentials: 'include',
+    // Public scheme chat is cross-origin on finvois.com — omit cookies to avoid strict CORS.
+    credentials: isPublic ? 'omit' : 'include',
     signal,
   });
 
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
+    let code;
+    let kbStatus;
     try {
       const json = await res.json();
       message = json?.message || json?.error || message;
+      code = json?.code;
+      kbStatus = json?.kbStatus;
     } catch (_) {
       try {
         const text = await res.text();
@@ -86,6 +92,8 @@ export async function postSchemeAiChatStream({
     }
     const err = new Error(message);
     err.status = res.status;
+    err.code = code;
+    err.kbStatus = kbStatus;
     throw err;
   }
 

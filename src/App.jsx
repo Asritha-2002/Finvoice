@@ -109,6 +109,7 @@ import PaymentSuccessPage from "./pages/PaymentSuccessPage";
 import PaymentFailurePage from "./pages/PaymentFailurePage";
 import OrderHistoryPage from "./pages/OrderHistoryPage";
 import Landing from "./components/LandingPage/Landing";
+import EmiCalculatorPage from "./components/calculators/EmiCalculatorPage";
 import Pricing from "./components/Pricing/Pricing";
 import SchemeFinder from "./components/schemeFinder/SchemeFinder";
 import EligibilityResult from "./components/schemeFinder/EligibilityResult";
@@ -1036,6 +1037,7 @@ function App() {
         <Route path="/schemes/ap-idp" element={<PublicApIdpFormPage />} />
         <Route path="/eligibility-result" element={<EligibilityResult />} />
         <Route path="/faq" element={<FAQ />} />
+        <Route path="/calculators/emi-calculator" element={<EmiCalculatorPage />} />
 
         {/* New Landing Pages */}
         <Route path="/templates" element={<TemplatesPage />} />

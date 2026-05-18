@@ -9,6 +9,9 @@ const PROTECTED_SCHEME_PATHS = ['/schemes/mail'];
 /** Public scheme / screening flows (forms, support mail, AI chat). */
 const PUBLIC_SCHEME_PREFIXES = ['/schemes/pmegp', '/schemes/ap-idp', '/client-screening'];
 
+/** Public calculator tools (no login). */
+const PUBLIC_CALCULATOR_PREFIXES = ['/calculators'];
+
 /**
  * @param {string} [pathname] — defaults to current location
  */
@@ -24,5 +27,8 @@ export function isPublicAppPath(pathname) {
     return false;
   }
   if (p === '/schemes') return true;
+  if (PUBLIC_CALCULATOR_PREFIXES.some((prefix) => p === prefix || p.startsWith(`${prefix}/`))) {
+    return true;
+  }
   return PUBLIC_SCHEME_PREFIXES.some((prefix) => p === prefix || p.startsWith(`${prefix}/`));
 }

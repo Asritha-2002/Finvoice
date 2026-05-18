@@ -5,10 +5,17 @@ import path from 'path'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  define: {
+    global: 'globalThis',
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
+      buffer: 'buffer',
     },
+  },
+  optimizeDeps: {
+    include: ['exceljs', 'buffer'],
   },
   server: {
     proxy: {

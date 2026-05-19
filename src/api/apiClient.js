@@ -121,6 +121,14 @@ apiClient.interceptors.response.use(
           'The request timed out. The server may still be processing — try again in a moment.',
         );
       }
+      const isPdfBlob =
+        error.config?.responseType === 'blob' &&
+        String(error.config?.url || '').includes('/pdf');
+      if (isPdfBlob) {
+        return Promise.reject(
+          'PDF download was interrupted (often a large file through the dev proxy). Refresh and try again, or restart the API dev server.',
+        );
+      }
       return Promise.reject(
         'Unable to reach the server. Check that the API is running and your connection, then try again.',
       );

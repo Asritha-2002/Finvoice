@@ -1,65 +1,250 @@
 /**
- * EMI calculations — standard reducing-balance formula.
- * EMI = [P × R × (1+R)^N] / [(1+R)^(N-1)] where R is monthly rate, N is months.
+ * EMI calculations — reducing-balance formula by compounding frequency.
+ * Installment = [P × R × (1+R)^N] / [(1+R)^N − 1], R = rate per period, N = repayment periods.
  */
 
-export function calculateEmi(principal, annualRatePercent, tenureMonths) {
-  const p = Number(principal) || 0;
-  const months = Math.max(0, Math.floor(Number(tenureMonths) || 0));
-  const rate = Number(annualRatePercent) || 0;
+export const INTEREST_FREQUENCIES = [
+  { id: 'monthly', label: 'Monthly', periodsPerYear: 12 },
+  { id: 'quarterly', label: 'Quarterly', periodsPerYear: 4 },
+  { id: 'halfyearly', label: 'Half-yearly', periodsPerYear: 2 },
+  { id: 'yearly', label: 'Yearly', periodsPerYear: 1 },
+];
 
-  if (p <= 0 || months <= 0) {
-    return { emi: 0, totalInterest: 0, totalAmount: p };
-  }
-
-  const monthlyRate = rate / 12 / 100;
-
-  if (monthlyRate === 0) {
-    const emi = p / months;
-    return { emi, totalInterest: 0, totalAmount: p };
-  }
-
-  const factor = (1 + monthlyRate) ** months;
-  const emi = (p * monthlyRate * factor) / (factor - 1);
-  const totalAmount = emi * months;
-  const totalInterest = Math.max(0, totalAmount - p);
-
-  return { emi, totalInterest, totalAmount };
+export function getPeriodsPerYear(frequencyId) {
+  return INTEREST_FREQUENCIES.find((f) => f.id === frequencyId)?.periodsPerYear ?? 12;
 }
 
-export function buildMonthlyAmortization(principal, annualRatePercent, tenureMonths, emi) {
-  const p = Number(principal) || 0;
-  const months = Math.max(0, Math.floor(Number(tenureMonths) || 0));
-  const monthlyRate = (Number(annualRatePercent) || 0) / 12 / 100;
+export function getFrequencyLabel(frequencyId) {
+  return INTEREST_FREQUENCIES.find((f) => f.id === frequencyId)?.label ?? 'Monthly';
+}
 
-  if (p <= 0 || months <= 0) return [];
+export function getInstallmentLabel(frequencyId) {
+  const map = {
+    monthly: 'Monthly installment',
+    quarterly: 'Quarterly installment',
+    halfyearly: 'Half-yearly installment',
+    yearly: 'Yearly installment',
+  };
+  return map[frequencyId] ?? 'Installment';
+}
+
+export function monthsToMoratoriumPeriods(moratoriumMonths, periodsPerYear, totalInstallments) {
+  const months = Math.max(0, Math.floor(Number(moratoriumMonths) || 0));
+  const ppy = Math.max(1, Number(periodsPerYear) || 12);
+  const total = Math.max(0, Math.floor(Number(totalInstallments) || 0));
+  const periods = Math.floor((months * ppy) / 12);
+  if (total <= 0) return 0;
+  return Math.min(periods, Math.max(0, total - 1));
+}
+
+function installmentForPeriods(principal, periodRate, periods) {
+  const p = Number(principal) || 0;
+  const n = Math.max(0, Math.floor(Number(periods) || 0));
+  if (p <= 0 || n <= 0) return 0;
+  if (periodRate === 0) return p / n;
+  const factor = (1 + periodRate) ** n;
+  return (p * periodRate * factor) / (factor - 1);
+}
+
+/** Inverse of installment formula — max principal for a fixed installment. */
+export function principalFromInstallment(installment, annualRatePercent, repaymentPeriods, periodsPerYear) {
+  const emi = Number(installment) || 0;
+  const n = Math.max(0, Math.floor(Number(repaymentPeriods) || 0));
+  const ppy = Math.max(1, Math.floor(Number(periodsPerYear) || 12));
+  const rate = Number(annualRatePercent) || 0;
+  const periodRate = rate / ppy / 100;
+
+  if (emi <= 0 || n <= 0) return 0;
+  if (periodRate === 0) return emi * n;
+
+  const factor = (1 + periodRate) ** n;
+  return (emi * (factor - 1)) / (periodRate * factor);
+}
+
+export const CALCULATION_MODES = [
+  { id: 'principal_fixed', label: 'Principal fixed' },
+  { id: 'emi_fixed', label: 'EMI fixed' },
+];
+
+/**
+ * Full loan calculation with compounding frequency and moratorium (interest-only periods).
+ */
+export function calculateLoanEmi({
+  principal,
+  annualRatePercent,
+  tenureYears,
+  periodsPerYear,
+  moratoriumMonths = 0,
+  calculationMode = 'principal_fixed',
+  fixedInstallment,
+}) {
+  const rate = Number(annualRatePercent) || 0;
+  const years = Math.max(0, Number(tenureYears) || 0);
+  const ppy = Math.max(1, Math.floor(Number(periodsPerYear) || 12));
+  const mode = calculationMode === 'emi_fixed' ? 'emi_fixed' : 'principal_fixed';
+
+  const totalInstallments = Math.floor(years * ppy);
+  const moratoriumPeriods = monthsToMoratoriumPeriods(
+    moratoriumMonths,
+    ppy,
+    totalInstallments,
+  );
+  const repaymentPeriods = Math.max(0, totalInstallments - moratoriumPeriods);
+  const periodRate = rate / ppy / 100;
+
+  let p = Number(principal) || 0;
+  let installmentAmount;
+
+  if (mode === 'emi_fixed') {
+    installmentAmount = Math.max(0, Number(fixedInstallment) || 0);
+    p = principalFromInstallment(installmentAmount, rate, repaymentPeriods, ppy);
+  } else {
+    installmentAmount = installmentForPeriods(p, periodRate, repaymentPeriods);
+  }
+
+  if (p <= 0 || totalInstallments <= 0) {
+    return {
+      emi: installmentAmount,
+      installmentAmount,
+      computedPrincipal: p,
+      totalInterest: 0,
+      totalAmount: p,
+      periodsPerYear: ppy,
+      totalInstallments,
+      moratoriumPeriods,
+      repaymentPeriods,
+      calculationMode: mode,
+    };
+  }
+
+  const schedule = buildPeriodAmortization({
+    principal: p,
+    annualRatePercent: rate,
+    tenureYears: years,
+    periodsPerYear: ppy,
+    moratoriumMonths,
+    installmentAmount,
+  });
+
+  const totalInterest = schedule.reduce((s, r) => s + r.interest, 0);
+  const totalAmount = schedule.reduce((s, r) => s + r.emi, 0);
+
+  return {
+    emi: installmentAmount,
+    installmentAmount,
+    computedPrincipal: p,
+    totalInterest,
+    totalAmount,
+    periodsPerYear: ppy,
+    totalInstallments,
+    moratoriumPeriods,
+    repaymentPeriods,
+    calculationMode: mode,
+  };
+}
+
+export function buildPeriodAmortization({
+  principal,
+  annualRatePercent,
+  tenureYears,
+  periodsPerYear,
+  moratoriumMonths = 0,
+  installmentAmount,
+}) {
+  const p = Number(principal) || 0;
+  const rate = Number(annualRatePercent) || 0;
+  const years = Math.max(0, Number(tenureYears) || 0);
+  const ppy = Math.max(1, Math.floor(Number(periodsPerYear) || 12));
+
+  const totalInstallments = Math.floor(years * ppy);
+  const moratoriumPeriods = monthsToMoratoriumPeriods(
+    moratoriumMonths,
+    ppy,
+    totalInstallments,
+  );
+  const repaymentPeriods = Math.max(0, totalInstallments - moratoriumPeriods);
+  const periodRate = rate / ppy / 100;
+
+  if (p <= 0 || totalInstallments <= 0) return [];
+
+  const payment =
+    installmentAmount != null
+      ? Number(installmentAmount) || 0
+      : installmentForPeriods(p, periodRate, repaymentPeriods);
 
   const rows = [];
   let balance = p;
 
-  for (let month = 1; month <= months; month += 1) {
+  for (let period = 1; period <= totalInstallments; period += 1) {
     if (balance <= 0) break;
-    const interest = monthlyRate === 0 ? 0 : balance * monthlyRate;
-    const payment = Math.min(emi, balance + interest);
-    const principalPaid = Math.min(balance, Math.max(0, payment - interest));
+
+    const interest = periodRate === 0 ? 0 : balance * periodRate;
+    const isMoratorium = period <= moratoriumPeriods;
+
+    if (isMoratorium) {
+      const moratoriumPayment = interest;
+      rows.push({
+        period,
+        emi: moratoriumPayment,
+        principal: 0,
+        interest,
+        balance,
+        prepayment: 0,
+        phase: 'moratorium',
+      });
+      continue;
+    }
+
+    const due = Math.min(payment, balance + interest);
+    const principalPaid = Math.min(balance, Math.max(0, due - interest));
     balance = Math.max(0, balance - principalPaid);
 
     rows.push({
-      period: month,
-      emi: payment,
+      period,
+      emi: due,
       principal: principalPaid,
       interest,
       balance,
       prepayment: 0,
+      phase: 'repayment',
     });
   }
 
   return rows;
 }
 
-/**
- * Amortization with optional yearly prepayment (reduces tenure, same EMI).
- */
+/** @deprecated Use calculateLoanEmi — monthly-only helper kept for tenure comparison */
+export function calculateEmi(principal, annualRatePercent, tenureMonths) {
+  const months = Math.max(0, Math.floor(Number(tenureMonths) || 0));
+  const years = months / 12;
+  const result = calculateLoanEmi({
+    principal,
+    annualRatePercent,
+    tenureYears: years,
+    periodsPerYear: 12,
+    moratoriumMonths: 0,
+  });
+  return {
+    emi: result.emi,
+    totalInterest: result.totalInterest,
+    totalAmount: result.totalAmount,
+  };
+}
+
+/** @deprecated Use buildPeriodAmortization */
+export function buildMonthlyAmortization(principal, annualRatePercent, tenureMonths, emi) {
+  const months = Math.max(0, Math.floor(Number(tenureMonths) || 0));
+  return buildPeriodAmortization({
+    principal,
+    annualRatePercent,
+    tenureYears: months / 12,
+    periodsPerYear: 12,
+    moratoriumMonths: 0,
+    installmentAmount: emi,
+  });
+}
+
+/** @deprecated Prepayment removed from EMI calculator UI */
 export function buildMonthlyAmortizationWithPrepayment(
   principal,
   annualRatePercent,
@@ -117,6 +302,7 @@ export function buildMonthlyAmortizationWithPrepayment(
   };
 }
 
+/** @deprecated Schedule is built at interest frequency only */
 export function buildYearlyAmortization(monthlyRows) {
   if (!monthlyRows.length) return [];
 

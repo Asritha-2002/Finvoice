@@ -31,6 +31,7 @@ export { default as PaymentSuccessPage } from './PaymentSuccessPage';
 export { default as PaymentFailurePage } from './PaymentFailurePage';
 export { default as OrderHistoryPage } from './OrderHistoryPage';
 
+/* PRODUCTION DISABLED: schemes (PMEGP, AP-IDP, client screening)
 // PMEGP Pages
 export { default as PmegpGeneratePage } from './scheme/pmegp/PmegpGeneratePage';
 export { default as PmegpSchemeMailPage } from './scheme/pmegp/PmegpSchemeMailPage';
@@ -49,3 +50,4 @@ export { default as PublicApIdpAiChatPage } from './scheme/apIdp/PublicApIdpAiCh
 
 // Client screening (mail-only)
 export { default as PublicClientScreeningSchemeMailPage } from './scheme/clientScreening/PublicClientScreeningSchemeMailPage';
+*/

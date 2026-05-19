@@ -7,7 +7,8 @@ import { useState, useEffect } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { useAuth } from '../hooks';
-import { setLeadAuth } from '../store/slices/leadAuthSlice';
+// PRODUCTION DISABLED: lead partner login
+// import { setLeadAuth } from '../store/slices/leadAuthSlice';
 import finvoisLogo from '../assets/finvois.png';
 import toast from 'react-hot-toast';
 import { normalizeRoleFromUser, normalizeUserRole } from '../utils/normalizeUserRole';
@@ -167,7 +168,7 @@ const ensureVmReady = async () => {
         return;
       }
 
-      // Lead partner — backend returned userType: 'lead'
+      /* PRODUCTION DISABLED: lead generation & management — lead partner login
       if (result?.userType === 'lead') {
         const { token, lead } = result;
         dispatch(setLeadAuth({ token, lead }));
@@ -179,6 +180,7 @@ const ensureVmReady = async () => {
         }
         return;
       }
+      */
 
       // Platform user — route by role
       const loggedInUser = result?.data?.user || (result?.role ? { role: result.role } : null);

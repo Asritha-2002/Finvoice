@@ -105,7 +105,6 @@ const AdminLayout = ({ children, hideSidebar = false }) => {
       label: role === 'company_admin' ? 'Company Reports' : 'Report Validation'
     });
 
-    /* PRODUCTION DISABLED: schemes admin (PMEGP, AP-IDP, client screening)
     if (role === 'admin') {
       items.push({
         to: '/admin/schemes',
@@ -113,7 +112,6 @@ const AdminLayout = ({ children, hideSidebar = false }) => {
         label: 'Schemes',
       });
     }
-    */
 
     if (role !== 'company_admin') {
       items.push(
@@ -122,11 +120,9 @@ const AdminLayout = ({ children, hideSidebar = false }) => {
         { to: '/admin/payments', icon: CreditCard, label: 'Transactions' },
         { to: '/admin/free-credits', icon: Gift, label: 'Free Credits' },
         { to: '/admin/promotional-emails', icon: Mail, label: 'Promo Emails' },
-        /* PRODUCTION DISABLED: lead generation & management (CRM — Services, Leads)
         { type: 'section', key: 'crm-section', label: 'CRM' },
         { to: '/admin/services', icon: Briefcase, label: 'Services' },
         { to: '/admin/leads', icon: UserCheck, label: 'Leads' }
-        */
       );
     }
 

@@ -3,7 +3,6 @@
  */
 export function isPublicAnonymousApiPath(url) {
   const u = String(url || '');
-  /* PRODUCTION DISABLED: schemes (PMEGP, AP-IDP, client screening) — anonymous API paths
   return (
     u.includes('/pmegp-ai/chat') ||
     u.includes('/pmegp-ai/chat/stream') ||
@@ -13,6 +12,4 @@ export function isPublicAnonymousApiPath(url) {
     u.includes('/support/ap-idp') ||
     u.includes('/support/client-screening')
   );
-  */
-  return false;
 }

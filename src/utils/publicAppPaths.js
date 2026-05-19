@@ -4,19 +4,13 @@
  */
 
 /** Admin-only; must not be treated as anonymous public app routes. */
-// PRODUCTION DISABLED: schemes
-// const PROTECTED_SCHEME_PATHS = ['/schemes/mail'];
-const PROTECTED_SCHEME_PATHS = [];
+const PROTECTED_SCHEME_PATHS = ['/schemes/mail'];
 
 /** Public scheme / screening flows (forms, support mail, AI chat). */
-// PRODUCTION DISABLED: PMEGP, AP-IDP, client screening
-// const PUBLIC_SCHEME_PREFIXES = ['/schemes/pmegp', '/schemes/ap-idp', '/client-screening'];
-const PUBLIC_SCHEME_PREFIXES = [];
+const PUBLIC_SCHEME_PREFIXES = ['/schemes/pmegp', '/schemes/ap-idp', '/client-screening'];
 
 /** Public calculator tools (no login). */
-// PRODUCTION DISABLED: calculators
-// const PUBLIC_CALCULATOR_PREFIXES = ['/calculators'];
-const PUBLIC_CALCULATOR_PREFIXES = [];
+const PUBLIC_CALCULATOR_PREFIXES = ['/calculators'];
 
 /**
  * @param {string} [pathname] — defaults to current location
@@ -32,8 +26,7 @@ export function isPublicAppPath(pathname) {
   if (PROTECTED_SCHEME_PATHS.some((blocked) => p === blocked || p.startsWith(`${blocked}/`))) {
     return false;
   }
-  // PRODUCTION DISABLED: scheme finder
-  // if (p === '/schemes') return true;
+  if (p === '/schemes') return true;
   if (PUBLIC_CALCULATOR_PREFIXES.some((prefix) => p === prefix || p.startsWith(`${prefix}/`))) {
     return true;
   }

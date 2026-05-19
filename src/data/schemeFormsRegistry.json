@@ -1,3 +1,24 @@
 {
-  "forms": []
+  "forms": [
+    {
+      "id": "pmegp",
+      "title": "PMEGP",
+      "description": "Prime Minister's Employment Generation Programme",
+      "publicFormPath": "/schemes/pmegp",
+      "adminPdfUploadPath": "/admin/schemes/pmegp"
+    },
+    {
+      "id": "ap-idp",
+      "title": "AP IDP 4.0",
+      "description": "Andhra Pradesh Industrial Development Policy 4.0 — Client Screening Questionnaire",
+      "publicFormPath": "/schemes/ap-idp",
+      "adminPdfUploadPath": "/admin/schemes/ap-idp"
+    },
+    {
+      "id": "client-screening",
+      "title": "Client screening",
+      "description": "Mail-only intake: name, phone, and topics — all messages go to one inbox set in Manage Emails.",
+      "publicFormPath": "/client-screening"
+    }
+  ]
 }

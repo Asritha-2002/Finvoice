@@ -11,6 +11,36 @@
         "href": "#how-it-works"
       },
       {
+        "label": "Schemes",
+        "href": "/schemes"
+      },
+      {
+        "label": "Services",
+        "href": "/services"
+      },
+      {
+        "label": "Schemes",
+        "dropdown": [
+          {
+            "label": "PMEGP",
+            "href": "/schemes/pmegp"
+          },
+          {
+            "label": "AP IDP",
+            "href": "/schemes/ap-idp"
+          }
+        ]
+      },
+      {
+        "label": "Calculators",
+        "dropdown": [
+          {
+            "label": "EMI Calculator",
+            "href": "/calculators/emi-calculator"
+          }
+        ]
+      },
+      {
         "label": "FAQ",
         "href": "/faq"
       }
@@ -20,8 +50,8 @@
       "href": "/auth"
     },
     "ctaText": {
-      "text": "Get Started",
-      "href": "/auth"
+      "text": "Client Screening",
+      "href": "/client-screening"
     }
   },
   "hero": {
@@ -29,8 +59,8 @@
     "title": "Generate Professional DPRs in",
     "titleHighlight": "Minutes",
     "subtitle": "Identify schemes, auto-generate financials & get bank Compliant DPRs",
-    "primaryCTA": "Get Started",
-    "primaryLink": "/auth",
+    "primaryCTA": "Challenge or Doubt your MSME is facing now",
+    "primaryLink": "/client-screening",
     "secondaryCTA": "Contact Sales",
     "secondaryLink": "/contact",
     "benefits": [
@@ -283,8 +313,8 @@
   "cta": {
     "title": "Ready to create your professional DPR?",
     "subtitle": "Join thousands of entrepreneurs who have successfully generated DPRs with AI",
-    "primaryCTA": "Get Started",
-    "primaryLink": "/auth",
+    "primaryCTA": "Client Screening",
+    "primaryLink": "/client-screening",
     "secondaryCTA": "Contact Sales",
     "secondaryLink": "/contact",
     "benefits": [

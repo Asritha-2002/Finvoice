@@ -37,11 +37,6 @@ import { AdminLayout } from '../../components/layouts';
 import { useAuth } from '../../hooks';
 import api from '../../api/apiClient';
 import { companyAPI } from '../../api/endpoints';
-import {
-  fetchAdminReportPdfPreviewUrl,
-  fetchAdminReportPdfBlob,
-  revokePdfObjectUrl,
-} from '../../utils/reportPdfPreview';
 import toast from 'react-hot-toast';
 
 const getReportCompanyName = (report) => {
@@ -95,7 +90,6 @@ const AdminReportsPage = () => {
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [selectedReport, setSelectedReport] = useState(null);
   const [pdfBlobUrl, setPdfBlobUrl] = useState(null);
-  const pdfBlobUrlRef = useRef(null);
   const [loadingPdf, setLoadingPdf] = useState(false);
   
   // Upload modal state
@@ -269,35 +263,37 @@ const AdminReportsPage = () => {
   };
 
   const handleViewPdf = async (report) => {
-    revokePdfObjectUrl(pdfBlobUrl);
-    setPdfBlobUrl(null);
     setSelectedReport(report);
     setShowPdfViewer(true);
     setLoadingPdf(true);
-
+    
     try {
-      const url = await fetchAdminReportPdfPreviewUrl(report._id);
+      // Fetch PDF with authentication
+      const response = await api.get(`/admin-reports/${report._id}/pdf?inline=true`, {
+        responseType: 'blob'
+      });
+      
+      // Create blob URL for iframe
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
       setPdfBlobUrl(url);
     } catch (error) {
       console.error('Error loading PDF:', error);
-      const message =
-        typeof error === 'string' ? error : error?.message || 'Failed to load PDF preview';
-      toast.error(message);
+      toast.error('Failed to load PDF preview');
       setShowPdfViewer(false);
     } finally {
       setLoadingPdf(false);
     }
   };
 
-  useEffect(() => {
-    pdfBlobUrlRef.current = pdfBlobUrl;
-  }, [pdfBlobUrl]);
-
+  // Cleanup blob URL when modal closes
   useEffect(() => {
     return () => {
-      revokePdfObjectUrl(pdfBlobUrlRef.current);
+      if (pdfBlobUrl) {
+        URL.revokeObjectURL(pdfBlobUrl);
+      }
     };
-  }, []);
+  }, [pdfBlobUrl]);
 
   const handleBulkApprove = async () => {
     if (selectedReports.length === 0) return;
@@ -1202,11 +1198,14 @@ const AdminReportsPage = () => {
                 <button
                   onClick={async () => {
                     try {
-                      const blob = await fetchAdminReportPdfBlob(selectedReport._id);
+                      const response = await api.get(`/admin-reports/${selectedReport._id}/pdf`, {
+                        responseType: 'blob'
+                      });
+                      const blob = new Blob([response.data], { type: 'application/pdf' });
                       const url = URL.createObjectURL(blob);
                       const link = document.createElement('a');
                       link.href = url;
-                      link.download = `${selectedReport.title || 'report'}.pdf`;
+                      link.download = `${selectedReport.title}.pdf`;
                       link.click();
                       URL.revokeObjectURL(url);
                       toast.success('PDF downloaded successfully');
@@ -1222,11 +1221,13 @@ const AdminReportsPage = () => {
                   Download
                 </button>
                 <button
-                  onClick={() => {
-                    setShowPdfViewer(false);
+                  onClick={() => { 
+                    setShowPdfViewer(false); 
                     setSelectedReport(null);
-                    revokePdfObjectUrl(pdfBlobUrl);
-                    setPdfBlobUrl(null);
+                    if (pdfBlobUrl) {
+                      URL.revokeObjectURL(pdfBlobUrl);
+                      setPdfBlobUrl(null);
+                    }
                   }}
                   className="p-2 text-gray-500 hover:text-gray-700"
                 >
@@ -1241,16 +1242,11 @@ const AdminReportsPage = () => {
                   <p className="text-gray-600">Loading PDF...</p>
                 </div>
               ) : pdfBlobUrl ? (
-                <object
-                  data={pdfBlobUrl}
-                  type="application/pdf"
-                  className="w-full h-full min-h-[70vh]"
+                <iframe
+                  src={pdfBlobUrl}
+                  className="w-full h-full"
                   title="PDF Preview"
-                >
-                  <p className="p-4 text-gray-600">
-                    PDF preview is not supported in this browser. Use Download instead.
-                  </p>
-                </object>
+                />
               ) : (
                 <p className="text-red-600">Failed to load PDF</p>
               )}

@@ -6,14 +6,13 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { useEffect, useRef } from "react";
-// import { useSelector } from "react-redux"; // PRODUCTION DISABLED: lead routes
+import { useSelector } from "react-redux";
 import { useAuth } from "./hooks";
 import {
   AuthPage,
   DashboardPage,
   DraftsPage,
   GeneratePage,
-  /* PRODUCTION DISABLED: schemes
   PmegpGeneratePage,
   PmegpSchemeMailPage,
   PmegpAiChatPage,
@@ -27,7 +26,6 @@ import {
   PublicApIdpSchemeMailPage,
   PublicApIdpAiChatPage,
   PublicClientScreeningSchemeMailPage,
-  */
   ReportsPage,
   Stage1Page,
   Stage2Page,
@@ -51,7 +49,6 @@ import {
   AdminCompaniesPage,
   AdminCreateCompanyPage,
   AdminCompanyCreatePage,
-  /* PRODUCTION DISABLED: lead management
   AdminServicesPage,
   AdminServiceNewPage,
   AdminServiceCreatePage,
@@ -59,13 +56,10 @@ import {
   AdminLeadsPage,
   AdminLeadRegisterPage,
   AdminLeadEditPage,
-  */
-  /* PRODUCTION DISABLED: schemes admin
   AdminPmegpPdfUploadPage,
   AdminApIdpPdfUploadPage,
   AdminSchemesPage,
   SchemeMailManagePage,
-  */
 } from "./pages/admin";
 import {
   AgentDashboardPage,
@@ -105,23 +99,20 @@ import ReportReadyPage from "./pages/ReportReadyPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import OTPVerificationPage from "./pages/OTPVerificationPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
-/* PRODUCTION DISABLED: lead generation & management
+// Lead pages
 import LeadDashboardPage from "./pages/lead/LeadDashboardPage";
 import ServicesPage from "./pages/ServicesPage";
 import ServiceDetailPage from "./pages/ServiceDetailPage";
 import ServiceLayout from "./components/layouts/ServiceLayout";
-*/
 // BuyCreditsPage removed - using pay-per-report model
 import PaymentSuccessPage from "./pages/PaymentSuccessPage";
 import PaymentFailurePage from "./pages/PaymentFailurePage";
 import OrderHistoryPage from "./pages/OrderHistoryPage";
 import Landing from "./components/LandingPage/Landing";
-// PRODUCTION DISABLED: calculators
-// import EmiCalculatorPage from "./components/calculators/EmiCalculatorPage";
+import EmiCalculatorPage from "./components/calculators/EmiCalculatorPage";
 import Pricing from "./components/Pricing/Pricing";
-// PRODUCTION DISABLED: scheme finder
-// import SchemeFinder from "./components/schemeFinder/SchemeFinder";
-// import EligibilityResult from "./components/schemeFinder/EligibilityResult";
+import SchemeFinder from "./components/schemeFinder/SchemeFinder";
+import EligibilityResult from "./components/schemeFinder/EligibilityResult";
 import FAQ from "./components/FAQ/FQA";
 import TemplatesPage from "./components/LandingPage/pages/TemplatesPage";
 import DocumentationPage from "./components/LandingPage/pages/DocumentationPage";
@@ -317,13 +308,12 @@ const AgentRoute = ({ children }) => {
   return children;
 };
 
-/* PRODUCTION DISABLED: lead authenticated routes
+// Lead authenticated route — redirects to /auth if not authenticated
 const LeadRoute = ({ children }) => {
   const isAuthenticated = useSelector(state => state.leadAuth.isAuthenticated);
   if (!isAuthenticated) return <Navigate to="/auth" replace />;
   return children;
 };
-*/
 
 // Public Route Component (redirect to dashboard if authenticated)
 const PublicRoute = ({ children }) => {
@@ -460,14 +450,54 @@ function App() {
             </GenerateWizardRoute>
           }
         />
-        {/* PRODUCTION DISABLED: schemes — logged-in PMEGP / AP-IDP generate flows
-        <Route path="/generate/pmegp" element={<GenerateWizardRoute><PmegpGeneratePage /></GenerateWizardRoute>} />
-        <Route path="/generate/pmegp/scheme-mail" element={<GenerateWizardRoute><PmegpSchemeMailPage /></GenerateWizardRoute>} />
-        <Route path="/generate/pmegp/ai-chat" element={<GenerateWizardRoute><PmegpAiChatPage /></GenerateWizardRoute>} />
-        <Route path="/generate/ap-idp" element={<GenerateWizardRoute><ApIdpGeneratePage /></GenerateWizardRoute>} />
-        <Route path="/generate/ap-idp/scheme-mail" element={<GenerateWizardRoute><ApIdpSchemeMailPage /></GenerateWizardRoute>} />
-        <Route path="/generate/ap-idp/ai-chat" element={<GenerateWizardRoute><ApIdpAiChatPage /></GenerateWizardRoute>} />
-        */}
+        <Route
+          path="/generate/pmegp"
+          element={
+            <GenerateWizardRoute>
+              <PmegpGeneratePage />
+            </GenerateWizardRoute>
+          }
+        />
+        <Route
+          path="/generate/pmegp/scheme-mail"
+          element={
+            <GenerateWizardRoute>
+              <PmegpSchemeMailPage />
+            </GenerateWizardRoute>
+          }
+        />
+        <Route
+          path="/generate/pmegp/ai-chat"
+          element={
+            <GenerateWizardRoute>
+              <PmegpAiChatPage />
+            </GenerateWizardRoute>
+          }
+        />
+        <Route
+          path="/generate/ap-idp"
+          element={
+            <GenerateWizardRoute>
+              <ApIdpGeneratePage />
+            </GenerateWizardRoute>
+          }
+        />
+        <Route
+          path="/generate/ap-idp/scheme-mail"
+          element={
+            <GenerateWizardRoute>
+              <ApIdpSchemeMailPage />
+            </GenerateWizardRoute>
+          }
+        />
+        <Route
+          path="/generate/ap-idp/ai-chat"
+          element={
+            <GenerateWizardRoute>
+              <ApIdpAiChatPage />
+            </GenerateWizardRoute>
+          }
+        />
         <Route
           path="/reports"
           element={
@@ -712,11 +742,30 @@ function App() {
             </SuperAdminRoute>
           }
         />
-        {/* PRODUCTION DISABLED: schemes admin
-        <Route path="/admin/schemes" element={<AdminOnlyRoute><AdminSchemesPage /></AdminOnlyRoute>} />
-        <Route path="/admin/schemes/pmegp" element={<AdminOnlyRoute><AdminPmegpPdfUploadPage /></AdminOnlyRoute>} />
-        <Route path="/admin/schemes/ap-idp" element={<AdminOnlyRoute><AdminApIdpPdfUploadPage /></AdminOnlyRoute>} />
-        */}
+        <Route
+          path="/admin/schemes"
+          element={
+            <AdminOnlyRoute>
+              <AdminSchemesPage />
+            </AdminOnlyRoute>
+          }
+        />
+        <Route
+          path="/admin/schemes/pmegp"
+          element={
+            <AdminOnlyRoute>
+              <AdminPmegpPdfUploadPage />
+            </AdminOnlyRoute>
+          }
+        />
+        <Route
+          path="/admin/schemes/ap-idp"
+          element={
+            <AdminOnlyRoute>
+              <AdminApIdpPdfUploadPage />
+            </AdminOnlyRoute>
+          }
+        />
         <Route
           path="/company/reports"
           element={
@@ -789,15 +838,62 @@ function App() {
             </AdminOnlyRoute>
           }
         />
-        {/* PRODUCTION DISABLED: lead generation & management — admin services & leads
-        <Route path="/admin/services" element={<AdminRoute><AdminServicesPage /></AdminRoute>} />
-        <Route path="/admin/services/new" element={<AdminRoute><AdminServiceNewPage /></AdminRoute>} />
-        <Route path="/admin/services/create" element={<AdminRoute><AdminServiceCreatePage /></AdminRoute>} />
-        <Route path="/admin/services/:id" element={<AdminRoute><AdminServiceEditPage /></AdminRoute>} />
-        <Route path="/admin/leads" element={<AdminOnlyRoute><AdminLeadsPage /></AdminOnlyRoute>} />
-        <Route path="/admin/leads/register" element={<AdminOnlyRoute><AdminLeadRegisterPage /></AdminOnlyRoute>} />
-        <Route path="/admin/leads/:id" element={<AdminOnlyRoute><AdminLeadEditPage /></AdminOnlyRoute>} />
-        */}
+        <Route
+          path="/admin/services"
+          element={
+            <AdminRoute>
+              <AdminServicesPage />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/services/new"
+          element={
+            <AdminRoute>
+              <AdminServiceNewPage />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/services/create"
+          element={
+            <AdminRoute>
+              <AdminServiceCreatePage />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/services/:id"
+          element={
+            <AdminRoute>
+              <AdminServiceEditPage />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/admin/leads"
+          element={
+            <AdminOnlyRoute>
+              <AdminLeadsPage />
+            </AdminOnlyRoute>
+          }
+        />
+        <Route
+          path="/admin/leads/register"
+          element={
+            <AdminOnlyRoute>
+              <AdminLeadRegisterPage />
+            </AdminOnlyRoute>
+          }
+        />
+        <Route
+          path="/admin/leads/:id"
+          element={
+            <AdminOnlyRoute>
+              <AdminLeadEditPage />
+            </AdminOnlyRoute>
+          }
+        />
         <Route
           path="/admin/company/create"
           element={
@@ -923,22 +1019,25 @@ function App() {
         {/* Default Route */}
         <Route path="/" element={<Landing />} />
         <Route path="/pricing" element={<Pricing />} />
-        {/* PRODUCTION DISABLED: schemes (PMEGP, AP-IDP, client screening) & scheme finder
         <Route path="/schemes" element={<SchemeFinder />} />
         <Route path="/schemes/pmegp/support" element={<PublicPmegpSchemeMailPage />} />
         <Route path="/schemes/pmegp/ai-chat" element={<PublicPmegpAiChatPage />} />
         <Route path="/schemes/pmegp" element={<PublicPmegpFormPage />} />
         <Route path="/client-screening" element={<PublicClientScreeningSchemeMailPage />} />
-        <Route path="/schemes/mail" element={<AdminOnlyRoute><SchemeMailManagePage /></AdminOnlyRoute>} />
+        <Route
+          path="/schemes/mail"
+          element={
+            <AdminOnlyRoute>
+              <SchemeMailManagePage />
+            </AdminOnlyRoute>
+          }
+        />
         <Route path="/schemes/ap-idp/support" element={<PublicApIdpSchemeMailPage />} />
         <Route path="/schemes/ap-idp/ai-chat" element={<PublicApIdpAiChatPage />} />
         <Route path="/schemes/ap-idp" element={<PublicApIdpFormPage />} />
         <Route path="/eligibility-result" element={<EligibilityResult />} />
-        */}
         <Route path="/faq" element={<FAQ />} />
-        {/* PRODUCTION DISABLED: calculators
         <Route path="/calculators/emi-calculator" element={<EmiCalculatorPage />} />
-        */}
 
         {/* New Landing Pages */}
         <Route path="/templates" element={<TemplatesPage />} />
@@ -956,11 +1055,10 @@ function App() {
         <Route path="/terms" element={<TermsOfServicePage />} />
         <Route path="/cookies" element={<CookiesPage />} />
 
-        {/* PRODUCTION DISABLED: lead generation & management — public services & lead dashboard
+        {/* Lead & Service Management Routes */}
         <Route path="/services" element={<ServiceLayout><ServicesPage /></ServiceLayout>} />
         <Route path="/services/:id" element={<ServiceLayout><ServiceDetailPage /></ServiceLayout>} />
         <Route path="/lead/dashboard" element={<LeadRoute><LeadDashboardPage /></LeadRoute>} />
-        */}
 
         {/* 404 Route */}
         <Route

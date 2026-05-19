@@ -1,5 +1,5 @@
 import finvoisLogoUrl from '../assets/finvois.png';
-import { formatInr } from './emiCalculator';
+import { formatInr, getFrequencyLabel } from './emiCalculator';
 
 const GREY_HEADER_FONT = 'FF4B5563';
 const GREY_HEADER_FILL = 'FFF3F4F6';
@@ -22,25 +22,89 @@ async function getExcelJS() {
   return mod.default ?? mod;
 }
 
-/** Load logo as base64 (reliable in browser; ArrayBuffer alone breaks ExcelJS addImage). */
-async function loadLogoBase64() {
+const FINVOIS_LOGO_ASPECT = 4.2;
+const COL_WIDTH_PX = 7;
+/** Display logo at 60% of computed size (40% smaller), aspect ratio unchanged. */
+const LOGO_SIZE_SCALE = 0.6;
+
+/** Load finvois.png with natural dimensions (aspect ratio preserved in sheet). */
+async function loadFinvoisLogo() {
   try {
     const response = await fetch(finvoisLogoUrl);
     if (!response.ok) return null;
     const blob = await response.blob();
-    return await new Promise((resolve, reject) => {
+    const base64 = await new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => {
         const result = String(reader.result || '');
-        const base64 = result.includes(',') ? result.split(',')[1] : result;
-        resolve(base64 || null);
+        resolve(result.includes(',') ? result.split(',')[1] : result);
       };
       reader.onerror = () => reject(reader.error);
       reader.readAsDataURL(blob);
     });
+    if (!base64) return null;
+
+    const dimensions = await new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        resolve({
+          width: img.naturalWidth || 420,
+          height: img.naturalHeight || 100,
+        });
+      };
+      img.onerror = () => resolve({ width: 420, height: 100 });
+      img.src = finvoisLogoUrl;
+    });
+
+    return { base64, ...dimensions };
   } catch {
     return null;
   }
+}
+
+function sheetContentWidthPx(columns) {
+  return columns.reduce((sum, col) => sum + (col.width || 10) * COL_WIDTH_PX, 0);
+}
+
+/** Center logo horizontally; height derived from width to avoid vertical squash. */
+function placeCenteredLogo(sheet, imageId, colCount, naturalWidth, naturalHeight) {
+  const aspect =
+    naturalWidth > 0 && naturalHeight > 0
+      ? naturalWidth / naturalHeight
+      : FINVOIS_LOGO_ASPECT;
+
+  const contentWidth = sheetContentWidthPx(sheet.columns);
+  const baseLogoWidth = Math.min(Math.max(contentWidth * 0.72, 200), 380);
+  const logoWidth = baseLogoWidth * LOGO_SIZE_SCALE;
+  const logoHeight = logoWidth / aspect;
+
+  const startPx = Math.max(0, (contentWidth - logoWidth) / 2);
+  let accumulated = 0;
+  let tlCol = 0;
+  let colOffset = 0;
+
+  for (let i = 0; i < colCount; i += 1) {
+    const colPx = (sheet.getColumn(i + 1).width || 10) * COL_WIDTH_PX;
+    if (accumulated + colPx > startPx) {
+      tlCol = i;
+      colOffset = (startPx - accumulated) / colPx;
+      break;
+    }
+    accumulated += colPx;
+  }
+
+  sheet.addImage(imageId, {
+    tl: { col: tlCol + colOffset, row: 0.15 },
+    ext: { width: logoWidth, height: logoHeight },
+  });
+
+  const logoRowCount = 4;
+  const rowHeightPt = Math.max(16, logoHeight / 1.33 / logoRowCount);
+  for (let r = 1; r <= logoRowCount; r += 1) {
+    sheet.getRow(r).height = rowHeightPt;
+  }
+
+  return logoRowCount;
 }
 
 function downloadBuffer(buffer, filename) {
@@ -112,15 +176,21 @@ function styleDataRow(row, colCount) {
  */
 export async function downloadEmiScheduleExcel({
   rows,
-  viewMode,
+  periodLabel = 'Period',
   loanAmount,
   interestRate,
   tenureYears,
+  interestFrequency,
+  periodsPerYear,
+  totalInstallments,
+  moratoriumMonths,
+  moratoriumPeriods,
   emi,
   totalInterest,
   totalAmount,
+  installmentLabel = 'Installment',
+  calculationMode,
 }) {
-  const periodLabel = viewMode === 'yearly' ? 'Year' : 'Month';
   const hasPrepay = rows.some((r) => (r.prepayment || 0) > 0);
 
   const tableHeaders = [
@@ -150,33 +220,42 @@ export async function downloadEmiScheduleExcel({
     return { width: 18 };
   });
 
-  const logoBase64 = await loadLogoBase64();
-  if (logoBase64) {
+  let summaryStartRow = 5;
+  const logoMeta = await loadFinvoisLogo();
+  if (logoMeta?.base64) {
     try {
       const imageId = workbook.addImage({
-        base64: logoBase64,
+        base64: logoMeta.base64,
         extension: 'png',
       });
-      sheet.addImage(imageId, {
-        tl: { col: 0, row: 0 },
-        ext: { width: 200, height: 52 },
-      });
+      const logoRows = placeCenteredLogo(
+        sheet,
+        imageId,
+        colCount,
+        logoMeta.width,
+        logoMeta.height,
+      );
+      summaryStartRow = logoRows + 2;
     } catch {
       /* export continues without logo */
     }
   }
 
-  sheet.getRow(1).height = 40;
-  sheet.getRow(2).height = 18;
-  sheet.getRow(3).height = 8;
+  let rowIndex = summaryStartRow;
+  const freqLabel =
+    interestFrequency != null ? getFrequencyLabel(interestFrequency) : '—';
 
-  let rowIndex = 5;
+  const modeLabel =
+    calculationMode === 'emi_fixed' ? 'EMI fixed (principal derived)' : 'Principal fixed';
+
   const summaryLines = [
     'EMI Calculator - Amortization Schedule',
+    `Calculation: ${modeLabel}`,
     `Loan amount: ${formatInr(loanAmount)}`,
     `Interest rate: ${interestRate}% p.a. | Tenure: ${tenureYears} years`,
-    `Monthly EMI: ${formatInr(emi)} | Total interest: ${formatInr(totalInterest)} | Total payable: ${formatInr(totalAmount)}`,
-    `Schedule view: ${viewMode.charAt(0).toUpperCase() + viewMode.slice(1)}`,
+    `Interest frequency: ${freqLabel} | Periods per year: ${periodsPerYear ?? '—'} | Total installments: ${totalInstallments ?? '—'}`,
+    `Moratorium: ${moratoriumMonths ?? 0} months (${moratoriumPeriods ?? 0} installments, interest only)`,
+    `${installmentLabel}: ${formatInr(emi)} | Total interest: ${formatInr(totalInterest)} | Total payable: ${formatInr(totalAmount)}`,
   ];
 
   summaryLines.forEach((text, i) => {
@@ -201,7 +280,6 @@ export async function downloadEmiScheduleExcel({
   });
   styleHeaderRow(headerRow, colCount);
 
-  const headerRowIndex = rowIndex;
   rowIndex += 1;
 
   rows.forEach((r) => {
@@ -222,17 +300,7 @@ export async function downloadEmiScheduleExcel({
     rowIndex += 1;
   });
 
-  sheet.views = [
-    {
-      state: 'frozen',
-      xSplit: 0,
-      ySplit: headerRowIndex,
-      topLeftCell: `A${headerRowIndex + 1}`,
-      activeCell: `A${headerRowIndex + 1}`,
-    },
-  ];
-
-  const filename = `emi-schedule-${viewMode}-${new Date().toISOString().slice(0, 10)}.xlsx`;
+  const filename = `emi-schedule-${interestFrequency || 'loan'}-${new Date().toISOString().slice(0, 10)}.xlsx`;
   const buffer = await workbook.xlsx.writeBuffer();
   downloadBuffer(buffer, filename);
 }

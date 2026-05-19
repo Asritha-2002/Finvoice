@@ -38,7 +38,7 @@ import { useAuth } from '../../hooks';
 import api from '../../api/apiClient';
 import { companyAPI } from '../../api/endpoints';
 import {
-  resolveAdminReportPdfPreviewUrl,
+  fetchAdminReportPdfPreviewUrl,
   fetchAdminReportPdfBlob,
   revokePdfObjectUrl,
 } from '../../utils/reportPdfPreview';
@@ -276,7 +276,7 @@ const AdminReportsPage = () => {
     setLoadingPdf(true);
 
     try {
-      const url = await resolveAdminReportPdfPreviewUrl(report);
+      const url = await fetchAdminReportPdfPreviewUrl(report._id);
       setPdfBlobUrl(url);
     } catch (error) {
       console.error('Error loading PDF:', error);
@@ -1202,7 +1202,7 @@ const AdminReportsPage = () => {
                 <button
                   onClick={async () => {
                     try {
-                      const blob = await fetchAdminReportPdfBlob(selectedReport._id, selectedReport);
+                      const blob = await fetchAdminReportPdfBlob(selectedReport._id);
                       const url = URL.createObjectURL(blob);
                       const link = document.createElement('a');
                       link.href = url;

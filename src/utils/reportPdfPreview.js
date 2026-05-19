@@ -2,31 +2,6 @@ import apiClient from '../api/apiClient';
 
 const PDF_PREVIEW_TIMEOUT_MS = 120000;
 
-/** Cloud / SAS URLs from the reports list — load PDF directly (avoids multi-MB API + dev proxy). */
-export function isHostedReportPdfUrl(url) {
-  if (typeof url !== 'string' || !url.startsWith('http')) return false;
-  return (
-    url.includes('blob.core.windows.net') ||
-    url.includes('r2.cloudflarestorage.com') ||
-    /[?&](sig|Signature|X-Amz-Signature)=/i.test(url)
-  );
-}
-
-/**
- * Preview URL for admin / company_admin report viewer.
- * Prefer presigned storage URL; fall back to authenticated API stream.
- */
-export async function resolveAdminReportPdfPreviewUrl(report) {
-  const direct = report?.pdf_file_url;
-  if (isHostedReportPdfUrl(direct)) {
-    return direct;
-  }
-  if (!report?._id) {
-    throw new Error('Report id is missing');
-  }
-  return fetchAdminReportPdfPreviewUrl(report._id);
-}
-
 async function parseBlobErrorMessage(blob) {
   if (!(blob instanceof Blob)) return 'Invalid PDF response';
   try {
@@ -79,8 +54,6 @@ export async function fetchAdminReportPdfPreviewUrl(reportId) {
   const response = await apiClient.get(`/admin-reports/${reportId}/pdf`, {
     responseType: 'blob',
     timeout: PDF_PREVIEW_TIMEOUT_MS,
-    maxContentLength: Infinity,
-    maxBodyLength: Infinity,
     params: { inline: 'true', _t: Date.now() },
     headers: {
       'Cache-Control': 'no-cache',
@@ -92,20 +65,10 @@ export async function fetchAdminReportPdfPreviewUrl(reportId) {
   return blobToPdfObjectUrl(response.data, contentType);
 }
 
-export async function fetchAdminReportPdfBlob(reportId, report) {
-  if (report && isHostedReportPdfUrl(report.pdf_file_url)) {
-    const res = await fetch(report.pdf_file_url, { credentials: 'omit' });
-    if (!res.ok) {
-      throw new Error(`Failed to download PDF (${res.status})`);
-    }
-    return responseToPdfBlob(await res.blob(), res.headers.get('content-type'));
-  }
-
+export async function fetchAdminReportPdfBlob(reportId) {
   const response = await apiClient.get(`/admin-reports/${reportId}/pdf`, {
     responseType: 'blob',
     timeout: PDF_PREVIEW_TIMEOUT_MS,
-    maxContentLength: Infinity,
-    maxBodyLength: Infinity,
     params: { _t: Date.now() },
     headers: {
       'Cache-Control': 'no-cache',

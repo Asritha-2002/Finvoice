@@ -26,14 +26,6 @@ export default defineConfig({
         // Excel + PDF + AI can exceed default proxy/socket timeouts
         timeout: 300000,
         proxyTimeout: 300000,
-        // Large PDF blobs (~6MB+) must not be compressed by the proxy hop
-        configure: (proxy) => {
-          proxy.on('proxyRes', (proxyRes) => {
-            if (proxyRes.headers['content-type']?.includes('application/pdf')) {
-              delete proxyRes.headers['content-encoding'];
-            }
-          });
-        },
       },
     },
   },
